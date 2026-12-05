@@ -8,6 +8,16 @@ Show every room from multiple camera positions using the repository’s walkthro
 
 When starting another room, use [Designing the next room](README.md#designing-the-next-room) for the workflow and the distinction between exploratory views and owner decisions.
 
+## Keep existing fixtures in place
+
+Preserve the location, orientation and connections of existing fixed features in every proposal unless the owners explicitly request or approve a specific change. This covers plumbing fixtures, appliance connections, fitted cabinet runs, radiators, doors and windows. A request to change a finish, cabinet front, camera angle or movable furniture authorizes only that change.
+
+- Before modeling a room, record each fixed feature in the room notes with its relationship to a recognizable wall, corner, opening or neighboring fixture. Cite the site photograph, timestamped walkthrough or owner confirmation. Use the blueprint for scale and generated proposals for design intent. An owner-confirmed site condition takes precedence over an earlier rendering. If a location is unclear or sources disagree, mark it as unresolved and ask about that feature before presenting its position as settled.
+- Use those same locations in plans, stills, selectors and panoramas. Before publishing, compare the modeled features with the original site evidence. Check position, handedness and adjoining pieces in plan and in a matching view. Keep any approved relocation in a named alternative and record what the owners approved.
+- When the owners identify a mismatch, update the room notes and the shared model, regenerate the affected views and verify the correction against the source. For a reproducible positioning error, add a check that fails if the feature returns to the incorrect location.
+
+The [kitchen sink](design/proposals/kitchen/panorama/README.md#fregadero-de-esquina) is the worked example. Its bowl sits on the hob side of the corner. Its draining board follows the window wall toward the dishwasher.
+
 ## Check how large the room feels
 
 - Use the dimensioned blueprint for the room and openings. Record what each printed dimension spans, including the faces of the walls or partitions it reaches. Label clear interior dimensions derived from the drawing as estimates. Carry that distinction into any area or clearance quoted to the owners.
