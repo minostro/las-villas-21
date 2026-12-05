@@ -281,9 +281,12 @@ const HouseRender = (() => {
     return view.layouts && view.off?.[room.furnitureToggle] && settings.sitePhoto &&
       (settings.layout===room.defaultLayout || !settings.toggles[room.furnitureToggle]);
   }
+  function originalImage(room,view,settings) {
+    return usesSitePhoto(room,view,settings)?view.image:(view.visitFrame??view.image);
+  }
   async function render(room,view,settings,original=false) {
     await Promise.all([openBundle(room.id),openBundle("materiales")]);
-    if(original&&view.visitFrame)return bitmap(await image(root+view.visitFrame));
+    if(original)return bitmap(await image(root+originalImage(room,view,settings)));
     let source={...view};
     if(!original&&view.layouts&&!usesSitePhoto(room,view,settings)){
       const chosen=settings.toggles[room.furnitureToggle]?settings.layout:"vacio";
@@ -295,7 +298,7 @@ const HouseRender = (() => {
       return bitmap(await image(root+view.visitFrame));
     }
     const photo=await image(root+source.image);
-    const output=bitmap(photo);if(original)return output;
+    const output=bitmap(photo);
     const tile=settings.floor;
     if(source.photographic&&tile.active&&tile.shape==="ta005"&&tile.color==="7A"&&!tile.second&&tile.bond==="trabada")return output;
     const ctx=output.getContext("2d"),meshes={};
@@ -316,5 +319,5 @@ const HouseRender = (() => {
     }
     return output;
   }
-  return {render,dual,formats,colors,planeList,usesSitePhoto};
+  return {render,dual,formats,colors,planeList,usesSitePhoto,originalImage};
 })();

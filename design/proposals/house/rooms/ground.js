@@ -163,8 +163,10 @@
   const porch = {
     id: 'porche', name: 'Porche del jardín', level: 'Planta baja', pages: [56, 13],
     defaultShape: 'ta005', defaultColor: '7A', defaultBond: 'trabada',
-    layouts: porchLayouts, defaultLayout: 'actual', furnitureToggle: 'comedor',
-    layoutStudy: { label: 'Comparar las tres mesas y ver el dossier', href: '../garden-porch/mesa-lateral/index.html' },
+    layouts: porchLayouts, defaultLayout: 'actual', initialLayout: 'lateral', furnitureToggle: 'comedor',
+    layoutStudy: { label: 'Ver las seis sillas desde el lateral', href: '../garden-porch/mesa-lateral/index.html#seis-plazas',
+      thumbnail: '../garden-porch/mesa-lateral/fotografias/seis-plazas.webp' },
+    layoutNotes: { lateral: 'Con la mesa estimada de 1,70 × 0,85 m a 90 cm de la pared, caben dos sillas a cada lado largo y una en cada cabecera. Al retirar las dos sillas de la pared 30 cm quedan unos 11 cm detrás de sus respaldos en el modelo. Confirmar las medidas de la mesa y las sillas en la casa.' },
     brief: 'Compara la mesa actual, la misma mesa junto a la pared izquierda y el comedor de madera de la página 13. La mesa lateral tiene seis plazas y se separa 90 cm de la pared en el modelo. El suelo inicial es el TA005 de la página 56 en 7A, a matajunta y con el lado largo hacia el césped.',
     scale: 'Fachada acotada en 6,05 m. El fondo del porche cubierto se estima en unos 3,00 m por proporción del plano. Confirmar el fondo, el raíl y el encuentro con el césped in situ.',
     toggles: [{ id: 'comedor', name: 'Mesa exterior y sillas', default: true }],

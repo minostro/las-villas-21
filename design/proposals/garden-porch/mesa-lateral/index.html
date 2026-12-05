@@ -10,7 +10,10 @@
   h3{font-size:1.35rem;margin:0 0 .5em}p{max-width:78ch;margin:.5em 0 1em}a,summary{color:#694634}
   .options,.references{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.8vw,25px)}
   article,figure{margin:0;min-width:0}img{display:block;width:100%;height:auto}article p,figcaption{font-size:.94rem;margin:.5em 0}
-  .selected{max-width:780px}.selected img{max-height:510px;object-fit:contain;object-position:left}.selected figcaption{max-width:76ch}
+  .selected{max-width:780px}.selected img{width:auto;max-width:100%;max-height:510px;object-fit:contain;object-position:left}.selected figcaption{max-width:76ch}
+  .review{display:flex;flex-wrap:wrap;gap:6px;margin:.65em 0}
+  .review a{font-size:.9rem;text-decoration:none;border:1px solid #bbb3a8;border-radius:4px;padding:.4em .75em}
+  .review a[aria-current=true]{background:#594536;color:white;border-color:#594536}
   .angles{display:flex;flex-wrap:wrap;gap:6px;margin:1.25em 0}button,.pick{font:inherit;border:1px solid #bbb3a8;background:transparent;color:inherit;padding:.45em .8em;border-radius:4px;cursor:pointer}
   button[aria-pressed=true]{background:#594536;color:white;border-color:#594536}summary{cursor:pointer}details{margin-top:20px}
   .references{grid-template-columns:repeat(2,minmax(0,1fr));max-width:960px}.references img{max-height:430px;object-fit:contain;object-position:left}
@@ -22,7 +25,14 @@
 <nav><a href="../../house/index.html#porche">← Selector del porche</a></nav>
 <h1>Tres mesas para el porche</h1>
 <p>Las tres propuestas comparten el suelo TERRA TA005 en 7A, rectángulos de 20 × 10 cm con el lado largo hacia el césped y juntas alternadas a media pieza, como en la página 56.</p>
-<figure id="seis-plazas" class="selected"><a href="fotografias/seis-plazas.webp"><img src="fotografias/seis-plazas.webp" alt="Seis sillas en el comedor lateral. Dos quedan entre la mesa y la pared del fondo, dos enfrente y una en cada cabecera."></a><figcaption><strong>La mesa lateral, ahora para seis.</strong> En el plano se dejan 90 cm entre la pared izquierda y el borde de la mesa para recuperar las dos sillas de ese lado. Si ambas retroceden 30 cm, en el modelo quedan unos 11 cm detrás de sus respaldos. <a href="../../../../site/photos/building-survey/page-23-image115.jpg">Foto de inspección de este ángulo</a></figcaption></figure>
+<section id="seis-plazas" aria-labelledby="six-title"><h2 id="six-title">La mesa lateral para seis</h2>
+<nav class="review" aria-label="Comparar la propuesta con la casa y el plano">
+  <a aria-current="true" href="fotografias/seis-plazas.webp" data-caption="Propuesta sobre la foto de inspección. Dos sillas en cada lado largo y una en cada cabecera. El suelo es TERRA TA005 en 7A." data-alt="La mesa de vidrio junto a la pared izquierda del porche con sus seis sillas.">Propuesta</a>
+  <a href="../../../../site/photos/building-survey/page-23-image115.jpg" data-caption="Foto de inspección antes de la reforma. Desde este lateral se ven la corredera a la izquierda y el jardín a la derecha." data-alt="Porche fotografiado durante la inspección, con la mesa y el pavimento originales.">Foto original</a>
+  <a href="terra/lateral-planta.jpg" data-caption="En el modelo, la mesa de 1,70 × 0,85 m deja 90 cm desde el tablero hasta la pared. Al retirar las dos sillas 30 cm, quedan unos 11 cm detrás de sus respaldos. Falta medir la mesa, las sillas y el fondo útil del porche en la casa." data-alt="Planta del comedor lateral con dos sillas a cada lado largo y una en cada extremo.">Planta con las seis sillas</a>
+</nav>
+<figure class="selected"><a href="fotografias/seis-plazas.webp"><img src="fotografias/seis-plazas.webp" width="1449" height="1085" alt="La mesa de vidrio junto a la pared izquierda del porche con sus seis sillas."></a><figcaption aria-live="polite">Propuesta sobre la foto de inspección. Dos sillas en cada lado largo y una en cada cabecera. El suelo es TERRA TA005 en 7A.</figcaption></figure>
+</section>
 <div class="angles" role="group" aria-label="Ángulo de las tres propuestas">
   <button type="button" data-angle="jardin" aria-pressed="true">Desde el jardín</button>
   <button type="button" data-angle="salon" aria-pressed="false">Desde el salón</button>
@@ -46,6 +56,17 @@
 <p class="source"><a href="bases/lateral-salon.jpg">Modelo desde el salón</a><a href="bases/lateral-jardin.jpg">Modelo desde el jardín</a><a href="terra/lateral-planta.jpg">Planta con las seis sillas</a></p>
 <p class="source"><a href="../../../../plans/dimensioned-floor-plans.pdf">Plano acotado</a><a href="fotografias/seis-plazas.webp">Vista lateral con las seis sillas</a><a href="fotografias/referencias.json">Referencias de las imágenes</a></p></details>
 </main><script>
+  const review=document.querySelector('#seis-plazas');
+  for(const link of review.querySelectorAll('nav a'))link.addEventListener('click',event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    for(const choice of review.querySelectorAll('nav a'))choice.removeAttribute('aria-current');
+    link.setAttribute('aria-current','true');
+    const image=review.querySelector('img');
+    image.alt=link.dataset.alt;image.src=link.href;
+    review.querySelector('figure a').href=link.href;
+    review.querySelector('figcaption').textContent=link.dataset.caption;
+  });
   const buttons = document.querySelectorAll('[data-angle]');
   for (const button of buttons) button.addEventListener('click', () => {
     for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));

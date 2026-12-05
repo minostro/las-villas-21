@@ -41,7 +41,8 @@
     const toggles=Object.fromEntries((r.toggles??[]).map(t=>[t.id,typeof value?.toggles?.[t.id]==="boolean"?value.toggles[t.id]:t.default]));
     const state={floor,wall,toggles};
     if(r.layouts){
-      state.layout=Object.hasOwn(r.layouts,value?.layout)?value.layout:r.defaultLayout;
+      const initial=value==null?(r.initialLayout??r.defaultLayout):r.defaultLayout;
+      state.layout=Object.hasOwn(r.layouts,value?.layout)?value.layout:initial;
       state.sitePhoto=value?.sitePhoto??(value!=null&&!Object.hasOwn(value,"layout"));
     }
     return state;
@@ -58,11 +59,18 @@
     const url=new URL(location.href), layout=url.searchParams.get("mesa");
     if(room.layouts&&Object.hasOwn(room.layouts,layout)){
       settings.layout=layout;settings.sitePhoto=false;settings.toggles[room.furnitureToggle]=true;original=false;
+      if(room.views[viewIndex].originalLabel)viewIndex=0;
       url.searchParams.delete("mesa");history.replaceState(null,"",url);
     }
     openFormats.floor=openFormats.wall=false;
     $("room").value=room.id;$("level").textContent=room.level;$("title").textContent=room.name;$("brief").textContent=room.brief;
-    $("living-study").hidden=room.id!=="salon";
+    $("plan-wrap").hidden=!room.planBox;
+    const study=$("room-study");
+    study.replaceChildren();study.hidden=!(room.layoutStudy||room.id==="salon");
+    if(room.layoutStudy){
+      const link=node("a",room.layoutStudy.label,"layout-study");link.href=room.layoutStudy.href;
+      const thumb=node("img");thumb.src=room.layoutStudy.thumbnail;thumb.alt="";link.prepend(thumb);study.append(link);
+    }else if(room.id==="salon")study.append(sourceLink("Ver el salón desde todos los ángulos y en 360° ↗","../living-room/index.html"));
     document.title=room.name+" · Villa 21";
     history.replaceState(null,"","#"+encodeURIComponent(room.id));refresh();if($("sources").open)drawPlan();
   }
@@ -131,7 +139,7 @@
     if(view.layouts){
       const cover=view.layouts[s.toggles[room.furnitureToggle]?s.layout:"vacio"];
       items.push(HouseRender.usesSitePhoto(room,view,s)?"Base de la visita":cover.photographic?"Estudio fotográfico":"Modelo a escala");
-    }
+    }else items.push("Propuesta sobre la foto de origen");
     for(const t of room.toggles??[])if(t.id!==room.furnitureToggle||!s.toggles[t.id])items.push(t.name+" "+(s.toggles[t.id]?"✓":"—"));
     return items.join(" · ");
   }
@@ -163,7 +171,6 @@
       if(view.layouts&&view.off?.[room.furnitureToggle]&&(settings.layout===room.defaultLayout||!settings.toggles[room.furnitureToggle])){
         $("objects").append(checkbox("Probar el suelo en la foto real",settings.sitePhoto,v=>change(()=>settings.sitePhoto=v)));
       }
-      if(room.layoutStudy)$("objects").append(sourceLink(room.layoutStudy.label,room.layoutStudy.href));
     }
     for(const type of ["floor","wall"])renderSurface(type,room.views.some(v=>planeList(v,type).length));
     $("pin").textContent=pinned?"Cerrar comparación":"Fijar y comparar";$("pin").setAttribute("aria-expanded",String(!!pinned));
@@ -174,8 +181,19 @@
   }
   function provenance(view) {
     $("scale").textContent=room.scale;
-    $("credit").replaceChildren(document.createTextNode(view.source+" "),sourceLink("Abrir imagen de origen ↗",root+view.image));
-    if(view.note)$("credit").append(document.createTextNode(" "+view.note));
+    const plan=view.originalLabel==="Plano original",src=root+HouseRender.originalImage(room,view,settings);
+    $("source-title").textContent=plan?"Plano de origen":"Foto de origen";
+    $("source-action").textContent=plan?"Ampliar el dibujo original ↗":"Ampliar la foto original ↗";
+    $("source-link").href=src;
+    const preview=$("source-preview");
+    preview.hidden=plan;
+    if(!plan&&preview.getAttribute("src")!==src)preview.src=src;
+    $("credit").textContent=[view.source,view.note].filter(Boolean).join(" ");
+    $("fit-study").hidden=room.id!=="salon";
+    $("fit-plan").hidden=plan||!room.views.some(v=>v.originalLabel==="Plano original");
+    const fitNote=settings.toggles[room.furnitureToggle]&&room.layoutNotes?.[settings.layout];
+    $("fit-note").hidden=!fitNote;
+    $("fit-note").textContent=fitNote||"";
     const box=$("inspiration");if(box.dataset.room===room.id)return;
     box.dataset.room=room.id;box.replaceChildren();
     const pages=room.pages??[];$("design-reference").hidden=!pages.length;if(!pages.length)return;
@@ -190,7 +208,7 @@
   function sourceLink(text,href){const a=node("a",text);a.href=href;a.target="_blank";a.rel="noreferrer";return a;}
   async function drawPlan(){
     const region=room.planBox,roomId=room.id;
-    $("plan-wrap").hidden=!region;if(!region)return;
+    if(!region)return;
     const img=new Image();img.src=root+"plans/dimensioned-floor-plans.jpg";await img.decode();
     if(room.id!==roomId)return;
     const c=$("plan"),ctx=c.getContext("2d");const [left,top,right,bottom]=region;
@@ -243,6 +261,11 @@
   $("room").onchange=()=>setRoom($("room").value);
   $("pin").onclick=()=>{pinned=pinned?null:{settings:copy(settings),original};refresh();};
   $("original").onclick=()=>{original=!original;refresh();};
+  $("fit-plan").onclick=()=>{
+    viewIndex=room.views.findIndex(v=>v.originalLabel==="Plano original");
+    original=false;refresh();
+    $("views").querySelector('[aria-pressed="true"]').focus();
+  };
   $("reset").onclick=()=>{settings=normalize(room);original=false;refresh();};
   $("sources").ontoggle=()=>{if($("sources").open)drawPlan();};
   for(const btn of document.querySelectorAll(".expand"))btn.onclick=()=>{
