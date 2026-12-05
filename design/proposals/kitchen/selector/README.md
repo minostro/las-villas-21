@@ -2,6 +2,8 @@
 
 Abre [el selector](index.html) en un navegador. La página puede abrirse directamente desde el disco. Arranca en la [vista con pared 1A](../terra-pared-y-suelo/damero-pared-1a.png), damero T2 y 1A, muebles blancos y madera miel.
 
+[Ver cocina en 360°](../panorama/index.html) abre la distribución a escala con los acabados de partida. Desde el selector, el visor recoge el estado de la mesa y mira hacia el frente que estabas explorando. Al volver, se conservan los acabados guardados y se actualiza la mesa. La [planta y las fotografías originales](../panorama/escala.html) permiten comprobar las cuatro direcciones.
+
 **Vista de la cocina** permite recorrer la misma combinación desde tres posiciones. Al cambiar de ángulo con **Fijar y comparar** activo, ambas propuestas se ven desde la misma cámara. **Guardar imagen** exporta la vista seleccionada.
 
 En **Mesa y sillas**, alterna entre **Con mesa** y **Sin mesa**. Se retiran el tablero que sobresale de la encimera y sus sillas en las tres vistas. El suelo y los acabados que quedan a la vista siguen tu selección. Las zonas antes ocultas son una reconstrucción visual. Puedes fijar una versión para compararlas lado a lado.

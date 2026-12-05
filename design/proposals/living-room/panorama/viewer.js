@@ -9,30 +9,44 @@
   const zoomIn = document.getElementById("acercar");
   const zoomOut = document.getElementById("alejar");
   const presets = [...document.querySelectorAll("[data-vista]")];
-  const visitLink = document.getElementById("foto-visita");
-  const galleryViews = ["comedor", "sofa", "interior", "chimenea"];
-  const photoMode = new URLSearchParams(location.search).get("acabado") === "foto";
-  const basename = photoMode ? "salon-fotografico" : "salon-360";
-  const modelLink = document.getElementById("modelo");
-  const photoLink = document.getElementById("fotografico");
-  (photoMode ? photoLink : modelLink).setAttribute("aria-current", "page");
-  if (photoMode) {
-    original.src = basename + ".jpg";
-    original.alt = "Reinterpretación fotográfica del modelo del salón en 360 grados.";
-    document.getElementById("tipo-vista").textContent = "Interpretación fotográfica del mismo modelo. Conserva la dirección de la mirada al cambiar de versión.";
-    document.getElementById("completa").href = original.src;
-    const download = document.getElementById("descargar");
-    download.href = original.src;
-    download.download = basename + ".jpg";
-  }
+  const room = window.villa21Panorama || livingRoom();
   const degrees = Math.PI / 180;
-  const bearings = { ventanal: 0, sofa: 90, comedor: 180, chimenea: -90 };
   const zoomMin = 0.65;
   const zoomMax = 3;
   const pointers = new Map();
   let yaw = 0;
   let pitch = 0;
   let zoom = 1;
+
+  function livingRoom() {
+    const visitLink = document.getElementById("foto-visita");
+    const galleryViews = ["comedor", "sofa", "interior", "chimenea"];
+    const photoMode = new URLSearchParams(location.search).get("acabado") === "foto";
+    const basename = photoMode ? "salon-fotografico" : "salon-360";
+    const modelLink = document.getElementById("modelo");
+    const photoLink = document.getElementById("fotografico");
+    (photoMode ? photoLink : modelLink).setAttribute("aria-current", "page");
+    if (photoMode) {
+      original.src = basename + ".jpg";
+      original.alt = "Reinterpretación fotográfica del modelo del salón en 360 grados.";
+      document.getElementById("tipo-vista").textContent = "Interpretación fotográfica del mismo modelo. Conserva la dirección de la mirada al cambiar de versión.";
+      document.getElementById("completa").href = original.src;
+      const download = document.getElementById("descargar");
+      download.href = original.src;
+      download.download = basename + ".jpg";
+    }
+    return {
+      basename,
+      dataKey: "salon360Jpeg",
+      defaultView: "ventanal",
+      bearings: { ventanal: 0, sofa: 90, comedor: 180, chimenea: -90 },
+      updateLinks(yaw, pose) {
+        visitLink.href = "../index.html#" + galleryViews[Math.round((yaw + 360) / 90) % 4];
+        modelLink.href = "index.html" + pose;
+        photoLink.href = "?acabado=foto" + pose;
+      }
+    };
+  }
 
   function showOriginal() {
     canvas.hidden = true;
@@ -51,14 +65,14 @@
     // Browsers give local files opaque origins. A classic script can supply the same JPEG to WebGL.
     await new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = basename + ".local.js";
+      script.src = room.basename + ".local.js";
       script.onload = resolve;
       script.onerror = reject;
       document.head.append(script);
     });
     const image = new Image();
-    image.src = window.salon360Jpeg;
-    delete window.salon360Jpeg;
+    image.src = window[room.dataKey];
+    delete window[room.dataKey];
     await image.decode();
     document.getElementById("descargar").href = image.src;
     return image;
@@ -162,26 +176,24 @@
     function update() {
       pitch = Math.max(-90, Math.min(90, pitch));
       yaw = ((yaw % 360 + 540) % 360) - 180;
-      visitLink.href = "../index.html#" + galleryViews[Math.round((yaw + 360) / 90) % 4];
       zoom = Math.min(zoomMax, Math.max(zoomMin, zoom));
       const pose = "#vista=" + [yaw, pitch, zoom].map(v => Number(v.toFixed(3))).join(",");
-      modelLink.href = "index.html" + pose;
-      photoLink.href = "?acabado=foto" + pose;
+      room.updateLinks(yaw, pose);
       zoomIn.disabled = zoom >= zoomMax;
       zoomOut.disabled = zoom <= zoomMin;
       zoomOutput.value = Math.round(100 * zoom) + " %";
       for (const button of presets) {
-        const offset = (yaw - bearings[button.dataset.vista]) % 360;
+        const offset = (yaw - room.bearings[button.dataset.vista]) % 360;
         button.setAttribute("aria-pressed", String(Math.abs(offset) < 0.01 && Math.abs(pitch) < 0.01));
       }
       if (!frame) frame = requestAnimationFrame(() => { frame = 0; draw(); });
     }
     function look(name) {
-      yaw = bearings[name] ?? 0;
+      yaw = room.bearings[name] ?? 0;
       pitch = 0;
       update();
     }
-    function reset() { zoom = 1; look("ventanal"); }
+    function reset() { zoom = 1; look(room.defaultView); }
     function changeZoom(factor) { zoom *= factor; update(); }
     presets.forEach(button => button.addEventListener("click", () => look(button.dataset.vista)));
     document.getElementById("inicio").addEventListener("click", reset);
@@ -242,7 +254,7 @@
           [yaw, pitch, zoom] = values; update(); return;
         }
       }
-      look(Object.hasOwn(bearings, name) ? name : "ventanal");
+      look(Object.hasOwn(room.bearings, name) ? name : room.defaultView);
     }
     window.addEventListener("hashchange", followLink);
     window.addEventListener("resize", update);

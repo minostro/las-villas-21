@@ -34,6 +34,7 @@ const initial = { table: "con", wall: "1A", first: "T2", second: "1A", paint: "b
   wallPattern: "vertical", wallShape: "ta030", floorShape: "cuadrado", squarePattern: "damero", single: null };
 const storageKey = "villa21.kitchen-selector.v1";
 const el = (id) => document.getElementById(id);
+let panoramaUrl = new URL(el("panorama-link").href);
 
 // The original desktop preview serves only this folder. The house preview
 // serves the whole checkout, so its room photographs are reachable as well.
@@ -42,6 +43,8 @@ if (["127.0.0.1","localhost"].includes(location.hostname) && location.port === "
   const house = new URL("/design/proposals/house/index.html",location.href);
   house.port = "8322";
   el("house-link").href = house.href;
+  panoramaUrl = new URL("../kitchen/panorama/index.html", house);
+  panoramaUrl.searchParams.set("origen", "8321");
 }
 
 function restored(candidate) {
@@ -91,6 +94,8 @@ try {
   pinned = restored(saved?.pinned);
   if (Object.hasOwn(cameras, saved?.camera)) camera = saved.camera;
 } catch { /* The page also works with browser storage disabled. */ }
+const linkTable = new URLSearchParams(location.search).get("mesa");
+if (Object.hasOwn(buttonGroups.table, linkTable)) selection.table = linkTable;
 
 // Embedded assets also work when the selector is opened directly from disk.
 window.villa21Scans = Object.create(null);
@@ -335,6 +340,9 @@ function ref(code, color) {
 }
 
 function update() {
+  panoramaUrl.searchParams.set("mesa", selection.table);
+  panoramaUrl.hash = { coccion: "coccion", entrada: "ventana", "frente-opuesto": "lavado" }[camera];
+  el("panorama-link").href = panoramaUrl.href;
   el("photos").dataset.camera = camera;
   for (const button of el("camera").querySelectorAll("button")) {
     button.setAttribute("aria-pressed", String(button.dataset.value === camera));

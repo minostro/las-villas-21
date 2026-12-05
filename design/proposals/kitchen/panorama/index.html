@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <link rel="icon" href="data:,">
+  <title>Cocina en 360° · Villa 21</title>
+  <link rel="stylesheet" href="../../living-room/panorama/viewer.css">
+  <link rel="stylesheet" href="viewer.css">
+  <script defer src="viewer.js"></script>
+  <script defer src="../../living-room/panorama/viewer.js"></script>
+</head>
+<body>
+  <header>
+    <span class="marca"><i aria-hidden="true"></i>Villa 21</span><span class="lugar">Rocafort</span>
+    <a class="volver" id="selector" href="../selector/index.html">← Selector de cocina</a>
+  </header>
+  <main>
+    <h1>Cocina en 360°</h1>
+    <p class="introduccion">Gira desde un punto fijo de la cocina para ver los dos frentes y comparar el espacio de paso con y sin mesa.</p>
+    <div id="variantes" hidden>
+      <fieldset><legend>Vista</legend>
+        <div class="modos">
+          <a data-acabado="modelo" href="index.html">Modelo a escala</a>
+          <a data-acabado="foto" href="?acabado=foto">Acabado fotográfico</a>
+        </div>
+      </fieldset>
+      <fieldset><legend>Mobiliario</legend>
+        <div class="modos">
+          <a data-mesa="con" href="index.html">Con mesa y sillas</a>
+          <a data-mesa="sin" href="?mesa=sin">Sin mesa ni sillas</a>
+        </div>
+      </fieldset>
+    </div>
+    <p id="tipo-vista">El modelo sitúa los muebles sobre el plano de la cocina.</p>
+    <section aria-label="Panorama de la cocina">
+      <div class="marco">
+        <img id="original" width="5120" height="2560" alt="Panorámica completa de la cocina." hidden>
+        <noscript><img class="plana" width="5120" height="2560" src="cocina-360.jpg" alt="Panorámica completa del modelo de cocina con mesa y sillas."></noscript>
+        <canvas id="vista" tabindex="0" role="group" aria-label="Panorama interactivo de la cocina" aria-describedby="ayuda" hidden></canvas>
+      </div>
+      <p id="aviso" role="status" hidden></p>
+      <div id="acciones" hidden>
+        <div class="controles">
+          <div class="direcciones" role="group" aria-label="Mirar hacia">
+            <button type="button" data-vista="ventana" data-grados="0" aria-pressed="true">Ventana y fregadero</button>
+            <button type="button" data-vista="lavado" data-grados="90" aria-pressed="false">Vitrina y lavado</button>
+            <button type="button" data-vista="accesos" data-grados="180" aria-pressed="false">Accesos</button>
+            <button type="button" data-vista="coccion" data-grados="-90" aria-pressed="false">Cocción y frigorífico</button>
+          </div>
+          <div class="lente" role="group" aria-label="Ampliación de la vista">
+            <button type="button" id="alejar" aria-label="Alejar" title="Alejar">−</button>
+            <output id="zoom" aria-live="off" aria-label="Zoom">100 %</output>
+            <button type="button" id="acercar" aria-label="Acercar" title="Acercar">+</button>
+          </div>
+          <button type="button" id="inicio">Restablecer vista</button>
+        </div>
+        <p id="ayuda">Arrastra o usa las flechas del teclado para girar. Acerca la vista con la rueda, con dos dedos o con los botones de zoom.</p>
+      </div>
+      <noscript><p>Otras panorámicas completas</p>
+        <div class="archivos">
+          <a href="cocina-sin-mesa.jpg">Modelo sin mesa</a>
+          <a href="cocina-fotografica.jpg">Acabado fotográfico con mesa</a>
+          <a href="cocina-fotografica-sin-mesa.jpg">Acabado fotográfico sin mesa</a>
+        </div>
+      </noscript>
+    </section>
+    <footer>
+      <div class="archivos">
+        <a id="foto-visita" href="escala.html#ventana">Ver las referencias de este lado</a>
+        <a href="escala.html">Comprobar las medidas de la cocina</a>
+        <a id="completa" href="cocina-360.jpg">Abrir panorámica completa</a>
+        <a id="descargar" href="cocina-360.jpg" download="cocina-360.jpg">Descargar JPG <span aria-hidden="true">↓</span></a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
