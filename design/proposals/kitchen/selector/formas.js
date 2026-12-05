@@ -1,0 +1,28 @@
+// Formatos y combinaciones publicados por TERRA en https://terra-tiles.com/es
+const tileFormats = [
+  {"id": "cuadrado", "ref": "TA003", "name": "Cuadrado", "size": "15 × 15 cm", "group": "Cuadrados", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1", "2BF", "6BF", "9AF", "7AF", "1AF", "3BF", "T1F"]},
+  {"id": "ta004", "ref": "TA004", "name": "Cuadrado", "size": "10 × 10 cm", "group": "Cuadrados", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1"]},
+  {"id": "ta002", "ref": "TA002", "name": "Cuadrado", "size": "20 × 20 cm", "group": "Cuadrados", "colors": ["T2", "10B", "9A", "7A", "6B", "8B", "T3", "3B", "2BF", "6BF", "9AF", "7AF", "1AF", "3BF", "T1F"]},
+  {"id": "ta005", "ref": "TA005", "name": "Rectángulo", "size": "20 × 10 cm", "group": "Rectangulares", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1"]},
+  {"id": "ta006", "ref": "TA006", "name": "Rectángulo", "size": "21 × 7 cm", "group": "Rectangulares", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1", "2BF", "6BF", "9AF", "7AF", "1AF", "3BF", "T1F"]},
+  {"id": "ta030", "ref": "TA030", "name": "Rectángulo", "size": "15 × 5 cm", "group": "Rectangulares", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1"]},
+  {"id": "ta007", "ref": "TA007", "name": "Listón", "size": "20 × 4 cm", "group": "Rectangulares", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1", "2BF", "6BF", "9AF", "7AF", "1AF", "3BF", "T1F"]},
+  {"id": "ta029", "ref": "TA029", "name": "Listón fino", "size": "20 × 2,5 cm", "group": "Rectangulares", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1", "2BF", "6BF", "9AF", "7AF", "1AF", "3BF", "T1F"]},
+  {"id": "hexagono", "ref": "TA018", "name": "Hexágono", "size": "17 × 15 cm", "group": "Geométricos", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1", "2BF", "6BF", "9AF", "7AF", "1AF", "3BF", "T1F"]},
+  {"id": "ta019", "ref": "TA019", "name": "Hexágono", "size": "23 × 20 cm", "group": "Geométricos", "colors": ["T2", "10B", "9A", "7A", "6B", "8B", "3B"]},
+  {"id": "ta010", "ref": "TA010", "name": "Triángulo", "size": "20 × 17 cm", "group": "Geométricos", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1"]},
+  {"id": "ta013", "ref": "TA013", "name": "Pieza en T", "size": "20 × 20 cm", "group": "Geométricos", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1"]},
+  {"id": "ta023", "ref": "TA023", "name": "Pentágono", "size": "22 × 15 cm", "group": "Geométricos", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1"]},
+  {"id": "ta015", "ref": "TA015", "name": "Rombo", "size": "20 × 12 cm", "group": "Geométricos", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1"]},
+  {"id": "ta012", "ref": "TA012", "name": "Hexágono alargado", "size": "25 × 10 cm", "group": "Geométricos", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1", "2BF", "6BF", "9AF", "7AF", "1AF", "3BF", "T1F"]},
+  {"id": "ta011", "ref": "TA011", "name": "Chevron", "size": "25 × 7,5 cm", "group": "Geométricos", "colors": ["2B", "T2", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1"]},
+  {"id": "ta022", "ref": "TA022", "name": "Carrete", "size": "18 × 12 cm", "group": "Curvos y compuestos", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1", "2BF", "6BF", "9AF", "7AF", "1AF", "3BF", "T1F"]},
+  {"id": "ta021", "ref": "TA021", "name": "Carrete", "size": "25 × 17 cm", "group": "Curvos y compuestos", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1"]},
+  {"id": "ta026", "ref": "TA026", "name": "Morisco", "size": "21 × 16 cm", "group": "Curvos y compuestos", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1"]},
+  {"id": "ta020", "ref": "TA020", "name": "Arabesco", "size": "20 × 18 cm", "group": "Curvos y compuestos", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1"]},
+  {"id": "ta016", "ref": "TA016", "name": "Escama", "size": "20 × 13 cm", "group": "Curvos y compuestos", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1"]},
+  {"id": "ta033", "ref": "TA033", "name": "Octógono con taco", "size": "17 × 17 cm", "group": "Curvos y compuestos", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1"]},
+  {"id": "ta027", "ref": "TA027", "name": "Andalusí", "size": "21 × 21 + 15 × 15 cm", "group": "Curvos y compuestos", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1"]},
+  {"id": "ta024", "ref": "TA024", "name": "Círculo con estrella", "size": "13 × 13 + Ø 18 cm", "group": "Curvos y compuestos", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1"]},
+  {"id": "ta031", "ref": "TA031", "name": "Pieza en X", "size": "20 × 20 cm", "group": "Curvos y compuestos", "colors": ["2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1"]}
+];

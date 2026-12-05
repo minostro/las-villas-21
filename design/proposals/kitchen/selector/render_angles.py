@@ -83,7 +83,7 @@ def wall_layers(view, photo, rgb, geo, samples):
         save(view, "pared-"+pattern, tiles)
 
 
-def floor_layers(view, photo, rgb, geo, samples):
+def floor_geometry(photo, rgb, geo):
     mask = outline(photo.size, [geo["floor"]], geo["floor_holes"])
     box = Image.fromarray(np.uint8(mask*255)).getbbox()
     x0, y0, x1, y1 = box
@@ -98,6 +98,11 @@ def floor_layers(view, photo, rgb, geo, samples):
     # shadows from the peninsula and chairs in the common exposure field.
     gray = np.asarray(photo.convert("L").crop(box).filter(ImageFilter.MedianFilter(5)), dtype="float32")
     exposure = floor_light(mask, gray)
+    return floor, mask, exposure, uv, (x0,y0)
+
+
+def floor_layers(view, photo, rgb, geo, samples):
+    floor, mask, exposure, uv, (x0,y0) = floor_geometry(photo, rgb, geo)
     targets = {code:samples[code]*([175,147,124]/samples["1A"]) for code in SOLIDS}
     targets.update({"T2":[221,197,182], "1A":[175,147,124], "7A":[161,99,75]})
     targets.update(flow_textures(uv, samples))

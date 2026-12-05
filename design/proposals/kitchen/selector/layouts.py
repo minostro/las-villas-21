@@ -24,16 +24,15 @@ def floor_coordinates(shape, y_start):
     return projection(points,x,y+y_start)
 
 
-def wall_layouts(rgb, old_wall, ratios):
-    """Rebuild the exposed wall faces, including the previous grout joints."""
-    # The colour mask from the red study selects tile faces. Close its thin
-    # gaps to include old grout while preserving the outlines of the fixtures.
+def wall_coverage(old_wall):
     faces = Image.fromarray(np.uint8(np.clip((old_wall-0.09)/0.58,0,1)*255))
     faces = faces.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(7))
     weight = np.asarray(faces.filter(ImageFilter.GaussianBlur(0.55)),dtype="float32")/255
-    median = Image.fromarray(rgb.astype("uint8")).filter(ImageFilter.MedianFilter(7))
-    bare = np.asarray(median,dtype="float32")
-    y,x = np.indices(weight.shape,dtype="float32")
+    return weight
+
+
+def wall_coordinates(shape):
+    y,x = np.indices(shape,dtype="float32")
     # Coordinates are in 5 cm units, measured from the existing vertical TA030.
     left = [(365,561,0,0),(372,627,0,3),(639,526,18,0),(642,575,18,3)]
     right = [(1208,231,0,0),(1390,201,10,0),(1412,198,11,0),
@@ -45,6 +44,17 @@ def wall_layouts(rgb, old_wall, ratios):
     rv += lv[seam_y,seam_x] - rv[seam_y,seam_x]
     u = np.where(x < seam_x,lu,ru)
     v = np.where(x < seam_x,lv,rv)
+    return u,v
+
+
+def wall_layouts(rgb, old_wall, ratios):
+    """Rebuild the exposed wall faces, including the previous grout joints."""
+    # The colour mask from the red study selects tile faces. Close its thin
+    # gaps to include old grout while preserving the outlines of the fixtures.
+    weight = wall_coverage(old_wall)
+    median = Image.fromarray(rgb.astype("uint8")).filter(ImageFilter.MedianFilter(7))
+    bare = np.asarray(median,dtype="float32")
+    u,v = wall_coordinates(weight.shape)
     vertical_distance = abs((v+0.5)%1-0.5)*5
     grout = bare * [0.48,0.49,0.52] + [104,98,90]
     for pattern in ("horizontal","trabada"):

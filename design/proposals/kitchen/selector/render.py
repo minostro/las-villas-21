@@ -52,22 +52,40 @@ def region(rgb, replacement, weight):
     return (replacement - rgb) * weight[:, :, None]
 
 
-def prepare_layers(samples):
-    photo = Image.open(MASTER).convert("RGB")
-    original = np.asarray(photo, dtype="float32")
+def cooking_floor_mask(size):
+    return polygon_mask(size, [
+        ([(518,1085),(913,816),(998,851),(1003,865),(1173,953),
+          (1197,964),(1203,963),(1223,891),(1230,908),(1304,923),
+          (1323,911),(1338,910),(1447,953),(1447,1085)],255),
+        ([(987,1085),(1037,1009),(1050,999),(1112,999),(1222,1004),
+          (1244,1013),(1253,1007),(1295,1022),(1304,1009),(1329,1009),
+          (1447,1055),(1447,1085)],0),
+        ([(1222,997),(1228,939),(1235,931),(1244,931),(1447,1021),
+          (1447,1052),(1327,1009),(1301,1009),(1287,1023)],0),
+    ])
+
+
+def cooking_wall_mask(original, size):
     red_study = np.asarray(Image.open(RED_STUDY).convert("RGB"), dtype="float32")
     r, g, b = original.transpose(2, 0, 1)
     red, green, _ = red_study.transpose(2, 0, 1)
     # The red-wall study identifies exposed ceramic around the fittings. The
     # outline clips its mask to the wall; luminance retains the pale grout.
-    wall_outline = polygon_mask(photo.size, [
+    wall_outline = polygon_mask(size, [
         ([(271,523),(547,499),(551,461),(677,458),(680,487),(735,490),
           (947,474),(951,274),(869,254),(1447,130),(1447,271),(1391,637),
           (876,559),(303,689)],255),
         ([(951,273),(1369,199),(1342,558),(1310,572),(951,537)],0),
     ])
-    wall = (wall_outline * ramp((red-green)-(r-g), 7, 32)
+    return (wall_outline * ramp((red-green)-(r-g), 7, 32)
             * (1-ramp(r-b, 68, 92)) * (1-ramp(b, 132, 190)))
+
+
+def prepare_layers(samples):
+    photo = Image.open(MASTER).convert("RGB")
+    original = np.asarray(photo, dtype="float32")
+    r, g, b = original.transpose(2, 0, 1)
+    wall = cooking_wall_mask(original, photo.size)
     # Use the measured 7A photograph for the red change while retaining the
     # original geometry; the ivory recipe approximates the catalogue sample.
     zero = np.zeros_like(original)
@@ -88,16 +106,7 @@ def prepare_layers(samples):
 
     # Two distinct floor fields: the foreground counter, chair and shelving
     # occlude the perspective grid. The small second field is behind the chair.
-    floor = polygon_mask(photo.size, [
-        ([(518,1085),(913,816),(998,851),(1003,865),(1173,953),
-          (1197,964),(1203,963),(1223,891),(1230,908),(1304,923),
-          (1323,911),(1338,910),(1447,953),(1447,1085)],255),
-        ([(987,1085),(1037,1009),(1050,999),(1112,999),(1222,1004),
-          (1244,1013),(1253,1007),(1295,1022),(1304,1009),(1329,1009),
-          (1447,1055),(1447,1085)],0),
-        ([(1222,997),(1228,939),(1235,931),(1244,931),(1447,1021),
-          (1447,1052),(1327,1009),(1301,1009),(1287,1023)],0),
-    ])
+    floor = cooking_floor_mask(photo.size)
     # Neighbourhood exposure corrects the shadows beneath the dishwasher and
     # shelving before assigning the two tones. Intermediate edges retain grout.
     smooth_g = np.asarray(Image.fromarray(g.astype("uint8")).filter(

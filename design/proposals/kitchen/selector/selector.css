@@ -114,3 +114,20 @@ h2 { margin: 0; font: 400 26px/1.2 var(--serif); letter-spacing: -.045em; }
   .photo-badge { left: 4px; top: 4px; padding: 3px 5px; font-size: 10px; }
   figcaption { font-size: 11px; }
 }
+
+.format-picker { margin: 12px 0 8px; border: 1px solid #d5cdbf; border-radius: 6px; }
+.format-picker summary { display: flex; align-items: center; gap: 10px; padding: 5px 10px; cursor: pointer; list-style: none; }
+.format-picker summary::-webkit-details-marker { display: none; }
+.format-picker summary::after { content: "⌄"; margin-left: auto; }
+.format-picker[open] summary::after { transform: rotate(180deg); }
+.format-picker summary img { width: 43px; height: 43px; border-radius: 3px; }
+.format-picker summary strong, .format-picker summary small { display: block; }
+.format-picker summary small { color: #665c50; font-size: 11px; }
+.format-picker summary strong { font-size: 14px; }
+.format-grid { max-height: 340px; overflow-y: auto; padding: 0 7px 8px; }
+.format-family { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+.format-family h3 { grid-column: 1/-1; margin: 12px 2px 3px; font-size: 12px; }
+.format-family button { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 3px 1px 5px; background: #f5f2eb; color: var(--ink); border: 1px solid transparent; border-radius: 4px; font: inherit; font-size: 11px; line-height: 1.2; }
+.format-family button img { width: 39px; height: 39px; mix-blend-mode: multiply; }
+.format-family button small { font-size: 10px; color: #64584a; }
+.format-family button[aria-pressed=true] { border-color: #77543c; background: #eee2d5; }
