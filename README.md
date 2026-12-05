@@ -10,7 +10,7 @@ This repository holds the site records, floor plans, finish samples and design s
 | The latest 65-page design dossier | [Current dossier](design/dossiers/villa-21-current.pdf) |
 | The house as photographed | [Building survey](site/survey/building-survey.pdf) · [survey and appraisal photos](site/photos/) · [captioned appraisal and location sheets](site/appraisal/photo-and-location-annex.pdf) |
 | What each visit video covers | [Visit contact sheets](site/contact-sheets/) · [room stills](site/video-stills/) · [seven walkthrough videos](site/walkthroughs/) |
-| The tile choices | [Finish boards](design/finish-boards/) · [TERRA samples and shapes](materials/terra/) · [supplier catalogues](materials/catalogues/) |
+| The tile choices | [Finish boards](design/finish-boards/) · [TERRA samples and shapes](materials/terra/) · [TA003 in 1A, supplier reference](materials/terra/TA003-15x15-1A-configurator.png) · [supplier catalogues](materials/catalogues/) |
 | The living-room layout studies | [Drawings and earlier interactive comparisons](design/living-room-layouts/) |
 
 ## Browse the design images
