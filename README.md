@@ -12,6 +12,7 @@ This repository holds the site records, floor plans, finish samples and design s
 | What each visit video covers | [Visit contact sheets](site/contact-sheets/) · [room stills](site/video-stills/) · [seven walkthrough videos](site/walkthroughs/) |
 | The tile choices | [Finish boards](design/finish-boards/) · [TERRA samples and shapes](materials/terra/) · [TERRA shape and color selector](materials/terra/TA003-15x15-1A-configurator.png) · [supplier catalogues](materials/catalogues/) |
 | The selected kitchen cabinetry | [Base image](design/proposals/kitchen/window-treatments/estor-lino-crudo.png) · [Cabinet details and earlier proposals](design/proposals/kitchen/cabinet-finishes/README.md) |
+| Kitchen wall, floor and cabinet colors | [Three TERRA pairings and three cabinet paint studies](design/proposals/kitchen/terra-pared-y-suelo/README.md) |
 | Earlier kitchen wall tile studies | [Three visual studies with unverified materials](design/proposals/kitchen/wall-tiles/README.md) |
 | The living-room layout studies | [Drawings and earlier interactive comparisons](design/living-room-layouts/) |
 
