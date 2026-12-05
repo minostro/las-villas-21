@@ -1,10 +1,14 @@
 "use strict";
 
-const tiles = [
-  { id: "T2", name: "Marfil" },
-  { id: "1A", name: "Arena" },
-  { id: "7A", name: "Arcilla rojiza" },
-];
+const solids = [
+  ["2B", "Arcilla clara"], ["T2", "Marfil"], ["10B", "Crema"],
+  ["9A", "Ocre"], ["7A", "Arcilla rojiza"], ["6B", "Castaño"],
+  ["1A", "Arena"], ["8B", "Terracota"], ["T3", "Gris cálido"],
+  ["3B", "Tierra oscura"], ["T1", "Carbón"],
+].map(([id, name]) => ({ id, name }));
+const flow = ["2BF", "6BF", "9AF", "7AF", "1AF", "3BF", "T1F"]
+  .map(id => ({ id, name: "Flow · " + id }));
+const floorTiles = [...solids, ...flow];
 const paints = [
   { id: "blanco", name: "Blanco neutro", sample: "#f4f3ef" },
   { id: "calido", name: "Blanco cálido", sample: "#eaddc9" },
@@ -15,7 +19,7 @@ const woods = [
   { id: "claro", name: "Natural claro", sample: "#c5a27e" },
   { id: "nogal", name: "Nogal", sample: "#73513a" },
 ];
-const menus = { wall: tiles, first: tiles, second: tiles, paint: paints, wood: woods };
+const menus = { wall: solids, first: floorTiles, second: floorTiles, paint: paints, wood: woods };
 const initial = { wall: "1A", first: "T2", second: "1A", paint: "blanco", wood: "miel" };
 const storageKey = "villa21.kitchen-selector.v1";
 const el = (id) => document.getElementById(id);
@@ -34,8 +38,37 @@ try {
   if (valid(saved?.pinned)) pinned = saved.pinned;
 } catch { /* The page also works with browser storage disabled. */ }
 
-function picture(state) {
-  return "vistas/" + [state.wall, state.first, state.second, state.paint, state.wood].join("-") + ".webp";
+// The catalogue stores the already-encoded JPEG bytes in two reusable pieces.
+// A script bundle also loads from disk when the selector is opened offline.
+window.villa21Scans = Object.create(null);
+const pending = new Map();
+function bundle(key) {
+  if (window.villa21Scans[key]) return Promise.resolve(window.villa21Scans[key]);
+  if (pending.has(key)) return pending.get(key);
+  const request = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "catalogo/" + key + ".js";
+    function done() {
+      script.remove();
+      pending.delete(key);
+      const scans = window.villa21Scans[key];
+      if (scans) resolve(scans);
+      else reject(new Error("No se pudo abrir " + key));
+    }
+    script.onload = script.onerror = done;
+    document.head.append(script);
+  });
+  pending.set(key, request);
+  return request;
+}
+
+async function picture(state) {
+  const finishes = state.paint + "-" + state.wood;
+  const [upper, lower] = await Promise.all([
+    bundle(finishes + "-pared"), bundle(finishes + "-" + state.first),
+  ]);
+  if (!upper[state.wall] || !lower[state.second]) throw new Error("Vista incompleta");
+  return "data:image/jpeg;base64," + upper[state.wall] + lower[state.second];
 }
 
 function name(key, id) {
@@ -68,10 +101,29 @@ function swatch(key, option) {
   return button;
 }
 
-function showImage(image, state) {
-  const path = picture(state);
-  if (image.getAttribute("src") !== path) image.src = path;
-  image.alt = "Vista de la cocina. " + caption(state);
+async function showImage(image, state, download) {
+  const filename = [state.wall,state.first,state.second,state.paint,state.wood].join("-");
+  if (image.dataset.request === filename) return;
+  image.dataset.request = filename;
+  image.setAttribute("aria-busy", "true");
+  if (download) download.removeAttribute("href");
+  try {
+    const url = await picture(state);
+    if (image.dataset.request !== filename) return;
+    image.src = url;
+    image.alt = "Vista de la cocina. " + caption(state);
+    if (download) {
+      download.href = url;
+      download.download = "Villa21-" + filename + ".jpg";
+    }
+  } catch {
+    if (image.dataset.request !== filename) return;
+    delete image.dataset.request;
+    el("error").textContent = "No se pudo abrir la vista. Comprueba que la carpeta catalogo está junto a la página.";
+    el("error").hidden = false;
+  } finally {
+    if (!image.dataset.request || image.dataset.request === filename) image.removeAttribute("aria-busy");
+  }
 }
 
 function ref(code, color) {
@@ -87,9 +139,9 @@ function update() {
         (key === "second" && selection.first === value);
     }
   }
-  showImage(el("current-image"), selection);
-  el("download").href = picture(selection);
-  el("download").download = "Villa21-" + picture(selection).split("/")[1];
+  showImage(el("current-image"), selection, el("download"));
+  el("active-a").textContent = "Baldosa A · " + selection.first;
+  el("active-b").textContent = "Baldosa B · " + selection.second;
   el("summary-wall").textContent = selection.wall + " · " + name("wall", selection.wall);
   el("summary-floor").textContent = selection.first + " / " + selection.second;
   el("summary-cab").textContent = name("paint", selection.paint);
@@ -114,8 +166,24 @@ function update() {
 }
 
 for (const [key, choices] of Object.entries(menus)) {
-  el(key).append(...choices.map((option) => swatch(key, option)));
+  for (const option of choices) {
+    if (option === flow[0]) {
+      const heading = document.createElement("span");
+      heading.className = "swatch-label";
+      heading.textContent = "Flow · Veteados";
+      el(key).append(heading);
+    }
+    el(key).append(swatch(key, option));
+  }
 }
+function editChecker(which) {
+  for (const id of ["a", "b"]) {
+    el("edit-"+id).hidden = id !== which;
+    el("active-"+id).setAttribute("aria-pressed", String(id === which));
+  }
+}
+el("active-a").addEventListener("click", () => editChecker("a"));
+el("active-b").addEventListener("click", () => editChecker("b"));
 el("compare").addEventListener("click", () => {
   pinned = pinned ? null : { ...selection };
   update();

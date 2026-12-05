@@ -41,11 +41,17 @@
       </section>
       <aside class="materials" aria-label="Selector de materiales">
         <section class="group"><div class="group-heading"><h2>Pared</h2><a id="wall-ref" target="_blank" rel="noreferrer" href="https://terra-tiles.com/es/ta030-1a">TA030 ↗</a></div>
-          <p>15 × 5 cm · Colocación vertical</p><div id="wall" class="choices" role="group" aria-label="Color de pared"></div></section>
+          <p>15 × 5 cm · Vertical · 11 colores</p><div id="wall" class="choices tile-grid" role="group" aria-label="Color de pared"></div></section>
         <section class="group"><div class="group-heading"><h2>Suelo en damero</h2><span class="product">TA003</span></div>
-          <p>15 × 15 cm · Dos tonos alternos</p>
-          <div class="floor-row"><a id="floor-a-ref" target="_blank" rel="noreferrer">Baldosa A ↗</a><div id="first" class="choices compact" role="group" aria-label="Color de la baldosa A"></div></div>
-          <div class="floor-row"><a id="floor-b-ref" target="_blank" rel="noreferrer">Baldosa B ↗</a><div id="second" class="choices compact" role="group" aria-label="Color de la baldosa B"></div></div>
+          <p>15 × 15 cm · 11 lisos y 7 veteados</p>
+          <div class="floor-picker" role="group" aria-label="Elegir la baldosa que se quiere cambiar">
+            <button type="button" id="active-a" aria-controls="edit-a" aria-pressed="true">Baldosa A · T2</button>
+            <button type="button" id="active-b" aria-controls="edit-b" aria-pressed="false">Baldosa B · 1A</button>
+          </div>
+          <div id="edit-a"><div id="first" class="choices tile-grid" role="group" aria-label="Color de la baldosa A"></div>
+            <a class="floor-ref" id="floor-a-ref" target="_blank" rel="noreferrer">Ficha de la baldosa A ↗</a></div>
+          <div id="edit-b" hidden><div id="second" class="choices tile-grid" role="group" aria-label="Color de la baldosa B"></div>
+            <a class="floor-ref" id="floor-b-ref" target="_blank" rel="noreferrer">Ficha de la baldosa B ↗</a></div>
           <button class="swap" id="swap" type="button">⇄ Intercambiar A y B</button></section>
         <section class="group"><div class="group-heading"><h2>Muebles</h2></div>
           <div id="paint" class="choices finishes" role="group" aria-label="Acabado de los muebles"></div></section>

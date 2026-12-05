@@ -1,6 +1,9 @@
-"""Bake the Villa 21 dry-run previews from a single registered kitchen view."""
+"""Bake catalogue JPEGs. Every finished view shares a top and a bottom scan."""
+from base64 import b64encode
+from io import BytesIO
+import json
 from concurrent.futures import ThreadPoolExecutor
-from itertools import permutations, product
+from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -11,11 +14,16 @@ STUDIES = HERE.parent / "terra-pared-y-suelo"
 MASTER = STUDIES / "damero-pared-1a.png"
 RED_STUDY = STUDIES / "damero-pared-rojiza.png"
 PALETTE = HERE.parents[3] / "materials/terra/paleta-colores.png"
-TILES = ("1A", "T2", "7A")
+SOLIDS = ("2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1")
+FLOW = ("2BF", "6BF", "9AF", "7AF", "1AF", "3BF", "T1F")
+TILES = SOLIDS + FLOW
 CABINETS = ("blanco", "calido", "bicolor")
 WOODS = ("miel", "claro", "nogal")
-OUTPUT = HERE / "vistas"
-SIZE = (1086, 815)
+OUTPUT = HERE / "catalogo"
+SIZE = (1088, 816)
+# The wall ends above this line and the checkerboard starts below it.
+SPLIT = 576
+SOURCE_SPLIT = 768
 
 
 def polygon_mask(size, regions):
@@ -34,7 +42,7 @@ def region(rgb, replacement, weight):
     return (replacement - rgb) * weight[:, :, None]
 
 
-def prepare_layers():
+def prepare_layers(samples):
     photo = Image.open(MASTER).convert("RGB")
     original = np.asarray(photo, dtype="float32")
     red_study = np.asarray(Image.open(RED_STUDY).convert("RGB"), dtype="float32")
@@ -53,8 +61,15 @@ def prepare_layers():
     # Use the measured 7A photograph for the red change while retaining the
     # original geometry; the ivory recipe approximates the catalogue sample.
     zero = np.zeros_like(original)
-    walls = {"1A": zero, "7A": region(original, original * [0.91,0.57,0.50], wall),
-             "T2": region(original, original * [1.32,1.49,1.64], wall)}
+    walls = {}
+    for code in SOLIDS:
+        ratio = samples[code] / samples["1A"]
+        if code == "7A":
+            ratio = [0.91, 0.57, 0.50]
+        elif code == "T2":
+            ratio = [1.32, 1.49, 1.64]
+        walls[code] = region(original[:SOURCE_SPLIT],
+                             original[:SOURCE_SPLIT] * ratio, wall[:SOURCE_SPLIT]).astype("float32")
 
     # Two distinct floor fields: the foreground counter, chair and shelving
     # occlude the perspective grid. The small second field is behind the chair.
@@ -74,13 +89,17 @@ def prepare_layers():
         ImageFilter.GaussianBlur(32)), dtype="float32")
     local_mid = np.clip(167 + (smooth_g - 167) * 0.62, 125, 178)
     light = ramp(g - local_mid, -9, 12)
+    bottom = original[SOURCE_SPLIT:]
+    # Calibrate display swatches against the two photographed floor colours.
+    # Veined finishes use photographed TA003 pieces in the perspective of the floor.
+    targets = {code: samples[code] * ([175,147,124] / samples["1A"]) for code in SOLIDS}
+    targets.update({"T2": [221,197,182], "1A": [175,147,124], "7A": [161,99,75]})
+    targets.update(flow_textures(bottom.shape[:2], samples))
     floors = {}
-    exposed_rgb = {"1A": np.array([175,147,124]), "T2": np.array([221,197,182]),
-                   "7A": np.array([161,99,75])}
-    for first, second in permutations(TILES, 2):
-        veiling = (light[:,:,None] * (exposed_rgb[first] / exposed_rgb["T2"] - 1)
-                   + (1-light[:,:,None]) * (exposed_rgb[second] / exposed_rgb["1A"] - 1))
-        floors[first,second] = (original * veiling * floor[:,:,None]).astype("float32")
+    for key, base, field in [("a", "T2", light), ("b", "1A", 1-light)]:
+        weight = (floor * field)[SOURCE_SPLIT:, :, None]
+        floors[key] = {code: (bottom * weight * (np.asarray(targets[code]) /
+                       targets[base] - 1)).astype("float32") for code in TILES}
 
     upper = polygon_mask(photo.size, [
         ([(0,0),(65,0),(210,48),(213,61),(943,273),(947,474),(735,490),
@@ -123,27 +142,101 @@ def prepare_layers():
     return original, walls, floors, cabinets, woods
 
 
-def bake():
-    OUTPUT.mkdir(exist_ok=True)
+def flow_textures(shape, samples):
+    # Measured joints on the master image. Map the floor plane into tile units.
+    crop_points = [(547,146,0,0),(757,258,3,0),(843,300,4,0),(184,424,0,6),
+                   (583,313,2,2),(526,365,2,3),(713,306,3,1),(455,314,1,3)]
+    equations, values = [], []
+    for cx, cy, u, v in crop_points:
+        x, y = 500 + cx/1.5, 800 + cy/1.5
+        equations.extend([[x,y,1,0,0,0,-u*x,-u*y],[0,0,0,x,y,1,-v*x,-v*y]])
+        values.extend([u,v])
+    a,b,c,d,e,f,g,h = np.linalg.lstsq(equations, values, rcond=None)[0]
+    y,x = np.indices(shape, dtype="float32")
+    y += SOURCE_SPLIT
+    denominator = g*x + h*y + 1
+    u, v = (a*x + b*y + c)/denominator, (d*x + e*y + f)/denominator
+    textures = {}
+    for code in FLOW:
+        sheet = Image.open(PALETTE.parent / (code+"-ta003-official.webp")).convert("RGB")
+        # Each product photograph contains nine tiles. Sample inside their edges,
+        # varying the photographed tile at each position in the room.
+        source = np.asarray(sheet)
+        def axis(coord, length):
+            tile, fraction = np.divmod(coord, 1)
+            position = 0.074 + ((tile % 3) + 0.035 + fraction*0.93)*0.286
+            return np.clip((position*length).astype(int), 0, length-1)
+        texture = source[axis(v,sheet.height),axis(u,sheet.width)].astype("float32")
+        mean = np.mean(source[int(sheet.height*.09):int(sheet.height*.91),
+                              int(sheet.width*.09):int(sheet.width*.91)],axis=(0,1))
+        textures[code] = texture * (samples[code]/mean) * ([175,147,124]/samples["1A"])
+    return textures
+
+
+def palette_samples():
+    sheet = Image.open(PALETTE).convert("RGB")
     swatches = HERE / "muestras"
     swatches.mkdir(exist_ok=True)
-    sheet = Image.open(PALETTE).convert("RGB")
-    for code, x in [("1A",340),("7A",239),("T2",86)]:
-        sheet.crop((x-13,42,x+13,68)).resize((64,64),Image.Resampling.BICUBIC).save(
-            swatches / (code+".webp"),quality=90)
-    original, walls, floors, cabinets, woods = prepare_layers()
-    choices = list(product(TILES,permutations(TILES,2),CABINETS,WOODS))
+    samples = {}
+    for codes, y in ((SOLIDS,55),(FLOW,122)):
+        for i,code in enumerate(codes):
+            x = round(36 + 50.55*i)
+            crop = sheet.crop((x-13,y-13,x+13,y+13))
+            samples[code] = np.mean(np.asarray(crop),axis=(0,1))
+            crop.resize((64,64),Image.Resampling.BICUBIC).save(swatches/(code+".webp"),quality=90)
+    return samples
 
-    def save(choice):
-        wall, (first,second), paint, wood = choice
-        pixels = original + walls[wall] + floors[first,second] + cabinets[paint] + woods[wood]
-        picture = Image.fromarray(np.uint8(np.clip(pixels,0,255))).resize(SIZE,Image.Resampling.LANCZOS)
-        name = "-".join((wall,first,second,paint,wood)) + ".webp"
-        picture.save(OUTPUT / name, quality=82, method=4)
+
+def jpeg_scan(pixels, top):
+    # A JPEG restart boundary lets all top scans share all bottom scans. Joining
+    # their existing bytes gives a complete, standard JPEG without re-encoding.
+    height = SPLIT if top else SIZE[1]-SPLIT
+    image = Image.fromarray(np.uint8(np.clip(pixels,0,255)))
+    image = image.resize((SIZE[0],height),Image.Resampling.LANCZOS)
+    buf = BytesIO()
+    image.save(buf,format="JPEG",quality=85,subsampling=2,restart_marker_rows=SPLIT//16)
+    data = bytearray(buf.getvalue())
+    if top:
+        frame = data.index(b"\xff\xc0")
+        assert b"\xff\xdd" in data and data[-2:] == b"\xff\xd9"
+        data[frame+5:frame+7] = SIZE[1].to_bytes(2,"big")
+        # JPEG permits any number of FF fill bytes before a marker. Align the
+        # prefix to three bytes so its base64 joins directly with any suffix.
+        data[-2:] = b"\xff" * (1 + (-len(data)) % 3) + b"\xd0"
+        assert len(data) % 3 == 0
+    else:
+        start = data.index(b"\xff\xda") + 2
+        data = data[start+int.from_bytes(data[start:start+2],"big"):]
+    return b64encode(data).decode("ascii")
+
+
+def save_bundle(key, scans):
+    # Plain scripts can be loaded on file:// as well as over HTTP.
+    path = OUTPUT/(key+".js")
+    text = "window.villa21Scans[" + json.dumps(key) + "]=" + json.dumps(scans,separators=(",",":")) + ";\n"
+    temp = path.with_suffix(".tmp")
+    temp.write_text(text)
+    temp.replace(path)
+
+
+def bake():
+    OUTPUT.mkdir(exist_ok=True)
+    original, walls, floors, cabinets, woods = prepare_layers(palette_samples())
+
+    def save_finishes(choice):
+        paint, wood = choice
+        base = (original + cabinets[paint] + woods[wood]).astype("float32")
+        key = paint+"-"+wood
+        top, bottom = base[:SOURCE_SPLIT], base[SOURCE_SPLIT:]
+        save_bundle(key+"-pared",{color: jpeg_scan(top+walls[color],True) for color in SOLIDS})
+        for first in TILES:
+            floor_a = bottom + floors["a"][first]
+            save_bundle(key+"-"+first,{second: jpeg_scan(floor_a+floors["b"][second],False)
+                        for second in TILES if second != first})
 
     with ThreadPoolExecutor(max_workers=3) as pool:
-        list(pool.map(save,choices))
-    print(f"{len(choices)} kitchen previews saved to {OUTPUT}")
+        list(pool.map(save_finishes,product(CABINETS,WOODS)))
+    print("Saved the JPEG data for 30,294 combinations.")
 
 
 if __name__ == "__main__":

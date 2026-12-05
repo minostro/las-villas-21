@@ -62,11 +62,15 @@ h2 { margin: 0; font: 400 26px/1.2 var(--serif); letter-spacing: -.045em; }
 .chip { width: 20px; height: 20px; border-radius: 50%; flex: 0 0 auto; border: 1px solid #0002; background-size: cover; }
 .choices.finishes .choice { flex-direction: column; min-height: 56px; gap: 5px; font-size: 12px; }
 .choices.finishes .chip { width: 35px; height: 13px; border-radius: 3px; }
-.floor-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
-.floor-row a { font-size: 12px; color: var(--subtle); flex: 0 0 70px; }
-.floor-row .choices { flex: 1; margin: 0; }
-.compact .choice { min-height: 33px; gap: 5px; }
-.compact .chip { height: 15px; width: 15px; }
+.choices.tile-grid { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 5px; }
+.tile-grid .choice { flex-direction: column; min-height: 47px; font-size: 11px; gap: 3px; }
+.tile-grid .chip { width: 23px; height: 23px; }
+.swatch-label { grid-column: 1 / -1; margin: 4px 0 1px; color: var(--subtle); font-size: 12px; }
+.floor-picker { display: flex; padding: 3px; gap: 3px; background: #eae6db; border-radius: 5px; }
+.floor-picker button { flex: 1; background: transparent; color: var(--ink); border: 0; border-radius: 3px; padding: 7px 3px; font-size: 13px; }
+.floor-picker button[aria-pressed=true] { background: var(--paper); box-shadow: 0 1px 3px #0002; font-weight: 600; }
+.floor-ref { font-size: 12px; color: var(--subtle); display: inline-block; margin-top: 6px; }
+@media (min-width: 881px) { .view-panel { position: sticky; top: 10px; } }
 .swap { font-size: 12px; margin-top: 5px; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 #error { color: #962e20; }
