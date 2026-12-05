@@ -1,0 +1,86 @@
+<div id="villa21-pantallas">
+  <div class="viz-controls" role="group" aria-label="Elegir pantalla">
+    <button class="btn" type="button" data-choice="tv" aria-pressed="true">Tele colgada · 50″</button>
+    <button class="btn" type="button" data-choice="proyeccion" aria-pressed="false">Pantalla desplegada · 100″</button>
+  </div>
+  <figure>
+    <img class="salon" width="1536" height="1024" src="data:image/jpeg;base64,BASE_IMAGE" alt="Vista fija desde el comedor. La chimenea queda a la izquierda y el sofá principal está pegado a la pared derecha. El segundo sofá forma la L en primer plano.">
+    <canvas class="lona" width="1536" height="1024" aria-hidden="true" hidden></canvas>
+  </figure>
+  <span class="sr-only" aria-live="polite">Tele colgada a la derecha de la chimenea.</span>
+  <img class="paisaje" hidden src="data:image/jpeg;base64,SCREEN_IMAGE" alt="">
+</div>
+<style>
+  #villa21-pantallas figure { position:relative; margin:0; margin-top:calc(var(--font-size-base, 14px) * .5); }
+  #villa21-pantallas .salon { display:block; width:100%; height:auto; }
+  #villa21-pantallas .lona { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  #villa21-pantallas [hidden] { display:none !important; }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('villa21-pantallas');
+  const layer = root.querySelector('.lona');
+  const landscape = root.querySelector('.paisaje');
+  const buttons = Array.from(root.querySelectorAll('button[data-choice]'));
+  const status = root.querySelector('[aria-live]');
+  const g = layer.getContext('2d');
+
+  // The visible TV provides the perspective scale. Coordinates describe only the
+  // new screen plane, slightly in front of the mantel in this camera view.
+  const left = -1.05, right = 0.95;
+  const perspective = 0.275, vanishingX = 932, vanishingY = 444;
+  function project(u, y) {
+    const depth = 1 + perspective * u;
+    return [(435 + vanishingX * perspective * u) / depth,
+            (y + vanishingY * perspective * u) / depth];
+  }
+  function plane(a, b, top, bottom, fill) {
+    const points = [project(a, top), project(b, top), project(b, bottom), project(a, bottom)];
+    g.beginPath();
+    points.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+    g.closePath(); g.fillStyle = fill; g.fill();
+  }
+  function draw() {
+    g.clearRect(0, 0, layer.width, layer.height);
+    // Drop, picture and weight bar share one suspended plane.
+    g.save();
+    g.shadowColor = 'rgba(32,25,22,.20)'; g.shadowBlur = 7; g.shadowOffsetX = -5;
+    plane(left-.013, right+.013, 246, 672, '#54504b');
+    g.restore();
+    plane(left, right, 246, 328, '#e1dcd4');
+    plane(left, right, 328, 662, '#d3cec7');
+    if (landscape.complete && landscape.naturalWidth) {
+      const start = project(left, 0)[0], end = project(right, 0)[0];
+      const sampleWidth = Math.min(landscape.naturalWidth,landscape.naturalHeight * 16/9);
+      const offset = (landscape.naturalWidth - sampleWidth) / 2;
+      const uAt = x => (435 - x) / (perspective*(x - vanishingX));
+      for (let x = Math.ceil(start); x < Math.floor(end); x++) {
+        const u = uAt(x), u2 = uAt(x+1);
+        const sy = project(u,328)[1], ey = project(u,662)[1];
+        g.drawImage(landscape,offset + (u-left)/(right-left)*sampleWidth,0,
+          (u2-u)/(right-left)*sampleWidth,landscape.naturalHeight,x,sy,1,ey-sy);
+      }
+    }
+    plane(left-.022, right+.022, 668, 673, '#b0aaa3');
+    plane(left-.043, right+.043, 231, 245, '#f0e9df');
+    plane(left-.043, right+.043, 245, 249, '#b6aaa0');
+  }
+  function select(choice, save) {
+    const projected = choice === 'proyeccion';
+    layer.hidden = !projected;
+    buttons.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.choice === (projected ? 'proyeccion' : 'tv'))));
+    status.textContent = projected ? 'Pantalla desplegada por delante de parte de la chimenea.' : 'Tele colgada a la derecha de la chimenea.';
+    if (save && window.openai?.setWidgetState) {
+      window.openai.setWidgetState({modelContent:{pantalla:projected ? 'proyeccion' : 'tv'},privateContent:null}).catch(() => {});
+    }
+  }
+  landscape.addEventListener('load',draw);
+  draw();
+  buttons.forEach(b => b.addEventListener('click',() => select(b.dataset.choice,true)));
+  select(window.openai?.widgetState?.modelContent?.pantalla,false);
+  window.addEventListener('openai:set_globals',e => {
+    if (e.detail?.globals && 'widgetState' in e.detail.globals)
+      select(e.detail.globals.widgetState?.modelContent?.pantalla,false);
+  });
+})();
+</script>
