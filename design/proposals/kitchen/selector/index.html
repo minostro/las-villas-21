@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3eb">
+  <title>Villa 21 · Acabados de cocina</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="selector.css">
+  <script defer src="selector.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><strong>Villa 21</strong><span class="brand-divider"></span><span class="location">Rocafort</span></div>
+    <a class="download" id="download" href="vistas/1A-T2-1A-blanco-miel.webp" download>Guardar imagen <span aria-hidden="true">↓</span></a>
+  </header>
+  <main>
+    <div class="intro"><h1>Acabados de cocina</h1></div>
+    <div class="workspace">
+      <section class="view-panel" aria-label="Vista y comparación">
+        <div class="photos" id="photos">
+          <figure id="reference" hidden>
+            <div class="frame"><img id="pinned-image" alt="Vista de la combinación fijada"><span class="photo-badge">A · Fijada</span></div>
+            <figcaption id="pinned-caption"></figcaption>
+          </figure>
+          <figure>
+            <div class="frame"><img id="current-image" src="vistas/1A-T2-1A-blanco-miel.webp" alt="Cocina con pared arena, damero marfil y arena, muebles blancos y madera miel"><span class="photo-badge" id="live-badge" hidden>B · Actual</span></div>
+            <figcaption id="live-caption" hidden></figcaption>
+          </figure>
+        </div>
+        <div class="photo-tools"><button type="button" class="compare" id="compare">Fijar y comparar</button><button type="button" class="link-button" id="reset">Restablecer</button></div>
+        <div class="selection" aria-label="Combinación actual">
+          <div><span>Pared</span><strong id="summary-wall">1A</strong></div>
+          <div><span>Damero</span><strong id="summary-floor">T2 / 1A</strong></div>
+          <div><span>Muebles</span><strong id="summary-cab">Blanco neutro</strong></div>
+          <div><span>Madera</span><strong id="summary-wood">Miel actual</strong></div>
+        </div>
+        <p class="note">Simulación de color. La luz y el acabado de la pieza influyen en el tono real.</p>
+        <p role="status" id="status" class="sr-only"></p>
+        <p role="alert" id="error" hidden></p>
+      </section>
+      <aside class="materials" aria-label="Selector de materiales">
+        <section class="group"><div class="group-heading"><h2>Pared</h2><a id="wall-ref" target="_blank" rel="noreferrer" href="https://terra-tiles.com/es/ta030-1a">TA030 ↗</a></div>
+          <p>15 × 5 cm · Colocación vertical</p><div id="wall" class="choices" role="group" aria-label="Color de pared"></div></section>
+        <section class="group"><div class="group-heading"><h2>Suelo en damero</h2><span class="product">TA003</span></div>
+          <p>15 × 15 cm · Dos tonos alternos</p>
+          <div class="floor-row"><a id="floor-a-ref" target="_blank" rel="noreferrer">Baldosa A ↗</a><div id="first" class="choices compact" role="group" aria-label="Color de la baldosa A"></div></div>
+          <div class="floor-row"><a id="floor-b-ref" target="_blank" rel="noreferrer">Baldosa B ↗</a><div id="second" class="choices compact" role="group" aria-label="Color de la baldosa B"></div></div>
+          <button class="swap" id="swap" type="button">⇄ Intercambiar A y B</button></section>
+        <section class="group"><div class="group-heading"><h2>Muebles</h2></div>
+          <div id="paint" class="choices finishes" role="group" aria-label="Acabado de los muebles"></div></section>
+        <section class="group"><div class="group-heading"><h2>Madera</h2></div>
+          <p>Ventana, contraventanas y carpintería a la vista</p>
+          <div id="wood" class="choices finishes" role="group" aria-label="Tono de la madera"></div></section>
+      </aside>
+    </div>
+    <noscript>Activa JavaScript para cambiar los acabados.</noscript>
+  </main>
+</body>
+</html>
