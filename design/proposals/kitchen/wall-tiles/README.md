@@ -1,5 +1,7 @@
 # Azulejos de pared de la cocina
 
+**Archivo de estudios previos.** Los tres acabados se simularon sin verificar sus colores y formatos en TERRA. Las nuevas propuestas siguen la [regla TERRA del proyecto](../../../../README.md#terra-tile-rule).
+
 Tres estudios visuales a partir de la [imagen elegida para los muebles](../window-treatments/estor-lino-crudo.png). En los tres se retira la cenefa y se reviste también la pared de la ventana. El suelo actual sirve de referencia para comparar los azulejos. La elección del suelo sigue abierta.
 
 | A · Marfil satinado | B · Arena mate | C · Verde oliva |

@@ -12,10 +12,19 @@ This repository holds the site records, floor plans, finish samples and design s
 | What each visit video covers | [Visit contact sheets](site/contact-sheets/) · [room stills](site/video-stills/) · [seven walkthrough videos](site/walkthroughs/) |
 | The tile choices | [Finish boards](design/finish-boards/) · [TERRA samples and shapes](materials/terra/) · [TERRA shape and color selector](materials/terra/TA003-15x15-1A-configurator.png) · [supplier catalogues](materials/catalogues/) |
 | The selected kitchen cabinetry | [Base image](design/proposals/kitchen/window-treatments/estor-lino-crudo.png) · [Cabinet details and earlier proposals](design/proposals/kitchen/cabinet-finishes/README.md) |
-| Kitchen wall tile options | [Ivory square, matte sand and olive glazed tile](design/proposals/kitchen/wall-tiles/README.md) |
+| Earlier kitchen wall tile studies | [Three visual studies with unverified materials](design/proposals/kitchen/wall-tiles/README.md) |
 | The living-room layout studies | [Drawings and earlier interactive comparisons](design/living-room-layouts/) |
 
-The owner's TERRA screenshot is a reference for the full range of tile shapes. The format and color shown as selected in the supplier interface are exploratory. Previous design studies are proposals.
+## TERRA tile rule
+
+Every proposed floor tile or ceramic wall tile throughout Villa 21 must use a TERRA color and shape. For each proposal, record the exact color code and the TERRA format reference and dimensions. Confirm that TERRA offers that combination against the selector or catalogue before using it in a visual or specification.
+
+The owner's [color palette](materials/terra/paleta-colores.png) and [shape selector](materials/terra/TA003-15x15-1A-configurator.png) are the project references. The highlighted 1A swatch and 15 × 15 cm square are examples. The owners' selection remains open.
+
+| Palette row | TERRA codes in the order shown |
+| --- | --- |
+| Top | 2B, T2, 10B, 9A, 7A, 6B, 1A, 8B, T3, 3B, T1 |
+| Bottom | 2BF, 6BF, 9AF, 7AF, 1AF, 3BF, T1F |
 
 ## Browse the design images
 
