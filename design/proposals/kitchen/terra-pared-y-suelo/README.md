@@ -1,5 +1,11 @@
 # Cocina · Pared, suelo y muebles
 
+## Damero con pared arena 1A
+
+La pared repite el tono arena del damero T2 y 1A con la [pieza TERRA TA030 en 1A](https://terra-tiles.com/es/ta030-1a), de 15 × 5 cm, colocada en vertical. Los muebles son blanco neutro.
+
+[![Simulación con damero y pared arena 1A](damero-pared-1a.png)](damero-pared-1a.png)
+
 ## Damero con pared rojiza
 
 La combinación solicitada conserva el suelo TA003 de 15 × 15 cm alternando [T2](https://terra-tiles.com/es/ta003-t2) y [1A](https://terra-tiles.com/es/ta003-1a). La pared lleva [TA030 en 7A](https://terra-tiles.com/es/ta030-7a), de 15 × 5 cm, colocada en vertical. Los frentes y los marcos de las puertas acristaladas van en blanco neutro.
@@ -56,5 +62,9 @@ Precise photographic interior color edit of this single supplied kitchen image. 
 **Damero con pared rojiza y muebles en blanco neutro**
 
 Precise photographic interior edit at the original 4:3 crop. Image 1 is the base photograph. Keep its exact existing TERRA 15 x 15 cm checkerboard floor with alternating warm ivory T2 and sandy taupe 1A squares: preserve every visible floor tile, color, size, joint, start point and perspective. Change only the ceramic wall cladding to exactly the matte terracotta red-brown TERRA 7A TA030 shown on the WALL in reference image 2. Narrow 15 x 5 cm rectangles standing vertically, straight stacked and aligned joints, thin natural grout; tile all existing tiled wall including around the timber window up to ceiling. Match the kitchen cabinetry paint to reference image 3: clean neutral white flat cabinet fronts and white frames around original frosted glass, preserve existing steel bars, appliance colors. Image 2 is ONLY the wall source, image 3 is ONLY the cabinet paint source. Exact scene, same natural light, no decor changes, dark flecked granite worktop and upstand, linen blind, real timber window, closed uppers and hardware untouched. Do not copy the floor in either reference image 2 or 3. No new elements, text, watermarks or panels. Return a single interior photo.
+
+**Damero con pared 1A**
+
+Photorealistic single-change color edit of the first image, the Villa 21 kitchen. Recolor only every red-brown wall tile to TERRA 1A. Use the circled 1A swatch, seventh from the left on the top row of reference image 2: muted warm sandy taupe, similar in tone to the darker squares on the existing checkerboard floor. Same natural smooth unglazed terracotta, same thin neutral grout, same narrow rectangular TA030 15 x 5 cm wall tiles stacked vertically. Recolor the backsplash and all red tiles beside and above the timber window up to the ceiling. Retain the grid, light falloff and shading precisely. Preserve the checkerboard floor entirely (T2 and 1A), white cabinetry, hardware, frosted glass, dark granite, framing, linen blind and all objects exactly as supplied. Do not warm up or relight the entire room. Full camera frame, single photo, no labels, palette insets or added details.
 
 </details>
