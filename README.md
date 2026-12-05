@@ -21,6 +21,8 @@ This repository holds the site records, floor plans, finish samples and design s
 
 ## Designing the next room
 
+Use an edit of a real site photo to judge how the design looks. Keep the original one click away. Use a furnished plan scaled to the blueprint to judge whether the room works in daily use. The porch study shows the same six-seat arrangement from the side and in plan, including how far the chairs can pull out. [Compare the porch photo, proposal and plan](design/proposals/garden-porch/mesa-lateral/index.html#seis-plazas) · [House rule for future rooms](AGENTS.md#review-the-design-in-a-site-photo-and-check-fit-in-plan)
+
 Start with the decisions the owners want to make, the room’s dimensioned plan and views from different positions. Keep the Mediterranean direction in mind and identify what is worth reusing. In the kitchen, keeping the cabinet boxes was a priority. The owners chose a reference for the cabinet fronts and kept the floor, glass and table options available to explore.
 
 | When | What to carry forward |

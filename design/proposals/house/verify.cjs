@@ -7,6 +7,7 @@ const {chromium}=require("playwright");
 
 const dir=__dirname,root=path.resolve(dir,"../../..");
 const context=vm.createContext({window:{houseRooms:[]}});
+for(const camera of ["salon","jardin","planta"])vm.runInContext(fs.readFileSync(path.join(dir,"../garden-porch/mesa-lateral/bases/camara-"+camera+".js"),"utf8"),context);
 for(const f of ["../kitchen/selector/formas.js","rooms/ground.js","rooms/bedrooms.js","rooms/upper.js","rooms/service.js","room-guide.js"]){
   vm.runInContext(fs.readFileSync(path.join(dir,f),"utf8"),context);
 }
@@ -66,7 +67,21 @@ async function main(){
       let h=2166136261;for(let i=0;i<data.length;i+=20)h=Math.imul(h^data[i],16777619);
       return h;
     });
-    await page.goto(url);await ready();
+    await page.goto(url+"#porche");await ready();
+    const sideTable=page.getByRole("button",{name:"Mesa junto a la pared",exact:true});
+    const currentTable=page.getByRole("button",{name:"Mesa en su posición actual",exact:true});
+    assert.equal(await sideTable.getAttribute("aria-pressed"),"true","First visit opens the six-seat porch");
+    await currentTable.click();await ready();await page.reload();await ready();
+    assert.equal(await currentTable.getAttribute("aria-pressed"),"true","Keep the owner's saved alternative");
+    await page.goto(url+"?mesa=lateral#porche");await ready();
+    assert.equal(await sideTable.getAttribute("aria-pressed"),"true");
+    const heroURL=await page.locator("#room-study a").getAttribute("href");
+    await page.locator("#sources summary").click();
+    assert.match(await page.locator("#fit-note").textContent(),/11 cm/);
+    await page.locator("#fit-plan").click();await ready();
+    assert.match(await page.locator("#caption").textContent(),/Modelo a escala/);
+    assert.equal(await sideTable.getAttribute("aria-pressed"),"true");
+    await page.locator("#sources summary").click();
     assert.equal(await page.locator("#room option").count(),rooms.length);
     let angles=0;
     for(const r of rooms){
@@ -86,6 +101,12 @@ async function main(){
       for(const v of r.views){
         await page.locator("#views").getByRole("button",{name:v.name,exact:true}).click();
         await ready();angles++;
+        await page.locator("#sources summary").click();
+        assert.equal(await page.locator("#source-link").getAttribute("href"),"../../../"+(v.visitFrame??v.image));
+        if(!v.originalLabel)await page.locator("#source-preview").evaluate(im=>im.decode());
+        assert.equal(await page.locator("#scale").textContent(),r.scale);
+        assert.equal(await page.locator("#plan-wrap").isVisible(),!!r.planBox,r.name+" plan excerpt");
+        await page.locator("#sources summary").click();
         const before=await digest();
         assert.match(await page.locator("#current").getAttribute("aria-label"),new RegExp(r.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
         const box=await page.locator("#current").evaluate(c=>[c.width,c.height]);
@@ -102,6 +123,31 @@ async function main(){
         }
       }
     }
+    await page.selectOption("#room","porche");await ready();
+    await page.getByRole("button",{name:"Hacia el salón",exact:true}).click();await ready();
+    await page.locator("#floor [data-color='1A']").click();await ready();
+    const porchDigest=new Set();
+    for(const name of ["Mesa en su posición actual","Mesa junto a la pared","Mesa de madera del dossier"]){
+      await page.locator("#proposals").getByRole("button",{name,exact:true}).click();await ready();
+      assert.match(await page.locator("#caption").textContent(),/TA005 1A/);
+      assert((await page.locator("#caption").textContent()).includes(name));
+      porchDigest.add(await digest());
+    }
+    assert.equal(porchDigest.size,3);
+    await page.locator("#pin").click();await ready();
+    await page.getByRole("button",{name:"Mesa en su posición actual",exact:true}).click();await ready();
+    assert.notEqual(await digest("pinned"),await digest());
+    await page.getByLabel("Probar el suelo en la foto real",{exact:true}).check();await ready();
+    assert.match(await page.locator("#caption").textContent(),/Base de la visita/);
+    assert.equal(await page.locator("#source-link").getAttribute("href"),"../../../site/video-stills/garden-porch/vuelta.jpg");
+    const tiledSitePhoto=await digest();
+    await page.getByRole("button",{name:"Ver foto original",exact:true}).click();await ready();
+    assert.notEqual(tiledSitePhoto,await digest());
+    await page.getByRole("button",{name:"Ver propuesta",exact:true}).click();await ready();
+    assert.equal(tiledSitePhoto,await digest());
+    await page.getByRole("button",{name:"En planta",exact:true}).click();await ready();
+    assert.match(await page.locator("#caption").textContent(),/Modelo a escala/);
+    await page.locator("#pin").click();await ready();
     await page.selectOption("#room","bano-familiar");await ready();
     const before=await digest();
     const tryFloor=page.getByLabel("Probar suelo TERRA",{exact:true});
@@ -133,6 +179,16 @@ async function main(){
     await page.getByRole("link",{name:"Cocina",exact:true}).click();
     await page.locator("#house-link").click();await ready();
     assert.equal(await page.locator("#room option").count(),rooms.length);
+    await page.goto(new URL(heroURL,url).href);
+    for (const [label,caption] of [["Foto original",/inspección/],["Planta con las seis sillas",/11 cm/],["Propuesta",/TA005 en 7A/]]){
+      const link=page.getByRole("link",{name:label,exact:true});
+      await link.click();
+      const photo=page.locator("#seis-plazas figure img");
+      await photo.evaluate(im=>im.decode());
+      assert.equal(await photo.evaluate(im=>im.currentSrc),await link.evaluate(a=>a.href));
+      assert.match(await page.locator("#seis-plazas figcaption").textContent(),caption);
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
+    }
     assert.deepEqual(errors,[]);
     console.log("Verified",rooms.length,"rooms,",angles,"sourced views, object toggles, all 25 shapes on both surfaces, three editable proposals per room, native JPEG export, enlargement, pinned comparisons, persistence and mobile width.");
   }finally{await browser.close();}

@@ -1,6 +1,6 @@
 # Estancias de Villa 21
 
-Abre el [selector de estancias](index.html) desde el disco o desde un servidor local. En **Cambiar de estancia** puedes elegir entre 18 espacios. Hay 41 vistas de la vivienda. La [cocina](../kitchen/selector/index.html) conserva su propio selector y sus tres cámaras.
+Abre el [selector de estancias](index.html) desde el disco o desde un servidor local. En **Cambiar de estancia** puedes elegir entre 18 espacios. Hay 42 vistas de la vivienda. La [cocina](../kitchen/selector/index.html) conserva su propio selector y sus tres cámaras.
 
 | Espacios | Qué se puede explorar |
 | --- | --- |
@@ -9,10 +9,12 @@ Abre el [selector de estancias](index.html) desde el disco o desde un servidor l
 | Cuatro dormitorios y vestidor | Ver los pasos junto a las camas y los armarios. Hay alfombras de medidas concretas, una alfombra infantil que se puede retirar y colchas de lino opcionales en tres dormitorios. |
 | Baños y aseo | Elegir el suelo y los paños cerámicos por separado. En la suite se puede ocultar la alfombrilla junto a la bañera. |
 | Buhardilla | Ver el suelo junto al sofá, desde el extremo opuesto y en el rincón de trabajo. |
-| Terraza de entrada, porche y dos terrazas superiores | Ocultar la canasta, el comedor exterior, el tendedero o el soporte de manguera en su estancia para ver el espacio libre. |
+| Terraza de entrada, porche y dos terrazas superiores | [Comparar las tres mesas del porche](../garden-porch/mesa-lateral/index.html) con el TA005 en 7A de la página 56. El selector conserva el suelo al cambiar de mesa. Se pueden ocultar el comedor, la canasta, el tendedero o el soporte de manguera en su estancia. |
 | Trastero | Ver las estanterías desde la puerta y desde dentro, con los objetos sueltos o con el centro despejado. El aparcamiento de acceso es comunitario. |
 
 Cada estancia ofrece tres propuestas editables. Puedes partir de una de ellas y cambiar un elemento, un formato o un color sin perder la posibilidad de comparar.
+
+Debajo de cada vista, **Ver el origen de esta vista y comprobar medidas** abre la imagen de origen y las cotas disponibles. En el porche, la primera visita abre la mesa lateral de seis plazas. El enlace **Ver las seis sillas desde el lateral** reúne la propuesta, la foto de inspección y la planta con las holguras estimadas. Para comprobar otra baldosa o disposición en planta, usa **En planta** dentro del selector.
 
 Desactiva **Probar suelo TERRA** para comparar muebles, textiles o revestimientos sobre el pavimento existente. **Ver foto original** recupera la fotografía de esa cámara. **Fijar y comparar** permite conservar una propuesta mientras se cambia la otra. Al cambiar de ángulo, las dos propuestas usan la misma cámara. **Guardar imagen** exporta un JPEG con los píxeles de la vista actual. Las preferencias y la comparación se guardan por estancia en el navegador.
 
@@ -28,3 +30,13 @@ Los selectores usan las 25 formas, los colores y las dimensiones del [catálogo 
 - Los archivos de `rooms/` identifican cada cámara, los materiales iniciales y los elementos opcionales. Los contornos se expresan como fracciones del ancho y el alto de la imagen. Los cuatro puntos de calibración proyectan un rectángulo de dimensiones conocidas o estimadas, expresadas en centímetros. Cada ángulo incluye su procedencia.
 - Tras cambiar un recurso fotográfico o material, ejecuta `node bundle_offline.cjs`. Los paquetes de `offline/` permiten abrir el selector directamente desde el disco sin una conexión externa. Desde un servidor se leen las fotos originales del repositorio.
 - Con Playwright y Chrome instalados, ejecuta `node verify.cjs` para comprobar las selecciones, todas las cámaras y la exportación desde el disco. El mismo comando acepta la URL de una copia servida por HTTP.
+
+La [comparación del porche](../garden-porch/mesa-lateral/index.html) muestra las dos vistas fotográficas de la página 56 y sus variantes editadas en el mismo encuadre. El modelo del salón proporciona la planta y las comprobaciones de paso. La página 56 del dossier documenta el TA005 en 7A con la mesa existente. La página 13 documenta el comedor de madera sobre un pavimento claro. Superponer este último al suelo de la página 56 es una combinación de las dos referencias. La tasación y el vídeo sitúan la mesa de vidrio, la corredera y el raíl. El tamaño de los muebles y las distancias a los muros son aproximados.
+
+Desde la raíz del repositorio, el siguiente ejemplo regenera una base, su máscara y la proyección en metros. Se usa el entorno de Blender indicado en el guion del salón.
+
+```sh
+python design/proposals/living-room/panorama/scene.py --view mesa-jardin --porch-layout actual --floor-pass --width 1752 --samples 28 --output design/proposals/garden-porch/mesa-lateral/bases/actual-jardin.jpg
+```
+
+Las cámaras son `salon`, `jardin` y `planta`. Las distribuciones son `actual`, `lateral`, `madera` y `vacio`. En la variante lateral de seis plazas, la mesa se sitúa a 90 cm de la pared. Al retirar las dos sillas del lado de la pared 30 cm, quedan unos 11 cm detrás de los respaldos en el modelo. Las perspectivas fotográficas conservan el acabado de la página 56 cuando se elige TA005 en 7A a matajunta. Para los demás acabados, las máscaras de `fotografias/mascaras.py` limitan la proyección a la cerámica y mantienen la luz fotografiada. El pavimento preexistente bajo los muebles desplazados se aproxima con una muestra del suelo de la visita. Después de actualizar las bases, ejecuta `node design/proposals/house/bundle_offline.cjs` y `node design/proposals/garden-porch/mesa-lateral/exportar.cjs` desde la raíz para actualizar la copia sin conexión y las nueve imágenes de la comparativa.

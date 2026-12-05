@@ -1,0 +1,63 @@
+[
+  {
+    "image": "seis-plazas.webp",
+    "sources": [
+      "site/photos/building-survey/page-23-image115.jpg",
+      "design/dossier-images/current/page-56-02.jpg"
+    ],
+    "tool": "ImageGen",
+    "prompt": "Edit the first REAL inspection photograph of this exact covered porch. Image 1 is the edit target, landscape composition. Image 2 is the real porch viewed from the lawn, and is ONLY the reference for the red tile finish and the existing white glass dining set. A practical photo mockup of lunch for six in the actual home. Camera looks across the porch at its blank side wall straight ahead; house glazed doorway and folded white grille at LEFT, garden opening at RIGHT. Keep these exactly there, keep original fan and ceiling, room depth, lattice, daylight, lens angle and real ordinary materials. The requested table now runs LEFT to RIGHT in this picture (short ends point to living room and lawn), parallel to the back wall facing this camera. Rotate and relocate the same 170x85 cm rectangular white aluminum glass-top table, place it nearer the back wall while allowing NINETY CENTIMETERS between that wall and the table's long back edge. Exactly six matching EXISTING white mesh white-framed dining chairs: two side by side BETWEEN TABLE AND BACK WALL facing the camera, two side by side in the foreground facing away from camera, one at the left short end facing right, one at right short end facing left. Show all SIX as separate, countable chairs, slightly oblique if necessary, with just enough floor at the ends. Keep the table in the back portion of the porch; the open passage is in the foreground where viewer stands, don't put table in the garden. Remove original central table and four-seat arrangement, store spare folding chair. One small existing potted plant on the table. Preserve build and proportions, camera reasonably wide as a real inspection photo from the opposite side of the porch. Render only the covered floor in the authentic warm red TERRA TA005 7A clay from second photo, rectangular 20 by 10 cm with long dimension toward the grass (left to right in this view), half-running bond, real clay grain and narrow joints. Leave black floor track, lawn, outside border unchanged. Preserve soft real photographic daylight with clean detailed materials and natural furniture contact shadows. Native high-resolution landscape field photograph, NO showroom styling, no new architecture, no CGI wash, no people, no labels."
+  },
+  {
+    "image": "lateral-salon.webp",
+    "sources": [
+      "design/dossier-images/current/page-56-01.jpg",
+      "seis-plazas.webp"
+    ],
+    "tool": "ImageGen",
+    "prompt": "Precise furniture edit to this real, narrow portrait-format photo-based proposal for Villa 21. Edit target is image 1. Image 2 is ONLY the table layout/design reference, never use its background or camera. Output one realistic PORTRAIT photograph preserving ORIGINAL frame, camera, architectural geometry, lighting, white paint, shadow direction and lens and aspect ratio of IMAGE ONE. Move only the existing white aluminum glass dining set into the new six-seat arrangement shown from the side in ref 2. The camera looks from the sliding door OUT toward the lawn. The solid porch side wall is at far IMAGE LEFT, partly beyond this tight frame. The table belongs beside that wall INSIDE the roofed porch on the near side of the dark garden floor rail. Keep the centre/right of this narrow photo clear to the lawn. The tabletop's long axis recedes away from this camera toward the grass. If necessary the outermost chair can be partly cropped as in real life; preserve original perspective. Exactly SIX of the existing white outdoor mesh chairs, two facing each other on each long side (two along the wall and two on the open side), one at each short end. Pull the table out from the wall enough to sit and to pull those two wall-side chairs out. Keep it a rectangular ordinary 170x85 cm glass table with TWO small black plant pots, retain believable original white mesh, reflections (not transparent plastic), contact shadows in the same sunlight. Remove the little folding chair only if in the dining footprint. The existing TERRA 7A clay floor in the edit target is already the approved floor. Preserve its warm red color, authentic surface texture, fine grout and 20 by 10 cm half-running bond, long direction from house to lawn. Restore exactly this same floor underneath removed furniture; preserve track, ceiling/awning/fan, facade, background and all real-house details as far as visible. Photography, not visualization. No people, text, frame or collage."
+  },
+  {
+    "image": "madera-salon.webp",
+    "sources": [
+      "design/dossier-images/current/page-56-01.jpg",
+      "../mesa-pagina-13.jpg"
+    ],
+    "tool": "ImageGen",
+    "prompt": "Precise furniture edit to this real, narrow portrait-format photo-based proposal for Villa 21. Edit target is image 1. Image 2 is ONLY the table layout/design reference, never use its background or camera. Output one realistic PORTRAIT photograph preserving ORIGINAL frame, camera, architectural geometry, lighting, white paint, shadow direction and lens and aspect ratio of IMAGE ONE. Replace ONLY the existing central white glass dining set with the modest slatted pale timber table and FOUR matching wood-framed chairs with off-white seat/back cushions from ref 2, TWO chairs on each long side. Table remains in the current table location and orientation, long axis parallel with sliding glass doors and the edge of the lawn (across the terrace). Respect the original footprint (about 170x85 cm) and keep the original lens and perspective; the front chair can crop naturally. Use the same small olive plant and shallow bowl in the middle as ref 2; no additional flags, seating, or decoration. The existing TERRA 7A clay floor in the edit target is already the approved floor. Preserve its warm red color, authentic surface texture, fine grout and 20 by 10 cm half-running bond, long direction from house to lawn. Restore exactly this same floor underneath removed furniture; preserve track, ceiling/awning/fan, facade, background and all real-house details as far as visible. Photography, not visualization. No people, text, frame or collage."
+  },
+  {
+    "image": "lateral-jardin.webp",
+    "sources": [
+      "design/dossier-images/current/page-56-02.jpg",
+      "seis-plazas.webp"
+    ],
+    "tool": "ImageGen",
+    "prompt": "Precise furniture edit to this real, narrow portrait-format photo-based proposal for Villa 21. Edit target is image 1. Image 2 is ONLY the table layout/design reference, never use its background or camera. Output one realistic PORTRAIT photograph preserving ORIGINAL frame, camera, architectural geometry, lighting, white paint, shadow direction and lens and aspect ratio of IMAGE ONE. Move only the existing white aluminum glass dining set into the new six-seat arrangement shown from the side in ref 2. The camera stands on the lawn looking INTO the house. The wall that is on the left when one leaves the house is on IMAGE RIGHT in THIS view. Place the glass table on the right half of the covered red porch, about 90 cm inward from the right wall. This puts it mostly to the right of the brown sliding doorway. The TABLE'S LONG AXIS EXTENDS TOWARD THE CAMERA, with the short end facing the viewer and the other short end toward the house. Keep the opening and route to the left of the dining set clear. Exactly SIX of the existing white outdoor mesh chairs, two facing each other on each long side (two along the wall and two on the open side), one at each short end. Pull the table out from the wall enough to sit and to pull those two wall-side chairs out. Keep it a rectangular ordinary 170x85 cm glass table with TWO small black plant pots, retain believable original white mesh, reflections (not transparent plastic), contact shadows in the same sunlight. Remove the little folding chair only if in the dining footprint. The existing TERRA 7A clay floor in the edit target is already the approved floor. Preserve its warm red color, authentic surface texture, fine grout and 20 by 10 cm half-running bond, long direction from house to lawn. Restore exactly this same floor underneath removed furniture; preserve track, ceiling/awning/fan, facade, background and all real-house details as far as visible. Photography, not visualization. No people, text, frame or collage."
+  },
+  {
+    "image": "madera-jardin.webp",
+    "sources": [
+      "design/dossier-images/current/page-56-02.jpg",
+      "../mesa-pagina-13.jpg"
+    ],
+    "tool": "ImageGen",
+    "prompt": "Precise furniture edit to this real, narrow portrait-format photo-based proposal for Villa 21. Edit target is image 1. Image 2 is ONLY the table layout/design reference, never use its background or camera. Output one realistic PORTRAIT photograph preserving ORIGINAL frame, camera, architectural geometry, lighting, white paint, shadow direction and lens and aspect ratio of IMAGE ONE. Replace ONLY the existing central white glass dining set with the modest slatted pale timber table and FOUR matching wood-framed chairs with off-white seat/back cushions from ref 2, TWO chairs on each long side. Table remains in the current table location and orientation, long axis parallel with sliding glass doors and the edge of the lawn (across the terrace). Respect the original footprint (about 170x85 cm) and keep the original lens and perspective; the front chair can crop naturally. Use the same small olive plant and shallow bowl in the middle as ref 2; no additional flags, seating, or decoration. The existing TERRA 7A clay floor in the edit target is already the approved floor. Preserve its warm red color, authentic surface texture, fine grout and 20 by 10 cm half-running bond, long direction from house to lawn. Restore exactly this same floor underneath removed furniture; preserve track, ceiling/awning/fan, facade, background and all real-house details as far as visible. Photography, not visualization. No people, text, frame or collage."
+  },
+  {
+    "image": "vacio-salon.webp",
+    "sources": [
+      "design/dossier-images/current/page-56-01.jpg"
+    ],
+    "tool": "ImageGen",
+    "prompt": "Precise furniture-removal edit to this exact photographic portrait. Remove only the central rectangular glass dining table, its six white mesh dining chairs, the little plant pots on it, and their cast shadows. Show the empty covered porch from the exact same camera with identical crop, pose, door/window and/or lawn boundaries, lighting, original ceiling, awning, background and architecture. Fill the missing floor by continuing the original TERRA 7A red clay tiles, 20×10 cm, half-stagger, long direction from house to lawn, so grout continues in perspective, keep existing floor rail, outdoor day light. Leave the unrelated folding slatted chair at the side if visible. Do not remove wall fittings. Real indistinguishable photographic retouch, vertical output, no people or text."
+  },
+  {
+    "image": "vacio-jardin.webp",
+    "sources": [
+      "design/dossier-images/current/page-56-02.jpg"
+    ],
+    "tool": "ImageGen",
+    "prompt": "Precise furniture-removal edit to this exact photographic portrait. Remove only the central rectangular glass dining table, its six white mesh dining chairs, the little plant pots on it, and their cast shadows. Show the empty covered porch from the exact same camera with identical crop, pose, door/window and/or lawn boundaries, lighting, original ceiling, awning, background and architecture. Fill the missing floor by continuing the original TERRA 7A red clay tiles, 20×10 cm, half-stagger, long direction from house to lawn, so grout continues in perspective, keep existing floor rail, outdoor day light. Leave the unrelated folding slatted chair at the side if visible. Do not remove wall fittings. Real indistinguishable photographic retouch, vertical output, no people or text."
+  }
+]

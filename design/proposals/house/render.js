@@ -76,11 +76,13 @@ const HouseRender = (() => {
       const xgrain=Array.from({length:c.width},(_,x)=>grainAt(width*x/c.width));
       for(let y=0;y<c.height;y++){
         const gy=grainAt(height*y/c.height)*tile;
-        const stagger=sel.bond==="trabada"&&Math.floor(2*y/c.height)%2 ? Math.round(c.width/4) : 0;
+        const running=sel.bond==="trabada";
+        const shiftX=running&&pw>=ph&&y>=c.height/2 ? Math.round(c.width/4) : 0;
         for(let x=0;x<c.width;x++){
-          const i=4*(y*c.width+x),j=4*(y*c.width+(x+stagger)%c.width);
+          const shiftY=running&&ph>pw&&x>=c.width/2 ? Math.round(c.height/4) : 0;
+          const i=4*(y*c.width+x),j=4*(((y+shiftY)%c.height)*c.width+(x+shiftX)%c.width);
           const which=g[j+2]>127?b:a;
-          const source=4*(gy+xgrain[(x+stagger)%c.width]);
+          const source=4*(gy+xgrain[(x+shiftX)%c.width]);
           const joint=g[j]/255, tone=.994+(g[j+1]-128)*.00045;
           for(let k=0;k<3;k++){
             const clay=which[source+k]*tone;
@@ -125,7 +127,7 @@ const HouseRender = (() => {
   }
   function planeList(s,key) {return s[key+"s"]??(s[key]?[s[key]]:[]);}
   const geometry=new Map();
-  function prepare(photo,plane) {
+  function prepare(photo,plane,coverage) {
     const key=photoKeys.get(photo)+"|"+JSON.stringify(plane);
     if(geometry.has(key))return geometry.get(key);
     const w=photo.naturalWidth,h=photo.naturalHeight;
@@ -136,6 +138,12 @@ const HouseRender = (() => {
     ctx.fillStyle="#fff";for(const poly of plane.mask){trace(ctx,poly,w,h,x0,y0);ctx.fill();}
     ctx.globalCompositeOperation="destination-out";
     for(const poly of plane.holes??[]){trace(ctx,poly,w,h,x0,y0);ctx.fill();}
+    if(coverage){
+      if(coverage.naturalWidth!==w||coverage.naturalHeight!==h)throw Error("La máscara de suelo no coincide con la vista.");
+      ctx.globalCompositeOperation="copy";
+      ctx.drawImage(coverage,-x0,-y0);
+
+    }
     const alpha=ctx.getImageData(0,0,width,height).data;
     // Normalized low-frequency light retains contact shadows without baking in
     // old grout. Mask before filtering to exclude walls, beds and other objects.
@@ -159,7 +167,16 @@ const HouseRender = (() => {
       }
       smooth[y*gw+x]=Math.min(1.24,Math.max(.43,.88*Math.pow((n?total/n:average)/average,.72)));
     }
-    const mesh={x0,y0,width,height,mask,alpha,smooth,step,gw,gh,transform:homography(plane.quad,plane.cm,w,h)};
+    // En una foto la luz puntual y las sombras de las patas pertenecen al lugar.
+    let daylight;
+    if(plane.photographic){
+      daylight=new Uint8ClampedArray(width*height);
+      for(let i=0;i<daylight.length;i++){
+        const j=i*4, luminance=.26*rgb[j]+.62*rgb[j+1]+.12*rgb[j+2];
+        daylight[i]=Math.max(28,Math.min(255,118*Math.pow(luminance/average,.94)));
+      }
+    }
+    const mesh={x0,y0,width,height,mask,alpha,smooth,step,gw,gh,daylight,transform:homography(plane.quad,plane.cm,w,h)};
     geometry.set(key,mesh);if(geometry.size>10)geometry.delete(geometry.keys().next().value);return mesh;
   }
   function paint(ctx,mesh,tex) {
@@ -185,7 +202,7 @@ const HouseRender = (() => {
         const j=4*(row*level.width+col),right=4*(row*level.width+(col+1)%level.width);
         const below=4*(((row+1)%level.height)*level.width+col),corner=4*(((row+1)%level.height)*level.width+(col+1)%level.width);
         const gx=Math.max(0,x/step-.5),ix=Math.min(gw-1,Math.floor(gx)),sx=gx-ix,nx=Math.min(gw-1,ix+1);
-        const exposure=(smooth[row1+ix]*(1-sx)+smooth[row1+nx]*sx)*(1-fy)+(smooth[row2+ix]*(1-sx)+smooth[row2+nx]*sx)*fy;
+        const exposure=mesh.daylight?mesh.daylight[y*width+x]/128:(smooth[row1+ix]*(1-sx)+smooth[row1+nx]*sx)*(1-fy)+(smooth[row2+ix]*(1-sx)+smooth[row2+nx]*sx)*fy;
         for(let k=0;k<3;k++){
           const p=level.data;
           rgba[idx+k]=exposure*((p[j+k]*(1-fx)+p[right+k]*fx)*(1-ty)+(p[below+k]*(1-fx)+p[corner+k]*fx)*ty);
@@ -249,20 +266,48 @@ const HouseRender = (() => {
     }
     cc.putImageData(layer,0,0);ctx.drawImage(c,x0,y0);
   }
+  async function existingPorchFloor() {
+    return cached(textures,"porche-pavimento-actual",8,async()=>{
+      const img=await image(root+"design/proposals/garden-porch/mesa-lateral/fotografias/pavimento-actual.webp");
+      let c=bitmap(img);const levels=[];
+      while(c.width>=4){
+        levels.push(c.getContext("2d").getImageData(0,0,c.width,c.height));
+        c=bitmap(c,Math.floor(c.width/2),Math.floor(c.height/2));
+      }
+      return {width:75,height:71,levels,rotate:false};
+    });
+  }
+  function usesSitePhoto(room,view,settings) {
+    return view.layouts && view.off?.[room.furnitureToggle] && settings.sitePhoto &&
+      (settings.layout===room.defaultLayout || !settings.toggles[room.furnitureToggle]);
+  }
+  function originalImage(room,view,settings) {
+    return usesSitePhoto(room,view,settings)?view.image:(view.visitFrame??view.image);
+  }
   async function render(room,view,settings,original=false) {
     await Promise.all([openBundle(room.id),openBundle("materiales")]);
+    if(original)return bitmap(await image(root+originalImage(room,view,settings)));
     let source={...view};
-    if(!original)for(const option of room.toggles??[]){
+    if(!original&&view.layouts&&!usesSitePhoto(room,view,settings)){
+      const chosen=settings.toggles[room.furnitureToggle]?settings.layout:"vacio";
+      source={...source,...view.layouts[chosen]};
+    }else if(!original)for(const option of room.toggles??[]){
       if(!settings.toggles[option.id]&&view.off?.[option.id])source={...source,...view.off[option.id]};
     }
+    if(source.photographic&&!settings.floor.active&&settings.layout===room.defaultLayout&&settings.toggles[room.furnitureToggle]){
+      return bitmap(await image(root+view.visitFrame));
+    }
     const photo=await image(root+source.image);
-    const output=bitmap(photo);if(original)return output;
+    const output=bitmap(photo);
+    const tile=settings.floor;
+    if(source.photographic&&tile.active&&tile.shape==="ta005"&&tile.color==="7A"&&!tile.second&&tile.bond==="trabada")return output;
     const ctx=output.getContext("2d"),meshes={};
     for(const type of ["wall","floor"]){
       const planes=planeList(source,type);
-      meshes[type]=planes.map(p=>prepare(photo,p));
-      if(!planes.length||!settings[type].active)continue;
-      const m=await material(settings[type]);
+      meshes[type]=await Promise.all(planes.map(async p=>prepare(photo,p,p.coverage?await image(root+p.coverage):null)));
+      const existing=source.photographic&&type==="floor"&&!tile.active;
+      if(!planes.length||(!settings[type].active&&!existing))continue;
+      const m=existing?await existingPorchFloor():await material(settings[type]);
       for(const mesh of meshes[type])paint(ctx,mesh,m);
     }
     if(settings.toggles.rug)rug(ctx,photo,source,meshes.floor);
@@ -274,5 +319,5 @@ const HouseRender = (() => {
     }
     return output;
   }
-  return {render,dual,formats,colors,planeList};
+  return {render,dual,formats,colors,planeList,usesSitePhoto,originalImage};
 })();

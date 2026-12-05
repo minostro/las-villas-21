@@ -1,0 +1,20 @@
+[
+  {
+    "image": "desde-el-salon.webp",
+    "tool": "ImageGen",
+    "sources": [
+      "site/photos/appraisal/page-24-im12.jpg",
+      "site/photos/appraisal/page-24-im15.jpg"
+    ],
+    "prompt": "Precise furniture placement edit, a photographic what-if in the real Villa 21 covered porch. Image 1 (camera inside facing the lawn) is the ONLY edit target, keep that identical wide landscape viewpoint and crop. Image 2 shows the house from the garden only for spatial reference. Change the existing rectangular white-framed glass dining table and matching white mesh chairs from the centered original setup to a very distinct new one. Rotate the tabletop a quarter turn on the floor, then slide it fully across the porch to the blank solid wall at image LEFT. Its long edge now runs ALONG that wall, extending from the house towards the grass, with only a hand's breadth between the long edge and the plaster wall. The short end nearest the garden stops before the dark floor track. In this camera, the long wall meets the garden opening at its left vertical jamb. The NEW table's long edges in projection must follow the base of this solid side wall rising to the RIGHT toward that jamb, perpendicular in the real room to the prominent floor track that slopes down toward the right. Do not copy the existing table's strong down-right long axis. Sit four for lunch: two of the existing white mesh chairs on the long open side facing the solid wall, one at each SHORT end, zero between wall and table. Store surplus chairs out of frame, including the small separate folding seat if in the way. Keep same real human-scale glass tabletop, white slim frame and two small plant pots; retain all fixed architecture, window jamb and track, ceiling fan, awning, plain tiled floor, sun and lawn, white lattice and vegetation exactly where seen in image 1. Maintain light and perspective. The central and right area of the porch should read as visibly empty uninterrupted floor leading to the garden. Single convincing high fidelity landscape architectural photograph, no labels, no collage, no changes to finishes."
+  },
+  {
+    "image": "desde-el-jardin.webp",
+    "tool": "ImageGen",
+    "sources": [
+      "site/photos/appraisal/page-24-im15.jpg",
+      "desde-el-salon.webp"
+    ],
+    "prompt": "Use case: precise-object-edit. Return ONE realistic architectural photograph, landscape. Image 1 is the exact target frame, taken from the garden looking back at the whole facade and porch in Villa 21. Preserve its camera and crop, every wall, lawn edge, floor rail, awning, white lattice, tree, balcony and dark sliding-door aperture in the exact original places. Image 2 is the proposed four-seat table layout looking OUT from inside the room; turn the camera around in your mind to place that same existing glass-and-white rectangular table in Image 1. In Image 1 (garden camera) the table is now over at the FAR RIGHT END of the porch, against the RIGHT side wall, clear of the centered brown living-room doors and the folded grille. Specifically place the long edge a hand's breadth along the side wall to the RIGHT of the sliding doors. It runs from those doors toward our garden camera, perpendicular to the horizontal grass edge. The short end faces this garden camera. Set one chair there facing toward the room, one at the other end, and two on the free long side to the LEFT of the table. NONE between the table and right wall. Four matching white mesh chairs; keep glass table and two small green pots. Remove the old centered table/chairs, remove the small folding chair in the new table location, keep the center of the porch and the path directly through the glazed opening visibly wide open. In the distance the furniture should occupy only the RIGHTMOST quarter or so of the facade. Preserve perspective, realistic scale and photographic light, long existing rectangular garden, same viewing distance, no people, no text, no material changes."
+  }
+]

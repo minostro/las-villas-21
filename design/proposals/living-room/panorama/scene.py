@@ -55,14 +55,49 @@ parser.add_argument("--width", type=int, default=5120)
 parser.add_argument("--samples", type=int, default=80)
 parser.add_argument(
     "--view",
-    choices=("pano", "acceso", "porche", "chimenea", "comedor", "planta"),
+    choices=(
+        "pano",
+        "acceso",
+        "porche",
+        "chimenea",
+        "comedor",
+        "planta",
+        "mesa-planta",
+        "mesa-salon",
+        "mesa-jardin",
+    ),
     default="pano",
 )
-parser.add_argument("--output", type=Path, default=HERE / "salon-360.jpg")
+parser.add_argument("--output", type=Path)
 parser.add_argument("--cpu", action="store_true")
+parser.add_argument(
+    "--porch-layout",
+    choices=("actual", "lateral", "madera", "vacio"),
+    default="lateral",
+)
+parser.add_argument(
+    "--floor-pass",
+    action="store_true",
+    help="Guarda la máscara y las coordenadas del suelo del porche junto a la vista.",
+)
 args = parser.parse_args(
     sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
 )
+porch_study = args.view.startswith("mesa-")
+if args.floor_pass and not porch_study:
+    parser.error("--floor-pass requiere una vista mesa-*")
+if args.output is None:
+    if porch_study:
+        suffix = "" if args.porch_layout == "lateral" else "-" + args.porch_layout
+        args.output = (
+            HERE.parents[1]
+            / "garden-porch"
+            / "mesa-lateral"
+            / f"{args.view}{suffix}.jpg"
+        )
+    else:
+        args.output = HERE / "salon-360.jpg"
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 basis = Matrix.Identity(4)
@@ -1495,21 +1530,135 @@ plate.visible_diffuse = False
 plate.visible_glossy = False
 plate.visible_shadow = False
 # Comedor exterior desplazado a un lado para dejar vista al césped.
-with frame(1.37, 5.25):
-    box("Porche · mesa clara", (0, 0, 0.732), (1.32, 0.68, 0.045), extwhite, 0.015)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            rod(
-                "Porche · patas de mesa",
-                (sx * 0.59, sy * 0.281, 0.008),
-                (sx * 0.56, sy * 0.25, 0.715),
-                0.023,
-                0.024,
-                trim,
+# El estudio lateral reutiliza la envolvente del salón y sólo recoloca el comedor.
+if porch_study:
+    # El fondo fotográfico del salón está recortado para otra cámara.
+    plate.hide_render = True
+    mat_rail = mat("Guía del cierre", "57574f", rough=0.45, metal=0.65)
+    for offset in (-0.016, 0.016):
+        box(
+            "Guía de cierre del porche",
+            (0, 6.385 + offset, 0.004),
+            (5.80, 0.012, 0.008),
+            mat_rail,
+            0.001,
+        )
+    # Dos sillas entre el tablero y la pared izquierda (cara interior x=-2,90).
+    length, width = 1.70, 0.85
+    setback = 0.90
+    table_pose = (-2.90 + setback + width / 2, 4.94, pi / 2)
+    if args.porch_layout in ("actual", "madera"):
+        table_pose = (0, 4.94, 0)
+    seats = [
+        (x, side * 0.65, 0 if side > 0 else pi)
+        for x in (-0.43, 0.43)
+        for side in (-1, 1)
+    ]
+    if args.porch_layout != "madera":
+        seats += [(-1.07, 0, pi / 2), (1.07, 0, -pi / 2)]
+
+else:
+    table_pose = (1.37, 5.25, 0)
+    length, width = 1.32, 0.68
+    seats = [
+        (x, side * 0.54, 0 if side > 0 else pi)
+        for x in (-0.42, 0.42)
+        for side in (-1, 1)
+    ]
+
+wood_table = porch_study and args.porch_layout == "madera"
+if not porch_study or args.porch_layout != "vacio":
+    with frame(table_pose[0], table_pose[1], rot=table_pose[2]):
+        if wood_table:
+            for i in range(10):
+                box(
+                    "Listón del tablero exterior",
+                    (0, (i - 4.5) * width / 10, 0.735),
+                    (length, width / 10 - 0.004, 0.04),
+                    woodlight["x"],
+                    0.005,
+                )
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    box(
+                        "Pata de madera exterior",
+                        (sx * (length / 2 - 0.045), sy * (width / 2 - 0.045), 0.36),
+                        (0.065, 0.065, 0.72),
+                        woodlight["z"],
+                    )
+        elif porch_study:
+            for side in (-1, 1):
+                box(
+                    "Bastidor lateral",
+                    (0, side * (width / 2 - 0.018), 0.725),
+                    (length, 0.036, 0.05),
+                    trim,
+                )
+                box(
+                    "Bastidor de cabecera",
+                    (side * (length / 2 - 0.018), 0, 0.725),
+                    (0.036, width - 0.072, 0.05),
+                    trim,
+                )
+            box(
+                "Tablero de vidrio",
+                (0, 0, 0.747),
+                (length - 0.045, width - 0.045, 0.006),
+                glass,
             )
-    for approx in [-0.42, 0.42]:
-        for side in [-1, 1]:
-            with frame(approx, side * 0.54, 0, 0 if side > 0 else pi):
+        else:
+            box(
+                "Porche · mesa clara",
+                (0, 0, 0.732),
+                (length, width, 0.045),
+                extwhite,
+                0.015,
+            )
+        if not wood_table:
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    rod(
+                        "Porche · patas de mesa",
+                        (sx * (length / 2 - 0.07), sy * (width / 2 - 0.059), 0.008),
+                        (sx * (length / 2 - 0.10), sy * (width / 2 - 0.09), 0.715),
+                        0.023,
+                        0.024,
+                        trim,
+                    )
+        for x, y, angle in seats:
+            with frame(x, y, rot=angle):
+                if wood_table:
+                    for sx in (-1, 1):
+                        for sy in (-1, 1):
+                            z = 0.89 if sy > 0 else 0.60
+                            box(
+                                "Pata de silla de madera",
+                                (sx * 0.215, sy * 0.20, z / 2),
+                                (0.035, 0.04, z),
+                                woodlight["z"],
+                            )
+                        box(
+                            "Brazo de madera",
+                            (sx * 0.215, 0, 0.62),
+                            (0.044, 0.45, 0.044),
+                            woodlight["y"],
+                        )
+                    box(
+                        "Asiento tapizado",
+                        (0, 0, 0.446),
+                        (0.42, 0.40, 0.096),
+                        linen,
+                        0.025,
+                    )
+                    box(
+                        "Respaldo tapizado",
+                        (0, 0.19, 0.68),
+                        (0.42, 0.075, 0.42),
+                        linen,
+                        0.025,
+                        (-0.09, 0, 0),
+                    )
+                    continue
                 for sx in [-1, 1]:
                     rod(
                         "Porche · silla plegable",
@@ -1604,8 +1753,35 @@ def plant(x, y, size):
             f.material_index = i
 
 
-plant(-1.18, 6.27, 1.19)
-plant(-0.76, 6.34, 0.73)
+if porch_study:
+    if args.porch_layout != "vacio":
+        with frame(*table_pose[:2], z=0.75, rot=table_pose[2]):
+            if wood_table:
+                plant(0.10, 0.06, 0.65)
+            else:
+                plant(-0.34, 0, 0.30)
+                plant(0.34, 0, 0.30)
+    # Ventilador bajo la cubierta, visible desde el jardín en IMG_2962.
+    with frame(-0.18, 4.74, z=2.49):
+        rod("Vástago del ventilador", (0, 0, 0.02), (0, 0, 0.19), 0.026, 0.026, trim)
+        turned(
+            "Motor del ventilador",
+            (0, 0, -0.01),
+            [(0, 0.09), (0.06, 0.12), (0.11, 0.08)],
+            trim,
+        )
+        for i in range(3):
+            with frame(rot=2 * pi * i / 3):
+                box(
+                    "Aspa del ventilador",
+                    (0.32, 0, 0.065),
+                    (0.53, 0.095, 0.018),
+                    trim,
+                    0.008,
+                )
+else:
+    plant(-1.18, 6.27, 1.19)
+    plant(-0.76, 6.34, 0.73)
 
 
 # Iluminación diurna y puntos empotrados. Las áreas rectangulares simulan la
@@ -1758,13 +1934,16 @@ if args.view == "pano":
     cam.location = (-0.42, -0.19, 1.55)
     cam.rotation_euler = (pi / 2, 0, 0)
     sc.render.resolution_y = args.width // 2
-elif args.view == "planta":
+elif args.view in ("planta", "mesa-planta"):
     for o in sc.objects:
         if o.name.startswith(
             (
                 "Techo continuo",
                 "Porche · cubierta",
                 "Porche · perfil frontal",
+                "Aspa del ventilador",
+                "Vástago del ventilador",
+                "Motor del ventilador",
                 "Aro de downlight",
                 "Óptica de downlight",
                 "Galería de cortinas",
@@ -1791,8 +1970,14 @@ elif args.view == "planta":
     cam.rotation_euler = (0, 0, 0)
     area("Luz de planta", (-2, -2, 7), (0, 0, 0), 400, 6, 6, (1, 0.96, 0.91))
     sc.render.resolution_y = round(args.width * 1.16)
+    if porch_study:
+        cam.location = (0, 4.98, 8)
+        cd.ortho_scale = 6.9
+        sc.render.resolution_y = round(args.width * 0.65)
 else:
     locations = {
+        "mesa-salon": ((1.76, 3.59, 1.56), (-0.75, 5.28, 0.76)),
+        "mesa-jardin": ((0.76, 9.30, 1.56), (-0.35, 4.55, 1.08)),
         "acceso": ((1.66, -3.235, 1.56), (-0.08, 1.70, 1.23)),
         "porche": ((0.04, 3.225, 1.56), (0.00, -2.20, 1.19)),
         "chimenea": ((1.37, -0.43, 1.56), (-2.20, 0.69, 1.25)),
@@ -1821,6 +2006,75 @@ print(
     flush=True,
 )
 bpy.ops.render.render(write_still=True)
+if args.floor_pass:
+    import json
+    from bpy_extras.object_utils import world_to_camera_view
+
+    # Metros sobre la cara del pavimento. El eje V crece del salón al césped.
+    quad = []
+    for x, y in ((-0.5, 4.65), (0.5, 4.65), (0.5, 5.65), (-0.5, 5.65)):
+        ndc = world_to_camera_view(sc, cam, Vector((x, y, -0.0035)))
+        quad.append([round(ndc.x, 9), round(1 - ndc.y, 9)])
+    camera_key = args.view.removeprefix("mesa-")
+    calibration = f"window.porchCalibration ??= {{}};\nwindow.porchCalibration.{camera_key} = {json.dumps(quad)};\n"
+    args.output.with_name(f"camara-{camera_key}.js").write_text(calibration)
+
+    def flat_mask(name, value):
+        material = bpy.data.materials.new(name)
+        material.use_nodes = True
+        nodes = material.node_tree.nodes
+        output = nodes.get("Material Output")
+        emission = nodes.new("ShaderNodeEmission")
+        emission.inputs["Color"].default_value = (value, value, value, 1)
+        material.node_tree.links.new(emission.outputs[0], output.inputs["Surface"])
+        return material
+
+    black = flat_mask("Máscara · opaco", 0)
+    white = flat_mask("Máscara · suelo", 1)
+    # El vidrio puede transmitir el color del suelo bajo el tablero.
+    for ob in sc.objects:
+        if ob.type == "LIGHT":
+            ob.hide_render = True
+        for slot in ob.material_slots:
+            if slot.material != glass:
+                slot.material = black
+    sc.world.use_nodes = True
+    sc.world.node_tree.nodes.get("Background").inputs["Strength"].default_value = 0
+    mesh(
+        "Raíl a fachada · máscara del pavimento",
+        [
+            (-2.90, 3.495, -0.0030),
+            (2.90, 3.495, -0.0030),
+            (2.90, 6.385, -0.0030),
+            (-2.90, 6.385, -0.0030),
+        ],
+        [(0, 1, 2, 3)],
+        white,
+    )
+    sc.view_settings.view_transform = "Raw"
+    sc.view_settings.look = "None"
+    sc.view_settings.exposure = 0
+    sc.cycles.use_denoising = False
+    sc.cycles.samples = 8
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "BW"
+    sc.render.filepath = str(
+        args.output.with_name(args.output.stem + "-mask.png").resolve()
+    )
+    bpy.ops.render.render(write_still=True)
+    # Un PNG indexado almacena la cobertura directamente en el canal alfa.
+    from PIL import Image
+
+    mask_path = Path(sc.render.filepath)
+    with Image.open(mask_path) as rendered:
+        coverage = rendered.convert("L").point(
+            lambda n: 0 if n <= 2 else 255 if n >= 253 else n
+        )
+    mask = Image.frombytes("P", coverage.size, coverage.tobytes())
+    mask.putpalette([255, 255, 255] * 256)
+    mask.save(mask_path, transparency=bytes(range(256)), optimize=True)
+
+
 if args.view == "pano":
     # Inserción de un segmento XMP APP1: preserva el flujo JPEG del render sin recomprimirlo.
     width, height = sc.render.resolution_x, sc.render.resolution_y

@@ -5,3 +5,11 @@ header,main{max-width:1550px;margin:auto;padding-inline:clamp(16px,4vw,70px)}hea
 @media(max-width:680px){header{height:55px}.place{display:none}.layout{display:block}.heading{display:grid;gap:12px}.choose{width:100%;max-width:none}.frame canvas{max-height:66vh}#brief{margin:9px 0 15px}.compare{gap:4px}.compare .frame{min-height:100px}aside{margin-top:8px}.segments button{padding:6px 8px}nav{gap:13px}}
 
 #design-reference{border-top:1px solid var(--line);padding:12px 0}#design-reference summary{font-weight:550}#inspiration img{display:block;max-width:100%;max-height:430px;object-fit:contain;margin:8px 0;border-radius:4px}#inspiration p{font-size:13px;color:var(--muted)}
+.evidence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:14px}
+.evidence h2{font:500 20px/1.2 var(--serif)}
+.evidence a{font-size:13px}.evidence figcaption{overflow-wrap:anywhere}
+#source-preview{margin-bottom:6px}#source-action{display:block;margin-top:6px}
+#room-study{margin:0 0 18px}.layout-study{display:inline-flex;align-items:center;gap:12px;font-size:14px}
+#fit-plan{padding:0;border:0;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:.2em}
+.layout-study img{width:84px;max-width:30%;height:auto;border-radius:4px}
+@media(max-width:680px){.evidence{grid-template-columns:minmax(0,1fr)}}

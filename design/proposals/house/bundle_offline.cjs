@@ -5,6 +5,7 @@ const path=require("node:path");
 const vm=require("node:vm");
 const base=__dirname, root=path.resolve(base,"../../.."), out=path.join(base,"offline");
 const context=vm.createContext({window:{houseRooms:[]}});
+for(const camera of ["salon","jardin","planta"])vm.runInContext(fs.readFileSync(path.join(base,"../garden-porch/mesa-lateral/bases/camara-"+camera+".js"),"utf8"),context);
 for(const f of ["ground","bedrooms","upper","service"])vm.runInContext(fs.readFileSync(path.join(base,"rooms",f+".js"),"utf8"),context);
 fs.mkdirSync(out,{recursive:true});
 const types={".jpg":"image/jpeg",".png":"image/png",".webp":"image/webp"};
@@ -23,7 +24,9 @@ save("materiales",materials,"window.housePitches="+JSON.stringify(pitches)+";\n"
 for(const room of context.window.houseRooms){
   const files={};
   for(const view of room.views){
-    const paths=[view.image,...Object.values(view.off??{}).map(v=>v.image),...Object.values(view.overlays??{}).map(v=>v.image)];
+    const paths=[view.image,view.visitFrame,...Object.values(view.off??{}).map(v=>v.image),...Object.values(view.overlays??{}).map(v=>v.image)];
+    for(const layout of Object.values(view.layouts??{}))paths.push(layout.image,layout.floor.coverage);
+    if(view.visitFrame)paths.push("design/proposals/garden-porch/mesa-lateral/fotografias/pavimento-actual.webp");
     for(const src of paths.filter(Boolean))files["../../../"+src]??=encode(path.join(root,src));
   }
   save(room.id,files);

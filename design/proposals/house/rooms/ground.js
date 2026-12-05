@@ -135,21 +135,55 @@
     '137,620 145,628 176,680 171,693 163,669 146,642',
     '232,509 245,512 249,548 253,552 252,576 263,582 279,517 290,511 295,512 278,598 268,615 293,671 291,678 287,674 262,620 252,639 281,723 277,728 271,720 244,649 206,633 208,624 244,639 251,620 244,613 212,603 218,594 255,603 260,592 251,586 242,584 242,568'
   ];
+  const porchFiles = 'design/proposals/garden-porch/mesa-lateral/bases/';
+  const porchLayouts = { actual: 'Mesa en su posición actual', lateral: 'Mesa junto a la pared', madera: 'Mesa de madera del dossier' };
+  const photoDir = 'design/proposals/garden-porch/mesa-lateral/fotografias/';
+  const porchPhoto = camera(630, 1122);
+  // Una cuadrícula de 40 × 40 cm estimada con las juntas del TA005 de 10 × 20.
+  // El eje Y de la retícula sigue la profundidad del porche.
+  const groutQuad = {
+    salon: '385,930 545,935 585,1095 388,1087',
+    jardin: '382,928 495,947 497,1076 360,1047'
+  };
+  function porchLayoutViews(viewName) {
+    return Object.fromEntries([...Object.keys(porchLayouts), 'vacio'].map(layout => {
+      if(viewName!=='planta'){
+        const stem=layout+'-'+viewName;
+        const photo=layout==='actual'?'design/dossier-images/current/page-56-'+(viewName==='salon'?'01':'02')+'.jpg':photoDir+stem+'.webp';
+        const floor=porchPhoto.plane([40,40],groutQuad[viewName], '0,497 630,497 630,1122 0,1122');
+        floor.coverage=photoDir+stem+'-mask.png';
+        floor.photographic=true;
+        return [layout,{image:photo,floor,photographic:true}];
+      }
+      const file=porchFiles+layout+'-'+viewName;
+      return [layout,{image:file+'.jpg',floor:{cm:[100,100],quad:window.porchCalibration[viewName],
+        mask:[[[0,0],[1,0],[1,1],[0,1]]],coverage:file+'-mask.png'}}];
+    }));
+  }
   const porch = {
     id: 'porche', name: 'Porche del jardín', level: 'Planta baja', pages: [56, 13],
     defaultShape: 'ta005', defaultColor: '7A', defaultBond: 'trabada',
-    brief: 'El rectángulo rojo de 20 × 10 cm gira su lado largo hacia el césped y desplaza media pieza las juntas, como en la página 56. Prueba el porche con el comedor exterior o despejado. La butaca plegable queda junto a la pared.',
+    layouts: porchLayouts, defaultLayout: 'actual', initialLayout: 'lateral', furnitureToggle: 'comedor',
+    layoutStudy: { label: 'Ver las seis sillas desde el lateral', href: '../garden-porch/mesa-lateral/index.html#seis-plazas',
+      thumbnail: '../garden-porch/mesa-lateral/fotografias/seis-plazas.webp' },
+    layoutNotes: { lateral: 'Con la mesa estimada de 1,70 × 0,85 m a 90 cm de la pared, caben dos sillas a cada lado largo y una en cada cabecera. Al retirar las dos sillas de la pared 30 cm quedan unos 11 cm detrás de sus respaldos en el modelo. Confirmar las medidas de la mesa y las sillas en la casa.' },
+    brief: 'Compara la mesa actual, la misma mesa junto a la pared izquierda y el comedor de madera de la página 13. La mesa lateral tiene seis plazas y se separa 90 cm de la pared en el modelo. El suelo inicial es el TA005 de la página 56 en 7A, a matajunta y con el lado largo hacia el césped.',
     scale: 'Fachada acotada en 6,05 m. El fondo del porche cubierto se estima en unos 3,00 m por proporción del plano. Confirmar el fondo, el raíl y el encuentro con el césped in situ.',
     toggles: [{ id: 'comedor', name: 'Mesa exterior y sillas', default: true }],
     views: [
-      { name: 'Hacia el jardín', image: appraisal + 'page-24-im12.jpg',
-        source: 'Tasación · site/photos/appraisal/page-24-im12.jpg. La versión despejada reconstruye las superficies detrás del conjunto de comedor.',
+      { name: 'Hacia el jardín', visitFrame: 'site/video-stills/garden-porch/comedor-desde-salon.jpg', layouts: porchLayoutViews('salon'), image: appraisal + 'page-24-im12.jpg',
+        visitSource: 'Vídeo de la visita, IMG_2962 · 00:57,20. Desde la corredera se ven la mesa y el paso al césped. La página 56 propone el suelo de barro en este encuadre.',
+        source: 'Foto de la tasación, pág. 24, imagen 12. La mesa de vidrio y el paso al césped sitúan este ángulo.',
         floor: occlude(porchToGarden, landscape.points, porchFurnitureA),
         off: { comedor: { image: media + 'porche-desde-salon.webp', floor: porchToGarden } } },
-      { name: 'Hacia el salón', image: 'site/video-stills/garden-porch/vuelta.jpg',
-        source: 'Recorrido del porche, 01:37 · site/video-stills/garden-porch/vuelta.jpg. Tiempo según la hoja de contacto del porche. El ventanal detrás de las sillas se reconstruye al ocultarlas.',
+      { name: 'Hacia el salón', visitFrame: 'site/video-stills/garden-porch/comedor-desde-jardin.jpg', layouts: porchLayoutViews('jardin'), image: 'site/video-stills/garden-porch/vuelta.jpg',
+        visitSource: 'Vídeo de la visita, IMG_2962 · 01:35,87. La cámara mira desde el jardín hacia el salón. La página 56 propone el suelo de barro en este encuadre.',
+        source: 'Vídeo de la visita · 01:37. La corredera del salón y el raíl sitúan la cámara en el jardín.',
         floor: occlude(porchToLiving, portrait.points, porchFurnitureB),
-        off: { comedor: { image: media + 'porche-desde-jardin.webp', floor: porchToLiving } } }
+        off: { comedor: { image: media + 'porche-desde-jardin.webp', floor: porchToLiving } } },
+      { name: 'En planta', layouts: porchLayoutViews('planta'), image: 'plans/dimensioned-floor-plans.jpg',
+        originalLabel: 'Plano original', source: 'Plano acotado de Villa 21 · planta baja. El dibujo acota 6,05 m de fachada. Las huellas del mobiliario son aproximadas.',
+        floor: porchLayoutViews('planta').actual.floor }
     ]
   };
 

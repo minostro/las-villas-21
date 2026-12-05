@@ -18,6 +18,14 @@ Preserve the location, orientation and connections of existing fixed features in
 
 The [kitchen sink](design/proposals/kitchen/panorama/README.md#fregadero-de-esquina) is the worked example. Its bowl sits on the hob side of the corner. Its draining board follows the window wall toward the dishwasher.
 
+## Review the design in a site photo and check fit in plan
+
+- Start the visual comparison with the sharpest site photo or walkthrough frame that shows the decision. For an edit, keep that camera position, crop, daylight, openings and fixed features. Publish the original at its available resolution beside the proposal and label the edit. Use the dossier to identify the design intent.
+- Carry the same furniture, seat count, orientation and tile specification through every angle and the furnished plan. Choose at least one view where the owners can see the whole arrangement. If the camera crops a chair, use another real angle to show it.
+- Test use as well as placement on the blueprint-scaled plan. For a dining table, count the chairs on each side and at each end. Show the space left when people sit, pull out a chair, open a door or walk past. Identify the measurement that still needs checking on site.
+
+The [garden porch study](design/proposals/garden-porch/mesa-lateral/index.html#seis-plazas) pairs the side-on inspection photo with the six-seat proposal and its plan. Two chairs fit along each long edge in the model, with one at each end. Allowing 30 cm of pull-out leaves about 11 cm behind the wall-side backs. Verify the table and chair depths on site.
+
 ## Check how large the room feels
 
 - Use the dimensioned blueprint for the room and openings. Record what each printed dimension spans, including the faces of the walls or partitions it reaches. Label clear interior dimensions derived from the drawing as estimates. Carry that distinction into any area or clearance quoted to the owners.

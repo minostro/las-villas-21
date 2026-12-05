@@ -29,7 +29,7 @@
   const directions={
     salon:["Panal rosado",["Madera pintada",show({carpinteria:true})],["Paso libre",show({mesa:false,carpinteria:true})]],
     "terraza-entrada":["Carrete bicolor",["Patio despejado",show({canasta:false})],["Barro unicolor",{...show({canasta:false}),...floor("ta021","7A")}]],
-    porche:["Comedor de jardín",["Porche despejado",show({comedor:false})],["Arena a matajunta",{...show({comedor:false}),...floor("ta005","1A")}]],
+    porche:["Mesa en su posición actual",["Mesa junto a la pared",{layout:"lateral"}],["Mesa de madera del dossier",{layout:"madera"}]],
     vestibulo:["Zócalo marfil",["Pared actual",{wall:{active:false}}],["Con pasillera",show({rug:true})]],
     principal:["Panal arena",["Lino crudo",show({linen:true})],["Lino y lana",show({linen:true,rug:true})]],
     infantil:["Alfombra amarilla",["Panal descubierto",show({rug:false})],["Colcha de lino",show({rug:false,linen:true})]],
