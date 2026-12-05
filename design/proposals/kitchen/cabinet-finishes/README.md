@@ -23,6 +23,10 @@ The owners prefer the flat fronts. This study shows one shallow drawer and two p
 
 [![Flat fronts with wide drawers to the left of the oven](wide-drawers-left-of-oven.png)](wide-drawers-left-of-oven.png)
 
+### Flat upper cabinets and matching pulls
+
+[![Warm-white flat uppers, rectangular frosted panes and brushed-metal bar pulls](flat-uppers-matching-pulls.png)](flat-uppers-matching-pulls.png)
+
 ## Reusing the cabinet doors
 
 The owners want to retain as much of the existing kitchen cabinetry as possible. The [survey photo of the opposite wall](../../../../site/photos/building-survey/page-38-image180.jpg) shows two glazed doors and open shelving at the end of the run. Both details could be repeated on the cooking wall using a single double cupboard between the fridge and the extractor.
@@ -71,5 +75,12 @@ Comparison B, surgical local edit of the supplied comparison A photo. Change ONE
 <summary>Generation prompt for the wide drawers</summary>
 
 A targeted photograph edit of the provided Villa 21 flat-front kitchen photo. Replace ONLY the pair of vertical warm-white lower cupboard doors between the refrigerator (far left) and the built-in oven (center). Treat that area as one full-width base cabinet for this feasibility mockup: exactly THREE closed horizontally stacked wide drawers spanning the full combined width of the previous two doors. Top drawer shallow (utensils); middle and bottom drawers generously deep (pots). One slim horizontal brushed metal bar handle centered on EACH wide drawer; no vertical center seam, clear perspective-correct horizontal drawer seams. White matches all existing white fronts. Camera framing same landscape 4:3 view, maintain oven in place, existing narrow four-drawer stack to the RIGHT of oven, all other appliances, frosted upper glass, countertop, sink, wall, timber window, flooring and lighting. No text. Single realistic photograph.
+
+</details>
+
+<details>
+<summary>Generation prompt for the flat upper cabinets</summary>
+
+Make one precise design edit to this supplied Villa 21 survey-based kitchen visual, camera locked. Modernize only the wall cabinets above the counter and fridge. Every opaque upper door, including the cropped one above the fridge and the door over the extractor, has a perfectly plain, flat slab front in the exact existing warm white. Remove ALL arched profiles, routed borders, bevels, trim, decorative crown and bottom moulding; use a simple flat straight top and bottom edge in their place. Keep the two frosted-glass doors left of the extractor: transform their arched glass openings into clean rectangular panes in plain straight warm-white frames, with squared top corners and frosted translucent glass throughout. Replace every round upper knob with a slim HORIZONTAL brushed-nickel bar pull, the same cylindrical style, scale and finish as the existing pulls on the LOWER drawers. One pull per upper door, neatly aligned near its lower edge and fitted into the wood rail beneath the glass. Retain all original cabinet widths and door divisions, any upper cabinet partially visible at left. Preserve the entire lower run including three wide flat-front white drawers left of the oven and the narrow drawers right of it, dark speckled worktop, existing wall and floor tiles, appliances, timber window, curtain and shutters, geometry and lighting. Keep identical camera angle, perspective, landscape 4:3 crop. No text. Single photorealistic kitchen view.
 
 </details>
