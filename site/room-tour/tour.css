@@ -33,12 +33,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid #834022; outline-offs
 }
 .masthead { min-height: 5rem; justify-content: space-between; border-bottom: 1px solid var(--line); }
 .brand { display: inline-flex; gap: .65rem; align-items: center; white-space: nowrap; font: 500 1.85rem/1 var(--serif); letter-spacing: -.065em; }
-.tile {
-  width: 1.6rem; height: 1.6rem; flex-shrink: 0;
-  background: radial-gradient(circle at 0 50%, transparent 20%, var(--clay) 21% 49%, transparent 50%) left / 50% 100% no-repeat,
-              radial-gradient(circle at 100% 50%, transparent 20%, var(--clay) 21% 49%, transparent 50%) right / 50% 100% no-repeat;
-  border-block: 3px solid var(--clay);
-}
+.brand-avatar { width: 3.25rem; height: 3.25rem; flex: none; border-radius: 50%; }
 .masthead nav { display: flex; align-items: center; gap: clamp(1rem, 3.2vw, 3.25rem); }
 .masthead nav a, .footer-link { font-size: .94rem; padding-block: .8rem; }
 .masthead nav a:hover, .footer-link:hover { text-decoration: underline; text-underline-offset: .3em; }
@@ -135,7 +130,7 @@ footer p { color: var(--muted); font-size: .9rem; }
 @media (max-width: 46rem) {
   .masthead { min-height: 4rem; gap: 1rem; }
   .brand { font-size: 1.55rem; gap: .45rem; }
-  .tile { width: 1.22rem; height: 1.22rem; }
+  .brand-avatar { width: 2.75rem; height: 2.75rem; }
   .masthead nav { gap: .9rem; }
   .masthead nav a { font-size: .88rem; }
   .hero { grid-template-columns: 1fr; }
@@ -159,4 +154,9 @@ footer p { color: var(--muted); font-size: .9rem; }
   .directory { padding-top: 2.2rem; }
   footer p { flex: 1 1 45%; }
   .footer-link { margin-left: 0; }
+}
+
+@media (max-width: 23rem) {
+  .masthead { padding-inline: .75rem; gap: .4rem; flex-wrap: wrap; }
+  .masthead nav { gap: .4rem; }
 }
