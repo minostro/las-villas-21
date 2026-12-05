@@ -18,6 +18,13 @@
     <div class="intro"><h1>Acabados de cocina</h1></div>
     <div class="workspace">
       <section class="view-panel" aria-label="Vista y comparación">
+        <fieldset class="camera-options"><legend>Vista de la cocina</legend>
+          <div class="floor-picker" id="camera">
+            <button type="button" data-value="coccion" aria-pressed="true">Zona de cocción</button>
+            <button type="button" data-value="entrada" aria-pressed="false">Desde la entrada</button>
+            <button type="button" data-value="frente-opuesto" aria-pressed="false">Frente opuesto</button>
+          </div>
+        </fieldset>
         <div class="photos" id="photos">
           <figure id="reference" hidden>
             <div class="frame"><img id="pinned-image" alt="Vista de la combinación fijada"><span class="photo-badge">A · Fijada</span></div>
@@ -36,7 +43,7 @@
           <div><span>Madera</span><strong id="summary-wood">Miel actual</strong></div>
         </div>
         <p class="note">Simulación de color. La luz y el acabado de la pieza influyen en el tono real.</p>
-        <details class="examples"><summary>Ver las tres vistas iniciales</summary>
+        <details class="examples"><summary>Ejemplos de acabados</summary>
           <div class="example-grid">
             <a href="comparacion/actual.jpg" target="_blank" rel="noreferrer"><img loading="lazy" src="comparacion/actual.jpg" alt="Pared vertical 1A y damero T2/1A">Actual</a>
             <a href="comparacion/horizontal.jpg" target="_blank" rel="noreferrer"><img loading="lazy" src="comparacion/horizontal.jpg" alt="Pared horizontal 1A y el mismo damero">Pared horizontal</a>

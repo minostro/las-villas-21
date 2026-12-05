@@ -48,12 +48,15 @@ function floorCaption(state) {
   return buttonGroups.floorShape[state.floorShape] + " " + singleColor(state);
 }
 
+const cameras = { coccion: "Zona de cocción", entrada: "Desde la entrada", "frente-opuesto": "Frente opuesto" };
+let camera = "coccion";
 let selection = { ...initial };
 let pinned = null;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
   selection = restored(saved?.selection) ?? selection;
   pinned = restored(saved?.pinned);
+  if (Object.hasOwn(cameras, saved?.camera)) camera = saved.camera;
 } catch { /* The page also works with browser storage disabled. */ }
 
 // The catalogue stores the already-encoded JPEG bytes in two reusable pieces.
@@ -82,7 +85,38 @@ function bundle(key) {
   return request;
 }
 
-async function picture(state) {
+// New camera views use independently photographed/rendered surfaces. The
+// saved WebP layers are embedded in scripts so the canvas can export offline.
+async function anglePicture(state, view) {
+  const layers = [["base", "base"]];
+  if (state.wallPattern !== "trabada" || state.wall !== "1A") layers.push(["pared-"+state.wallPattern, state.wall]);
+  if (isChecker(state)) {
+    layers.push(["baldosa-a",state.first],["baldosa-b",state.second]);
+  } else if (state.floorShape !== "hexagono" || singleColor(state) !== "8B") {
+    layers.push([state.floorShape,singleColor(state)]);
+  }
+  if (state.paint !== "blanco") layers.push(["muebles",state.paint]);
+  if (state.wood !== "blanca") layers.push(["madera",state.wood]);
+  if (state.glass !== "transparente") layers.push(["cristal",state.glass]);
+
+  const decoded = await Promise.all(layers.map(async ([group, id]) => {
+    const choices = await bundle("angulos/"+view+"-"+group);
+    const [x,y,data] = choices[id];
+    const image = new Image();
+    image.src = "data:image/webp;base64,"+data;
+    await image.decode();
+    return {image,x,y};
+  }));
+  const canvas = document.createElement("canvas");
+  canvas.width = decoded[0].image.naturalWidth;
+  canvas.height = decoded[0].image.naturalHeight;
+  const context = canvas.getContext("2d");
+  for (const {image,x,y} of decoded) context.drawImage(image,x,y);
+  return canvas.toDataURL("image/jpeg",.94);
+}
+
+async function picture(state, view) {
+  if (view !== "coccion") return anglePicture(state, view);
   const finishes = state.paint + "-" + state.wood;
   const wallKey = state.wallPattern === "vertical" ? "pared" : state.wallPattern;
   const upperKey = [finishes, wallKey, ...glassSuffix(state)].join("-");
@@ -133,16 +167,18 @@ function swatch(key, option) {
 async function showImage(image, state, download) {
   const floor = isChecker(state) ? [state.first,state.second] : [state.floorShape,singleColor(state)];
   const pattern = state.wallPattern === "vertical" ? [] : [state.wallPattern];
-  const filename = [...pattern,state.wall,...floor,state.paint,state.wood,...glassSuffix(state)].join("-");
+  const view = camera;
+  const prefix = view === "coccion" ? [] : [view];
+  const filename = [...prefix,...pattern,state.wall,...floor,state.paint,state.wood,...glassSuffix(state)].join("-");
   if (image.dataset.request === filename) return;
   image.dataset.request = filename;
   image.setAttribute("aria-busy", "true");
   if (download) download.removeAttribute("href");
   try {
-    const url = await picture(state);
+    const url = await picture(state, view);
     if (image.dataset.request !== filename) return;
     image.src = url;
-    image.alt = "Vista de la cocina. " + caption(state);
+    image.alt = "Vista de la cocina. " + cameras[view] + " · " + caption(state);
     if (download) {
       download.href = url;
       download.download = "Villa21-" + filename + ".jpg";
@@ -162,6 +198,10 @@ function ref(code, color) {
 }
 
 function update() {
+  el("photos").dataset.camera = camera;
+  for (const button of el("camera").querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.value === camera));
+  }
   for (const key of Object.keys(menus)) {
     for (const button of el(key).querySelectorAll("button")) {
       const value = button.dataset.value;
@@ -206,7 +246,7 @@ function update() {
     el("live-caption").textContent = caption(selection);
   }
   el("status").textContent = (pinned ? "Comparación abierta. Vista B. " : "") + caption(selection);
-  try { localStorage.setItem(storageKey, JSON.stringify({ selection, pinned })); }
+  try { localStorage.setItem(storageKey, JSON.stringify({ selection, pinned, camera })); }
   catch { /* Saving is optional. */ }
 }
 
@@ -228,6 +268,9 @@ for (const key of Object.keys(buttonGroups)) {
       update();
     });
   }
+}
+for (const button of el("camera").querySelectorAll("button")) {
+  button.addEventListener("click", () => { camera = button.dataset.value; update(); });
 }
 function editChecker(which) {
   for (const id of ["a", "b"]) {
