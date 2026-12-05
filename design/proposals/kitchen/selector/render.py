@@ -1,10 +1,12 @@
 """Bake catalogue JPEGs. Every finished view shares a top and a bottom scan."""
-from base64 import b64encode
+from base64 import b64decode, b64encode
 from io import BytesIO
 import json
 from concurrent.futures import ThreadPoolExecutor
 from itertools import product
 from pathlib import Path
+
+from layouts import floor_coordinates, floor_light, hex_floors, square_floors, wall_layouts
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -62,14 +64,19 @@ def prepare_layers(samples):
     # original geometry; the ivory recipe approximates the catalogue sample.
     zero = np.zeros_like(original)
     walls = {}
+    ratios = {}
     for code in SOLIDS:
         ratio = samples[code] / samples["1A"]
         if code == "7A":
             ratio = [0.91, 0.57, 0.50]
         elif code == "T2":
             ratio = [1.32, 1.49, 1.64]
+        ratios[code] = ratio
         walls[code] = region(original[:SOURCE_SPLIT],
                              original[:SOURCE_SPLIT] * ratio, wall[:SOURCE_SPLIT]).astype("float32")
+
+    wall_patterns = {"pared": walls}
+    wall_patterns.update(wall_layouts(original[:SOURCE_SPLIT],wall[:SOURCE_SPLIT],ratios))
 
     # Two distinct floor fields: the foreground counter, chair and shelving
     # occlude the perspective grid. The small second field is behind the chair.
@@ -94,12 +101,20 @@ def prepare_layers(samples):
     # Veined finishes use photographed TA003 pieces in the perspective of the floor.
     targets = {code: samples[code] * ([175,147,124] / samples["1A"]) for code in SOLIDS}
     targets.update({"T2": [221,197,182], "1A": [175,147,124], "7A": [161,99,75]})
-    targets.update(flow_textures(bottom.shape[:2], samples))
+    uv = floor_coordinates(bottom.shape[:2],SOURCE_SPLIT)
+    targets.update(flow_textures(uv, samples))
     floors = {}
     for key, base, field in [("a", "T2", light), ("b", "1A", 1-light)]:
         weight = (floor * field)[SOURCE_SPLIT:, :, None]
         floors[key] = {code: (bottom * weight * (np.asarray(targets[code]) /
                        targets[base] - 1)).astype("float32") for code in TILES}
+
+    lighting_study = Image.open(STUDIES / "a-hexagono-blanco-neutro.png").convert("L")
+    reference_light = np.asarray(lighting_study,dtype="float32")[SOURCE_SPLIT:]
+    floor_mask = floor[SOURCE_SPLIT:]
+    exposure = floor_light(floor_mask,reference_light)
+    floors["hexagono"] = hex_floors(bottom,floor_mask,exposure,uv,samples,PALETTE.parent)
+    floors["cuadrado"] = square_floors(bottom,floor_mask,exposure,uv,targets)
 
     upper = polygon_mask(photo.size, [
         ([(0,0),(65,0),(210,48),(213,61),(943,273),(947,474),(735,490),
@@ -139,23 +154,11 @@ def prepare_layers(samples):
     luma = (0.50*r + 0.42*g + 0.08*b)[:,:,None]
     woods = {"miel":zero, "claro":region(original, luma*[0.95,0.80,0.65]+[62,68,69],wood),
              "nogal":region(original,luma*[0.68,0.48,0.36]+[16,13,12],wood)}
-    return original, walls, floors, cabinets, woods
+    return original, wall_patterns, floors, cabinets, woods
 
 
-def flow_textures(shape, samples):
-    # Measured joints on the master image. Map the floor plane into tile units.
-    crop_points = [(547,146,0,0),(757,258,3,0),(843,300,4,0),(184,424,0,6),
-                   (583,313,2,2),(526,365,2,3),(713,306,3,1),(455,314,1,3)]
-    equations, values = [], []
-    for cx, cy, u, v in crop_points:
-        x, y = 500 + cx/1.5, 800 + cy/1.5
-        equations.extend([[x,y,1,0,0,0,-u*x,-u*y],[0,0,0,x,y,1,-v*x,-v*y]])
-        values.extend([u,v])
-    a,b,c,d,e,f,g,h = np.linalg.lstsq(equations, values, rcond=None)[0]
-    y,x = np.indices(shape, dtype="float32")
-    y += SOURCE_SPLIT
-    denominator = g*x + h*y + 1
-    u, v = (a*x + b*y + c)/denominator, (d*x + e*y + f)/denominator
+def flow_textures(uv, samples):
+    u,v = uv
     textures = {}
     for code in FLOW:
         sheet = Image.open(PALETTE.parent / (code+"-ta003-official.webp")).convert("RGB")
@@ -219,16 +222,35 @@ def save_bundle(key, scans):
     temp.replace(path)
 
 
+def save_comparison_views():
+    directory = HERE / "comparacion"
+    directory.mkdir(exist_ok=True)
+    examples = [
+        ("actual","pared","T2","1A"),
+        ("horizontal","horizontal","T2","1A"),
+        ("hexagonos","pared","hexagono","T2"),
+    ]
+    def load_scans(name):
+        text = (OUTPUT/("blanco-miel-"+name+".js")).read_text()
+        return json.loads(text.split("]=",1)[1].removesuffix(";\n"))
+    for name,wall,floor,color in examples:
+        data = load_scans(wall)["1A"] + load_scans(floor)[color]
+        (directory/(name+".jpg")).write_bytes(b64decode(data,validate=True))
+
+
 def bake():
     OUTPUT.mkdir(exist_ok=True)
-    original, walls, floors, cabinets, woods = prepare_layers(palette_samples())
+    original, wall_patterns, floors, cabinets, woods = prepare_layers(palette_samples())
 
     def save_finishes(choice):
         paint, wood = choice
         base = (original + cabinets[paint] + woods[wood]).astype("float32")
         key = paint+"-"+wood
         top, bottom = base[:SOURCE_SPLIT], base[SOURCE_SPLIT:]
-        save_bundle(key+"-pared",{color: jpeg_scan(top+walls[color],True) for color in SOLIDS})
+        for pattern,walls in wall_patterns.items():
+            save_bundle(key+"-"+pattern,{c: jpeg_scan(top+walls[c],True) for c in SOLIDS})
+        for shape in ("cuadrado","hexagono"):
+            save_bundle(key+"-"+shape,{c: jpeg_scan(bottom+floors[shape][c],False) for c in TILES})
         for first in TILES:
             floor_a = bottom + floors["a"][first]
             save_bundle(key+"-"+first,{second: jpeg_scan(floor_a+floors["b"][second],False)
@@ -236,7 +258,8 @@ def bake():
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(save_finishes,product(CABINETS,WOODS)))
-    print("Saved the JPEG data for 30,294 combinations.")
+    save_comparison_views()
+    print("Saved all wall patterns and floor layouts.")
 
 
 if __name__ == "__main__":

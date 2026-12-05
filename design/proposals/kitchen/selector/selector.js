@@ -19,23 +19,39 @@ const woods = [
   { id: "claro", name: "Natural claro", sample: "#c5a27e" },
   { id: "nogal", name: "Nogal", sample: "#73513a" },
 ];
-const menus = { wall: solids, first: floorTiles, second: floorTiles, paint: paints, wood: woods };
-const initial = { wall: "1A", first: "T2", second: "1A", paint: "blanco", wood: "miel" };
+const menus = { wall: solids, first: floorTiles, second: floorTiles, single: floorTiles, paint: paints, wood: woods };
+const layouts = {
+  wallPattern: { vertical: "Vertical", horizontal: "Horizontal", trabada: "A matajunta" },
+  floorShape: { cuadrado: "Cuadrado", hexagono: "Hexágono" },
+  squarePattern: { damero: "Damero", unicolor: "Unicolor" },
+};
+const initial = { wall: "1A", first: "T2", second: "1A", paint: "blanco", wood: "miel",
+  wallPattern: "vertical", floorShape: "cuadrado", squarePattern: "damero", single: null };
 const storageKey = "villa21.kitchen-selector.v1";
 const el = (id) => document.getElementById(id);
 
-function valid(candidate) {
-  return candidate && Object.entries(menus).every(([key, options]) =>
-    options.some((option) => option.id === candidate[key])
-  ) && candidate.first !== candidate.second;
+function restored(candidate) {
+  if (!candidate || typeof candidate !== "object") return null;
+  const state = { ...initial, ...candidate };
+  const supported = Object.entries(menus).every(([key, options]) =>
+    options.some(option => option.id === (key === "single" ? singleColor(state) : state[key]))
+  ) && Object.entries(layouts).every(([key, options]) => Object.hasOwn(options,state[key]));
+  return supported && state.first !== state.second ? state : null;
+}
+
+function singleColor(state) { return state.single ?? state.first; }
+function isChecker(state) { return state.floorShape === "cuadrado" && state.squarePattern === "damero"; }
+function floorCaption(state) {
+  if (isChecker(state)) return "Damero " + state.first + "/" + state.second;
+  return layouts.floorShape[state.floorShape] + " " + singleColor(state);
 }
 
 let selection = { ...initial };
 let pinned = null;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (valid(saved?.selection)) selection = saved.selection;
-  if (valid(saved?.pinned)) pinned = saved.pinned;
+  selection = restored(saved?.selection) ?? selection;
+  pinned = restored(saved?.pinned);
 } catch { /* The page also works with browser storage disabled. */ }
 
 // The catalogue stores the already-encoded JPEG bytes in two reusable pieces.
@@ -64,11 +80,15 @@ function bundle(key) {
 
 async function picture(state) {
   const finishes = state.paint + "-" + state.wood;
+  const wallKey = state.wallPattern === "vertical" ? "pared" : state.wallPattern;
+  const checker = isChecker(state);
+  const floorKey = checker ? state.first : state.floorShape;
+  const floorColor = checker ? state.second : singleColor(state);
   const [upper, lower] = await Promise.all([
-    bundle(finishes + "-pared"), bundle(finishes + "-" + state.first),
+    bundle(finishes + "-" + wallKey), bundle(finishes + "-" + floorKey),
   ]);
-  if (!upper[state.wall] || !lower[state.second]) throw new Error("Vista incompleta");
-  return "data:image/jpeg;base64," + upper[state.wall] + lower[state.second];
+  if (!upper[state.wall] || !lower[floorColor]) throw new Error("Vista incompleta");
+  return "data:image/jpeg;base64," + upper[state.wall] + lower[floorColor];
 }
 
 function name(key, id) {
@@ -76,7 +96,7 @@ function name(key, id) {
 }
 
 function caption(state) {
-  return [`Pared ${state.wall}`, `damero ${state.first}/${state.second}`,
+  return [`Pared ${layouts.wallPattern[state.wallPattern].toLowerCase()} ${state.wall}`, floorCaption(state),
     name("paint", state.paint), name("wood", state.wood)].join(" · ");
 }
 
@@ -102,7 +122,9 @@ function swatch(key, option) {
 }
 
 async function showImage(image, state, download) {
-  const filename = [state.wall,state.first,state.second,state.paint,state.wood].join("-");
+  const floor = isChecker(state) ? [state.first,state.second] : [state.floorShape,singleColor(state)];
+  const pattern = state.wallPattern === "vertical" ? [] : [state.wallPattern];
+  const filename = [...pattern,state.wall,...floor,state.paint,state.wood].join("-");
   if (image.dataset.request === filename) return;
   image.dataset.request = filename;
   image.setAttribute("aria-busy", "true");
@@ -134,16 +156,29 @@ function update() {
   for (const key of Object.keys(menus)) {
     for (const button of el(key).querySelectorAll("button")) {
       const value = button.dataset.value;
-      button.setAttribute("aria-pressed", String(selection[key] === value));
+      button.setAttribute("aria-pressed", String((key === "single" ? singleColor(selection) : selection[key]) === value));
       button.disabled = (key === "first" && selection.second === value) ||
         (key === "second" && selection.first === value);
     }
   }
+  for (const key of Object.keys(layouts)) {
+    for (const button of el(key).querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(selection[key] === button.dataset.value));
+    }
+  }
+  const square = selection.floorShape === "cuadrado";
+  const product = square ? "TA003" : "TA018";
+  el("square-options").hidden = !square;
+  el("checker-controls").hidden = !isChecker(selection);
+  el("single-controls").hidden = isChecker(selection);
+  el("floor-product").textContent = product;
+  el("floor-size").textContent = (square ? "15 × 15 cm" : "17 × 15 cm · Panal") + " · 11 lisos y 7 veteados";
+  el("single-ref").href = ref(product.toLowerCase(), singleColor(selection));
   showImage(el("current-image"), selection, el("download"));
   el("active-a").textContent = "Baldosa A · " + selection.first;
   el("active-b").textContent = "Baldosa B · " + selection.second;
-  el("summary-wall").textContent = selection.wall + " · " + name("wall", selection.wall);
-  el("summary-floor").textContent = selection.first + " / " + selection.second;
+  el("summary-wall").textContent = layouts.wallPattern[selection.wallPattern] + " · " + selection.wall;
+  el("summary-floor").textContent = floorCaption(selection);
   el("summary-cab").textContent = name("paint", selection.paint);
   el("summary-wood").textContent = name("wood", selection.wood);
   el("wall-ref").href = ref("ta030", selection.wall);
@@ -174,6 +209,14 @@ for (const [key, choices] of Object.entries(menus)) {
       el(key).append(heading);
     }
     el(key).append(swatch(key, option));
+  }
+}
+for (const key of Object.keys(layouts)) {
+  for (const button of el(key).querySelectorAll("button")) {
+    button.addEventListener("click", () => {
+      selection = { ...selection, [key]: button.dataset.value };
+      update();
+    });
   }
 }
 function editChecker(which) {

@@ -31,19 +31,40 @@
         <div class="photo-tools"><button type="button" class="compare" id="compare">Fijar y comparar</button><button type="button" class="link-button" id="reset">Restablecer</button></div>
         <div class="selection" aria-label="Combinación actual">
           <div><span>Pared</span><strong id="summary-wall">1A</strong></div>
-          <div><span>Damero</span><strong id="summary-floor">T2 / 1A</strong></div>
+          <div><span>Suelo</span><strong id="summary-floor">T2 / 1A</strong></div>
           <div><span>Muebles</span><strong id="summary-cab">Blanco neutro</strong></div>
           <div><span>Madera</span><strong id="summary-wood">Miel actual</strong></div>
         </div>
         <p class="note">Simulación de color. La luz y el acabado de la pieza influyen en el tono real.</p>
+        <details class="examples"><summary>Ver las tres vistas iniciales</summary>
+          <div class="example-grid">
+            <a href="comparacion/actual.jpg" target="_blank" rel="noreferrer"><img loading="lazy" src="comparacion/actual.jpg" alt="Pared vertical 1A y damero T2/1A">Actual</a>
+            <a href="comparacion/horizontal.jpg" target="_blank" rel="noreferrer"><img loading="lazy" src="comparacion/horizontal.jpg" alt="Pared horizontal 1A y el mismo damero">Pared horizontal</a>
+            <a href="comparacion/hexagonos.jpg" target="_blank" rel="noreferrer"><img loading="lazy" src="comparacion/hexagonos.jpg" alt="Pared vertical 1A y hexágonos T2">Suelo hexagonal</a>
+          </div>
+        </details>
         <p role="status" id="status" class="sr-only"></p>
         <p role="alert" id="error" hidden></p>
       </section>
       <aside class="materials" aria-label="Selector de materiales">
         <section class="group"><div class="group-heading"><h2>Pared</h2><a id="wall-ref" target="_blank" rel="noreferrer" href="https://terra-tiles.com/es/ta030-1a">TA030 ↗</a></div>
-          <p>15 × 5 cm · Vertical · 11 colores</p><div id="wall" class="choices tile-grid" role="group" aria-label="Color de pared"></div></section>
-        <section class="group"><div class="group-heading"><h2>Suelo en damero</h2><span class="product">TA003</span></div>
-          <p>15 × 15 cm · 11 lisos y 7 veteados</p>
+          <p>Rectángulo · 15 × 5 cm · 11 colores</p>
+          <fieldset class="layout-options"><legend>Colocación</legend><div class="floor-picker" id="wallPattern">
+            <button type="button" data-value="vertical">Vertical</button>
+            <button type="button" data-value="horizontal">Horizontal</button>
+            <button type="button" data-value="trabada">A matajunta</button>
+          </div></fieldset><div id="wall" class="choices tile-grid" role="group" aria-label="Color de pared"></div></section>
+        <section class="group"><div class="group-heading"><h2>Suelo</h2><span class="product" id="floor-product">TA003</span></div>
+          <fieldset class="layout-options"><legend>Forma</legend><div class="floor-picker" id="floorShape">
+            <button type="button" data-value="cuadrado">Cuadrado</button>
+            <button type="button" data-value="hexagono">Hexágono</button>
+          </div></fieldset>
+          <p id="floor-size">15 × 15 cm · 11 lisos y 7 veteados</p>
+          <fieldset class="layout-options" id="square-options"><legend>Patrón</legend><div class="floor-picker" id="squarePattern">
+            <button type="button" data-value="damero">Damero</button>
+            <button type="button" data-value="unicolor">Unicolor</button>
+          </div></fieldset>
+          <div id="checker-controls">
           <div class="floor-picker" role="group" aria-label="Elegir la baldosa que se quiere cambiar">
             <button type="button" id="active-a" aria-controls="edit-a" aria-pressed="true">Baldosa A · T2</button>
             <button type="button" id="active-b" aria-controls="edit-b" aria-pressed="false">Baldosa B · 1A</button>
@@ -52,7 +73,9 @@
             <a class="floor-ref" id="floor-a-ref" target="_blank" rel="noreferrer">Ficha de la baldosa A ↗</a></div>
           <div id="edit-b" hidden><div id="second" class="choices tile-grid" role="group" aria-label="Color de la baldosa B"></div>
             <a class="floor-ref" id="floor-b-ref" target="_blank" rel="noreferrer">Ficha de la baldosa B ↗</a></div>
-          <button class="swap" id="swap" type="button">⇄ Intercambiar A y B</button></section>
+          <button class="swap" id="swap" type="button">⇄ Intercambiar A y B</button></div>
+          <div id="single-controls" hidden><div id="single" class="choices tile-grid" role="group" aria-label="Color de suelo unicolor"></div>
+            <a class="floor-ref" id="single-ref" target="_blank" rel="noreferrer">Ficha del suelo ↗</a></div></section>
         <section class="group"><div class="group-heading"><h2>Muebles</h2></div>
           <div id="paint" class="choices finishes" role="group" aria-label="Acabado de los muebles"></div></section>
         <section class="group"><div class="group-heading"><h2>Madera</h2></div>
