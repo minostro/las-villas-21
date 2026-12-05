@@ -65,6 +65,7 @@ h2 { margin: 0; font: 400 26px/1.2 var(--serif); letter-spacing: -.045em; }
 .choice:hover:enabled { border-color: var(--accent); }
 .choice:disabled { opacity: .43; cursor: default; }
 .chip { width: 20px; height: 20px; border-radius: 50%; flex: 0 0 auto; border: 1px solid #0002; background-size: cover; }
+#wood { grid-template-columns: repeat(4, minmax(0,1fr)); }
 .choices.finishes .choice { flex-direction: column; min-height: 56px; gap: 5px; font-size: 12px; }
 .choices.finishes .chip { width: 35px; height: 13px; border-radius: 3px; }
 .choices.tile-grid { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 5px; }

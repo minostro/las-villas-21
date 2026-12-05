@@ -20,7 +20,7 @@ SOLIDS = ("2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1")
 FLOW = ("2BF", "6BF", "9AF", "7AF", "1AF", "3BF", "T1F")
 TILES = SOLIDS + FLOW
 CABINETS = ("blanco", "calido", "bicolor")
-WOODS = ("miel", "claro", "nogal")
+WOODS = ("miel", "claro", "nogal", "blanca")
 OUTPUT = HERE / "catalogo"
 SIZE = (1088, 816)
 # The wall ends above this line and the checkerboard starts below it.
@@ -152,7 +152,28 @@ def prepare_layers(samples):
     ])
     wood = joinery * ramp(r-b,43,105) * ramp(r-g,14,54)
     luma = (0.50*r + 0.42*g + 0.08*b)[:,:,None]
-    woods = {"miel":zero, "claro":region(original, luma*[0.95,0.80,0.65]+[62,68,69],wood),
+    # Opaque enamel covers the grain. Use a separate coverage mask from the
+    # transparent stains, and keep only broad relief and recessed shadows.
+    saturation = (r - b) / np.maximum(r, 1)
+    timber_color = ramp(saturation, .38, .60) * ramp(r-g, 10, 26)
+    coverage = np.asarray(Image.fromarray(np.uint8(255*timber_color)).filter(
+        ImageFilter.MedianFilter(3)), dtype="float32") / 255
+    gray = photo.convert("L")
+    relief = np.asarray(gray.filter(ImageFilter.MedianFilter(3)).filter(
+        ImageFilter.GaussianBlur(1.0)), dtype="float32")
+    enamel = np.interp(relief, [0,20,45,75,110,165,215,255],
+                      [65,90,148,202,236,237,245,249])[:, :, None]
+    white = region(original,enamel,joinery*coverage)
+    # Backlit shutter blades have a different exposure from the interior frame.
+    # Preserve the silhouettes of the metalwork and the light between blades.
+    panes = polygon_mask(photo.size, [
+        ([(1007,430),(1102,430),(1098,499),(1002,493)],255),
+        ([(1137,429),(1269,429),(1260,510),(1131,503)],255),
+    ])[:, :, None]
+    blade_light = np.interp(np.asarray(gray),[0,35,75,120,165,215,255],
+                            [0,32,89,158,204,238,255])[:, :, None]
+    white = white*(1-panes) + (blade_light-original)*panes
+    woods = {"blanca":white, "miel":zero, "claro":region(original, luma*[0.95,0.80,0.65]+[62,68,69],wood),
              "nogal":region(original,luma*[0.68,0.48,0.36]+[16,13,12],wood)}
     return original, wall_patterns, floors, cabinets, woods
 

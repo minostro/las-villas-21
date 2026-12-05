@@ -6,6 +6,8 @@ La pared utiliza el rectángulo TA030, de 15 × 5 cm, con tres colocaciones en s
 
 En **Suelo**, elige una forma. El cuadrado TA003, de 15 × 15 cm, admite damero o un solo color. El hexágono TA018, de 17 × 15 cm, forma un panal de un solo acabado. Ambos formatos admiten 11 lisos y siete veteados Flow. El primer cambio a unicolor toma el tono de la baldosa A. Al volver al damero se recuperan los dos colores que elegiste.
 
+En **Madera**, **Blanco liso** aplica un acabado opaco al marco de la ventana, las contraventanas y la carpintería de la puerta.
+
 **Ver las tres vistas iniciales** muestra la [pared vertical 1A y el damero T2/1A](comparacion/actual.jpg), la [pared horizontal con el mismo suelo](comparacion/horizontal.jpg) y la [pared vertical con hexágonos T2](comparacion/hexagonos.jpg).
 
 **Fijar y comparar** conserva una vista mientras cambias la otra. **Guardar imagen** descarga el JPEG de la combinación actual.
@@ -35,4 +37,4 @@ La paleta se verificó en las fichas del fabricante de cada combinación de form
 
 ## Regenerar las vistas
 
-Desde esta carpeta, ejecuta `python3 render.py` con NumPy y Pillow 10.2 o posterior. El script aplica las máscaras a la [vista de referencia](../terra-pared-y-suelo/damero-pared-1a.png) y guarda los datos JPEG en `catalogo/`. [layouts.py](layouts.py) proyecta las juntas sobre las dos paredes y el suelo y reutiliza la iluminación del [estudio de suelo hexagonal](../terra-pared-y-suelo/a-hexagono-blanco-neutro.png). Para cada acabado de muebles y madera se guardan 33 partes superiores y 342 partes inferiores. Se pueden combinar en 101.574 vistas. El navegador une los bytes ya codificados al mostrar o guardar una selección. La carpeta `vistas/` conserva los archivos de la prueba inicial.
+Desde esta carpeta, ejecuta `python3 render.py` con NumPy y Pillow 10.2 o posterior. El script aplica las máscaras a la [vista de referencia](../terra-pared-y-suelo/damero-pared-1a.png) y guarda los datos JPEG en `catalogo/`. [layouts.py](layouts.py) proyecta las juntas sobre las dos paredes y el suelo y reutiliza la iluminación del [estudio de suelo hexagonal](../terra-pared-y-suelo/a-hexagono-blanco-neutro.png). Para cada acabado de muebles y madera se guardan 33 partes superiores y 342 partes inferiores. Se pueden combinar en 135.432 vistas. El navegador une los bytes ya codificados al mostrar o guardar una selección. La carpeta `vistas/` conserva los archivos de la prueba inicial.

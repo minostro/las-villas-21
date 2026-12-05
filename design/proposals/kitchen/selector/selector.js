@@ -18,6 +18,7 @@ const woods = [
   { id: "miel", name: "Miel actual", sample: "#ad6828" },
   { id: "claro", name: "Natural claro", sample: "#c5a27e" },
   { id: "nogal", name: "Nogal", sample: "#73513a" },
+  { id: "blanca", name: "Blanco liso", sample: "#f4f4f4" },
 ];
 const menus = { wall: solids, first: floorTiles, second: floorTiles, single: floorTiles, paint: paints, wood: woods };
 const layouts = {
