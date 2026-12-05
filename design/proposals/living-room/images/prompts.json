@@ -1,0 +1,101 @@
+{
+  "reference": "design/dossier-images/current/page-65-01.png",
+  "tool": "OpenAI ImageGen",
+  "basePrompt": "Create a single sharp architectural photograph of exactly the Villa 21 final design shown in INPUT 2 from the DIFFERENT camera specified below. Input 1 establishes the camera/architecture; INPUT 2 is the authority for all contents, style, materials and footprints. One existing rectangular living/dining room in Rocafort, about 6.05 m across by 7 m deep on the drawing. The furniture never rotates or moves between views. White mantle and black TV above on one long wall. Against the opposing long wall ONE long cream upholstered sofa, olive & cream pillows. TWO separate olive fabric pear beanbags next to one another at the DINING END of the sitting area, forming the short leg of an L with the sofa; seats face the glass door to the garden. Part of the oak dining table and cane dining chairs is behind the beanbags closer to the internal/hall doors. One low RECTANGULAR straight oak slab coffee table oriented lengthwise parallel to sofa with a vase and low dish. Between hearth and garden is small waist-low oak bookcase with ceramic lamp, then a single wooden frame cream armchair near garden glazing. Warm white walls, warm white window/door frames and simple crown, pale linen curtains, gentle daylight, matte small single-color pink-clay TERRA regular hex floor (render as TA018, 17 by 15 cm, 2B), pale sand grout. Retain the gap to access the garden. No large built-ins, no carpet, no second sofa, no new windows or doors, no signage/text/labels, no fish-eye, no image boards. One editorial architectural photograph with resolved material detail, realistic scale and rectilinear perspective.",
+  "views": {
+    "chimenea": [
+      {
+        "inputs": [
+          "site/photos/building-survey/page-31-image147.jpg",
+          "design/dossier-images/current/page-65-01.png"
+        ],
+        "useBasePrompt": true,
+        "prompt": "Facing the hearth, seen from the seated-sofa side. Input 1 is the real property facing the fireplace. Lock the camera of INPUT 1, fireplace center and wall width, looking toward the mantle almost square on. The unpainted wall shelving and old furniture are all gone. Frame the wall with the TV exactly above the fireplace, oak bookcase to right and armchair farther right toward the garden; hall end to left, garden light from the right. Edge of foreground seating and central table only as angle permits. Landscape 3:2."
+      },
+      {
+        "inputs": [
+          "previous generated rendering"
+        ],
+        "prompt": "Edit this rendering with a single finish correction. Paint ONLY all wooden parts of the glazed interior door and its jamb at the far left warm-white satin ivory to match the walls. Glass, brass handle and light through the door remain. All furniture, oak coffee table, clay small hex tile floor, fireplace, walls, camera and crop are absolutely unchanged.",
+        "useBasePrompt": false
+      }
+    ],
+    "sofa": [
+      {
+        "inputs": [
+          "site/photos/appraisal/page-33-im41.jpg",
+          "design/dossier-images/current/page-65-01.png"
+        ],
+        "useBasePrompt": true,
+        "prompt": "From hearth side facing the LONG SOFA WALL broadside, a side view distinct from the original render, camera a little nearer fireplace than in Input 1. Input 1 is the real opposite long wall with garden doors at left: clear old furniture and the big paintings. Camera looking directly at the long uninterrupted cream wall that now backs the sofa. See front of long cream sofa horizontally across middle, its full width with both arms. Garden and linen curtain glimpse on far LEFT, dining table end to the RIGHT, grouped two beanbags at the sofa's RIGHT dining-side end, low rectangular coffee table in front of sofa. Hearth and TV are BEHIND camera and must be out of frame. The beanbag pair is in a row perpendicular to sofa, facing leftward toward the garden. Architectural landscape 3:2."
+      }
+    ],
+    "acceso": [
+      {
+        "inputs": [
+          "site/video-stills/living-room/2962-001-umbral.jpg",
+          "design/dossier-images/current/page-65-01.png"
+        ],
+        "useBasePrompt": true,
+        "prompt": "Input 1 is the real video from just inside the internal single door beside the dining area. Use EXACTLY its threshold framing including reveals either side, same portrait 2:3 composition and tall long sightline, lens at standing eye height. Looking past the dining table (close foreground) towards the sitting area, with the far glazing and its flanking walls visible; across it preserve the ACTUAL projecting covered white porch and glimpses of garden. Near zone dining table on left/center as visible in the final design; beyond it olive pair, and long sofa on right wall facing TV/hearth on left. This view must read as taken at the entry several metres BACK from the photo on page 65, with full dining table in foreground. Natural indoor exposure, clear view of furnishings."
+      },
+      {
+        "inputs": [
+          "previous generated rendering",
+          "site/photos/building-survey/page-20-image100.jpg"
+        ],
+        "prompt": "Use the first image as the EDIT TARGET, second on-site photo strictly as evidence of what is outside the garden window. Preserve exact same first image camera, furniture, oak dining table, TWO olive beanbags next to one another at the far end of the dining table, cream sofa, clay hex floor, white fireplace and exposure. Make two corrections only. 1. Paint both brown interior doorway jambs forming the leftmost/rightmost edges of the photograph warm-white satin to match the walls. 2. Through the opposite sliding window show the actual sheltered porch in photo 2: white outdoor dining chairs/table, white horizontal garden boundary wall, little lawn and trees beyond behind it. Keep the sliding-door perimeter and frame warm white in the first image. No ornamental Tuscan landscape, no changes to architecture or furniture, no text.",
+        "useBasePrompt": false
+      }
+    ],
+    "diagonal": [
+      {
+        "inputs": [
+          "site/video-stills/living-room/2962-021-diagonal.jpg",
+          "design/dossier-images/current/page-65-01.png"
+        ],
+        "prompt": "ATTACHED INPUT 1 is real portrait on-site handheld walkthrough IMG_2962 at 21.6 seconds. Recreate precisely this oblique camera from the dining-side aisle aimed diagonally at the hearth, with the garden sliding door receding to the far RIGHT background as in the actual frame. Maintain camera point, room perimeter, door opening, fireplace center and eye height. Show the real garden-side covered porch at the edge through the white slider. Replace all old objects with the page-65 furniture that would be visible from here: two olive beanbags in the mid-foreground seen in three-quarter back/profile at the dining end of the seating, cream long sofa against the far right wall if visible, white mantle w TV to left, little bookcase and armchair to the garden side of the hearth. Deliver a portrait 2:3 photograph. No people / hands.",
+        "useBasePrompt": true
+      }
+    ],
+    "distribuidor": [
+      {
+        "inputs": [
+          "site/video-stills/living-room/2963-000-distribuidor.jpg",
+          "design/dossier-images/current/page-65-01.png"
+        ],
+        "prompt": "ATTACHED INPUT 1 is the real position and geometrically authoritative scene, just INSIDE the living room facing OUT into the hall through the open glazed double doors, a secondary view discovered in walkthrough IMG_2963 at time 00:00. Lock the camera, portrait aspect, door opening width/height, double glazed leaf geometry and corridor depth, front door light, right-hand masonry pier, ceiling and existing warm neutral floor continuing beyond room. Do not copy any of the reference 2 scene composition! Its sofa, hearth and garden are all BEHIND the lens and entirely invisible. This is a threshold detail. Paint the real wooden internal glazed doors and frames warm off-white satin. The former upper shelving is removed at extreme right leaving plaster. On the living-room side in the bottom of the frame add the small faded pink TERRA 2B hex tiles up to the threshold, preserving the existing hallway beyond. Clear the small loose objects from the threshold. Natural property photograph, straight verticals, no invented design for the hallway.",
+        "useBasePrompt": false
+      }
+    ],
+    "porche": [
+      {
+        "inputs": [
+          "site/video-stills/garden-porch/vuelta.jpg",
+          "earlier reconstruction of the view back toward the dining table"
+        ],
+        "prompt": "Precise photographic inpainting, portrait 2:3 to 9:16. FIRST INPUT is THE photo to edit. SECOND is the staged room seen through the small aperture only. Keep the first input camera, distance, framing, wall, ceiling fan, white patio dining set, protective white folding grille, outdoor chairs, table legs, planters and outdoor tile EXACTLY where and how they are. Preserve their original foreground occlusion in front of the glazing. Keep the outside structural opening of the existing patio door EXACTLY the original width and height: the clear wall to the right of the jamb remains a broad uninterrupted white area. Edit ONLY the pixels INSIDE the actual door frame, paint its dark wooden frame off-white; put the distant staged living room inside that same small glass opening behind the existing outdoor furniture. Slight natural reflections on glazed panel, no new giant sliding doors. Inside: long cream sofa on left, two olive bean bags near distant dining room, fireplace on right. Exterior must dominate the composition just as in the actual original on-site photo. Photograph only; NO words.",
+        "useBasePrompt": false
+      }
+    ],
+    "interior": [
+      {
+        "inputs": [
+          "site/photos/building-survey/page-24-image119.jpg",
+          "design/dossier-images/current/page-65-01.png",
+          "site/video-stills/living-room/2962-010-puerta-chimenea.jpg"
+        ],
+        "prompt": "The desired camera is facing into the living room from the garden doorway, with its back to the porch. INPUT 1 (on-site building survey) shows what the FAR wall of this view actually contains, near the bottom of the source photo. Restore level eye-height composition, showing the entire room. Its geometry is supported by INPUT 3 (real walkthrough frame at 10.6 seconds with double glass hall doors just adjacent to fireplace end). Looking from garden, the back wall has the single kitchen opening on the far LEFT and the glazed double door nearer the RIGHT. The dining table with open cane seats and TWO physically separate green beanbags are in line of sight toward the opposite wall. Each beanbag is facing toward this camera/garden and we see their seating fronts. Two long walls recede from the camera: cream linen sofa on the left looking across to the fireplace on the right, and rectangular slab coffee table long axis along depth of room. Show a single ceramic lamp/bookcase and armchair on the right nearer the camera, same set as input 2. Paint the wood doors and all frames warm ivory. Keep far wall simple; no new window, vents, fireplace or openings on that rear wall. Rectilinear eye-level landscape 3:2. An actual measured-room interpretation; no infinite depth or oversized rear doors.",
+        "useBasePrompt": true
+      }
+    ]
+  },
+  "panorama": {
+    "output": "../panorama/salon-fotografico.jpg",
+    "inputs": [
+      "../panorama/salon-360.jpg (same scene rendered at 1800 × 900)",
+      "design/dossier-images/current/page-65-01.png"
+    ],
+    "prompt": "Perform ONLY a material-and-lighting photographic finish pass on IMAGE ONE. This is a fixed 2:1 latitude-longitude equirectangular full 360x180 architectural panorama. Preserve the exact projection, horizon at midheight, crop, all wall corners, camera position, thicknesses, floor-tile grid, sliding garden opening, double hall doors and kitchen door and every furniture edge/position pixel-for-pixel. Use IMAGE TWO only as a textile and exposure sample, never its flat perspective or alternative window shape or garden. Render all 360 degrees in one continuous single image, exact 2:1 aspect, full zenith and nadir (ceiling top distortion and floor bottom distortion), left/right borders join seamlessly, no frame or text. Add realistic linen weave/folds, richer but natural olive beanbag fabric and cushions, warm clay-pink mineral grain on the small hex tiles, oak texture, softly shaded matte warm whites, photographic dynamic range and natural daylight. Do not invent any object, no art, rugs or accessories, no extra seats, plants or tables. Real sliding door with covered porch and white boundary wall in middle of panoramic strip. TV and fireplace stay centered at roughly 27% panorama width; sofa near 70%; pair of distinct puffs straddling a side of the wrap; both doors at the reverse wall. Preserve existing curvature and vanishing points, never straighten the spherical image. The goal is the very same 3D pano made to look like a high-end real interior photograph. Output a single full-size 2:1 equirectangular image, ideally 4096x2048 or your highest NATIVE 2:1 resolution. Match the current on-site geometry and measured scene in the FIRST reference exactly. Keep the dining tabletop offset toward the rear SINGLE kitchen door; it occupies mostly the far RIGHT of this equirectangular strip. Keep the two glazed leaves of the double door visible at the left near the seam. Preserve the width of the ACTUAL sliding window and its covered porch & white garden wall as in input one. No cropping, no camera zoom, no vanishing points changed. Only add the realistic finish, fine textile and daylight. Keep both bean bags in the front-to-back positions supplied; the one crossing the left/right panorama wrap must form a single beanbag when seen in a 360° viewer."
+  }
+}

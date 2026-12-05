@@ -63,9 +63,9 @@
     '250,121 255,118 258,186 251,184'
   ]);
   const living = {
-    id: 'salon', name: 'Salón y comedor', level: 'Planta baja', pages: [55, 65, 26, 48],
+    id: 'salon', name: 'Salón y comedor', level: 'Planta baja', pages: [65, 26, 55, 48],
     defaultShape: 'hexagono', defaultColor: '2B',
-    brief: 'El TA018 de 17 × 15 cm conserva el panal rosado 2B de la página 55. El hexágono mayor TA019 admite 10B y otros seis colores verificados. Prueba el blanco cálido de la página 26 sobre las puertas y el marco del ventanal, o despeja el paso junto a la chimenea.',
+    brief: 'La página 65 coloca dos pufs verdes frente al jardín y el sofá junto a la pared opuesta a la chimenea. La galería muestra esa distribución. Aquí puedes probar el panal rosado 2B y la carpintería blanca sobre las fotos de los muebles actuales.',
     scale: 'Crujía de 6,05 m y fondo de 7,00 m en el plano. La perspectiva sigue el ventanal, el mueble de la chimenea y la banda del pavimento. Medir el ancho interior y el hueco entre el sofá y el hogar antes de mover el mobiliario.',
     toggles: [{ id: 'mesa', name: 'Mesa de centro de cristal', default: true },
       { id: 'carpinteria', name: 'Carpintería en blanco cálido', default: false }],

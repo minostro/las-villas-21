@@ -16,7 +16,7 @@ This repository holds the site records, floor plans, finish samples and design s
 | Try kitchen finishes on the house | [Interactive kitchen selector](design/proposals/kitchen/selector/index.html) · [Materials and preview details](design/proposals/kitchen/selector/README.md) |
 | Kitchen wall, floor and cabinet colors | [Checkerboard floor with sand or red clay walls, earlier TERRA pairings and cabinet colors](design/proposals/kitchen/terra-pared-y-suelo/README.md) |
 | Earlier kitchen wall tile studies | [Three visual studies with unverified materials](design/proposals/kitchen/wall-tiles/README.md) |
-| The living-room layout studies | [Drawings and earlier interactive comparisons](design/living-room-layouts/) |
+| The living-room layout studies | [Walkthrough angles and the final design](design/proposals/living-room/index.html) · [360° view](design/proposals/living-room/panorama/index.html) · [Earlier layout studies](design/living-room-layouts/) |
 
 ## Designing the next room
 
@@ -33,7 +33,7 @@ Start with the decisions the owners want to make, the room’s dimensioned plan 
 
 The kitchen floor comparison shows how to isolate a question. A and B use the same TA003 square to compare checkerboard and single color. B and C both specify 1A to compare square and hexagon. The hexagon reads warmer in the preview, so use the same TERRA sample as the color reference across formats and rooms. The kitchen floor choice is open. [See the three floors from the same camera](design/proposals/kitchen/selector/comparacion/tres-suelos-sin-mesa.jpg)
 
-For example, a living-room study could start with the existing sofa in two positions, viewed from the entrance with the same flooring. The photos show the sightline. The plan and a measured clearance tell us how much room there is to walk past. [Existing living-room studies](design/living-room-layouts/)
+In the living room, the plan gives a 6.05 m bay and a 7.00 m depth. Tracing the inside wall faces gives roughly 5.6 × 6.6 m of clear floor, about 37 m². The final furnishing image on page 65 suggests the arrangement. The walkthrough locates the actual openings, and two views from opposite ends of one model show how much room the furniture occupies. Keep estimated furniture sizes and clearances visible when reviewing the layout. [Living-room scale study](design/proposals/living-room/escala.html) · [Room-scale rules for agents](AGENTS.md#check-how-large-the-room-feels)
 
 ## TERRA tile rule
 

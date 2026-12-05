@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <link rel="icon" href="data:,">
+  <title>Salón y comedor en 360° · Villa 21</title>
+  <link rel="stylesheet" href="viewer.css">
+  <script defer src="viewer.js"></script>
+</head>
+<body>
+  <header>
+    <span class="marca"><i aria-hidden="true"></i>Villa 21</span><span class="lugar">Rocafort</span>
+    <a class="volver" href="../index.html">← Galería de ángulos</a>
+  </header>
+  <main>
+    <h1>Salón y comedor en 360°</h1>
+    <p class="introduccion">Gira desde un único punto de la planta baja para ver el salón completo, del suelo al techo.</p>
+    <div class="modos" aria-label="Versión de la panorámica">
+      <a id="modelo" href="index.html">Modelo a escala</a>
+      <a id="fotografico" href="?acabado=foto">Acabado fotográfico</a>
+    </div>
+    <p id="tipo-vista">Las posiciones de los muebles y las distancias en planta proceden de esta escena 3D.</p>
+
+    <section aria-label="Panorama del salón y el comedor">
+      <div class="marco">
+        <img id="original" src="salon-360.jpg" width="5120" height="2560"
+             alt="Panorámica completa del salón con el ventanal en el centro, la chimenea a la izquierda, el sofá a la derecha y el comedor en los extremos.">
+        <canvas id="vista" tabindex="0" role="group" aria-label="Panorama interactivo del salón y el comedor" aria-describedby="ayuda" hidden></canvas>
+      </div>
+      <p id="aviso" role="status" hidden></p>
+      <div id="acciones" hidden>
+        <div class="controles">
+          <div class="direcciones" role="group" aria-label="Mirar hacia">
+            <button type="button" data-vista="ventanal" aria-pressed="true">Ventanal</button>
+            <button type="button" data-vista="sofa" aria-pressed="false">Sofá</button>
+            <button type="button" data-vista="comedor" aria-pressed="false">Comedor</button>
+            <button type="button" data-vista="chimenea" aria-pressed="false">Chimenea</button>
+          </div>
+          <div class="lente" role="group" aria-label="Ampliación de la vista">
+            <button type="button" id="alejar" aria-label="Alejar" title="Alejar">−</button>
+            <output id="zoom" aria-live="off" aria-label="Zoom">100 %</output>
+            <button type="button" id="acercar" aria-label="Acercar" title="Acercar">+</button>
+          </div>
+          <button type="button" id="inicio">Restablecer vista</button>
+        </div>
+        <p id="ayuda">Arrastra o usa las flechas del teclado para girar. Acerca la vista con la rueda, con dos dedos o con los botones de zoom.</p>
+      </div>
+    </section>
+    <footer>
+      <p>El plano acota una crujía de 6,05 m y un fondo de 7,00 m. El ancho interior, los huecos y las dimensiones del mobiliario son aproximados y requieren medición en obra.</p>
+      <details class="holgura">
+        <summary>Ver en planta el espacio entre las sillas y los pufs</summary>
+        <p>En esta distribución quedan unos <strong>23 cm y 18 cm</strong> entre las huellas de las dos sillas recogidas y los pufs más próximos. Al otro lado de la mesa quedan unos <strong>3 cm</strong> entre los respaldos y la pared. Estas distancias pertenecen al modelo. El tamaño y la posición reales de la mesa, las sillas y los pufs siguen abiertos.</p>
+        <svg viewBox="0 0 1000 1160" role="img" aria-labelledby="distancia-titulo">
+          <title id="distancia-titulo">Planta del modelo con el porche arriba. Separación de las dos sillas del comedor respecto a los pufs.</title>
+          <image href="planta-mobiliario.jpg" width="1000" height="1160"/>
+          <g fill="none" stroke="#923e27" stroke-width="4">
+            <path d="M431 810l16 -8m-8 4 16 31m-8 4 16 -8 M587 817l16 -8m-8 4 12 24m-8 4 16 -8"/>
+            <path d="M447 821H275L246 799 M601 825h95l33 -26"/>
+          </g>
+          <g fill="#803a25" font-family="system-ui,sans-serif" font-size="30" font-weight="600" stroke="#fff9ee" stroke-width="7" paint-order="stroke">
+            <text x="238" y="803" text-anchor="end">23 cm</text><text x="739" y="803">18 cm</text>
+          </g>
+        </svg>
+      </details>
+      <div class="archivos">
+        <a id="foto-visita" href="../index.html#comedor">Ver este lado en la visita</a>
+        <a href="../escala.html">Comprobar las proporciones del salón</a>
+        <a href="planta-mobiliario.jpg">Ver los muebles en planta</a>
+        <a id="completa" href="salon-360.jpg">Abrir panorámica completa</a>
+        <a id="descargar" href="salon-360.jpg" download="salon-360.jpg">Descargar JPG <span aria-hidden="true">↓</span></a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

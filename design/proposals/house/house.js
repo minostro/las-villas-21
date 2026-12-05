@@ -52,6 +52,7 @@
     original=!!prev?.original;viewIndex=Number.isInteger(prev?.viewIndex)&&room.views[prev.viewIndex]?prev.viewIndex:0;
     openFormats.floor=openFormats.wall=false;
     $("room").value=room.id;$("level").textContent=room.level;$("title").textContent=room.name;$("brief").textContent=room.brief;
+    $("living-study").hidden=room.id!=="salon";
     document.title=room.name+" · Villa 21";
     history.replaceState(null,"","#"+encodeURIComponent(room.id));refresh();if($("sources").open)drawPlan();
   }
