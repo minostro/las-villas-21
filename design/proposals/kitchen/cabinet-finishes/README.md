@@ -17,6 +17,12 @@ A is the original survey photograph. B and C are AI paint studies from that phot
 
 Both studies use warm white, horizontal pulls and frosted upper doors.
 
+### Wide drawers beside the oven
+
+The owners prefer the flat fronts. This study shows one shallow drawer and two pan drawers across the lower cupboard between the refrigerator and oven. It assumes one clear opening. Verify the internal width, depth and any fixed divider before choosing runners.
+
+[![Flat fronts with wide drawers to the left of the oven](wide-drawers-left-of-oven.png)](wide-drawers-left-of-oven.png)
+
 ## Reusing the cabinet doors
 
 The owners want to retain as much of the existing kitchen cabinetry as possible. The [survey photo of the opposite wall](../../../../site/photos/building-survey/page-38-image180.jpg) shows two glazed doors and open shelving at the end of the run. Both details could be repeated on the cooking wall using a single double cupboard between the fridge and the extractor.
@@ -58,5 +64,12 @@ Precise local photo edit. Use the supplied image of Villa 21's existing two-tone
 Precise architectural photo edit for comparison A. Make one high fidelity 4:3 landscape image, no label, same framing and same lens as the reference kitchen. Transform only these cabinet finishes: (1) paint the existing LOWER wooden cabinet doors, drawer fronts and wood plinth the same warm off-white satin as the upper cabinets. KEEP the existing raised central panels, arched routed mouldings and moulded borders on all lower doors and drawers, with shadows making the relief clearly visible. (2) Replace the lower wooden knobs with slim horizontal brushed-nickel bar pulls, one per door/drawer, aligned on neighboring fronts. (3) Frost the glass in the existing one glazed upper pair between fridge and hood, translucent satin glass with soft dish silhouettes. Keep upper frames, knobs and profiles. Do not change wood window or door frame, counter, hob, oven, dishwasher, fridge, lower open end shelf layout, tile floors, levels, lighting or any cabinet and drawer sizes. Never replace cupboard doors with drawers. Return one believable photo of this actual Villa 21 kitchen.
 
 Comparison B, surgical local edit of the supplied comparison A photo. Change ONE thing: remove the routed arch, raised panel and moulded borders on every LOWER cupboard door and drawer face, producing completely smooth unembellished flat slab fronts in the exact same warm white paint. Keep each door and drawer joint, number of drawers, hinge orientation, size, outer edge and all slim brushed nickel bar handles in their EXACT current positions. All uppers including the frosted glass, all wood trim, flooring, appliances, wall tiles, worktop pattern, light, exposure, and the 4:3 camera framing must be visually identical. The two large doors to the left of the oven and the cupboard and drawer stack to the right of it must clearly have smooth faces without any decorative centre line. No new drawers, no handle redesign, no labels. One photograph.
+
+</details>
+
+<details>
+<summary>Generation prompt for the wide drawers</summary>
+
+A targeted photograph edit of the provided Villa 21 flat-front kitchen photo. Replace ONLY the pair of vertical warm-white lower cupboard doors between the refrigerator (far left) and the built-in oven (center). Treat that area as one full-width base cabinet for this feasibility mockup: exactly THREE closed horizontally stacked wide drawers spanning the full combined width of the previous two doors. Top drawer shallow (utensils); middle and bottom drawers generously deep (pots). One slim horizontal brushed metal bar handle centered on EACH wide drawer; no vertical center seam, clear perspective-correct horizontal drawer seams. White matches all existing white fronts. Camera framing same landscape 4:3 view, maintain oven in place, existing narrow four-drawer stack to the RIGHT of oven, all other appliances, frosted upper glass, countertop, sink, wall, timber window, flooring and lighting. No text. Single realistic photograph.
 
 </details>
