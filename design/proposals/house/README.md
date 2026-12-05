@@ -1,6 +1,6 @@
 # Estancias de Villa 21
 
-Abre el [selector de estancias](index.html) desde el disco o desde un servidor local. En **Cambiar de estancia** puedes elegir entre 18 espacios. Hay 42 vistas de la vivienda. La [cocina](../kitchen/selector/index.html) conserva su propio selector y sus tres cámaras.
+Abre el [selector de estancias](index.html) desde el disco o desde un servidor local. En **Cambiar de estancia** puedes elegir entre 18 espacios. Hay 45 vistas en el selector. La [cocina](../kitchen/selector/index.html) conserva su propio selector y sus tres cámaras.
 
 | Espacios | Qué se puede explorar |
 | --- | --- |
@@ -19,6 +19,10 @@ Debajo de cada vista, **Ver el origen de esta vista y comprobar medidas** abre l
 Desactiva **Probar suelo TERRA** para comparar muebles, textiles o revestimientos sobre el pavimento existente. **Ver foto original** recupera la fotografía de esa cámara. **Fijar y comparar** permite conservar una propuesta mientras se cambia la otra. Al cambiar de ángulo, las dos propuestas usan la misma cámara. **Guardar imagen** exporta un JPEG con los píxeles de la vista actual. Las preferencias y la comparación se guardan por estancia en el navegador.
 
 ## Fuentes, escala y acabados
+
+La [puerta de entrada](index.html?vista=puerta#vestibulo) y el [arranque de la escalera](index.html?vista=escalera#vestibulo) recuperan los dos encuadres «Antes» de la página 9. Se recortaron los paneles de la imagen incrustada a resolución nativa. El eje desde las dobles puertas del salón procede de IMG_2963 a 00:00,60.
+
+La [galería de cámaras del porche](../garden-porch/mesa-lateral/index.html#angulos) reúne fotos de inspección y tasación y fotogramas de IMG_2962. Las páginas 13 y 56 comparten el eje hacia el jardín. La página 56 incluye su contracampo. El estudio 048 del archivo mira desde detrás del cristal y emplea otro punto de vista. La vista lateral para seis parte de la inspección, pág. 23, foto 115. La foto 82, pág. 16, documenta el lateral opuesto.
 
 Cada estancia incluye su referencia del dossier y un enlace a las páginas correspondientes. **Plano, fuentes y medidas** identifica la foto o el fotograma y las cotas empleadas. El recuadro sobre el plano ubica la estancia. Las cotas escritas son la referencia para el espacio común a las distintas cámaras. La proyección de las juntas y las dimensiones libres junto a muebles son aproximadas. El frente de la parcela y el sótano requieren medidas adicionales. En el trastero, la malla fotográfica parte de una baldosa existente de 40 cm de lado como hipótesis por verificar. Las imágenes de superficies ocultas por objetos son reconstrucciones. [Plano acotado](../../../plans/dimensioned-floor-plans.pdf) · [Dossier de diseño](../../dossiers/villa-21-current.pdf)
 

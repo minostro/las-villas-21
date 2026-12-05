@@ -165,7 +165,8 @@
     defaultShape: 'ta005', defaultColor: '7A', defaultBond: 'trabada',
     layouts: porchLayouts, defaultLayout: 'actual', initialLayout: 'lateral', furnitureToggle: 'comedor',
     layoutStudy: { label: 'Ver las seis sillas desde el lateral', href: '../garden-porch/mesa-lateral/index.html#seis-plazas',
-      thumbnail: '../garden-porch/mesa-lateral/fotografias/seis-plazas.webp' },
+      thumbnail: '../garden-porch/mesa-lateral/fotografias/seis-plazas.webp',
+      angles: '../garden-porch/mesa-lateral/index.html#angulos' },
     layoutNotes: { lateral: 'Con la mesa estimada de 1,70 × 0,85 m a 90 cm de la pared, caben dos sillas a cada lado largo y una en cada cabecera. Al retirar las dos sillas de la pared 30 cm quedan unos 11 cm detrás de sus respaldos en el modelo. Confirmar las medidas de la mesa y las sillas en la casa.' },
     brief: 'Compara la mesa actual, la misma mesa junto a la pared izquierda y el comedor de madera de la página 13. La mesa lateral tiene seis plazas y se separa 90 cm de la pared en el modelo. El suelo inicial es el TA005 de la página 56 en 7A, a matajunta y con el lado largo hacia el césped.',
     scale: 'Fachada acotada en 6,05 m. El fondo del porche cubierto se estima en unos 3,00 m por proporción del plano. Confirmar el fondo, el raíl y el encuentro con el césped in situ.',
@@ -187,6 +188,8 @@
     ]
   };
 
+  const hallDoor = camera(382, 518);
+  const hallStairs = camera(378, 496);
   const hall = {
     id: 'vestibulo', name: 'Vestíbulo y pasillo', level: 'Planta baja', pages: [9, 55],
     defaultShape: 'hexagono', defaultColor: '2B', defaultWallShape: 'ta006', defaultWallColor: 'T2',
@@ -209,7 +212,25 @@
           '0,792 15,776 29,748 145,481 152,478 160,454 158,440 166,437 218,436 221,451 229,455 233,493 244,495 246,486 251,488 256,493 258,587 264,600 276,605 297,608 337,696 338,710 409,910 0,910'),
         wall: portrait.plane([530, 85], '30,502 145,428 145,481 30,739',
           '0,497 140,416 144,437 146,477 32,738 23,750 9,699 0,677'),
-        rug: { quad: portrait.points('164,518 235,517 247,582 147,587'), cm: [70,180], color: '#b7a08a' } }
+        rug: { quad: portrait.points('164,518 235,517 247,582 147,587'), cm: [70,180], color: '#b7a08a' } },
+      { id: 'puerta', name: 'De frente a la puerta', image: media + 'puerta-frontal.webp',
+        source: 'Dossier, pág. 9, foto «Antes» de la fila Entrada. La hoja de madera y el fijo acristalado a su izquierda también se ven en la inspección, pág. 19, imagen 95.',
+        references: [['Comparar con la puerta blanca del dossier', 'design/dossiers/villa-21-current.pdf#page=9'], ['Foto de inspección', survey+'page-19-image95.jpg']],
+        note: 'La anchura de la hoja se estima en 90 cm para proyectar el suelo. La pasillera queda fuera de este encuadre.',
+        floor: hallDoor.plane([90,45], '132,435 267,446 278,501 105,486',
+          '0,422 124,432 133,435 267,446 285,447 321,452 324,469 339,518 0,518') },
+      { id: 'escalera', name: 'Al pie de la escalera', image: media + 'pie-de-escalera.webp',
+        source: 'Dossier, pág. 9, foto «Antes» de la fila Escalera. El primer peldaño y el arranque de la barandilla se reconocen también en IMG_2963 a 01:07.',
+        references: [['Ver la escalera propuesta en el dossier', 'design/dossiers/villa-21-current.pdf#page=9'], ['Ver el tramo en el vídeo', 'site/walkthroughs/IMG_2963.mp4#t=67']],
+        note: 'El revestimiento se prueba en el suelo del vestíbulo. Los peldaños conservan la madera.',
+        floor: hallStairs.plane([95,60], '115,375 289,400 277,483 50,437',
+          '12,496 117,374 285,403 299,391 299,369 312,363 314,300 320,297 318,287 319,280 325,279 329,263 337,263 346,276 378,318 378,496') },
+      { id: 'eje', name: 'Desde el salón hacia la entrada', image: media + 'eje-desde-salon.jpg',
+        source: 'Vídeo de la visita, IMG_2963 · 00:00,60. Las dos hojas acristaladas del salón enmarcan el pasillo hasta la puerta de entrada.',
+        note: 'El encuentro entre el suelo del salón y el del pasillo se sitúa aproximadamente en el plano del marco de la puerta.',
+        floor: portrait.plane([135,530], '153,405 198,405 279,541 126,550',
+          '144,552 134,440 148,423 154,419 166,403 199,404 202,465 217,475 224,545 278,541 284,554'),
+        rug: { quad: portrait.points('158,438 191,438 196,485 148,486'), cm: [70,180], color: '#b7a08a' } }
     ]
   };
 

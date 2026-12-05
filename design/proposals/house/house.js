@@ -62,6 +62,11 @@
       if(room.views[viewIndex].originalLabel)viewIndex=0;
       url.searchParams.delete("mesa");history.replaceState(null,"",url);
     }
+    if(url.searchParams.has("vista")){
+      const requested=room.views.findIndex(v=>v.id===url.searchParams.get("vista"));
+      if(requested>=0){viewIndex=requested;original=false;}
+      url.searchParams.delete("vista");history.replaceState(null,"",url);
+    }
     openFormats.floor=openFormats.wall=false;
     $("room").value=room.id;$("level").textContent=room.level;$("title").textContent=room.name;$("brief").textContent=room.brief;
     $("plan-wrap").hidden=!room.planBox;
@@ -70,6 +75,9 @@
     if(room.layoutStudy){
       const link=node("a",room.layoutStudy.label,"layout-study");link.href=room.layoutStudy.href;
       const thumb=node("img");thumb.src=room.layoutStudy.thumbnail;thumb.alt="";link.prepend(thumb);study.append(link);
+      if(room.layoutStudy.angles){
+        const angles=node("a","Todos los ángulos del porche");angles.href=room.layoutStudy.angles;study.append(angles);
+      }
     }else if(room.id==="salon")study.append(sourceLink("Ver el salón desde todos los ángulos y en 360° ↗","../living-room/index.html"));
     document.title=room.name+" · Villa 21";
     history.replaceState(null,"","#"+encodeURIComponent(room.id));refresh();if($("sources").open)drawPlan();
@@ -191,6 +199,7 @@
     if(!plan&&preview.getAttribute("src")!==src)preview.src=src;
     const credit=sourceImage===view.visitFrame?view.visitSource:view.source;
     $("credit").textContent=[credit,view.note].filter(Boolean).join(" ");
+    for(const [label,path] of view.references??[])$("credit").append(" · ",sourceLink(label,root+path));
     $("fit-study").hidden=room.id!=="salon";
     $("fit-plan").hidden=plan||!room.views.some(v=>v.originalLabel==="Plano original");
     const fitNote=settings.toggles[room.furnitureToggle]&&room.layoutNotes?.[settings.layout];

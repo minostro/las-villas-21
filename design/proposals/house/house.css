@@ -10,6 +10,7 @@ header,main{max-width:1550px;margin:auto;padding-inline:clamp(16px,4vw,70px)}hea
 .evidence a{font-size:13px}.evidence figcaption{overflow-wrap:anywhere}
 #source-preview{margin-bottom:6px}#source-action{display:block;margin-top:6px}
 #room-study{margin:0 0 18px}.layout-study{display:inline-flex;align-items:center;gap:12px;font-size:14px}
+#room-study{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px}
 #fit-plan{padding:0;border:0;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:.2em}
 .layout-study img{width:84px;max-width:30%;height:auto;border-radius:4px}
 @media(max-width:680px){.evidence{grid-template-columns:minmax(0,1fr)}}

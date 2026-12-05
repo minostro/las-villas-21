@@ -75,7 +75,7 @@ async function main(){
     assert.equal(await currentTable.getAttribute("aria-pressed"),"true","Keep the owner's saved alternative");
     await page.goto(url+"?mesa=lateral#porche");await ready();
     assert.equal(await sideTable.getAttribute("aria-pressed"),"true");
-    const heroURL=await page.locator("#room-study a").getAttribute("href");
+    const heroURL=await page.locator("#room-study .layout-study").getAttribute("href");
     await page.locator("#sources summary").click();
     assert.match(await page.locator("#fit-note").textContent(),/11 cm/);
     await page.locator("#fit-plan").click();await ready();
@@ -188,6 +188,16 @@ async function main(){
       assert.equal(await photo.evaluate(im=>im.currentSrc),await link.evaluate(a=>a.href));
       assert.match(await page.locator("#seis-plazas figcaption").textContent(),caption);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
+    }
+    const gallery=page.locator("#angulos figure>a");
+    assert.equal(await gallery.count(),10);
+    for(const frame of await gallery.all()){
+      await frame.scrollIntoViewIfNeeded();
+      assert.equal(await frame.locator("img").evaluate(async im=>{await im.decode();return im.currentSrc;}),await frame.evaluate(a=>a.href));
+    }
+    for(const [id,title] of [["puerta","De frente a la puerta"],["escalera","Al pie de la escalera"],["eje","Desde el salón hacia la entrada"]]){
+      await page.goto(url+"?vista="+id+"#vestibulo");await ready();
+      assert.equal(await page.locator("#views [aria-pressed=true]").textContent(),title);
     }
     assert.deepEqual(errors,[]);
     console.log("Verified",rooms.length,"rooms,",angles,"sourced views, object toggles, all 25 shapes on both surfaces, three editable proposals per room, native JPEG export, enlargement, pinned comparisons, persistence and mobile width.");
