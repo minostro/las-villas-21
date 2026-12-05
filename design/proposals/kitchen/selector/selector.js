@@ -64,7 +64,9 @@ function bundle(key) {
   if (pending.has(key)) return pending.get(key);
   const request = new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = "catalogo/" + key + ".js";
+    // The white finish uses larger scans. Both halves must use the same encoding.
+    const revision = key.split("-")[1] === "blanca" ? "?v=2" : "";
+    script.src = "catalogo/" + key + ".js" + revision;
     function done() {
       script.remove();
       pending.delete(key);

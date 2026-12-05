@@ -26,6 +26,11 @@ SIZE = (1088, 816)
 # The wall ends above this line and the checkerboard starts below it.
 SPLIT = 576
 SOURCE_SPLIT = 768
+# The white window detail is registered to (930, 180, 1448, 610) on the master.
+# Render this finish at 1.5x the master so the mouldings retain their detail.
+DETAIL_SIZE = (2172, 1629)
+DETAIL_SPLIT = 1152
+WINDOW_DETAIL = HERE / "detalles/ventana-blanco-liso.webp"
 
 
 def polygon_mask(size, regions):
@@ -164,15 +169,6 @@ def prepare_layers(samples):
     enamel = np.interp(relief, [0,20,45,75,110,165,215,255],
                       [65,90,148,202,236,237,245,249])[:, :, None]
     white = region(original,enamel,joinery*coverage)
-    # Backlit shutter blades have a different exposure from the interior frame.
-    # Preserve the silhouettes of the metalwork and the light between blades.
-    panes = polygon_mask(photo.size, [
-        ([(1007,430),(1102,430),(1098,499),(1002,493)],255),
-        ([(1137,429),(1269,429),(1260,510),(1131,503)],255),
-    ])[:, :, None]
-    blade_light = np.interp(np.asarray(gray),[0,35,75,120,165,215,255],
-                            [0,32,89,158,204,238,255])[:, :, None]
-    white = white*(1-panes) + (blade_light-original)*panes
     woods = {"blanca":white, "miel":zero, "claro":region(original, luma*[0.95,0.80,0.65]+[62,68,69],wood),
              "nogal":region(original,luma*[0.68,0.48,0.36]+[16,13,12],wood)}
     return original, wall_patterns, floors, cabinets, woods
@@ -211,19 +207,23 @@ def palette_samples():
     return samples
 
 
-def jpeg_scan(pixels, top):
+def jpeg_scan(pixels, top, window_detail=None):
     # A JPEG restart boundary lets all top scans share all bottom scans. Joining
     # their existing bytes gives a complete, standard JPEG without re-encoding.
-    height = SPLIT if top else SIZE[1]-SPLIT
+    size, split = (SIZE, SPLIT) if window_detail is None else (DETAIL_SIZE, DETAIL_SPLIT)
+    height = split if top else size[1]-split
     image = Image.fromarray(np.uint8(np.clip(pixels,0,255)))
-    image = image.resize((SIZE[0],height),Image.Resampling.LANCZOS)
+    image = image.resize((size[0],height),Image.Resampling.LANCZOS)
+    if top and window_detail is not None:
+        image.paste(window_detail, (1395,270), window_detail.getchannel("A"))
     buf = BytesIO()
-    image.save(buf,format="JPEG",quality=85,subsampling=2,restart_marker_rows=SPLIT//16)
+    quality = 85 if window_detail is None else 91
+    image.save(buf,format="JPEG",quality=quality,subsampling=2,restart_marker_rows=split//16)
     data = bytearray(buf.getvalue())
     if top:
         frame = data.index(b"\xff\xc0")
         assert b"\xff\xdd" in data and data[-2:] == b"\xff\xd9"
-        data[frame+5:frame+7] = SIZE[1].to_bytes(2,"big")
+        data[frame+5:frame+7] = size[1].to_bytes(2,"big")
         # JPEG permits any number of FF fill bytes before a marker. Align the
         # prefix to three bytes so its base64 joins directly with any suffix.
         data[-2:] = b"\xff" * (1 + (-len(data)) % 3) + b"\xd0"
@@ -263,18 +263,22 @@ def bake():
     OUTPUT.mkdir(exist_ok=True)
     original, wall_patterns, floors, cabinets, woods = prepare_layers(palette_samples())
 
+    with Image.open(WINDOW_DETAIL) as detail:
+        white_window = detail.convert("RGBA").resize((777,645),Image.Resampling.LANCZOS)
+
     def save_finishes(choice):
         paint, wood = choice
+        window = white_window if wood == "blanca" else None
         base = (original + cabinets[paint] + woods[wood]).astype("float32")
         key = paint+"-"+wood
         top, bottom = base[:SOURCE_SPLIT], base[SOURCE_SPLIT:]
         for pattern,walls in wall_patterns.items():
-            save_bundle(key+"-"+pattern,{c: jpeg_scan(top+walls[c],True) for c in SOLIDS})
+            save_bundle(key+"-"+pattern,{c: jpeg_scan(top+walls[c],True,window) for c in SOLIDS})
         for shape in ("cuadrado","hexagono"):
-            save_bundle(key+"-"+shape,{c: jpeg_scan(bottom+floors[shape][c],False) for c in TILES})
+            save_bundle(key+"-"+shape,{c: jpeg_scan(bottom+floors[shape][c],False,window) for c in TILES})
         for first in TILES:
             floor_a = bottom + floors["a"][first]
-            save_bundle(key+"-"+first,{second: jpeg_scan(floor_a+floors["b"][second],False)
+            save_bundle(key+"-"+first,{second: jpeg_scan(floor_a+floors["b"][second],False,window)
                         for second in TILES if second != first})
 
     with ThreadPoolExecutor(max_workers=3) as pool:
