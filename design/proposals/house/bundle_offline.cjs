@@ -1,0 +1,31 @@
+// Bundle local image sources by room so a file:// canvas can read and export
+// the same source pixels as the HTTP preview. Chrome isolates local files.
+const fs=require("node:fs");
+const path=require("node:path");
+const vm=require("node:vm");
+const base=__dirname, root=path.resolve(base,"../../.."), out=path.join(base,"offline");
+const context=vm.createContext({window:{houseRooms:[]}});
+for(const f of ["ground","bedrooms","upper","service"])vm.runInContext(fs.readFileSync(path.join(base,"rooms",f+".js"),"utf8"),context);
+fs.mkdirSync(out,{recursive:true});
+const types={".jpg":"image/jpeg",".png":"image/png",".webp":"image/webp"};
+function encode(file){return "data:"+types[path.extname(file)]+ ";base64,"+fs.readFileSync(file).toString("base64");}
+function save(name,data,extra=""){
+  const text="Object.assign(window.houseFiles,"+JSON.stringify(data)+");\n"+extra;
+  fs.writeFileSync(path.join(out,name+".js"),text);
+}
+const materials={};
+for(const name of fs.readdirSync(path.join(base,"materials")).sort()){
+  const key="materials/"+name;
+  materials[key]=encode(path.join(base,key));
+}
+const pitches=JSON.parse(fs.readFileSync(path.join(base,"../kitchen/selector/formas/repeticiones.json")));
+save("materiales",materials,"window.housePitches="+JSON.stringify(pitches)+";\n");
+for(const room of context.window.houseRooms){
+  const files={};
+  for(const view of room.views){
+    const paths=[view.image,...Object.values(view.off??{}).map(v=>v.image),...Object.values(view.overlays??{}).map(v=>v.image)];
+    for(const src of paths.filter(Boolean))files["../../../"+src]??=encode(path.join(root,src));
+  }
+  save(room.id,files);
+}
+console.log("Packed verified local sources for",context.window.houseRooms.length,"rooms.");

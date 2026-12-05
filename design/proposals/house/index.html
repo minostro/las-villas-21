@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2eb"><link rel="icon" href="data:,">
+  <title>Villa 21 · Estancias y acabados</title>
+  <link rel="stylesheet" href="house.css">
+  <script>window.houseRooms=[];</script>
+  <script defer src="../kitchen/selector/formas.js"></script>
+  <script defer src="rooms/ground.js"></script><script defer src="rooms/bedrooms.js"></script>
+  <script defer src="rooms/upper.js"></script><script defer src="rooms/service.js"></script>
+  <script defer src="room-guide.js"></script>
+  <script defer src="render.js"></script><script defer src="house.js"></script>
+</head>
+<body>
+  <header><span class="brand"><i aria-hidden="true"></i>Villa 21</span><span class="place">Rocafort</span>
+    <nav><a href="../kitchen/selector/index.html">Cocina</a><a href="../../../plans/dimensioned-floor-plans.pdf" target="_blank" rel="noreferrer">Plano ↗</a></nav>
+  </header>
+  <main>
+    <div class="heading"><div><p id="level"></p><h1 id="title">Estancias</h1></div>
+      <label class="choose">Cambiar de estancia<select id="room"></select></label></div>
+    <p id="brief"></p>
+    <div class="layout">
+      <section class="study" aria-label="Vistas de la estancia">
+        <fieldset><legend>Ángulo de la cámara</legend><div id="views" class="segments"></div></fieldset>
+        <div id="pictures">
+          <figure id="reference" hidden><div class="frame"><canvas id="pinned" role="img"></canvas><button type="button" class="expand" data-target="pinned" aria-label="Ampliar la vista fijada">⤢</button></div><figcaption></figcaption></figure>
+          <figure><div class="frame"><canvas id="current" role="img"></canvas><button type="button" class="expand" data-target="current" aria-label="Ampliar la vista actual">⤢</button></div><figcaption id="caption"></figcaption></figure>
+        </div>
+        <p id="error" role="alert" hidden></p>
+        <div class="actions"><button type="button" id="pin" class="primary">Fijar y comparar</button>
+          <button type="button" id="original" aria-pressed="false">Ver foto original</button>
+          <a id="download" download>Guardar imagen ↓</a></div>
+        <details id="design-reference"><summary>Ver la referencia del dossier</summary><div id="inspiration"></div></details>
+        <details id="sources"><summary>Plano, fuentes y medidas</summary>
+          <p id="scale"></p><div id="plan-wrap" hidden><canvas id="plan" role="img" aria-label="Ubicación de la estancia en el plano"></canvas></div>
+          <p><a id="plan-link" href="../../../plans/dimensioned-floor-plans.pdf" target="_blank" rel="noreferrer">Abrir plano acotado ↗</a></p>
+          <p id="credit"></p>
+        </details>
+      </section>
+      <aside aria-label="Acabados y distribución"><section class="section"><h2>Propuestas</h2><div class="segments" id="proposals"></div></section><div id="objects" class="section"></div>
+        <section id="floor" class="section"></section><section id="wall" class="section"></section>
+        <button id="reset" type="button" class="reset">Restablecer esta estancia</button>
+      </aside>
+    </div>
+    <p class="sr" id="status" role="status"></p>
+  </main>
+  <dialog id="zoom"><div class="zoom-tools"><strong id="zoom-title"></strong><button type="button" id="zoom-size" aria-pressed="false">Tamaño original</button><button type="button" id="zoom-close">Cerrar</button></div><div class="zoom-area"><canvas id="large"></canvas></div></dialog>
+</body></html>

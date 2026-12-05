@@ -35,6 +35,15 @@ const initial = { table: "con", wall: "1A", first: "T2", second: "1A", paint: "b
 const storageKey = "villa21.kitchen-selector.v1";
 const el = (id) => document.getElementById(id);
 
+// The original desktop preview serves only this folder. The house preview
+// serves the whole checkout, so its room photographs are reachable as well.
+if (["127.0.0.1","localhost"].includes(location.hostname) && location.port === "8321" &&
+    ["/","/index.html"].includes(location.pathname)) {
+  const house = new URL("/design/proposals/house/index.html",location.href);
+  house.port = "8322";
+  el("house-link").href = house.href;
+}
+
 function restored(candidate) {
   if (!candidate || typeof candidate !== "object") return null;
   const state = { ...initial, ...candidate };
