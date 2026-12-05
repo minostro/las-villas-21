@@ -17,6 +17,22 @@ This repository holds the site records, floor plans, finish samples and design s
 | Earlier kitchen wall tile studies | [Three visual studies with unverified materials](design/proposals/kitchen/wall-tiles/README.md) |
 | The living-room layout studies | [Drawings and earlier interactive comparisons](design/living-room-layouts/) |
 
+## Designing the next room
+
+Start with a clear view of the room and the decisions the owners want to make. Keep the Mediterranean direction in mind and identify what is worth reusing. In the kitchen, keeping the cabinet boxes was a priority. The owners chose a reference for the cabinet fronts and kept the floor, glass and table options available to explore.
+
+| When | What to carry forward |
+| --- | --- |
+| Gathering references | Check the dimensioned plan, survey photos and walkthrough stills first. Ask for a specific missing view or measurement, such as a close-up of a hinge or the distance between a table edge and a doorway. Keep original house photos, generated proposals and measured dimensions identifiable. |
+| Choosing views | Start with the angle that answers the main question. The kitchen entrance shows the aisle and floor, while the cooking view shows the cabinet fronts and glass. Keep the camera and lighting fixed for comparisons. Include the adjoining room in a view when a floor or trim decision crosses a threshold. |
+| Building the selector | Keep a full-resolution base for each view. Prepare layers for the surfaces or objects that can change independently. A finish change can reuse the same geometry. Removing furniture needs a prepared view of the surfaces it hid, so the chosen flooring continues underneath. All views share the same selections. [Kitchen implementation](design/proposals/kitchen/selector/README.md) |
+| Reviewing an option | Use the selector for colors, shapes and finishes. Use two or three images side by side when there is a specific decision to make. Pin one version, change one thing, and inspect details at native resolution. Check that the exported image shows the same detail, especially at windows, glass and tile edges. |
+| Recording a decision | When the owners choose an option, save the view, exact material references, what stays, and any dimensions still needed. Keep a saved experiment distinct from an approved choice. Check a physical sample in the room's light before ordering. |
+
+The kitchen floor comparison shows how to isolate a question. A and B use the same TA003 square to compare checkerboard and single color. B and C both specify 1A to compare square and hexagon. The hexagon reads warmer in the preview, so use the same TERRA sample as the color reference across formats and rooms. The kitchen floor choice is open. [See the three floors from the same camera](design/proposals/kitchen/selector/comparacion/tres-suelos-sin-mesa.jpg)
+
+For example, a living-room study could start with the existing sofa in two positions, viewed from the entrance with the same flooring. The photos show the sightline. The plan and a measured clearance tell us how much room there is to walk past. [Existing living-room studies](design/living-room-layouts/)
+
 ## TERRA tile rule
 
 Every proposed floor tile or ceramic wall tile throughout Villa 21 must use a TERRA color and shape. For each proposal, record the exact color code and the TERRA format reference and dimensions. Confirm that TERRA offers that combination against the selector or catalogue before using it in a visual or specification.
