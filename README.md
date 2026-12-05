@@ -2,6 +2,8 @@
 
 This repository holds the site records, floor plans, finish samples and design studies for the house. The [asset inventory](inventory.csv) records the source, size and SHA-256 checksum of each asset.
 
+The [live Villa 21 site](https://villas-21.minostro.com/) updates after each push to `main`. The [publishing workflow](.github/workflows/pages.yml) packages the website and its linked media, then deploys it to GitHub Pages.
+
 ## Start here
 
 | To see | Open |

@@ -1,0 +1,34 @@
+// The angle index and room selector assemble image, video and proposal URLs at runtime.
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const root = path.resolve(__dirname, "..");
+const read = file => fs.readFileSync(path.join(root, file), "utf8");
+const catalog = vm.runInNewContext(read("site/angle-index/catalog.js") + "\n;visitCatalog");
+const assets = new Set();
+
+for (const video of catalog.videos) assets.add(video.file);
+for (const room of catalog.rooms) {
+  for (const angle of room.angles) {
+    for (const file of [angle.image, angle.source, angle.proposal, angle.published]) {
+      if (file) assets.add(file);
+    }
+  }
+}
+
+const context = vm.createContext({ window: { houseRooms: [] } });
+// Load the data scripts in the same order as the page, including its camera calibrations.
+for (const file of process.argv.slice(2)) {
+  vm.runInContext(read(file), context, { filename: file });
+}
+
+function collectRoomPaths(value) {
+  if (typeof value === "string" && /^(?:design|site|plans|materials)\//.test(value)) {
+    assets.add(value);
+  } else if (value && typeof value === "object") {
+    Object.values(value).forEach(collectRoomPaths);
+  }
+}
+context.window.houseRooms.forEach(collectRoomPaths);
+process.stdout.write(JSON.stringify([...assets]));
