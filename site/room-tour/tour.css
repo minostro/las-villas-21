@@ -16,7 +16,7 @@
 }
 
 * { box-sizing: border-box; }
-body, figure, p, h1, h2, h3 { margin: 0; }
+body, figure, p, h1, h2, h3, h4 { margin: 0; }
 body { min-width: 0; }
 [hidden] { display: none !important; }
 a { color: inherit; text-decoration: none; }
@@ -52,12 +52,12 @@ a:focus-visible, button:focus-visible { outline: 3px solid #834022; outline-offs
   align-self: center;
   padding: clamp(2.5rem, 5.8vw, 7rem) clamp(2rem, 4vw, 5rem) clamp(2.5rem, 5.8vw, 7rem) var(--gutter);
 }
-.eyebrow, .floor-name {
+.eyebrow {
   font-size: .8rem; font-weight: 600; line-height: 1.5; letter-spacing: .13em; text-transform: uppercase;
 }
 .eyebrow { color: var(--clay); display: flex; align-items: center; gap: .8rem; }
 .eyebrow span { width: 2rem; height: 1px; background: currentColor; }
-h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 400; }
 h1 {
   margin-block: 1.3rem 1.4rem;
   font-size: clamp(4.25rem, 6.6vw, 8rem);
@@ -98,7 +98,11 @@ h2 { font-size: clamp(2.75rem, 4.4vw, 5rem); line-height: 1; letter-spacing: -.0
 .floors button:hover { background: #ece7de; color: var(--ink); }
 .floors button[aria-pressed="true"] { background: var(--ink); color: white; }
 .rooms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.75rem clamp(1.1rem, 2.4vw, 3rem); }
-.floors[hidden] + .rooms { margin-top: 2rem; }
+.floor-section { margin-block-start: 2rem; scroll-margin-top: 1.25rem; }
+.floor-section:not([hidden]) ~ .floor-section:not([hidden]) { padding-top: 1.5rem; border-top: 1px solid var(--line); margin-block-start: 3rem; }
+.floor-section > h3 { font-size: clamp(2rem, 3vw, 3rem); line-height: 1.15; letter-spacing: -.04em; }
+.floor-section .rooms { margin-top: 1.15rem; }
+.access-note { margin-top: .35rem; color: var(--muted); line-height: 1.5; }
 .room { min-width: 0; }
 .room-link { display: block; }
 .room figure { position: relative; aspect-ratio: 1.53; overflow: hidden; background: var(--sand); }
@@ -107,9 +111,8 @@ h2 { font-size: clamp(2.75rem, 4.4vw, 5rem); line-height: 1; letter-spacing: -.0
   position: absolute; left: .65rem; bottom: .65rem; max-width: calc(100% - 1.3rem);
   padding: .28rem .52rem; background: #fcfaf6f0; color: #34352e; font-size: .8rem; line-height: 1.25;
 }
-.floor-name { display: block; margin-top: 1rem; color: var(--clay); font-size: .77rem; }
-.room h3 { margin-top: .24rem; font-size: clamp(1.6rem, 2.1vw, 2.45rem); letter-spacing: -.04em; line-height: 1.14; }
-.room-link:hover h3, .room-link:focus-visible h3 { text-decoration: underline; text-underline-offset: .14em; text-decoration-thickness: 1px; }
+.room h4 { margin-top: .8rem; font-size: clamp(1.6rem, 2.1vw, 2.45rem); letter-spacing: -.04em; line-height: 1.14; }
+.room-link:hover h4, .room-link:focus-visible h4 { text-decoration: underline; text-underline-offset: .14em; text-decoration-thickness: 1px; }
 .room p { margin-top: .55rem; line-height: 1.55; font-size: 1rem; color: var(--muted); }
 .visit { display: inline-block; margin-top: .68rem; padding-block: .2rem; color: #71422e; font-size: .9rem; text-decoration: underline; text-underline-offset: .2em; }
 .visit:hover { color: var(--ink); }
@@ -151,7 +154,7 @@ footer p { color: var(--muted); font-size: .9rem; }
 
 @media (max-width: 35rem) {
   .rooms { grid-template-columns: minmax(0, 1fr); gap: 2.15rem; }
-  .room h3 { font-size: 1.95rem; }
+  .room h4 { font-size: 1.95rem; }
   .room figure { aspect-ratio: 1.47; }
   .directory { padding-top: 2.2rem; }
   footer p { flex: 1 1 45%; }
