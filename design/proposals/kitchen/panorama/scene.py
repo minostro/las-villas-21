@@ -1,12 +1,13 @@
 """Cocina en L de Villa 21. Modelo de comparación a escala (metros).
 
-Desde esta carpeta, con Python 3.13 y bpy 5.1.1:
+Desde esta carpeta, con Python 3.13, bpy 5.1.1 y Pillow:
     python scene.py
     python scene.py --sin-mesa --output cocina-sin-mesa.jpg
     python scene.py --fotografico --samples 96 --output cocina-fotografica.jpg
     python scene.py --fotografico --sin-mesa --samples 96 --output cocina-fotografica-sin-mesa.jpg
     python scene.py --view acceso --width 1650 --samples 48 --output modelo-acceso.jpg
     python scene.py --view inverso --width 1650 --samples 48 --output modelo-inverso.jpg
+    python scene.py --view fregadero --fotografico --width 1650 --samples 48 --output modelo-fregadero.jpg
     python scene.py --view planta --width 1150 --samples 48 --output planta-mobiliario.jpg
 
 El origen es el centro del rectángulo envolvente en el suelo. +Y mira hacia
@@ -58,10 +59,12 @@ from mathutils import Euler, Matrix, Vector
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--width", type=int, default=5120)
-parser.add_argument("--samples", type=int, default=64)
+parser.add_argument("--width", type=int)
+parser.add_argument("--samples", type=int)
 parser.add_argument(
-    "--view", choices=("pano", "acceso", "inverso", "planta"), default="pano"
+    "--view",
+    choices=("pano", "acceso", "inverso", "planta", "fregadero"),
+    default="pano",
 )
 parser.add_argument("--sin-mesa", action="store_true")
 parser.add_argument(
@@ -69,11 +72,44 @@ parser.add_argument(
     action="store_true",
     help="Texturas fotográficas y luz de día calibrada; conserva toda la geometría",
 )
+parser.add_argument(
+    "--check-layout",
+    action="store_true",
+    help="Comprueba los elementos fijos de la cocina sin generar imágenes",
+)
 parser.add_argument("--cpu", action="store_true")
-parser.add_argument("--output", type=Path, default=HERE / "cocina-360.jpg")
+parser.add_argument("--output", type=Path)
 args = parser.parse_args(
     sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
 )
+if args.view == "pano":
+    preview_name = {
+        (False, False): "cocina-360",
+        (False, True): "cocina-sin-mesa",
+        (True, False): "cocina-fotografica",
+        (True, True): "cocina-fotografica-sin-mesa",
+    }[args.fotografico, args.sin_mesa]
+    default_width = 5120
+    default_samples = 96 if args.fotografico else 64
+else:
+    preview_name = {
+        "acceso": "modelo-acceso",
+        "inverso": "modelo-inverso",
+        "planta": "planta-mobiliario",
+        "fregadero": "modelo-fregadero",
+    }[args.view]
+    default_width = 1150 if args.view == "planta" else 1650
+    default_samples = 48
+if args.output is None:
+    args.output = HERE / (preview_name + ".jpg")
+if args.width is None:
+    args.width = default_width
+if args.samples is None:
+    args.samples = default_samples
+if args.width < 2 or args.samples < 1 or (args.view == "pano" and args.width % 2):
+    parser.error(
+        "Se requiere anchura positiva, par en una panorámica, y al menos una muestra"
+    )
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 scratch = tempfile.TemporaryDirectory(prefix="villa21-cocina-")
@@ -1118,7 +1154,8 @@ def carcass(x, w, bottom, top, depth):
 
 
 def base(x, w, kind="door", depth=0.59):
-    carcass(x, w, 0.109, 0.878, depth)
+    if kind != "corner":
+        carcass(x, w, 0.109, 0.878, depth)
     box(
         "Zócalo retranqueado",
         (x, -depth + 0.064, 0.056),
@@ -1522,10 +1559,10 @@ with frame(-X, 0, 0, pi / 2):
     for a, b, kind in [
         (-0.518, 0.195, "drawer"),
         (0.809, 1.239, "drawer"),
-        (1.239, 1.845, "door"),
+        (1.239, 1.845, "corner"),
     ]:
         base((a + b) / 2, b - a, kind)
-    for a, b in [(-0.518, 0.195), (0.195, 0.809), (0.809, 1.845)]:
+    for a, b in [(-0.518, 0.195), (0.195, 0.809)]:
         top((a + b) / 2, b - a)
     kitchen_oven(0.502)
     blackhob(0.502)
@@ -1601,8 +1638,160 @@ with frame(-X, 0, 0, pi / 2):
             honey["x"],
             28,
         )
-# Zona de aguas: encimera con hueco real para la cubeta, grifería, lavavajillas
-# y pequeño remate abierto en la esquina junto a la puerta exterior.
+
+
+# La foto de inspección p. 38, imagen 178, y la confirmación de los propietarios
+# fijan el fregadero en el encuentro. +X va al lavavajillas; −Y, a la placa.
+def slab(name, outline, bottom, top, material):
+    count = len(outline)
+    verts = [(x, y, z) for z in (bottom, top) for x, y in outline]
+    faces = [tuple(reversed(range(count))), tuple(range(count, 2 * count))]
+    faces.extend(
+        (i, (i + 1) % count, (i + 1) % count + count, i + count) for i in range(count)
+    )
+    return mesh(name, verts, faces, material)
+
+
+with frame(-X, Y):
+    # La caja de esquina comunica las dos hojas a 90° bajo la cubeta.
+    corner_base = [
+        (0.01, -0.01),
+        (0.01, 1.239 - Y),
+        (0.59, 1.239 - Y),
+        (0.59, -0.59),
+        (X - 0.578, -0.59),
+        (X - 0.578, -0.01),
+    ]
+    slab("Suelo de caja de esquina", corner_base, 0.109, 0.127, white)
+    counter = [
+        (0.0, 0.0),
+        (0.0, 0.809 - Y),
+        (0.617, 0.809 - Y),
+        (0.617, -0.620),
+        (X + 0.028, -0.620),
+        (X + 0.028, 0.0),
+    ]
+    # La concavidad del fregadero sigue el canto interior de la L. El ala llega
+    # hasta la junta con el lavavajillas. Las dimensiones se estiman de las fotos.
+    porcelain = [
+        (0.068, -0.076),
+        (0.068, -0.870),
+        (0.082, -0.894),
+        (0.533, -0.894),
+        (0.555, -0.872),
+        (0.555, -0.557),
+        (0.570, -0.541),
+        (1.005, -0.541),
+        (1.025, -0.520),
+        (1.025, -0.094),
+        (1.004, -0.076),
+    ]
+    bowl_x, bowl_y = 0.313, -0.644
+    opening = [
+        (bowl_x + x, bowl_y + y) for x, y, _ in rounded_loop(0.425, 0.402, 0.063, 0.0)
+    ]
+    cutter = slab("Hueco de la cubeta de esquina", opening, 0.736, 1.02, None)
+    cutter.hide_render = True
+    cutter.display_type = "WIRE"
+    for surface, radius in [
+        (slab("Encimera continua en L", counter, 0.8735, 0.9145, stone), 0.005),
+        (
+            slab(
+                "Fregadero de esquina con escurridor", porcelain, 0.9146, 0.926, ceramic
+            ),
+            0.003,
+        ),
+    ]:
+        cut = surface.modifiers.new("Vaciado de la cubeta", "BOOLEAN")
+        cut.operation = "DIFFERENCE"
+        cut.object = cutter
+        bevel(surface, radius)
+
+    # La boca, las paredes redondeadas y el fondo forman una sola superficie.
+    profile = [
+        (0.431, 0.408, 0.064, 0.926),
+        (0.422, 0.399, 0.062, 0.922),
+        (0.414, 0.391, 0.060, 0.911),
+        (0.361, 0.324, 0.053, 0.778),
+        (0.339, 0.301, 0.052, 0.766),
+        (0.309, 0.275, 0.048, 0.761),
+    ]
+    rings = [rounded_loop(*section) for section in profile]
+    n = len(rings[0])
+    faces = [
+        (j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i)
+        for j in range(len(rings) - 1)
+        for i in range(n)
+    ]
+    faces.append(tuple(range((len(rings) - 1) * n, len(rings) * n)))
+    mesh(
+        "Cubeta en el brazo de cocción",
+        [point for ring in rings for point in ring],
+        faces,
+        ceramic,
+        loc=(bowl_x, bowl_y, 0),
+        smooth=True,
+    )
+    turned(
+        "Rejilla de desagüe",
+        (bowl_x, bowl_y, 0.762),
+        [(0, 0.031), (0.002, 0.031)],
+        inox,
+        32,
+    )
+    for i in range(7):
+        a = i * 2 * pi / 7
+        turned(
+            "Orificio del desagüe",
+            (bowl_x + 0.019 * cos(a), bowl_y + 0.019 * sin(a), 0.7642),
+            [(0, 0.0035), (0.0004, 0.0035)],
+            dark,
+            12,
+        )
+    # Nervaduras orientadas hacia la cubeta en el ala bajo la ventana.
+    for i in range(7):
+        y = -0.159 - i * 0.048
+        curves(
+            "Escurridor de loza",
+            [
+                [
+                    (0.573, y, 0.926),
+                    (0.587, y, 0.928),
+                    (0.949, y, 0.930),
+                    (0.968, y, 0.926),
+                ]
+            ],
+            ceramic,
+            0.003,
+        )
+    # El monomando arranca en la unión de los brazos, a la izquierda de la
+    # jamba de la ventana, y vierte hacia la cubeta del lado de la placa.
+    tap_x, tap_y = 0.290, -0.319
+    turned(
+        "Base de grifo",
+        (tap_x, tap_y, 0.926),
+        [(0, 0.032), (0.005, 0.033), (0.012, 0.025), (0.074, 0.020)],
+        chrome,
+        36,
+    )
+    spout = [(tap_x, tap_y, 0.977), (tap_x, tap_y, 1.078)]
+    for i in range(17):
+        angle = pi * i / 16
+        spout.append(
+            (tap_x, tap_y - 0.105 + 0.105 * cos(angle), 1.084 + 0.088 * sin(angle))
+        )
+    spout.append((tap_x, tap_y - 0.21, 1.058))
+    curves("Caño sobre el fregadero de esquina", [spout], chrome, 0.012)
+    rod(
+        "Monomando de esquina",
+        (tap_x + 0.013, tap_y, 0.980),
+        (tap_x + 0.090, tap_y, 1.004),
+        0.012,
+        0.008,
+        chrome,
+    )
+
+# Lavavajillas y testero entre el fregadero de esquina y la puerta exterior.
 with frame(0, Y):
     box(
         "Copete bajo ventana",
@@ -1611,8 +1800,8 @@ with frame(0, Y):
         stone,
         0.003,
     )
-    base(-1.428, 0.342, "door")
-    base(-0.916, 0.676, "door")
+    start, end = -X + 0.59, -0.578
+    base((start + end) / 2, end - start, "corner")
     dishwasher(-0.277, 0.595)
     for z in [0.117, 0.399, 0.686, 0.873]:
         box(
@@ -1631,84 +1820,6 @@ with frame(0, Y):
     )
     for k in range(3):
         dish_stack(0.156, -0.31, 0.139 + k * 0.274, 0.67, 3)
-    # Marco de granito junto a la cubeta, dos tramos largos cierran el hueco.
-    left, right = -1.60, 0.028
-    sbx, sby = -0.820, -0.274
-    xmin, xmax = sbx - 0.318, sbx + 0.318
-    box(
-        "Granito a izquierda de la cubeta",
-        ((left + xmin) / 2, -0.31, 0.895),
-        (xmin - left, 0.62, 0.040),
-        stone,
-        0.004,
-    )
-    box(
-        "Granito a derecha de la cubeta",
-        ((right + xmax) / 2, -0.31, 0.895),
-        (right - xmax, 0.62, 0.040),
-        stone,
-        0.004,
-    )
-    box(
-        "Granito tras la cubeta",
-        (sbx, -0.036, 0.895),
-        (0.638, 0.074, 0.040),
-        stone,
-        0.004,
-    )
-    box(
-        "Granito delante de la cubeta",
-        (sbx, -0.550, 0.895),
-        (0.638, 0.137, 0.040),
-        stone,
-        0.004,
-    )
-    # Cubeta de loza bajada en la encimera, más aro y escurridor.
-    for ss in (-1, 1):
-        box(
-            "Cubeta · pared",
-            (sbx + ss * 0.308, sby, 0.854),
-            (0.022, 0.423, 0.111),
-            ceramic,
-            0.006,
-        )
-        box(
-            "Cubeta · pared",
-            (sbx, sby + ss * 0.203, 0.854),
-            (0.62, 0.021, 0.111),
-            ceramic,
-            0.006,
-        )
-    box("Cubeta · fondo", (sbx, sby, 0.802), (0.612, 0.405, 0.022), ceramic, 0.007)
-    curves(
-        "Borde de fregadero",
-        [
-            [
-                (sx + sbx, sy + sby, z)
-                for sx, sy, z in rounded_loop(0.657, 0.445, 0.050, 0.920)
-            ]
-        ],
-        ceramic,
-        0.011,
-        True,
-    )
-    turned(
-        "Sumidero", (sbx + 0.105, sby, 0.815), [(0, 0.026), (0.002, 0.026)], inox, 24
-    )
-    connected = [(sbx + 0.04, -0.086, 0.908), (sbx + 0.04, -0.086, 1.082)]
-    for i in range(16):
-        t = i * pi / 15
-        connected.append((sbx + 0.04, -0.16 + 0.074 * cos(t), 1.081 + 0.079 * sin(t)))
-    connected.append((sbx + 0.04, -0.234, 1.040))
-    curves("Caño curvo cromado", [connected], chrome, 0.012)
-    rod(
-        "Monomando",
-        (sbx + 0.043, -0.089, 0.960),
-        (sbx + 0.112, -0.087, 0.982),
-        0.010,
-        0.009,
-        chrome,
-    )
     potx, poty = 0.112, -0.16
     turned(
         "Bote de utensilios",
@@ -1994,6 +2105,68 @@ if not args.sin_mesa:
         )
         for xx in [0.039, 0.586]:
             breakfast_chair(xx, -0.207)
+
+
+def verify_corner_sink():
+    """Comprueba relaciones observadas en la inspección, pág. 38, imágenes 178 y 179."""
+    bpy.context.view_layer.update()
+
+    def bounds(name):
+        obj = sc.objects[name]
+        corners = [obj.matrix_world @ Vector(vertex) for vertex in obj.bound_box]
+        return (
+            min(p.x for p in corners),
+            max(p.x for p in corners),
+            min(p.y for p in corners),
+            max(p.y for p in corners),
+        )
+
+    basin_left, basin_right, basin_near, basin_far = bounds(
+        "Cubeta en el brazo de cocción"
+    )
+    _, oven_front, _, _ = bounds("Cerco horno blanco")
+    dishwasher_left, _, dishwasher_front, _ = bounds("Hoja blanca de lavavajillas")
+    if basin_right >= oven_front or not basin_near < dishwasher_front < basin_far:
+        raise ValueError(
+            "La cubeta debe quedar en el brazo de cocción, en el encuentro con el frente de ventana."
+        )
+
+    _, wing_end, _, _ = bounds("Fregadero de esquina con escurridor")
+    rib_left, rib_right, rib_near, _ = bounds("Escurridor de loza")
+    if not (
+        basin_right < rib_left < rib_right <= wing_end < dishwasher_left
+        and rib_near > dishwasher_front
+    ):
+        raise ValueError(
+            "El escurridor debe girar bajo la ventana y terminar antes del lavavajillas."
+        )
+
+    jamb_left = min(
+        bounds(obj.name)[0]
+        for obj in sc.objects
+        if obj.name.startswith("Cerco de madera ventana")
+    )
+    _, tap_right, tap_near, _ = bounds("Base de grifo")
+    spout = sc.objects["Caño sobre el fregadero de esquina"]
+    outlet = spout.matrix_world @ spout.data.splines[0].points[-1].co.xyz
+    if not (
+        tap_right < jamb_left
+        and tap_near > dishwasher_front
+        and basin_left < outlet.x < basin_right
+        and basin_near < outlet.y < basin_far
+    ):
+        raise ValueError(
+            "El grifo debe arrancar en la esquina y descargar dentro de la cubeta."
+        )
+
+
+verify_corner_sink()
+if args.check_layout:
+    print(
+        "Fregadero verificado contra la inspección: cubeta en esquina, escurridor hacia el lavavajillas y caño sobre la cubeta."
+    )
+    sys.exit(0)
+
 # Iluminación diurna de la terraza, empotrados y luz doméstica de la campana.
 ring = mat("Aro de empotrado", "dadad1", rough=0.38)
 luminous = mat("Difusor de luz", "fff1d8", rough=0.40, emission=2.6)
@@ -2171,13 +2344,14 @@ else:
     poses = {
         "acceso": ((-0.39, -2.26, 1.55), (-0.23, 1.31, 1.22)),
         "inverso": ((0.44, 2.02, 1.55), (-0.05, -1.30, 1.24)),
+        "fregadero": ((-0.09, 0.60, 1.55), (-1.145, 1.99, 0.964)),
     }
     pos, target = poses[args.view]
     cam.location = pos
     cam.rotation_euler = (
         (Vector(target) - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
     )
-    cd.lens = 24
+    cd.lens = 39 if args.view == "fregadero" else 24
     cd.sensor_width = 36
     cd.sensor_fit = "HORIZONTAL"
     height = round(args.width * 2 / 3)

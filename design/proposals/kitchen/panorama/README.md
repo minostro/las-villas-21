@@ -8,6 +8,12 @@ El suelo del modelo es un damero TERRA TA003 de 15 × 15 cm en T2 y 1A. La pared
 
 La [planta baja acotada](../../../../plans/dimensioned-floor-plans.pdf) fija la L y la relación de la cocina con el salón, el distribuidor, el aseo y la terraza de acceso. El cuerpo principal mide aproximadamente 3,22 × 4,93 m entre las caras dibujadas de los muros. El retranqueo del aseo ocupa unos 1,40 × 1,30 m. Las longitudes de los frentes, el ancho de los huecos, las alturas y el vuelo de la mesa están pendientes de medición en la casa.
 
+### Fregadero de esquina
+
+Los propietarios confirmaron que el fregadero existente ocupa el encuentro entre el frente de cocción y la pared de la ventana. La cubeta está en el brazo de la placa. El grifo nace en la unión de los dos brazos, y el escurridor gira hacia la derecha bajo la ventana y termina antes del lavavajillas. Las dimensiones exactas de la pieza y del recorte de granito quedan pendientes de medición. [Foto de inspección, pág. 38](../../../../site/photos/building-survey/page-38-image178.jpg) · [Segundo ángulo](../../../../site/photos/building-survey/page-38-image179.jpg) · [Foto y modelo de la esquina](escala.html#fregadero)
+
+La escena comprueba estas relaciones antes de renderizar cada variante. Para hacer solo la comprobación, ejecuta `python scene.py --check-layout` en el entorno de Blender indicado en el guion.
+
 | Dirección | Referencia de la vivienda |
 | --- | --- |
 | Ventana y salida a la terraza | [Conjunto desde dentro, inspección pág. 38](../../../../site/photos/building-survey/page-38-image179.jpg) · [ventana frontal, pág. 18](../../../../site/photos/building-survey/page-18-image90.jpg) · [fachada desde fuera](../../../../site/photos/appraisal/page-33-im40.jpg) |

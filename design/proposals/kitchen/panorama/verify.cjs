@@ -49,9 +49,16 @@ async function main() {
     await page.locator("#foto-visita").click();
     assert.equal(new URL(page.url()).hash, "#lavado");
     await page.locator("#lavado img").evaluate(image => image.decode());
+    const corner = page.getByRole("region", { name: "El fregadero de esquina" });
+    for (const src of ["page-38-image178.jpg", "modelo-fregadero.jpg"]) {
+      await corner.locator('img[src$="' + src + '"]').evaluate(async image => {
+        image.loading = "eager";
+        await image.decode();
+      });
+    }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     assert.deepEqual(errors, []);
-    console.log("Verified four full-resolution panoramas, downloads, fixed camera pose, evidence link and mobile width.");
+    console.log("Verified four full-resolution panoramas, downloads, fixed camera pose, fixture evidence, comparison images and mobile width.");
   } finally {
     await browser.close();
   }
