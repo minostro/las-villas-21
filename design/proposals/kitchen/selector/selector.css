@@ -74,6 +74,10 @@ h2 { margin: 0; font: 400 26px/1.2 var(--serif); letter-spacing: -.045em; }
 .swatch-label { grid-column: 1 / -1; margin: 4px 0 1px; color: var(--subtle); font-size: 12px; }
 .layout-options { margin: 8px 0 11px; padding: 0; border: 0; min-width: 0; }
 .layout-options legend { margin-bottom: 4px; padding: 0; font-size: 12px; color: var(--subtle); }
+.glass-options { margin: 14px 0 0; }
+#glass { grid-template-columns: repeat(2, minmax(0,1fr)); margin: 0; }
+#glass .choice { flex-direction: column; padding: 4px 4px 7px; }
+#glass img { display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: cover; border-radius: 2px; }
 .floor-picker { display: flex; padding: 3px; gap: 3px; background: #eae6db; border-radius: 5px; }
 .floor-picker button { flex: 1; background: transparent; color: var(--ink); border: 0; border-radius: 3px; padding: 7px 3px; font-size: 13px; }
 .floor-picker button[aria-pressed=true] { background: var(--paper); box-shadow: 0 1px 3px #0002; font-weight: 600; }

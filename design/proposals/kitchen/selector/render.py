@@ -31,6 +31,9 @@ SOURCE_SPLIT = 768
 DETAIL_SIZE = (2172, 1629)
 DETAIL_SPLIT = 1152
 WINDOW_DETAIL = HERE / "detalles/ventana-blanco-liso.webp"
+GLASS_DETAIL = HERE / "detalles/cristal-transparente.webp"
+# The glass cutout covers this rectangle on the 1448 x 1086 master.
+GLASS_BOX = (194, 40, 968, 535)
 
 
 def polygon_mask(size, regions):
@@ -207,7 +210,7 @@ def palette_samples():
     return samples
 
 
-def jpeg_scan(pixels, top, window_detail=None):
+def jpeg_scan(pixels, top, window_detail=None, glass_layer=None):
     # A JPEG restart boundary lets all top scans share all bottom scans. Joining
     # their existing bytes gives a complete, standard JPEG without re-encoding.
     size, split = (SIZE, SPLIT) if window_detail is None else (DETAIL_SIZE, DETAIL_SPLIT)
@@ -216,6 +219,9 @@ def jpeg_scan(pixels, top, window_detail=None):
     image = image.resize((size[0],height),Image.Resampling.LANCZOS)
     if top and window_detail is not None:
         image.paste(window_detail, (1395,270), window_detail.getchannel("A"))
+    if glass_layer is not None:
+        panes, position = glass_layer
+        image.paste(panes, position, panes.getchannel("A"))
     buf = BytesIO()
     quality = 85 if window_detail is None else 91
     image.save(buf,format="JPEG",quality=quality,subsampling=2,restart_marker_rows=split//16)
@@ -259,6 +265,18 @@ def save_comparison_views():
         (directory/(name+".jpg")).write_bytes(b64decode(data,validate=True))
 
 
+def glass_layers(master_width):
+    x0, y0, x1, y1 = GLASS_BOX
+    layers = {}
+    with Image.open(GLASS_DETAIL) as panes:
+        for size, split in [(SIZE, SPLIT), (DETAIL_SIZE, DETAIL_SPLIT)]:
+            sx, sy = size[0] / master_width, split / SOURCE_SPLIT
+            left, top = round(x0*sx), round(y0*sy)
+            shape = (round(x1*sx)-left, round(y1*sy)-top)
+            layers[size] = (panes.resize(shape,Image.Resampling.LANCZOS), (left,top))
+    return layers
+
+
 def bake():
     OUTPUT.mkdir(exist_ok=True)
     original, wall_patterns, floors, cabinets, woods = prepare_layers(palette_samples())
@@ -266,14 +284,20 @@ def bake():
     with Image.open(WINDOW_DETAIL) as detail:
         white_window = detail.convert("RGBA").resize((777,645),Image.Resampling.LANCZOS)
 
+    glass = glass_layers(original.shape[1])
+
     def save_finishes(choice):
         paint, wood = choice
         window = white_window if wood == "blanca" else None
         base = (original + cabinets[paint] + woods[wood]).astype("float32")
         key = paint+"-"+wood
         top, bottom = base[:SOURCE_SPLIT], base[SOURCE_SPLIT:]
+        clear = glass[DETAIL_SIZE if window is not None else SIZE]
         for pattern,walls in wall_patterns.items():
-            save_bundle(key+"-"+pattern,{c: jpeg_scan(top+walls[c],True,window) for c in SOLIDS})
+            wall_key = key+"-"+pattern
+            save_bundle(wall_key,{c: jpeg_scan(top+walls[c],True,window) for c in SOLIDS})
+            save_bundle(wall_key+"-transparente",{
+                c: jpeg_scan(top+walls[c],True,window,clear) for c in SOLIDS})
         for shape in ("cuadrado","hexagono"):
             save_bundle(key+"-"+shape,{c: jpeg_scan(bottom+floors[shape][c],False,window) for c in TILES})
         for first in TILES:

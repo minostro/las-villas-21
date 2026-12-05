@@ -32,7 +32,7 @@
         <div class="selection" aria-label="Combinación actual">
           <div><span>Pared</span><strong id="summary-wall">1A</strong></div>
           <div><span>Suelo</span><strong id="summary-floor">T2 / 1A</strong></div>
-          <div><span>Muebles</span><strong id="summary-cab">Blanco neutro</strong></div>
+          <div><span>Muebles</span><strong id="summary-cab">Blanco neutro</strong><span id="summary-glass">Cristal esmerilado</span></div>
           <div><span>Madera</span><strong id="summary-wood">Miel actual</strong></div>
         </div>
         <p class="note">Simulación de color. La luz y el acabado de la pieza influyen en el tono real.</p>
@@ -77,7 +77,13 @@
           <div id="single-controls" hidden><div id="single" class="choices tile-grid" role="group" aria-label="Color de suelo unicolor"></div>
             <a class="floor-ref" id="single-ref" target="_blank" rel="noreferrer">Ficha del suelo ↗</a></div></section>
         <section class="group"><div class="group-heading"><h2>Muebles</h2></div>
-          <div id="paint" class="choices finishes" role="group" aria-label="Acabado de los muebles"></div></section>
+          <div id="paint" class="choices finishes" role="group" aria-label="Acabado de los muebles"></div>
+          <fieldset class="layout-options glass-options"><legend>Cristal de las puertas superiores</legend>
+            <div class="choices" id="glass">
+              <button type="button" class="choice" data-value="esmerilado"><img src="muestras/cristal-esmerilado.webp" alt="">Esmerilado</button>
+              <button type="button" class="choice" data-value="transparente"><img src="muestras/cristal-transparente.webp" alt="">Transparente</button>
+            </div>
+          </fieldset></section>
         <section class="group"><div class="group-heading"><h2>Madera</h2></div>
           <p>Ventana, contraventanas y carpintería a la vista</p>
           <div id="wood" class="choices finishes" role="group" aria-label="Tono de la madera"></div></section>

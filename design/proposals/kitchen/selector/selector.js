@@ -21,12 +21,13 @@ const woods = [
   { id: "blanca", name: "Blanco liso", sample: "#f4f4f4" },
 ];
 const menus = { wall: solids, first: floorTiles, second: floorTiles, single: floorTiles, paint: paints, wood: woods };
-const layouts = {
+const buttonGroups = {
+  glass: { esmerilado: "Esmerilado", transparente: "Transparente" },
   wallPattern: { vertical: "Vertical", horizontal: "Horizontal", trabada: "A matajunta" },
   floorShape: { cuadrado: "Cuadrado", hexagono: "Hexágono" },
   squarePattern: { damero: "Damero", unicolor: "Unicolor" },
 };
-const initial = { wall: "1A", first: "T2", second: "1A", paint: "blanco", wood: "miel",
+const initial = { wall: "1A", first: "T2", second: "1A", paint: "blanco", wood: "miel", glass: "esmerilado",
   wallPattern: "vertical", floorShape: "cuadrado", squarePattern: "damero", single: null };
 const storageKey = "villa21.kitchen-selector.v1";
 const el = (id) => document.getElementById(id);
@@ -36,7 +37,7 @@ function restored(candidate) {
   const state = { ...initial, ...candidate };
   const supported = Object.entries(menus).every(([key, options]) =>
     options.some(option => option.id === (key === "single" ? singleColor(state) : state[key]))
-  ) && Object.entries(layouts).every(([key, options]) => Object.hasOwn(options,state[key]));
+  ) && Object.entries(buttonGroups).every(([key, options]) => Object.hasOwn(options,state[key]));
   return supported && state.first !== state.second ? state : null;
 }
 
@@ -44,7 +45,7 @@ function singleColor(state) { return state.single ?? state.first; }
 function isChecker(state) { return state.floorShape === "cuadrado" && state.squarePattern === "damero"; }
 function floorCaption(state) {
   if (isChecker(state)) return "Damero " + state.first + "/" + state.second;
-  return layouts.floorShape[state.floorShape] + " " + singleColor(state);
+  return buttonGroups.floorShape[state.floorShape] + " " + singleColor(state);
 }
 
 let selection = { ...initial };
@@ -84,11 +85,12 @@ function bundle(key) {
 async function picture(state) {
   const finishes = state.paint + "-" + state.wood;
   const wallKey = state.wallPattern === "vertical" ? "pared" : state.wallPattern;
+  const upperKey = [finishes, wallKey, ...glassSuffix(state)].join("-");
   const checker = isChecker(state);
   const floorKey = checker ? state.first : state.floorShape;
   const floorColor = checker ? state.second : singleColor(state);
   const [upper, lower] = await Promise.all([
-    bundle(finishes + "-" + wallKey), bundle(finishes + "-" + floorKey),
+    bundle(upperKey), bundle(finishes + "-" + floorKey),
   ]);
   if (!upper[state.wall] || !lower[floorColor]) throw new Error("Vista incompleta");
   return "data:image/jpeg;base64," + upper[state.wall] + lower[floorColor];
@@ -98,9 +100,13 @@ function name(key, id) {
   return menus[key].find((item) => item.id === id).name;
 }
 
+// Keep the original bundle and export names for the original frosted finish.
+function glassSuffix(state) { return state.glass === "esmerilado" ? [] : [state.glass]; }
+function glassCaption(state) { return "Cristal " + state.glass; }
+
 function caption(state) {
-  return [`Pared ${layouts.wallPattern[state.wallPattern].toLowerCase()} ${state.wall}`, floorCaption(state),
-    name("paint", state.paint), name("wood", state.wood)].join(" · ");
+  return [`Pared ${buttonGroups.wallPattern[state.wallPattern].toLowerCase()} ${state.wall}`, floorCaption(state),
+    name("paint", state.paint), glassCaption(state), name("wood", state.wood)].join(" · ");
 }
 
 function swatch(key, option) {
@@ -127,7 +133,7 @@ function swatch(key, option) {
 async function showImage(image, state, download) {
   const floor = isChecker(state) ? [state.first,state.second] : [state.floorShape,singleColor(state)];
   const pattern = state.wallPattern === "vertical" ? [] : [state.wallPattern];
-  const filename = [...pattern,state.wall,...floor,state.paint,state.wood].join("-");
+  const filename = [...pattern,state.wall,...floor,state.paint,state.wood,...glassSuffix(state)].join("-");
   if (image.dataset.request === filename) return;
   image.dataset.request = filename;
   image.setAttribute("aria-busy", "true");
@@ -164,7 +170,7 @@ function update() {
         (key === "second" && selection.first === value);
     }
   }
-  for (const key of Object.keys(layouts)) {
+  for (const key of Object.keys(buttonGroups)) {
     for (const button of el(key).querySelectorAll("button")) {
       button.setAttribute("aria-pressed", String(selection[key] === button.dataset.value));
     }
@@ -180,9 +186,10 @@ function update() {
   showImage(el("current-image"), selection, el("download"));
   el("active-a").textContent = "Baldosa A · " + selection.first;
   el("active-b").textContent = "Baldosa B · " + selection.second;
-  el("summary-wall").textContent = layouts.wallPattern[selection.wallPattern] + " · " + selection.wall;
+  el("summary-wall").textContent = buttonGroups.wallPattern[selection.wallPattern] + " · " + selection.wall;
   el("summary-floor").textContent = floorCaption(selection);
   el("summary-cab").textContent = name("paint", selection.paint);
+  el("summary-glass").textContent = glassCaption(selection);
   el("summary-wood").textContent = name("wood", selection.wood);
   el("wall-ref").href = ref("ta030", selection.wall);
   el("floor-a-ref").href = ref("ta003", selection.first);
@@ -214,7 +221,7 @@ for (const [key, choices] of Object.entries(menus)) {
     el(key).append(swatch(key, option));
   }
 }
-for (const key of Object.keys(layouts)) {
+for (const key of Object.keys(buttonGroups)) {
   for (const button of el(key).querySelectorAll("button")) {
     button.addEventListener("click", () => {
       selection = { ...selection, [key]: button.dataset.value };
