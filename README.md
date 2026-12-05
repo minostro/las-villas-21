@@ -37,6 +37,8 @@ For example, a living-room study could start with the existing sofa in two posit
 
 Every proposed floor tile or ceramic wall tile throughout Villa 21 must use a TERRA color and shape. For each proposal, record the exact color code and the TERRA format reference and dimensions. Confirm that TERRA offers that combination against the selector or catalogue before using it in a visual or specification.
 
+Every room’s interactive design must include the same full TERRA shape and color selectors as the kitchen. The floor has its own controls, and ceramic wall tiles have separate controls wherever they are proposed. Use the [shared format and color list](design/proposals/kitchen/selector/formas.js) for every room. It currently covers 25 shapes and 18 colors across the range (11 solid and 7 Flow). For each shape, show every color TERRA offers in that format. A design proposal can open with suggested finishes, and the owners can change them in any view.
+
 The owner's [color palette](materials/terra/paleta-colores.png) and [shape selector](materials/terra/TA003-15x15-1A-configurator.png) are the project references. The highlighted 1A swatch and 15 × 15 cm square are examples. The owners' selection remains open.
 
 | Palette row | TERRA codes in the order shown |
