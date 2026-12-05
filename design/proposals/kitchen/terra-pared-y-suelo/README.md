@@ -1,8 +1,14 @@
 # Cocina · Pared, suelo y muebles
 
-Mi elección para esta cocina es el blanco neutro en todos los frentes, combinado con la pared T2 horizontal y el hexágono 9A. El blanco recoge el tono de los electrodomésticos. El suelo ocre y el marco de madera dan calidez al conjunto.
+## Damero con pared rojiza
 
-## Tres combinaciones TERRA
+La combinación solicitada conserva el suelo TA003 de 15 × 15 cm alternando [T2](https://terra-tiles.com/es/ta003-t2) y [1A](https://terra-tiles.com/es/ta003-1a). La pared lleva [TA030 en 7A](https://terra-tiles.com/es/ta030-7a), de 15 × 5 cm, colocada en vertical. Los frentes y los marcos de las puertas acristaladas van en blanco neutro.
+
+[![Simulación de la cocina con el suelo en damero y la pared rojiza](damero-pared-rojiza.png)](damero-pared-rojiza.png)
+
+## Tres combinaciones TERRA anteriores
+
+Mi elección para esta cocina es el blanco neutro en todos los frentes, combinado con la pared T2 horizontal y el hexágono 9A. El blanco recoge el tono de los electrodomésticos. El suelo ocre y el marco de madera dan calidez al conjunto.
 
 Se conserva el blanco cálido de la [vista base](../window-treatments/estor-lino-crudo.png) para comparar los revestimientos. Las fichas enlazadas del configurador de TERRA confirman cada formato y color. Las simulaciones aproximan los tonos y las medidas.
 
@@ -46,5 +52,9 @@ Precise photographic interior color edit of this single supplied kitchen image. 
 **Hexágono con muebles blancos y arena**
 
 Precise photographic interior color edit of this single supplied kitchen image. Repaint ONLY the existing opaque painted cabinet doors, drawer fronts, slim cabinet face frames including the wood frames surrounding frosted glass, ends, and cabinet plinths. Preserve every panel edge and all cabinet sizes and the glass itself. Do not recolor the window, walls, floor, ceiling, bar pulls, worktops, appliances, or objects. Use the existing white dishwasher and range hood as fixed paint comparison references. Lock camera, natural ambient lighting, exposure, white balance, resolution, crop, countertops and the timber window with undyed linen Roman shade. Preserve the TERRA T2 warm ivory narrow horizontal wall rectangles, their exact joint pattern, and the 9A clay hexagonal floor exactly, down to the position and size of each tile. Return only the fully framed landscape photograph with no inset or text. Make a two-tone scheme. Repaint every opaque UPPER CABINET and all the thin frames around frosted glass a clean neutral soft WHITE matched to the range hood. Repaint the entire LOWER CABINETRY a distinct mid-light warm sandy taupe, desaturated earthy beige with a touch of grey (cabinet paint only), satin eggshell. The lower drawers, cupboard, lower open shelving, and plinth all receive warm sand paint. Leave appliances white. Enough contrast to clearly read as two separate cabinet paint colors.
+
+**Damero con pared rojiza y muebles en blanco neutro**
+
+Precise photographic interior edit at the original 4:3 crop. Image 1 is the base photograph. Keep its exact existing TERRA 15 x 15 cm checkerboard floor with alternating warm ivory T2 and sandy taupe 1A squares: preserve every visible floor tile, color, size, joint, start point and perspective. Change only the ceramic wall cladding to exactly the matte terracotta red-brown TERRA 7A TA030 shown on the WALL in reference image 2. Narrow 15 x 5 cm rectangles standing vertically, straight stacked and aligned joints, thin natural grout; tile all existing tiled wall including around the timber window up to ceiling. Match the kitchen cabinetry paint to reference image 3: clean neutral white flat cabinet fronts and white frames around original frosted glass, preserve existing steel bars, appliance colors. Image 2 is ONLY the wall source, image 3 is ONLY the cabinet paint source. Exact scene, same natural light, no decor changes, dark flecked granite worktop and upstand, linen blind, real timber window, closed uppers and hardware untouched. Do not copy the floor in either reference image 2 or 3. No new elements, text, watermarks or panels. Return a single interior photo.
 
 </details>
