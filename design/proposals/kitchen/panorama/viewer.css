@@ -1,0 +1,8 @@
+#variantes { display: flex; flex-wrap: wrap; gap: 8px 26px; }
+#variantes fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+#variantes legend { padding: 0; margin-bottom: 4px; font-size: 13px; color: var(--muted); }
+.plana { display: block; width: 100%; height: auto; }
+@media (max-width: 680px) {
+  .direcciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #variantes .modos a { min-height: 40px; }
+}

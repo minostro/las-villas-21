@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3eb">
+  <title>Villa 21 · Acabados de cocina</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="selector.css?v=panorama">
+  <script defer src="formas.js"></script>
+  <script defer src="selector.js?v=panorama"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><strong>Villa 21</strong><span class="brand-divider"></span><span class="location">Rocafort</span></div>
+    <nav class="kitchen-links" aria-label="Navegación de la cocina"><a class="download" id="house-link" href="../../house/index.html">Estancias</a>
+      <a class="download" id="download" download>Guardar imagen <span aria-hidden="true">↓</span></a></nav>
+  </header>
+  <main>
+    <div class="intro"><h1>Acabados de cocina</h1><a class="download" id="panorama-link" href="../panorama/index.html">Ver cocina en 360° ↗</a></div>
+    <div class="workspace">
+      <section class="view-panel" aria-label="Vista y comparación">
+        <div class="view-options">
+          <fieldset class="camera-options"><legend>Vista de la cocina</legend>
+            <div class="floor-picker" id="camera">
+              <button type="button" data-value="coccion" aria-pressed="true">Zona de cocción</button>
+              <button type="button" data-value="entrada" aria-pressed="false">Desde la entrada</button>
+              <button type="button" data-value="frente-opuesto" aria-pressed="false">Frente opuesto</button>
+            </div>
+          </fieldset>
+          <fieldset class="camera-options"><legend>Mesa y sillas</legend>
+            <div class="floor-picker" id="table">
+              <button type="button" data-value="con" aria-pressed="true">Con mesa</button>
+              <button type="button" data-value="sin" aria-pressed="false">Sin mesa</button>
+            </div>
+          </fieldset>
+        </div>
+        <div class="photos" id="photos">
+          <figure id="reference" hidden>
+            <div class="frame"><canvas id="pinned-image" role="img" aria-label="Vista de la combinación fijada"></canvas><button type="button" class="enlarge" data-photo="pinned-image" aria-label="Ampliar la foto fijada" disabled><span aria-hidden="true">⤢</span></button><span class="photo-badge">A · Fijada</span></div>
+            <figcaption id="pinned-caption"></figcaption>
+          </figure>
+          <figure>
+            <div class="frame"><canvas id="current-image" role="img" aria-label="Vista de la cocina"></canvas><button type="button" class="enlarge" data-photo="current-image" aria-label="Ampliar la foto actual" disabled><span aria-hidden="true">⤢</span></button><span class="photo-badge" id="live-badge" hidden>B · Actual</span></div>
+            <figcaption id="live-caption" hidden></figcaption>
+          </figure>
+        </div>
+        <div class="photo-tools"><button type="button" class="compare" id="compare">Fijar y comparar</button><button type="button" class="link-button" id="reset">Restablecer</button></div>
+        <div class="selection" aria-label="Combinación actual">
+          <div><span>Pared</span><strong id="summary-wall">1A</strong></div>
+          <div><span>Suelo</span><strong id="summary-floor">T2 / 1A</strong></div>
+          <div><span>Muebles</span><strong id="summary-cab">Blanco neutro</strong><span id="summary-glass">Cristal esmerilado</span></div>
+          <div><span>Madera</span><strong id="summary-wood">Miel actual</strong></div>
+        </div>
+        <p class="note">Simulación de color. La luz y el acabado de la pieza influyen en el tono real.</p>
+        <details class="examples"><summary>Ejemplos de acabados</summary>
+          <div class="example-grid">
+            <a href="comparacion/actual.jpg" target="_blank" rel="noreferrer"><img loading="lazy" src="comparacion/actual.jpg" alt="Pared vertical 1A y damero T2/1A">Actual</a>
+            <a href="comparacion/horizontal.jpg" target="_blank" rel="noreferrer"><img loading="lazy" src="comparacion/horizontal.jpg" alt="Pared horizontal 1A y el mismo damero">Pared horizontal</a>
+            <a href="comparacion/hexagonos.jpg" target="_blank" rel="noreferrer"><img loading="lazy" src="comparacion/hexagonos.jpg" alt="Pared vertical 1A y hexágonos T2">Suelo hexagonal</a>
+            <a class="wide-example" href="comparacion/formas-pared.jpg" target="_blank" rel="noreferrer"><img loading="lazy" src="comparacion/formas-pared.jpg" alt="Detalle de la pared 1A en rectángulo, carrete y escama">Tres formas de pared</a>
+          </div>
+        </details>
+        <p role="status" id="status" class="sr-only"></p>
+        <p role="alert" id="error" hidden></p>
+      </section>
+      <aside class="materials" aria-label="Selector de materiales">
+        <section class="group"><div class="group-heading"><h2>Pared</h2><a id="wall-ref" target="_blank" rel="noreferrer" href="https://terra-tiles.com/es/ta030-1a">TA030 ↗</a></div>
+          <details class="format-picker" id="wall-format-picker">
+            <summary><img id="wall-format-icon" src="formas/TA030.svg" alt=""><span><small>Forma de la pared · 25 formatos</small><strong id="wall-format-name">Rectángulo · 15 × 5 cm</strong></span></summary>
+            <div class="format-grid" id="wallShape" role="group" aria-label="Formatos TERRA de pared"></div>
+          </details>
+          <p id="wall-size">11 colores TERRA</p>
+          <fieldset id="wall-pattern-options" class="layout-options"><legend>Colocación</legend><div class="floor-picker" id="wallPattern">
+            <button type="button" data-value="vertical">Vertical</button>
+            <button type="button" data-value="horizontal">Horizontal</button>
+            <button type="button" data-value="trabada">A matajunta</button>
+          </div></fieldset><div id="wall" class="choices tile-grid" role="group" aria-label="Color de pared"></div></section>
+        <section class="group"><div class="group-heading"><h2>Suelo</h2><span class="product" id="floor-product">TA003</span></div>
+          <details class="format-picker" id="format-picker">
+            <summary><img id="format-icon" src="formas/TA003.svg" alt=""><span><small>Forma del suelo · 25 formatos</small><strong id="format-name">Cuadrado · 15 × 15 cm</strong></span></summary>
+            <div class="format-grid" id="floorShape" role="group" aria-label="Formatos TERRA de suelo"></div>
+          </details>
+          <p id="floor-size">15 × 15 cm · 11 lisos y 7 veteados</p>
+          <fieldset class="layout-options" id="square-options"><legend>Patrón</legend><div class="floor-picker" id="squarePattern">
+            <button type="button" data-value="damero">Damero</button>
+            <button type="button" data-value="unicolor">Unicolor</button>
+          </div></fieldset>
+          <div id="checker-controls">
+          <div class="floor-picker" role="group" aria-label="Elegir la baldosa que se quiere cambiar">
+            <button type="button" id="active-a" aria-controls="edit-a" aria-pressed="true">Baldosa A · T2</button>
+            <button type="button" id="active-b" aria-controls="edit-b" aria-pressed="false">Baldosa B · 1A</button>
+          </div>
+          <div id="edit-a"><div id="first" class="choices tile-grid" role="group" aria-label="Color de la baldosa A"></div>
+            <a class="floor-ref" id="floor-a-ref" target="_blank" rel="noreferrer">Ficha de la baldosa A ↗</a></div>
+          <div id="edit-b" hidden><div id="second" class="choices tile-grid" role="group" aria-label="Color de la baldosa B"></div>
+            <a class="floor-ref" id="floor-b-ref" target="_blank" rel="noreferrer">Ficha de la baldosa B ↗</a></div>
+          <button class="swap" id="swap" type="button">⇄ Intercambiar A y B</button></div>
+          <div id="single-controls" hidden><div id="single" class="choices tile-grid" role="group" aria-label="Color de suelo unicolor"></div>
+            <a class="floor-ref" id="single-ref" target="_blank" rel="noreferrer">Ficha del suelo ↗</a></div></section>
+        <section class="group"><div class="group-heading"><h2>Muebles</h2></div>
+          <div id="paint" class="choices finishes" role="group" aria-label="Acabado de los muebles"></div>
+          <fieldset class="layout-options glass-options"><legend>Cristal de las puertas superiores</legend>
+            <div class="choices" id="glass">
+              <button type="button" class="choice" data-value="esmerilado"><img src="muestras/cristal-esmerilado.webp" alt="">Esmerilado</button>
+              <button type="button" class="choice" data-value="transparente"><img src="muestras/cristal-transparente.webp" alt="">Transparente</button>
+            </div>
+          </fieldset></section>
+        <section class="group"><div class="group-heading"><h2>Madera</h2></div>
+          <p>Ventana, contraventanas y carpintería a la vista</p>
+          <div id="wood" class="choices finishes" role="group" aria-label="Tono de la madera"></div></section>
+      </aside>
+    </div>
+    <noscript><img src="../terra-pared-y-suelo/damero-pared-1a.png" width="724" alt="Vista de la cocina con pared arena y damero marfil y arena"><p>Activa JavaScript para cambiar los acabados.</p></noscript>
+  </main>
+  <dialog id="photo-viewer" aria-labelledby="viewer-title">
+    <div class="viewer-toolbar"><strong id="viewer-title"></strong><button id="viewer-size" type="button" aria-pressed="false">Tamaño original</button><button type="button" id="viewer-close" autofocus>Cerrar</button></div>
+    <div id="viewer-scroll"><canvas id="detail-photo" role="img"></canvas></div>
+  </dialog>
+</body>
+</html>

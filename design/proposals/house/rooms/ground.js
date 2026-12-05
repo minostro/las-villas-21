@@ -1,0 +1,266 @@
+(() => {
+  const media = 'design/proposals/house/media/ground/';
+  const survey = 'site/photos/building-survey/';
+  const appraisal = 'site/photos/appraisal/';
+
+  // Contornos en píxeles de la foto íntegra. La referencia de escala puede pasar por detrás de un mueble.
+  function camera(width, height) {
+    const points = text => text.trim().split(/\s+/).map(pair => {
+      const [x, y] = pair.split(',').map(Number);
+      return [x / width, y / height];
+    });
+    const plane = (cm, reference, outline, holes = []) => ({
+      cm, quad: points(reference),
+      mask: (Array.isArray(outline) ? outline : [outline]).map(points), holes: holes.map(points)
+    });
+    return { points, plane };
+  }
+  const landscape = camera(600, 336);
+  const portrait = camera(512, 910);
+  const surveyLiving = camera(630, 473);
+
+  const hearthFloor = surveyLiving.plane([150, 70], '168,299 318,319 277,356 101,329', [
+    '150,288 227,299 228,296 269,303 324,312 328,309 560,348 557,351 554,357 564,362 578,364 581,374 586,377 582,382 555,380 541,387 526,370 515,355 497,351 461,348 443,347 425,346 420,348 396,347 370,349 362,356 363,342 358,336 337,336 327,341 318,350 291,347 262,342 228,338 195,329 154,319',
+    '0,361 7,365 31,366 28,382 23,387 31,390 39,388 44,412 67,429 126,449 181,468 190,473 0,473',
+    '354,397 368,414 396,426 397,439 382,437 369,442 366,456 357,473 341,473',
+    '409,431 447,426 459,419 458,443 455,461 445,452 420,446 412,442',
+    '377,454 397,451 398,473 369,473', '414,454 439,459 445,473 416,473'
+  ]);
+  const lowTable = [
+    '187,297 220,285 240,284 270,285 285,290 323,292 327,295 320,308 304,317 295,318 192,306',
+    '197,303 204,305 205,329 200,330', '229,307 234,308 234,328 229,327',
+    '296,314 303,315 303,347 296,345', '317,301 322,299 321,342 315,346'
+  ];
+  const glassTable = [
+    '153,235 163,226 186,221 199,218 210,226 224,247 226,254 181,273 168,267',
+    '159,238 165,241 171,272 167,276', '193,231 199,229 201,255 196,257',
+    '174,263 183,265 186,305 182,308', '217,252 223,251 225,291 221,293'
+  ];
+  const diningFloor = landscape.plane([220, 160], '133,253 260,214 350,233 163,314', [
+    '103,240 121,236 145,230 152,227 154,231 158,233 160,242 166,242 168,235 183,233 186,238 189,238 192,231 198,226 206,224 205,237 208,245 225,258 240,273 232,281 230,293 228,305 230,311 226,320 227,336 123,336 119,313 113,283 107,283',
+    '327,336 328,320 335,302 333,299 336,297 340,266 343,244 340,238 327,233 309,229 308,224 315,216 323,219 324,223 327,224 328,214 334,215 333,229 337,229 339,223 340,216 345,217 346,231 349,231 350,216 365,219 368,236 372,235 373,217 381,218 382,229 387,228 388,218 394,215 398,238 401,240 401,235 400,213 404,211 412,231 415,233 410,211 415,211 494,228 494,243 510,249 512,256 510,264 512,275 521,284 490,319 499,336'
+  ]);
+  function occlude(plane, points, holes) {
+    return { ...plane, holes: [...plane.holes, ...holes.map(points)] };
+  }
+  function enamel(points, strokes, glass = []) {
+    return { carpinteria: { material: 'enamel', color: '#ede6d7', mask: strokes.map(points), holes: glass.map(points) } };
+  }
+  const glazedDoors = enamel(surveyLiving.points, [
+    '0,141 80,148 81,151 18,150 31,249 27,252 26,256 31,272 36,285 14,285 0,293',
+    '78,153 120,153 132,272 126,273 104,274 100,272 101,257 99,248 95,243 91,243'
+  ], [
+    '0,159 4,159 10,191 0,192', '0,196 10,195 15,225 0,227', '0,230 16,229 21,257 5,260',
+    '86,164 98,164 101,190 88,191', '101,164 111,164 113,190 103,190',
+    '89,193 101,193 104,216 91,218', '104,193 113,193 116,217 106,217',
+    '92,220 104,220 107,245 100,245 96,243', '107,220 116,220 119,246 109,245',
+    '122,217 128,217 127,222 122,221'
+  ]);
+  const gardenWindow = enamel(landscape.points, [
+    '141,121 254,115 255,119 142,126',
+    '179,125 191,123 197,192 187,194 186,180 183,171',
+    '228,122 235,121 240,182 239,186 234,193',
+    '250,121 255,118 258,186 251,184'
+  ]);
+  const living = {
+    id: 'salon', name: 'Salón y comedor', level: 'Planta baja', pages: [65, 26, 55, 48],
+    defaultShape: 'hexagono', defaultColor: '2B',
+    brief: 'La página 65 coloca dos pufs verdes frente al jardín y el sofá junto a la pared opuesta a la chimenea. La galería muestra esa distribución. Aquí puedes probar el panal rosado 2B y la carpintería blanca sobre las fotos de los muebles actuales.',
+    scale: 'Crujía de 6,05 m y fondo de 7,00 m en el plano. La perspectiva sigue el ventanal, el mueble de la chimenea y la banda del pavimento. Medir el ancho interior y el hueco entre el sofá y el hogar antes de mover el mobiliario.',
+    toggles: [{ id: 'mesa', name: 'Mesa de centro de cristal', default: true },
+      { id: 'carpinteria', name: 'Carpintería en blanco cálido', default: false }],
+    views: [
+      { name: 'Hacia la chimenea', image: survey + 'page-31-image147.jpg',
+        source: 'Inspección de la vivienda · site/photos/building-survey/page-31-image147.jpg. Al ocultar la mesa se reconstruye el suelo que tapaba.',
+        treatments: glazedDoors, floor: occlude(hearthFloor, surveyLiving.points, lowTable),
+        off: { mesa: { image: media + 'mesa-chimenea.webp', floor: hearthFloor } } },
+      { name: 'Hacia el comedor', image: appraisal + 'page-33-im41.jpg',
+        source: 'Tasación · site/photos/appraisal/page-33-im41.jpg. Vista diagonal desde el lado de la librería. La zona bajo la mesa es una reconstrucción.',
+        treatments: gardenWindow, floor: occlude(diningFloor, landscape.points, glassTable),
+        off: { mesa: { image: media + 'mesa-comedor.webp', floor: diningFloor } } }
+    ]
+  };
+
+  const entranceFloor = landscape.plane([120, 120], '291,283 360,284 373,316 282,315',
+    '0,324 159,275 186,275 187,274 228,274 231,271 250,271 259,280 294,287 319,255 353,255 355,253 401,255 402,271 461,336 0,336');
+  const entranceReverse = camera(682, 512);
+  const entrance = {
+    id: 'terraza-entrada', name: 'Terraza de entrada', level: 'Planta baja', pages: [41, 42, 25],
+    defaultShape: 'ta021', defaultColor: '7A', defaultSecond: '10B',
+    brief: 'Carretes rojizos y arena de la pareja A del dossier. La madera de las puertas y la jardinera siguen dando carácter al patio. La canasta portátil puede retirarse en la vista hacia la casa para apreciar el espacio libre.',
+    scale: 'El frente de la parcela mide 6,05 m. La cocina ocupa una banda de 3,45 m junto al vestíbulo de 2,65 m según las cotas del plano. El fondo exterior y el ancho útil entre las jardineras están pendientes de medición.',
+    toggles: [{ id: 'canasta', name: 'Canasta portátil', default: true }],
+    views: [
+      { name: 'Hacia la casa', image: appraisal + 'page-33-im40.jpg',
+        source: 'Tasación · site/photos/appraisal/page-33-im40.jpg. La vista sin canasta reconstruye únicamente el espacio que ocultaba.',
+        floor: occlude(entranceFloor, landscape.points, [
+          '162,270 170,270 169,276 180,274 204,276 221,275 229,277 232,281 230,285 222,291 214,292 201,292 190,291 183,289 173,288 169,292 169,306 162,307',
+          '164,292 145,302 145,305 163,306 163,302 151,302 164,296',
+          '168,304 181,305 199,292 204,292 185,307 182,308 167,306'
+        ]),
+        off: { canasta: { image: media + 'canasta.webp', floor: entranceFloor } } },
+      { name: 'Hacia la cancela', image: survey + 'page-12-image67.jpg',
+        source: 'Inspección de la vivienda · site/photos/building-survey/page-12-image67.jpg. Contracampo desde la casa. La canasta queda detrás de esta cámara.',
+        floor: entranceReverse.plane([100, 100], '309,353 400,365 365,426 244,405',
+          '0,363 102,335 190,315 333,301 351,296 420,304 427,304 428,311 449,312 478,317 483,318 485,344 492,351 493,361 505,366 510,354 598,512 0,512', [
+            '448,323 464,313 471,316 470,342 463,350 450,348', '66,393 71,388 83,384 95,383 93,388 82,394 70,397'
+          ]) }
+    ]
+  };
+
+  const porchToGarden = landscape.plane([255, 130], '0,248 202,201 304,251 48,330',
+    '0,254 48,239 195,202 207,203 210,196 233,190 600,322 600,336 0,336', [
+      '0,190 42,182 48,194 55,197 78,193 76,199 66,202 59,214 77,235 78,239 73,239 57,226 51,223 42,232 54,245 55,250 49,251 35,238 25,243 9,245 4,259 0,281',
+      '203,202 209,202 472,336 464,336', '0,258 5,266 5,279 0,300'
+    ]);
+  const porchFurnitureA = [
+    '49,189 58,186 74,218 96,208 91,210 124,204 151,197 178,191 213,202 227,214 257,226 282,226 307,211 314,214 311,336 229,336 227,274 153,304 143,306 121,267 103,239 92,249 110,307 111,316 104,315 84,271 73,245',
+    '102,162 150,158 156,193 142,199 111,207',
+    '221,160 246,162 243,200 236,215 220,208 217,198', '255,168 290,171 285,221 273,232 254,225',
+    '55,210 60,206 89,273 102,335 96,336 86,293', '95,249 102,252 78,336 73,336',
+    '142,288 153,293 159,336 149,336', '172,297 183,289 205,336 195,336',
+    '199,285 208,279 227,299 225,304 210,292 206,301 200,304', '306,275 312,271 317,299 315,306 307,301'
+  ];
+  const porchToLiving = portrait.plane([205, 115], '305,620 222,846 389,896 389,632',
+    '0,591 50,595 78,601 80,598 295,620 295,624 326,627 329,624 441,641 512,652 512,910 0,910', [
+      '0,862 114,904 132,910 87,910 0,879',
+      '426,608 445,606 468,546 510,546 512,550 512,659 493,695 488,694 494,676 437,650 435,664 430,663 440,640 450,618',
+    ]);
+  const porchFurnitureB = [
+    '0,530 39,523 41,520 117,527 122,591 131,592 131,600 154,603 179,605 189,609 191,596 144,587 112,580 110,535 170,533 168,496 222,500 222,543 246,548 245,580 230,585 226,605 214,609 212,624 201,641 201,667 196,725 186,725 189,660 192,610 161,604 156,616 149,627 140,624 135,633 125,636 129,597 123,596 126,661 116,665 107,665 71,654 39,651 6,645 0,637',
+    '0,615 25,623 43,605 48,606 44,626 59,626 60,634 42,637 13,701 0,713 0,704 30,636 0,632',
+    '38,643 50,647 18,735 7,737',
+    '115,649 132,649 109,764 102,768 100,762',
+    '20,696 117,721 115,734 16,710',
+    '137,620 145,628 176,680 171,693 163,669 146,642',
+    '232,509 245,512 249,548 253,552 252,576 263,582 279,517 290,511 295,512 278,598 268,615 293,671 291,678 287,674 262,620 252,639 281,723 277,728 271,720 244,649 206,633 208,624 244,639 251,620 244,613 212,603 218,594 255,603 260,592 251,586 242,584 242,568'
+  ];
+  const porchFiles = 'design/proposals/garden-porch/mesa-lateral/bases/';
+  const porchLayouts = { actual: 'Mesa en su posición actual', lateral: 'Mesa junto a la pared', madera: 'Mesa de madera del dossier' };
+  const photoDir = 'design/proposals/garden-porch/mesa-lateral/fotografias/';
+  const porchPhoto = camera(630, 1122);
+  // Una cuadrícula de 40 × 40 cm estimada con las juntas del TA005 de 10 × 20.
+  // El eje Y de la retícula sigue la profundidad del porche.
+  const groutQuad = {
+    salon: '385,930 545,935 585,1095 388,1087',
+    jardin: '382,928 495,947 497,1076 360,1047'
+  };
+  function porchLayoutViews(viewName) {
+    return Object.fromEntries([...Object.keys(porchLayouts), 'vacio'].map(layout => {
+      if(viewName!=='planta'){
+        const stem=layout+'-'+viewName;
+        const photo=layout==='actual'?'design/dossier-images/current/page-56-'+(viewName==='salon'?'01':'02')+'.jpg':photoDir+stem+'.webp';
+        const floor=porchPhoto.plane([40,40],groutQuad[viewName], '0,497 630,497 630,1122 0,1122');
+        floor.coverage=photoDir+stem+'-mask.png';
+        floor.photographic=true;
+        return [layout,{image:photo,floor,photographic:true}];
+      }
+      const file=porchFiles+layout+'-'+viewName;
+      return [layout,{image:file+'.jpg',floor:{cm:[100,100],quad:window.porchCalibration[viewName],
+        mask:[[[0,0],[1,0],[1,1],[0,1]]],coverage:file+'-mask.png'}}];
+    }));
+  }
+  const porch = {
+    id: 'porche', name: 'Porche del jardín', level: 'Planta baja', pages: [56, 13],
+    defaultShape: 'ta005', defaultColor: '7A', defaultBond: 'trabada',
+    layouts: porchLayouts, defaultLayout: 'actual', furnitureToggle: 'comedor',
+    layoutStudy: { label: 'Comparar las tres mesas y ver el dossier', href: '../garden-porch/mesa-lateral/index.html' },
+    brief: 'Compara la mesa actual, la misma mesa junto a la pared izquierda y el comedor de madera de la página 13. La mesa lateral tiene seis plazas y se separa 90 cm de la pared en el modelo. El suelo inicial es el TA005 de la página 56 en 7A, a matajunta y con el lado largo hacia el césped.',
+    scale: 'Fachada acotada en 6,05 m. El fondo del porche cubierto se estima en unos 3,00 m por proporción del plano. Confirmar el fondo, el raíl y el encuentro con el césped in situ.',
+    toggles: [{ id: 'comedor', name: 'Mesa exterior y sillas', default: true }],
+    views: [
+      { name: 'Hacia el jardín', visitFrame: 'site/video-stills/garden-porch/comedor-desde-salon.jpg', layouts: porchLayoutViews('salon'), image: appraisal + 'page-24-im12.jpg',
+        source: 'Tasación · site/photos/appraisal/page-24-im12.jpg. La foto documenta la orientación de la mesa y el paso al césped. El encuadre fotográfico procede de IMG_2962 a los 57,20 s y de la página 56.',
+        floor: occlude(porchToGarden, landscape.points, porchFurnitureA),
+        off: { comedor: { image: media + 'porche-desde-salon.webp', floor: porchToGarden } } },
+      { name: 'Hacia el salón', visitFrame: 'site/video-stills/garden-porch/comedor-desde-jardin.jpg', layouts: porchLayoutViews('jardin'), image: 'site/video-stills/garden-porch/vuelta.jpg',
+        source: 'Recorrido del porche, 01:37 · site/video-stills/garden-porch/vuelta.jpg. La corredera del salón y el raíl sitúan la cámara inversa. El encuadre fotográfico corresponde al giro de IMG_2962 a los 95,87 s y a la página 56.',
+        floor: occlude(porchToLiving, portrait.points, porchFurnitureB),
+        off: { comedor: { image: media + 'porche-desde-jardin.webp', floor: porchToLiving } } },
+      { name: 'En planta', layouts: porchLayoutViews('planta'), image: 'plans/dimensioned-floor-plans.jpg',
+        originalLabel: 'Plano original', source: 'Plano acotado de Villa 21 · planta baja. El dibujo acota 6,05 m de fachada. Las huellas del mobiliario son aproximadas.',
+        floor: porchLayoutViews('planta').actual.floor }
+    ]
+  };
+
+  const hall = {
+    id: 'vestibulo', name: 'Vestíbulo y pasillo', level: 'Planta baja', pages: [9, 55],
+    defaultShape: 'hexagono', defaultColor: '2B', defaultWallShape: 'ta006', defaultWallColor: 'T2',
+    toggleWall: true, wallLabel: 'Zócalo del pasillo', wallToggleLabel: 'Mostrar el zócalo cerámico',
+    brief: 'La escalera de madera y los cuadros conservan el protagonismo de la página 9. El panal rosado prolonga el salón hasta la entrada. En el pasillo se puede probar una alfombra de 70 × 180 cm y un zócalo cerámico bajo los cuadros.',
+    scale: 'El plano acota 3,10 m de vestíbulo y 5,30 m hasta el salón. Ancho de vestíbulo de 2,65 m en planta y paso de unos 1,35 m por proporción. Confirmar ancho libre, giro de las puertas y altura del zócalo de prueba, de 85 cm.',
+    toggles: [{ id: 'rug', name: 'Alfombra de corredor · 70 × 180 cm', default: false }],
+    views: [
+      { name: 'Desde el vestíbulo', image: appraisal + 'page-30-im34.jpg',
+        source: 'Tasación · site/photos/appraisal/page-30-im34.jpg. La escalera queda a la izquierda y el pasillo conduce al salón.',
+        floor: landscape.plane([135, 530], '342,193 377,197 464,336 327,336',
+          '329,336 328,322 329,299 329,253 336,253 339,244 340,221 343,205 341,201 344,196 343,191 350,188 371,187 374,194 380,196 463,336'),
+        wall: landscape.plane([530, 85], '379,171 477,222 466,327 382,205',
+          '379,171 477,222 475,257 478,270 474,297 473,300 466,307 461,321 382,205 379,203',
+          ['463,320 473,301 477,298 476,303 473,304 464,325']),
+        rug: { quad: landscape.points('352,208 375,210 389,241 354,238'), cm: [70,180], color: '#b7a08a' } },
+      { name: 'Desde el aseo', image: media + 'pasillo-desde-aseo.jpg',
+        source: 'Recorrido de la planta baja · site/walkthroughs/IMG_2963.mp4, 00:42,8. Contracampo hacia la puerta de entrada.',
+        floor: portrait.plane([135, 530], '146,479 251,480 337,704 23,749',
+          '0,792 15,776 29,748 145,481 152,478 160,454 158,440 166,437 218,436 221,451 229,455 233,493 244,495 246,486 251,488 256,493 258,587 264,600 276,605 297,608 337,696 338,710 409,910 0,910'),
+        wall: portrait.plane([530, 85], '30,502 145,428 145,481 30,739',
+          '0,497 140,416 144,437 146,477 32,738 23,750 9,699 0,677'),
+        rug: { quad: portrait.points('164,518 235,517 247,582 147,587'), cm: [70,180], color: '#b7a08a' } }
+    ]
+  };
+
+  const balconyA = camera(577, 433);
+  const balconyB = camera(550, 412);
+  const balconyFloorA = balconyA.plane([100, 100], '300,257 371,260 353,349 251,330',
+    '174,433 190,402 180,320 191,318 216,299 218,272 242,255 253,259 260,258 263,253 260,251 272,253 279,258 311,259 314,254 438,265 476,433', [
+      '255,260 261,256 273,254 279,256 273,261 264,263'
+    ]);
+  const balconyFloorB = balconyB.plane([100, 100], '149,249 208,244 260,327 139,345',
+    '121,412 140,248 216,241 215,250 222,252 227,249 230,284 280,283 283,288 290,290 295,305 316,332 337,328 339,324 365,317 421,358 434,368 427,371 434,378 497,361 502,370 548,402 550,401 550,412');
+  // El aluminio del tendedero pasa por delante del suelo en el contracampo.
+  const dryingLines = [
+    '126,294 205,293 210,296 128,299', '200,294 209,293 220,322 216,326',
+    '212,315 218,318 251,412 246,412', '129,297 131,298 110,412 108,412',
+    '148,297 150,297 147,412 146,412', '166,297 168,297 178,412 176,412',
+    '184,297 186,297 209,412 207,412'
+  ];
+  const balcony = {
+    id: 'terraza-dormitorios', name: 'Terraza de dormitorios', level: 'Planta primera', pages: [13],
+    defaultShape: 'cuadrado', defaultColor: '10B',
+    brief: 'Un cuadrado color arena recoge el tono claro de la terraza de lectura de la página 13. El tendedero se desmonta en la simulación para ver el espacio disponible junto al pretil. Se conservan el toldo, las mallorquinas y la unidad de climatización.',
+    scale: 'Fachada compartida de 6,05 m, con tramos de 2,90 y 3,15 m en el plano. El vuelo se estima en unos 2,00 m. Comprobar el fondo libre frente a la unidad exterior con las mallorquinas abiertas.',
+    toggles: [{ id: 'tendedero', name: 'Tendedero de barandilla', default: true }],
+    views: [
+      { name: 'Desde el dormitorio', image: survey + 'page-12-image66.jpg',
+        source: 'Inspección de la vivienda · site/photos/building-survey/page-12-image66.jpg. El pretil tras el tendedero se reconstruye al quitarlo.',
+        floor: balconyFloorA,
+        off: { tendedero: { image: media + 'tendedero-desde-puerta.webp' } } },
+      { name: 'Desde el extremo opuesto', image: survey + 'page-16-image83.jpg',
+        source: 'Inspección de la vivienda · site/photos/building-survey/page-16-image83.jpg. Vista de vuelta bajo el toldo. La versión despejada reconstruye las zonas bajo las varillas.',
+        floor: occlude(balconyFloorB, balconyB.points, dryingLines),
+        off: { tendedero: { image: media + 'tendedero-desde-fondo.webp', floor: balconyFloorB } } }
+    ]
+  };
+
+  const roofFloor = landscape.plane([315, 150], '296,148 554,179 593,253 145,207',
+    '0,262 293,148 551,181 555,182 582,239 587,243 600,272 600,336 0,336');
+  const roof = {
+    id: 'terraza-buhardilla', name: 'Terraza de la buhardilla', level: 'Buhardilla', pages: [13],
+    defaultShape: 'ta002', defaultColor: '10B',
+    brief: 'La lámina 13 plantea dos butacas bajo el faldón. El cuadrado de 20 × 20 cm en arena clara permite estudiar ese rincón al sol. La manguera se puede ocultar en la vista general. El desagüe queda visible en el detalle del otro extremo.',
+    scale: 'Rectángulo de 6,05 × 3,15 m en el plano. El suelo sigue el pie de los muros y la guía de la corredera. Medir el vuelo del alero y el espacio útil de paso antes de colocar butacas.',
+    toggles: [{ id: 'manguera', name: 'Carro de manguera', default: true }],
+    views: [
+      { name: 'Desde la corredera', image: appraisal + 'page-28-im28.jpg',
+        source: 'Tasación · site/photos/appraisal/page-28-im28.jpg. La versión sin el carro reconstruye el suelo y el pie del muro.',
+        floor: occlude(roofFloor, landscape.points, ['507,169 510,160 518,150 529,144 539,145 547,148 551,155 546,170 539,178 533,182 527,180 527,176 520,178 514,179 508,177']),
+        off: { manguera: { image: media + 'manguera.webp', floor: roofFloor } } },
+      { name: 'Hacia el desagüe', image: survey + 'page-12-image65.jpg',
+        source: 'Inspección de la vivienda · site/photos/building-survey/page-12-image65.jpg. Detalle del encuentro con el sumidero. La manguera queda fuera del encuadre.',
+        floor: surveyLiving.plane([120, 120], '248,263 365,232 506,304 365,366',
+          '0,326 408,220 630,286 630,473 0,473', ['367,232 386,227 403,232 397,237 383,240 369,237']) }
+    ]
+  };
+
+  window.houseRooms.push(living, entrance, porch, hall, balcony, roof);
+})();

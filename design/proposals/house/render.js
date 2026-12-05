@@ -1,0 +1,320 @@
+"use strict";
+
+// Coordinates in the room files refer to the displayed, EXIF-oriented source.
+const HouseRender = (() => {
+  const root = "../../../";
+  const kitchen = "../kitchen/selector/";
+  const pictures = new Map(), textures = new Map();
+  const colors = tileFormats.find(f=>f.ref==="TA003").colors;
+  const formats = new Map(tileFormats.map(f=>[f.id,f]));
+  const dual = new Set(["TA002","TA003","TA004","TA018","TA019","TA021","TA022"]);
+
+  const offline = location.protocol==="file:";
+  const bundles=new Map(), photoKeys=new WeakMap();
+  window.houseFiles=Object.create(null);
+  function openBundle(name) {
+    if(!offline)return Promise.resolve();
+    if(!bundles.has(name))bundles.set(name,new Promise((resolve,reject)=>{
+      const script=document.createElement("script");script.src="offline/"+name+".js";
+      script.onload=()=>{script.remove();resolve();};
+      script.onerror=()=>{script.remove();bundles.delete(name);reject(Error("Falta el paquete "+name));};
+      document.head.append(script);
+    }));
+    return bundles.get(name);
+  }
+  function cached(map,key,limit,load) {
+    if (map.has(key)) {
+      const item=map.get(key); map.delete(key); map.set(key,item); return item;
+    }
+    const item=load(); map.set(key,item);
+    if (map.size>limit) map.delete(map.keys().next().value);
+    item.catch(()=>{if(map.get(key)===item)map.delete(key);});
+    return item;
+  }
+  function image(url) {
+    return cached(pictures,url,20,async()=>{
+      const img=new Image(); img.src=window.houseFiles[url]??url; await img.decode(); photoKeys.set(img,url);return img;
+    });
+  }
+  function canvas(w,h) {
+    const node=document.createElement("canvas"); node.width=w;node.height=h;return node;
+  }
+  function bitmap(img,w=img.naturalWidth,h=img.naturalHeight) {
+    const c=canvas(w,h),ctx=c.getContext("2d",{willReadFrequently:true});
+    ctx.drawImage(img,0,0,w,h);return c;
+  }
+  let pitches;
+  function getPitches() {
+    if(window.housePitches)return Promise.resolve(window.housePitches);
+    if (!pitches) pitches=fetch(kitchen+"formas/repeticiones.json").then(r=>{
+      if(!r.ok)throw Error("No se pudo leer el catálogo TERRA.");
+      return r.json();
+    }).catch(e=>{pitches=null;throw e;});
+    return pitches;
+  }
+
+  function material(sel) {
+    const key=[sel.shape,sel.color,sel.second??"",sel.bond].join("/");
+    return cached(textures,key,8,async()=>{
+      const format=formats.get(sel.shape);
+      const [grain,form,pitches]=await Promise.all([image("materials/arcilla.webp"),
+        image("materials/"+format.ref+".png"),getPitches()]);
+      const geo=bitmap(form), g=geo.getContext("2d").getImageData(0,0,geo.width,geo.height).data;
+      const tile=grain.naturalWidth/6;
+      const chip=code=>{
+        const i=colors.indexOf(code);
+        const c=canvas(tile,tile),ctx=c.getContext("2d");
+        ctx.drawImage(grain,(i%6)*tile,Math.floor(i/6)*tile,tile,tile,0,0,tile,tile);
+        return ctx.getImageData(0,0,tile,tile).data;
+      };
+      const a=chip(sel.color),b=sel.second?chip(sel.second):a;
+      const c=canvas(geo.width,geo.height),ctx=c.getContext("2d"),buf=ctx.createImageData(c.width,c.height);
+      const [pw,ph]=pitches[format.ref],width=2*pw,height=2*ph;
+      function grainAt(cm) {
+        const pos=(cm/15)%2; return Math.min(tile-1,Math.floor(tile*(pos<=1?pos:2-pos)));
+      }
+      const xgrain=Array.from({length:c.width},(_,x)=>grainAt(width*x/c.width));
+      for(let y=0;y<c.height;y++){
+        const gy=grainAt(height*y/c.height)*tile;
+        const running=sel.bond==="trabada";
+        const shiftX=running&&pw>=ph&&y>=c.height/2 ? Math.round(c.width/4) : 0;
+        for(let x=0;x<c.width;x++){
+          const shiftY=running&&ph>pw&&x>=c.width/2 ? Math.round(c.height/4) : 0;
+          const i=4*(y*c.width+x),j=4*(((y+shiftY)%c.height)*c.width+(x+shiftX)%c.width);
+          const which=g[j+2]>127?b:a;
+          const source=4*(gy+xgrain[(x+shiftX)%c.width]);
+          const joint=g[j]/255, tone=.994+(g[j+1]-128)*.00045;
+          for(let k=0;k<3;k++){
+            const clay=which[source+k]*tone;
+            const grout=[173,155,134][k];
+            buf.data[i+k]=clay*(1-joint)+grout*joint;
+          }
+          buf.data[i+3]=255;
+        }
+      }
+      ctx.putImageData(buf,0,0);
+      const levels=[buf];
+      let prev=c;
+      while(prev.width>6&&prev.height>6){
+        const next=bitmap(prev,Math.ceil(prev.width/2),Math.ceil(prev.height/2));
+        levels.push(next.getContext("2d").getImageData(0,0,next.width,next.height));prev=next;
+      }
+      return {width,height,levels,rotate:sel.bond==="horizontal"};
+    });
+  }
+
+  // Solve the four-point projective mapping from the photograph to centimetres.
+  function homography(quad,cm,w,h) {
+    const dst=[[0,0],[cm[0],0],[cm[0],cm[1]],[0,cm[1]]], rows=[];
+    quad.forEach(([nx,ny],i)=>{
+      const x=nx*w,y=ny*h,[u,v]=dst[i];
+      rows.push([x,y,1,0,0,0,-u*x,-u*y,u],[0,0,0,x,y,1,-v*x,-v*y,v]);
+    });
+    for(let i=0;i<8;i++){
+      let p=i;
+      for(let k=i+1;k<8;k++) if(Math.abs(rows[k][i])>Math.abs(rows[p][i])) p=k;
+      [rows[i],rows[p]]=[rows[p],rows[i]];
+      const div=rows[i][i];if(Math.abs(div)<1e-10)throw Error("La calibración de esta vista es singular.");
+      for(let j=i;j<9;j++)rows[i][j]/=div;
+      for(let k=0;k<8;k++)if(k!==i){
+        const f=rows[k][i];for(let j=i;j<9;j++)rows[k][j]-=f*rows[i][j];
+      }
+    }
+    return rows.map(row=>row[8]);
+  }
+  function trace(ctx,poly,w,h,dx=0,dy=0) {
+    ctx.beginPath();poly.forEach(([x,y],i)=>ctx[i?"lineTo":"moveTo"](x*w-dx,y*h-dy));ctx.closePath();
+  }
+  function planeList(s,key) {return s[key+"s"]??(s[key]?[s[key]]:[]);}
+  const geometry=new Map();
+  function prepare(photo,plane,coverage) {
+    const key=photoKeys.get(photo)+"|"+JSON.stringify(plane);
+    if(geometry.has(key))return geometry.get(key);
+    const w=photo.naturalWidth,h=photo.naturalHeight;
+    const points=plane.mask.flat(), xs=points.map(p=>p[0]*w),ys=points.map(p=>p[1]*h);
+    const x0=Math.max(0,Math.floor(Math.min(...xs))-1),y0=Math.max(0,Math.floor(Math.min(...ys))-1);
+    const width=Math.min(w,Math.ceil(Math.max(...xs))+1)-x0,height=Math.min(h,Math.ceil(Math.max(...ys))+1)-y0;
+    const mask=canvas(width,height),ctx=mask.getContext("2d",{willReadFrequently:true});
+    ctx.fillStyle="#fff";for(const poly of plane.mask){trace(ctx,poly,w,h,x0,y0);ctx.fill();}
+    ctx.globalCompositeOperation="destination-out";
+    for(const poly of plane.holes??[]){trace(ctx,poly,w,h,x0,y0);ctx.fill();}
+    if(coverage){
+      if(coverage.naturalWidth!==w||coverage.naturalHeight!==h)throw Error("La máscara de suelo no coincide con la vista.");
+      ctx.globalCompositeOperation="copy";
+      ctx.drawImage(coverage,-x0,-y0);
+
+    }
+    const alpha=ctx.getImageData(0,0,width,height).data;
+    // Normalized low-frequency light retains contact shadows without baking in
+    // old grout. Mask before filtering to exclude walls, beds and other objects.
+    const source=canvas(width,height),sc=source.getContext("2d",{willReadFrequently:true});
+    sc.drawImage(photo,x0,y0,width,height,0,0,width,height);
+    const rgb=sc.getImageData(0,0,width,height).data;
+    const step=Math.max(5,Math.round(Math.max(w,h)/145)),gw=Math.ceil(width/step),gh=Math.ceil(height/step);
+    const light=new Float32Array(gw*gh),weight=new Float32Array(gw*gh);
+    let sum=0,support=0;
+    for(let y=0;y<height;y+=2)for(let x=0;x<width;x+=2){
+      const i=4*(y*width+x),a=alpha[i+3]/255;if(a===0)continue;
+      const j=Math.floor(y/step)*gw+Math.floor(x/step);
+      const lum=(rgb[i]*.26+rgb[i+1]*.62+rgb[i+2]*.12)*a;
+      light[j]+=lum;weight[j]+=a;sum+=lum;support+=a;
+    }
+    const average=Math.max(8,sum/Math.max(1,support)), smooth=new Float32Array(light.length);
+    for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
+      let total=0,n=0;
+      for(let yy=Math.max(0,y-1);yy<=Math.min(gh-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(gw-1,x+1);xx++){
+        const j=yy*gw+xx;total+=light[j];n+=weight[j];
+      }
+      smooth[y*gw+x]=Math.min(1.24,Math.max(.43,.88*Math.pow((n?total/n:average)/average,.72)));
+    }
+    // En una foto la luz puntual y las sombras de las patas pertenecen al lugar.
+    let daylight;
+    if(plane.photographic){
+      daylight=new Uint8ClampedArray(width*height);
+      for(let i=0;i<daylight.length;i++){
+        const j=i*4, luminance=.26*rgb[j]+.62*rgb[j+1]+.12*rgb[j+2];
+        daylight[i]=Math.max(28,Math.min(255,118*Math.pow(luminance/average,.94)));
+      }
+    }
+    const mesh={x0,y0,width,height,mask,alpha,smooth,step,gw,gh,daylight,transform:homography(plane.quad,plane.cm,w,h)};
+    geometry.set(key,mesh);if(geometry.size>10)geometry.delete(geometry.keys().next().value);return mesh;
+  }
+  function paint(ctx,mesh,tex) {
+    const {x0,y0,width,height,alpha,smooth,step,gw,gh,transform:t}=mesh;
+    const out=canvas(width,height),oc=out.getContext("2d"),result=oc.createImageData(width,height),rgba=result.data;
+    let [a,b,c,d,e,f,g,h]=t;
+    if(tex.rotate){[a,d]=[d,a];[b,e]=[e,b];[c,f]=[f,c];}
+    a/=tex.width;b/=tex.width;c/=tex.width;d/=tex.height;e/=tex.height;f/=tex.height;
+    const top=tex.levels[0];
+    for(let y=0;y<height;y++){
+      const py=y0+y+.5,gy=Math.max(0,y/step-.5),iy=Math.min(gh-1,Math.floor(gy)),fy=gy-iy;
+      const row1=iy*gw,row2=Math.min(gh-1,iy+1)*gw;
+      for(let x=0;x<width;x++){
+        const idx=4*(y*width+x),coverage=alpha[idx+3];if(!coverage)continue;
+        const px=x+x0+.5,den=g*px+h*py+1;
+        if(Math.abs(den)<1e-8)continue;
+        const u=(a*px+b*py+c)/den,v=(d*px+e*py+f)/den;
+        const footprint=Math.max(Math.abs(a-g*u)*top.width,Math.abs(b-h*u)*top.width,
+          Math.abs(d-g*v)*top.height,Math.abs(e-h*v)*top.height)/Math.abs(den);
+        const level=tex.levels[Math.max(0,Math.min(tex.levels.length-1,Math.floor(Math.log2(Math.max(1,footprint)))))];
+        const xx=(u-Math.floor(u))*level.width,yy=(v-Math.floor(v))*level.height;
+        const col=Math.floor(xx),row=Math.floor(yy),fx=xx-col,ty=yy-row;
+        const j=4*(row*level.width+col),right=4*(row*level.width+(col+1)%level.width);
+        const below=4*(((row+1)%level.height)*level.width+col),corner=4*(((row+1)%level.height)*level.width+(col+1)%level.width);
+        const gx=Math.max(0,x/step-.5),ix=Math.min(gw-1,Math.floor(gx)),sx=gx-ix,nx=Math.min(gw-1,ix+1);
+        const exposure=mesh.daylight?mesh.daylight[y*width+x]/128:(smooth[row1+ix]*(1-sx)+smooth[row1+nx]*sx)*(1-fy)+(smooth[row2+ix]*(1-sx)+smooth[row2+nx]*sx)*fy;
+        for(let k=0;k<3;k++){
+          const p=level.data;
+          rgba[idx+k]=exposure*((p[j+k]*(1-fx)+p[right+k]*fx)*(1-ty)+(p[below+k]*(1-fx)+p[corner+k]*fx)*ty);
+        }
+        rgba[idx+3]=coverage;
+      }
+    }
+    oc.putImageData(result,0,0);ctx.drawImage(out,x0,y0);
+  }
+  function rug(ctx,photo,view,meshes) {
+    if(!view.rug||!meshes.length)return;
+    const {width:w,height:h}=ctx.canvas;
+    const q=view.rug.quad, size=view.rug.cm??[140,200],t=homography(q,size,w,h);
+    const fabric=canvas(w,h),fc=fabric.getContext("2d");
+    trace(fc,q,w,h);fc.fillStyle=view.rug.color??"#c9b694";fc.fill();
+    const [a,b,c,d,e,f,g,j]=t, x0=Math.max(0,Math.floor(Math.min(...q.map(p=>p[0]))*w)),y0=Math.max(0,Math.floor(Math.min(...q.map(p=>p[1]))*h));
+    const rw=Math.min(w,Math.ceil(Math.max(...q.map(p=>p[0]))*w))-x0,rh=Math.min(h,Math.ceil(Math.max(...q.map(p=>p[1]))*h))-y0;
+    if(rw<=0||rh<=0)return;
+    const pixels=fc.getImageData(x0,y0,rw,rh);
+    const pc=canvas(rw,rh),bc=pc.getContext("2d");bc.drawImage(photo,x0,y0,rw,rh,0,0,rw,rh);
+    const base=bc.getImageData(0,0,rw,rh).data;
+    for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){
+      const i=4*(y*rw+x);if(!pixels.data[i+3])continue;
+      const X=x0+x,Y=y0+y,den=g*X+j*Y+1,u=(a*X+b*Y+c)/den,v=(d*X+e*Y+f)/den;
+      const edge=Math.min(u,v,size[0]-u,size[1]-v);
+      const thread=.98+.026*Math.sin(u*4.6)+.02*Math.sin(v*7.3);
+      const shade=(.86+.17*(base[i]+base[i+1]+base[i+2])/525)*thread*(edge>1.3&&edge<2.8?.73:1);
+      for(let k=0;k<3;k++)pixels.data[i+k]*=shade;
+    }
+    fc.putImageData(pixels,x0,y0);
+    const clip=canvas(w,h),cc=clip.getContext("2d");
+    for(const mesh of meshes)cc.drawImage(mesh.mask,mesh.x0,mesh.y0);
+    fc.globalCompositeOperation="destination-in";fc.drawImage(clip,0,0);
+    ctx.drawImage(fabric,0,0);
+  }
+  function treat(ctx,photo,spec) {
+    const w=photo.naturalWidth,h=photo.naturalHeight,points=spec.mask.flat();
+    const x0=Math.max(0,Math.floor(Math.min(...points.map(p=>p[0]))*w)-1);
+    const y0=Math.max(0,Math.floor(Math.min(...points.map(p=>p[1]))*h)-1);
+    const ww=Math.min(w,Math.ceil(Math.max(...points.map(p=>p[0]))*w)+1)-x0;
+    const hh=Math.min(h,Math.ceil(Math.max(...points.map(p=>p[1]))*h)+1)-y0;
+    if(ww<=0||hh<=0)return;
+    const c=canvas(ww,hh),cc=c.getContext("2d",{willReadFrequently:true});
+    for(const poly of spec.mask){trace(cc,poly,w,h,x0,y0);cc.fill();}
+    cc.globalCompositeOperation="destination-out";
+    for(const poly of spec.holes??[]){trace(cc,poly,w,h,x0,y0);cc.fill();}
+    const layer=cc.getImageData(0,0,ww,hh);
+    cc.globalCompositeOperation="copy";cc.filter="blur("+Math.max(1.1,Math.max(w,h)/320)+"px)";
+    cc.drawImage(photo,-x0,-y0);cc.filter="none";const soft=cc.getImageData(0,0,ww,hh).data;
+    cc.drawImage(photo,-x0,-y0);const detail=cc.getImageData(0,0,ww,hh).data;
+    const lumen=(data,i)=>.28*data[i]+.59*data[i+1]+.13*data[i+2];
+    let sum=0,count=0;
+    for(let i=0;i<layer.data.length;i+=4)if(layer.data[i+3]>125){sum+=lumen(soft,i);count++;}
+    const average=Math.max(32,sum/Math.max(1,count));
+    const tone=[1,3,5].map(i=>parseInt(spec.color.slice(i,i+2),16));
+    for(let i=0;i<layer.data.length;i+=4){
+      if(!layer.data[i+3])continue;
+      const blurred=lumen(soft,i),sharp=lumen(detail,i);
+      const shadow=.57+.38*Math.pow(sharp/average,.77);
+      for(let k=0;k<3;k++)layer.data[i+k]=tone[k]*Math.min(1.18,shadow)+(sharp-blurred)*.08;
+    }
+    cc.putImageData(layer,0,0);ctx.drawImage(c,x0,y0);
+  }
+  async function existingPorchFloor() {
+    return cached(textures,"porche-pavimento-actual",8,async()=>{
+      const img=await image(root+"design/proposals/garden-porch/mesa-lateral/fotografias/pavimento-actual.webp");
+      let c=bitmap(img);const levels=[];
+      while(c.width>=4){
+        levels.push(c.getContext("2d").getImageData(0,0,c.width,c.height));
+        c=bitmap(c,Math.floor(c.width/2),Math.floor(c.height/2));
+      }
+      return {width:75,height:71,levels,rotate:false};
+    });
+  }
+  function usesSitePhoto(room,view,settings) {
+    return view.layouts && view.off?.[room.furnitureToggle] && settings.sitePhoto &&
+      (settings.layout===room.defaultLayout || !settings.toggles[room.furnitureToggle]);
+  }
+  async function render(room,view,settings,original=false) {
+    await Promise.all([openBundle(room.id),openBundle("materiales")]);
+    if(original&&view.visitFrame)return bitmap(await image(root+view.visitFrame));
+    let source={...view};
+    if(!original&&view.layouts&&!usesSitePhoto(room,view,settings)){
+      const chosen=settings.toggles[room.furnitureToggle]?settings.layout:"vacio";
+      source={...source,...view.layouts[chosen]};
+    }else if(!original)for(const option of room.toggles??[]){
+      if(!settings.toggles[option.id]&&view.off?.[option.id])source={...source,...view.off[option.id]};
+    }
+    if(source.photographic&&!settings.floor.active&&settings.layout===room.defaultLayout&&settings.toggles[room.furnitureToggle]){
+      return bitmap(await image(root+view.visitFrame));
+    }
+    const photo=await image(root+source.image);
+    const output=bitmap(photo);if(original)return output;
+    const tile=settings.floor;
+    if(source.photographic&&tile.active&&tile.shape==="ta005"&&tile.color==="7A"&&!tile.second&&tile.bond==="trabada")return output;
+    const ctx=output.getContext("2d"),meshes={};
+    for(const type of ["wall","floor"]){
+      const planes=planeList(source,type);
+      meshes[type]=await Promise.all(planes.map(async p=>prepare(photo,p,p.coverage?await image(root+p.coverage):null)));
+      const existing=source.photographic&&type==="floor"&&!tile.active;
+      if(!planes.length||(!settings[type].active&&!existing))continue;
+      const m=existing?await existingPorchFloor():await material(settings[type]);
+      for(const mesh of meshes[type])paint(ctx,mesh,m);
+    }
+    if(settings.toggles.rug)rug(ctx,photo,source,meshes.floor);
+    for(const [id,spec] of Object.entries(source.treatments??{}))if(settings.toggles[id])treat(ctx,photo,spec);
+    for(const [id,overlay] of Object.entries(source.overlays??{})){
+      if(!settings.toggles[id])continue;
+      const im=await image(root+overlay.image),[x,y,w,h]=overlay.rect;
+      ctx.drawImage(im,x*output.width,y*output.height,w*output.width,h*output.height);
+    }
+    return output;
+  }
+  return {render,dual,formats,colors,planeList,usesSitePhoto};
+})();
