@@ -109,48 +109,52 @@ const visitCatalog = {
         {
           "name": "Frente de cocción y fregadero de esquina",
           "image": "site/photos/building-survey/page-38-image178.jpg",
-          "proposal": "design/proposals/kitchen/selector/index.html?vista=coccion"
+          "proposal": "design/proposals/kitchen/panorama/index.html#foto-coccion"
         },
         {
           "name": "Desde la entrada hacia la ventana",
           "image": "site/photos/appraisal/page-31-im35.jpg",
-          "proposal": "design/proposals/kitchen/selector/index.html?vista=entrada"
+          "dossierImage": "design/dossier-images/current/page-31-02.jpg",
+          "proposal": "design/proposals/kitchen/panorama/index.html#foto-entrada"
         },
         {
-          "name": "Frente de lavado, vitrina y mesa",
+          "name": "Frente de lavado y vitrina",
           "image": "site/photos/building-survey/page-38-image180.jpg",
-          "proposal": "design/proposals/kitchen/selector/index.html?vista=frente-opuesto"
+          "proposal": "design/proposals/kitchen/panorama/index.html#foto-lavado"
         },
         {
           "name": "Ventana, fregadero y puerta exterior",
           "image": "site/photos/building-survey/page-38-image179.jpg",
-          "published": "design/proposals/kitchen/panorama/escala.html#ventana"
+          "published": "design/proposals/kitchen/panorama/index.html#foto-ventana"
         },
         {
           "name": "Hacia las dos puertas interiores",
           "image": "site/photos/building-survey/page-28-image133.jpg",
-          "published": "design/proposals/kitchen/panorama/escala.html#accesos"
+          "published": "design/proposals/kitchen/panorama/index.html#foto-accesos"
         },
         {
           "name": "Carpintería de la ventana en detalle",
           "image": "site/photos/building-survey/page-18-image90.jpg",
-          "published": "design/proposals/kitchen/panorama/escala.html#ventana"
+          "published": "design/proposals/kitchen/panorama/index.html#foto-detalle-ventana"
         },
         {
           "name": "Entrada a la cocina vista desde el pasillo",
           "image": "site/video-stills/kitchen/2963-004-puerta-pasillo.jpg",
           "video": 2963,
           "time": 4.2,
-          "published": "design/proposals/kitchen/panorama/escala.html#accesos"
+          "published": "design/proposals/kitchen/panorama/index.html#foto-pasillo"
         },
         {
           "name": "Ventana de la cocina desde el patio",
-          "image": "site/photos/building-survey/page-18-image91.jpg"
+          "image": "site/photos/building-survey/page-18-image91.jpg",
+          "published": "design/proposals/kitchen/panorama/index.html#foto-patio"
         },
         {
-          "name": "Desde el paso junto a la mesa hacia el frigorífico y el horno",
+          "name": "Desde el paso hacia el frigorífico y el horno",
           "image": "site/angle-index/dossier/pag-03-frigorifico-horno.webp",
-          "page": 3
+          "dossierImage": "design/dossier-images/current/page-03-01.jpg",
+          "page": 3,
+          "published": "design/proposals/kitchen/panorama/index.html#foto-frigorifico"
         }
       ]
     },
@@ -172,13 +176,13 @@ const visitCatalog = {
           "name": "Hacia la chimenea",
           "image": "site/photos/building-survey/page-31-image147.jpg",
           "proposal": "design/proposals/house/index.html?vista=page-31-image147#salon",
-          "published": "design/proposals/living-room/angulos.html#chimenea"
+          "published": "design/proposals/living-room/index.html#chimenea"
         },
         {
           "name": "Hacia el comedor",
           "image": "site/photos/appraisal/page-33-im41.jpg",
           "proposal": "design/proposals/house/index.html?vista=page-33-im41#salon",
-          "published": "design/proposals/living-room/angulos.html#sofa"
+          "published": "design/proposals/living-room/index.html#sofa"
         },
         {
           "name": "Desde el umbral hacia el jardín",
@@ -186,70 +190,66 @@ const visitCatalog = {
           "video": 2962,
           "time": 1,
           "proposal": "design/proposals/living-room/index.html?camara=umbral",
-          "published": "design/proposals/living-room/angulos.html#acceso"
+          "published": "design/proposals/living-room/index.html#acceso"
         },
         {
           "name": "Desde el comedor hacia el ventanal",
           "image": "site/video-stills/living-room/2962-024-hacia-porche.jpg",
           "video": 2962,
           "time": 24,
-          "proposal": "design/proposals/living-room/angulos.html#comedor"
+          "proposal": "design/proposals/living-room/index.html#comedor"
         },
         {
           "name": "La chimenea y el ventanal en diagonal",
           "image": "site/video-stills/living-room/2962-021-diagonal.jpg",
           "video": 2962,
           "time": 21.6,
-          "proposal": "design/proposals/living-room/angulos.html#diagonal"
+          "proposal": "design/proposals/living-room/index.html#diagonal"
         },
         {
           "name": "Desde las puertas del salón hacia el distribuidor",
           "image": "site/video-stills/living-room/2963-000-distribuidor.jpg",
           "video": 2963,
           "time": 0,
-          "proposal": "design/proposals/living-room/angulos.html#distribuidor"
+          "proposal": "design/proposals/living-room/index.html#distribuidor"
         },
         {
           "name": "La corredera y su marco vistos desde dentro",
           "image": "site/video-stills/living-room/2962-047-ventanal.jpg",
           "video": 2962,
-          "time": 47,
-          "published": "design/proposals/living-room/angulos.html#hueco"
+          "time": 47
         },
         {
           "name": "Desde el ventanal hacia las puertas del comedor",
           "image": "site/photos/building-survey/page-24-image119.jpg",
           "proposal": "design/proposals/living-room/index.html?camara=corredera",
-          "published": "design/proposals/living-room/angulos.html#interior"
+          "published": "design/proposals/living-room/index.html#interior"
         },
         {
           "name": "Paso entre mesa y sofá",
-          "image": "site/photos/building-survey/page-29-image137.jpg",
-          "published": "design/proposals/living-room/angulos.html#paso"
+          "image": "site/photos/building-survey/page-29-image137.jpg"
         },
         {
           "name": "Desde el porche hacia el interior",
           "image": "site/video-stills/garden-porch/vuelta.jpg",
           "video": 2962,
           "time": 96.6,
-          "proposal": "design/proposals/living-room/angulos.html#porche"
+          "proposal": "design/proposals/living-room/index.html#porche"
         },
         {
           "name": "La puerta del salón junto a la chimenea",
           "image": "site/video-stills/living-room/2962-010-puerta-chimenea.jpg",
           "video": 2962,
           "time": 10.6,
-          "published": "design/proposals/living-room/angulos.html#interior"
+          "published": "design/proposals/living-room/index.html#interior"
         },
         {
           "name": "Pie de la chimenea y espacio de paso",
-          "image": "site/photos/building-survey/page-29-image138.jpg",
-          "published": "design/proposals/living-room/angulos.html#paso"
+          "image": "site/photos/building-survey/page-29-image138.jpg"
         },
         {
           "name": "La carpintería del ventanal desde el estar",
-          "image": "site/photos/building-survey/page-20-image100.jpg",
-          "published": "design/proposals/living-room/angulos.html#hueco"
+          "image": "site/photos/building-survey/page-20-image100.jpg"
         },
         {
           "name": "Vista general hacia el comedor desde la zona de estar",
@@ -380,7 +380,7 @@ const visitCatalog = {
           "image": "site/video-stills/garden-porch/vuelta.jpg",
           "video": 2962,
           "time": 96.6,
-          "published": "design/proposals/living-room/angulos.html#porche",
+          "published": "design/proposals/living-room/index.html#porche",
           "proposal": "design/proposals/house/index.html?mesa=actual&vista=vuelta&base=visita#porche"
         },
         {

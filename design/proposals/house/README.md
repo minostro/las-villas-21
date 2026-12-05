@@ -1,6 +1,6 @@
 # Estancias de Villa 21
 
-Abre el [selector de estancias](index.html) desde el disco o desde un servidor local. En **Cambiar de estancia** puedes elegir entre 18 espacios. Hay 45 vistas en el selector. La [cocina](../kitchen/selector/index.html) conserva su propio selector y sus tres cámaras.
+Abre el [selector de estancias](index.html) desde el disco o desde un servidor local. En **Cambiar de estancia** puedes elegir entre 18 espacios. Hay 45 vistas en el selector. La [cocina](../kitchen/panorama/index.html) reúne dos cámaras en 360°, tres estudios fotográficos editables y los planos.
 
 | Espacios | Qué se puede explorar |
 | --- | --- |

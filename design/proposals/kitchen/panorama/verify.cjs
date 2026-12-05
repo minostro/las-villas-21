@@ -1,82 +1,113 @@
 const assert = require("node:assert/strict");
-const fs = require("node:fs/promises");
 const path = require("node:path");
-const { pathToFileURL } = require("node:url");
-const { chromium } = require("playwright");
+const {pathToFileURL} = require("node:url");
+const {chromium} = require("playwright");
 
-async function main() {
-  const local = pathToFileURL(path.join(__dirname, "index.html")).href;
-  const entry = process.argv[2] || local;
-  const browser = await chromium.launch({ channel: "chrome", args: ["--enable-unsafe-swiftshader"] });
+(async () => {
+  const entry=process.argv[2] || pathToFileURL(path.join(__dirname,"index.html")).href;
+  const browser=await chromium.launch({channel:"chrome",args:["--enable-unsafe-swiftshader"]});
   try {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    const errors = [];
-    page.on("pageerror", error => errors.push(error.message));
-    await page.goto(entry + "#lavado");
-    const viewport = page.locator("#vista");
-    await viewport.waitFor({ state: "visible" });
-    assert.equal(await page.locator("#original").getAttribute("src"), "cocina-fotografica.jpg");
-    await page.getByRole("button", { name: "Acercar" }).click();
-    await viewport.focus();
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("ArrowDown");
-    const pose = new URL(await page.locator('[data-mesa="sin"]').getAttribute("href"), entry).hash;
-    await page.getByRole("button", { name: "Ver original" }).click();
-    const inspection = page.locator("#foto-original img");
-    await inspection.evaluate(image => image.decode());
-    assert.match(await inspection.getAttribute("src"), /page-38-image180\.jpg$/);
-    await page.getByRole("button", { name: "Volver a la propuesta" }).click();
-    assert.equal(new URL(await page.locator('[data-mesa="sin"]').getAttribute("href"), entry).hash, pose);
-
-    const states = [
-      ['[data-mesa="sin"]', "cocina-fotografica-sin-mesa.jpg"],
-      ['[data-acabado="modelo"]', "cocina-sin-mesa.jpg"],
-      ['[data-mesa="con"]', "cocina-360.jpg"],
-      ['[data-acabado="foto"]', "cocina-fotografica.jpg"]
-    ];
-    for (const [control, filename] of states) {
-      if (control.startsWith("[data-acabado")) await page.locator("#modelo summary").click();
-      await page.locator(control).click();
-      await viewport.waitFor({ state: "visible" });
-      assert.equal(new URL(page.url()).hash, pose, "The camera moved when the finish or furniture changed");
-      const size = await page.locator("#original").evaluate(async image => {
-        await image.decode();
-        return [image.naturalWidth, image.naturalHeight];
-      });
-      assert(size[0] >= 5120 && size[0] === size[1] * 2, "Expected a native, full-sphere texture");
-      const [download] = await Promise.all([
-        page.waitForEvent("download"),
-        page.locator("#descargar").click()
-      ]);
-      assert.equal(download.suggestedFilename(), filename);
-      const source = await fs.readFile(path.join(__dirname, filename));
-      assert(source.includes('GPano:ProjectionType="equirectangular"'), "Missing spherical metadata");
-      assert.deepEqual(await fs.readFile(await download.path()), source);
-      assert((await page.locator("#foto-visita").getAttribute("href")).endsWith("#lavado"));
-      const noTable = filename.includes("sin-mesa");
-      await page.getByText("Vista en planta amueblada", { exact: true }).click();
-      const plan = page.locator("#planta-mesa");
-      assert.equal(await plan.getAttribute("src"), noTable ? "planta-sin-mesa.jpg" : "planta-mobiliario.jpg");
-      await plan.evaluate(image => image.decode());
-      assert.match(await page.locator("#paso").textContent(), noTable ? /1,99 m/ : /77 cm/);
-      assert.equal(new URL(await page.locator("#selector").getAttribute("href")).searchParams.get("mesa"), noTable ? "sin" : "con");
+    const page=await browser.newPage({viewport:{width:1250,height:800}});
+    const errors=[];
+    page.on("pageerror",e=>errors.push(e.message));
+    page.on("response",r=>{if(r.status()>=400)errors.push(r.status()+" "+r.url());});
+    const find=s=>page.locator(s);
+    const ready=()=>find("#vista[data-acabado=ready]:visible").waitFor();
+    await page.goto(entry+"?mesa=con#lavado"); await ready();
+    assert.equal(await find("[data-mesa],#table,iframe,#modelo,#descargar,a[data-acabado]").count(),0);
+    assert.equal(await find("#referencias + #medidas .planos-comparados").count(),1);
+    assert.equal(await find("#vistas-dossier article").count(),9);
+    assert.equal(await find("#vistas-dossier article svg path[transform]").count(),9);
+    assert.equal(await find("#vistas-dossier canvas").count(),6);
+    await find("#vistas-dossier img").evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+    assert.match(await find("#planta-mesa").getAttribute("src"),/sin-mesa/);
+    assert.match(await find("#paso").textContent(),/1,99 m/);
+    const pose=()=>find("a[data-camara][aria-current=page]").evaluate(a=>new URL(a.href).hash);
+    await find("#vista").focus(); await page.keyboard.press("ArrowRight");
+    for(let i=0;i<5;i++) await page.keyboard.press("ArrowDown");
+    const start=await pose();
+    await find("#alternar-original").click();
+    assert.match(await find("#foto-original img").getAttribute("src"),/image180/);
+    await find("#alternar-original").click(); assert.equal(await pose(),start);
+    const rows=["#vista","#foto-entrada canvas","#foto-lavado canvas","#planta-actual"];
+    async function samples() {
+      const shots=[];
+      for (const selector of rows) shots.push(await find(selector).screenshot());
+      return shots;
     }
-    await page.locator("#foto-visita").click();
-    assert.equal(new URL(page.url()).hash, "#lavado");
-    await page.locator("#lavado img").evaluate(image => image.decode());
-    const corner = page.getByRole("region", { name: "El fregadero de esquina" });
-    for (const src of ["page-38-image178.jpg", "modelo-fregadero.jpg"]) {
-      await corner.locator('img[src$="' + src + '"]').evaluate(async image => {
-        image.loading = "eager";
-        await image.decode();
+    // Sample the kitchen side of the door and the adjoining living-room floor.
+    const thresholdPixels = () => find("#planta-actual").evaluate(canvas => {
+      const gl = canvas.getContext("webgl");
+      return [-2.32, -2.433, -2.448, -2.53].map(y => {
+        const sample = new Uint8Array(4);
+        const u = .5 - .3 * 1.38 / 5.75, v = .5 - y / 5.75;
+        gl.readPixels(Math.floor(u * canvas.width), canvas.height - 1 - Math.floor(v * canvas.height),
+          1, 1, gl.RGBA, gl.UNSIGNED_BYTE, sample);
+        return Array.from(sample);
       });
+    });
+    await find('#suelo [data-control="unicolor"]').click(); await ready();
+    const initialPixels = await thresholdPixels();
+    const before=await samples();
+    await find('#suelo [data-control="color-7A"]').click(); await ready();
+    const changedPixels = await thresholdPixels();
+    for (let i=0; i<3; i++)
+      assert.ok(changedPixels[i].some((v,c) => Math.abs(v-initialPixels[i][c]) > 12), `Kitchen floor sample ${i} must change: ${initialPixels[i]} → ${changedPixels[i]}`);
+    assert.deepEqual(changedPixels[3], initialPixels[3], "Tile must end at the kitchen door");
+    const after=await samples();
+    for(const [i,shot] of after.entries()) assert.ok(!shot.equals(before[i]),"Floor selection must change "+rows[i]);
+    for(const [selector,choice] of [["#pared","ta022"],["#suelo","ta033"]]){
+      assert.equal(await find(selector+" [data-shape]").count(),25);
+      await find(selector+" summary").click();await find(selector+' [data-shape="'+choice+'"]').click();await ready();
     }
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
-    assert.deepEqual(errors, []);
-    console.log("Verified proposal, original photo and return pose, all four 360° panoramas, downloads, both furnished plans, clearances, selector state and mobile width.");
-  } finally {
-    await browser.close();
-  }
-}
+    await find("#wood [data-value=blanca]").click();await ready();
+    await find("#glass [data-value=transparente]").click();await ready();
+    await find("#paint [data-value=bicolor]").click();await ready();
+    await find("#techo [data-value=linen-white]").click();await ready();assert.equal(await pose(),start);
+    await find("#foto-coccion").getByRole("button",{name:"Ver el fregadero de esquina"}).click();
+    await find("dialog img").evaluate(img=>img.decode());await page.keyboard.press("Escape");
+    await find("#foto-frigorifico").getByRole("button",{name:/Lámina histórica/}).click();
+    await find("dialog img").evaluate(img=>img.decode());await page.keyboard.press("Escape");
+    for(const camera of ["central","ventana"]) {
+      await find('[data-camara="'+camera+'"]').click(); await ready();
+      const file=await find("#original").getAttribute("src");
+      assert.match(file,/cocina-fotografica-sin-mesa/);
+      assert.equal(file.includes("-ventana"),camera==="ventana");
+      const size=await find("#original").evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight];});
+      assert.deepEqual(size,[5120,2560]);
+    }
+    assert.equal(await find("aside #vidrios #glass button").count(),2);
+    for (const [camera, angle] of [["central",-72],["ventana",-113]]) {
+      await page.goto(entry+"?camara="+camera+"#vista="+angle+",7,0.82"); await ready();
+      const glassImage = () => find("#vista").screenshot();
+      await find("#glass [data-value=esmerilado]").click(); await ready();
+      const frosted = await glassImage();
+      await find("#glass [data-value=transparente]").click(); await ready();
+      assert.ok(!frosted.equals(await glassImage()),"Changing the cabinet glass should change the "+camera+" panorama");
 
-main().catch(error => { console.error(error); process.exitCode = 1; });
+      const floorCoverage = await page.evaluate(async camera => {
+        const stem = camera==="central" ? "pano-sin" : "ventana-sin";
+        const img = new Image();
+        img.src = location.protocol==="file:" ? window.kitchenMaps[stem].surfaces : "acabados/"+stem+"-surfaces.webp";
+        await img.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width=img.width; canvas.height=img.height;
+        const ctx=canvas.getContext("2d"); ctx.drawImage(img,0,0);
+        const [cx,cy] = camera==="central" ? [-.04,-.74] : [.44,2.02];
+        return [-2.433, -2.448, -2.53].map(y => {
+          const dx=-.3-cx, dy=y-cy;
+          const u=.5+Math.atan2(dx,dy)/(2*Math.PI);
+          const v=.5-Math.atan2(.0028-1.55,Math.hypot(dx,dy))/Math.PI;
+          return ctx.getImageData(Math.floor(u*img.width),Math.floor(v*img.height),1,1).data[0];
+        });
+      }, camera);
+      assert.deepEqual(floorCoverage,[255,255,0],"Kitchen threshold coverage from "+camera);
+    }
+    await page.setViewportSize({width:390,height:844});await ready();
+    assert.ok(await find(".ajustes").evaluate(el=>el.getBoundingClientRect().left>=document.querySelector(".marco").getBoundingClientRect().right));
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
+    await page.reload();await ready();assert.equal(await find("#wood [data-value=blanca]").getAttribute("aria-pressed"),"true");
+    assert.deepEqual(errors,[]);
+    console.log("Verified two 5120px camera positions, nine angles, photo comparison, same-page finishes, clear kitchen layouts and mobile.");
+  } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

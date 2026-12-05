@@ -16,7 +16,7 @@ The [live Villa 21 site](https://villas-21.minostro.com/) updates after each pus
 | The selected kitchen cabinetry | [Base image](design/proposals/kitchen/window-treatments/estor-lino-crudo.png) · [Cabinet details and earlier proposals](design/proposals/kitchen/cabinet-finishes/README.md) |
 | Explore the rest of Villa 21 | [Room and terrace selector](design/proposals/house/index.html) · [Coverage, sources and scale](design/proposals/house/README.md) |
 | Try kitchen finishes on the house | [Interactive kitchen selector](design/proposals/kitchen/selector/index.html) · [Materials and preview details](design/proposals/kitchen/selector/README.md) |
-| Walk through the kitchen layout | [Kitchen in 360° with and without the table](design/proposals/kitchen/panorama/index.html) · [Floor plan, opposing views and original site photos](design/proposals/kitchen/panorama/escala.html) |
+| Walk through the kitchen layout | [Kitchen in 360° with the table and chairs removed](design/proposals/kitchen/panorama/index.html) · [Floor plan, opposing views and original site photos](design/proposals/kitchen/panorama/index.html#medidas) |
 | Kitchen wall, floor and cabinet colors | [Checkerboard floor with sand or red clay walls, earlier TERRA pairings and cabinet colors](design/proposals/kitchen/terra-pared-y-suelo/README.md) |
 | Earlier kitchen wall tile studies | [Three visual studies with unverified materials](design/proposals/kitchen/wall-tiles/README.md) |
 | The living-room layout studies | [Full-room proposal and TERRA finishes](design/proposals/living-room/index.html) · [Original walkthrough angles](design/proposals/living-room/angulos.html) · [Earlier layout studies](design/living-room-layouts/) |

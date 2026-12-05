@@ -182,8 +182,8 @@ async function main(){
     });assert(jpeg);
     await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
     await page.getByRole("link",{name:"Cocina",exact:true}).click();
-    await page.locator("#selector").click();
-    await page.locator("#house-link").click();await ready();
+    await page.waitForSelector("#vista[data-acabado=ready]");
+    await page.getByRole("link",{name:/Estancias/}).click();await ready();
     assert.equal(await page.locator("#room option").count(),rooms.length);
     await page.goto(new URL(heroURL,url).href);
     for (const [label,caption] of [["Foto original",/inspección/],["Planta con las seis sillas",/11 cm/],["Propuesta",/TA005 en 7A/]]){

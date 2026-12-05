@@ -1,20 +1,19 @@
-h1 { margin-bottom: 12px; }
-.marco { position: relative; }
-#alternar-original { position: absolute; top: 12px; left: 12px; background: var(--paper); }
-#foto-original { position: absolute; inset: 0; background: #e8e4da; }
-#foto-original img { width: 100%; height: 100%; object-fit: contain; }
-#foto-pie { position: absolute; bottom: 8px; right: 8px; padding: 2px 6px; background: var(--paper); font-size: 13px; }
-#acciones[inert] { visibility: hidden; }
-.bloque { border-top: 1px solid var(--line); padding-block: 14px; margin-top: 10px; }
-.bloque h2 { margin: 0 0 10px; font: 400 26px var(--serif); }
-.bloque p { margin-block: 8px; }
-.bloque summary { padding-block: 8px; cursor: pointer; }
-.bloque figure { margin: 8px 0; }
-.bloque figure img, .bloque svg { display: block; width: min(100%, 480px); height: auto; margin: 8px auto; }
-#planta-mesa { transform: rotate(180deg); }
-.bloque figcaption { color: var(--muted); font-size: 13px; text-align: center; }
-.plana { display: block; width: 100%; height: auto; }
-@media (max-width: 680px) {
-  .direcciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #variantes .modos a { min-height: 40px; }
+#alternar-original { position:absolute; top:12px; left:12px; background:var(--paper); }
+#foto-original { position:absolute; inset:0; background:#e8e4da; }
+#foto-original img { width:100%; height:100%; object-fit:contain; }
+#foto-visita { position:absolute; bottom:8px; right:8px; padding:3px 7px; background:var(--paper); font-size:13px; }
+#planta-mesa, #planta-actual { transform:rotate(180deg); }
+#planta-actual { position:absolute; inset:0; }
+.ajustes h3 { font-size:14px; font-weight:600; line-height:1.3; margin:9px 0 5px; }
+.muestras { display:flex; flex-wrap:wrap; gap:4px; }
+.muestras button { width:78px; padding:5px 2px; min-height:54px; font-size:12px; line-height:1.15; border-color:transparent; }
+.muestras button[aria-pressed=true] { border-color:var(--clay); background:#fffaf0; }
+.muestras :is(.chip,img,i) { display:block; width:26px; height:26px; border-radius:50%; margin:0 auto 4px; border:1px solid #0002; }
+#glass img { width:92%; height:auto; aspect-ratio:3 / 1; object-fit:cover; border-radius:2px; }
+#referencias canvas { display:block; width:100%; height:100%; min-height:0; object-fit:contain; }
+#lamina-contenido canvas { object-fit:contain; }
+#referencias .solo-fuente { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:calc((100% - clamp(5px,1.3vw,20px))*2/3); }
+@media (max-width:640px) {
+  #referencias .solo-fuente {max-width:none;}
+  .muestras button { width: min(100%,65px); }
 }

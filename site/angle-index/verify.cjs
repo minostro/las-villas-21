@@ -97,8 +97,10 @@ async function checkBrowser(){
     await page.locator("#angle-index").click();
     assert.equal(new URL(page.url()).hash,"#vestibulo");
     await page.goto(url+"#cocina");
-    await page.locator(".card").filter({has:page.getByRole("heading",{name:"Frente de lavado, vitrina y mesa"})}).getByRole("link",{name:"Ver propuesta"}).click();
-    await page.waitForSelector('#camera [data-value="frente-opuesto"][aria-pressed=true]');
+    await page.locator(".card").filter({has:page.getByRole("heading",{name:"Frente de lavado y vitrina"})}).getByRole("link",{name:"Ver propuesta"}).click();
+    assert.equal(new URL(page.url()).hash,"#foto-lavado");
+    await page.waitForSelector("#foto-lavado canvas");
+    await page.waitForSelector("#vista[data-acabado=ready]");
     assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
     assert.deepEqual(errors,[]);
   } finally {await browser.close();}

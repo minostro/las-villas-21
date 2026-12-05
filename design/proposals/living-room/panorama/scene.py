@@ -57,6 +57,10 @@ parser.add_argument("--sin-pufs", action="store_true")
 parser.add_argument("--camera", choices=("centro", "umbral", "corredera"), default="centro")
 parser.add_argument("--finish-mask", action="store_true",
                     help="Guarda la máscara del pavimento y de la pared del comedor.")
+parser.add_argument("--neutral-light", action="store_true",
+                    help="Genera la panorámica de referencia para comparar pinturas bajo luz neutra.")
+parser.add_argument("--paint-mask", action="store_true",
+                    help="Renderiza solo las superficies de pintura, con los objetos en su posición.")
 parser.add_argument(
     "--view",
     choices=(
@@ -64,6 +68,7 @@ parser.add_argument(
         "acceso",
         "porche",
         "chimenea",
+        "sofa",
         "comedor",
         "planta",
         "mesa-planta",
@@ -90,6 +95,10 @@ args = parser.parse_args(
 porch_study = args.view.startswith("mesa-")
 if args.floor_pass and not porch_study:
     parser.error("--floor-pass requiere una vista mesa-*")
+if args.neutral_light and (args.paint_mask or args.finish_mask or args.view != "pano" or args.camera == "centro"):
+    parser.error("--neutral-light requiere una panorámica de estudio y su máscara de pintura")
+if args.paint_mask and (args.finish_mask or args.view != "pano" or args.camera == "centro"):
+    parser.error("--paint-mask requiere una panorámica del umbral o de la corredera")
 if args.output is None:
     if porch_study:
         suffix = "" if args.porch_layout == "lateral" else "-" + args.porch_layout
@@ -102,7 +111,10 @@ if args.output is None:
     elif args.sin_pufs or args.finish_mask or args.camera != "centro":
         name = args.camera if args.view == "pano" else args.view
         layout = "sin" if args.sin_pufs else "con"
-        args.output = HERE / "estudio" / f"{name}-{layout}.jpg"
+        suffix = "-neutra" if args.neutral_light else ""
+        args.output = HERE / "estudio" / f"{name}-{layout}{suffix}.jpg"
+    elif args.view == "sofa":
+        args.output = HERE / "modelo-sofa.jpg"
     else:
         args.output = HERE / "salon-360.jpg"
 
@@ -191,9 +203,12 @@ def mat(name, a, b=None, typ=None, rough=0.54, axis="x", metal=0, emission=0):
     return m
 
 
-plaster = mat("Estuco · blanco cálido", "e8e2d5", "f5f0e5", rough=0.79)
-ceiling = mat("Techo de yeso", "f5f1e8", "fcf9ef", rough=0.86)
+wall_tones = ("efefef", "f9f9f9") if args.neutral_light else ("e8e2d5", "f5f0e5")
+ceiling_tones = ("efefef", "f9f9f9") if args.neutral_light else ("f5f1e8", "fcf9ef")
+plaster = mat("Estuco", *wall_tones, rough=0.79)
+ceiling = mat("Techo de yeso", *ceiling_tones, rough=0.86)
 trim = mat("Carpintería · blanco satinado", "eee9df", rough=0.36)
+door_paint = mat("Puertas · Neutral White", "f4f4f4", rough=0.36)
 stone = mat("Caliza clara · frente de chimenea", "d5c9b5", "f7e9d8", rough=0.49)
 grout = mat("Junta cálida de 2 mm", "c1a28d", rough=0.85)
 wood = {
@@ -204,8 +219,7 @@ woodlight = {
 }
 linen = mat("Lino marfil", "c9baa5", "ecdfc9", "cloth", 0.8)
 piping = mat("Vivo del tapizado crudo", "c7b9a2", "e7dcc6", "cloth", 0.76)
-sage = mat("Lino verde oliva", "49532a", "727648", "cloth", 0.8)
-sage_dark = mat("Costura de oliva", "505935", rough=0.78)
+sage_dark = mat("Hilo del puf oliva", "726a40", rough=0.82)
 curtain = mat("Cortinas de lino natural", "cdbb9e", "e6d7bf", "cloth", 0.81)
 shade = mat("Pantalla de lino", "dfc9aa", "eedec6", "cloth", 0.75)
 brass = mat("Latón envejecido", "aa8752", rough=0.32, metal=0.72)
@@ -226,6 +240,79 @@ bookm = [
     )
 ]
 paper = mat("Cantos de papel", "dfd4bb", "f4ecd8", rough=0.87)
+
+
+def photographed_relief(name, source, bounds, rotate=False):
+    """Seamless scalar detail from the study; discard its illumination and color cast."""
+    from PIL import Image, ImageChops, ImageFilter
+    import numpy as np
+
+    with Image.open(HERE.parent / "images" / source) as study:
+        cut = study.crop(bounds).convert("L")
+    if rotate:
+        cut = cut.transpose(Image.Transpose.ROTATE_90)
+    detail = ImageChops.subtract(cut, cut.filter(ImageFilter.GaussianBlur(24)), offset=128)
+    values = np.asarray(detail, dtype=np.float32)
+    lo, hi = np.percentile(values, [2, 98])
+    values = np.clip(.13 + .74 * (values - lo) / max(hi - lo, 1), 0, 1)
+    mirrored = np.concatenate((values, values[:, ::-1]), axis=1)
+    mirrored = np.concatenate((mirrored, mirrored[::-1]), axis=0)
+    rgba = np.ones((*mirrored.shape, 4), dtype=np.float32)
+    rgba[:, :, :3] = mirrored[:, :, None]
+    image = bpy.data.images.new(name, width=rgba.shape[1], height=rgba.shape[0])
+    image.colorspace_settings.name = "Non-Color"
+    image.pixels.foreach_set(rgba.ravel())
+    image.pack()
+    return image
+
+
+def photo_material(name, sample, tones, repeat, roughness, depth, axis="x", fabric=False):
+    material = mat(name, tones[0], rough=roughness)
+    nodes = material.node_tree.nodes
+    link = material.node_tree.links.new
+    shader = nodes.get("Principled BSDF")
+    coords = nodes.new("ShaderNodeTexCoord")
+    mapping = nodes.new("ShaderNodeMapping")
+    # Local object coordinates are metres; for timber the long grain follows
+    # the rail or panel, independent of how that piece is placed in the room.
+    link(coords.outputs["Object"], mapping.inputs["Vector"])
+    if axis == "z":
+        mapping.inputs["Rotation"].default_value.y = pi / 2
+    elif axis == "y":
+        mapping.inputs["Rotation"].default_value.z = -pi / 2
+    texture = nodes.new("ShaderNodeTexImage")
+    texture.image = sample
+    texture.projection = "BOX"
+    texture.projection_blend = .12
+    scale = nodes.new("ShaderNodeVectorMath")
+    scale.operation = "MULTIPLY"
+    scale.inputs[1].default_value = tuple(1 / size for size in repeat)
+    link(mapping.outputs["Vector"], scale.inputs[0])
+    link(scale.outputs[0], texture.inputs["Vector"])
+    ramp = nodes.new("ShaderNodeValToRGB")
+    for stop, tone in zip(ramp.color_ramp.elements, tones):
+        stop.color = color(tone)
+    link(texture.outputs["Color"], ramp.inputs["Fac"])
+    link(ramp.outputs["Color"], shader.inputs["Base Color"])
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = .18
+    bump.inputs["Distance"].default_value = depth
+    link(texture.outputs["Color"], bump.inputs["Height"])
+    link(bump.outputs["Normal"], shader.inputs["Normal"])
+    if fabric:
+        shader.inputs["Sheen Weight"].default_value = .25
+    return material
+
+
+oak_sample = photographed_relief("Veta · testero de la mesa de centro", "interior.webp", (600,821,775,930), True)
+cream_sample = photographed_relief("Trama · brazo del sofá", "interior.webp", (32,785,208,920))
+olive_sample = photographed_relief("Trama · paño del puf", "sofa.webp", (1333,753,1404,826))
+oak = {axis: photo_material("Roble de la propuesta · " + axis, oak_sample, ("966a45", "bf9165"),
+                           (.62,.32,.32), .49, .00055, axis) for axis in "xyz"}
+upholstery = photo_material("Lino crema · sofá y butaca", cream_sample, ("c7b59d","e1d3bf"),
+                            (.20,.20,.20), .84, .00048, fabric=True)
+olive = photo_material("Tejido oliva · pufs y cojines", olive_sample, ("676035","82784b"),
+                       (.16,.16,.16), .87, .00052, fabric=True)
 
 
 @contextmanager
@@ -413,6 +500,46 @@ def cloth_form(name, loc, dim, m, rot=(0, 0, 0), shape=(0.40, 0.42), seam=None, 
     return o
 
 
+def sewn_pillow(name, loc, width, height, thickness, material, rotation):
+    """Two filled fabric faces stitched along the pinched, four-corner silhouette."""
+    segments = 30
+    verts, faces = [], []
+
+    def point(u, v, side):
+        # The top settles in the middle; the stuffed corners and the welt stay distinct.
+        x = .5 * width * u * (.935 + .065 * abs(v)**2)
+        z = .5 * height * v * (.875 + .125 * abs(u)**2)
+        fullness = max(0, (1-u*u)*(1-v*v))**.47
+        # The close-up shows small diagonal compression folds near the two
+        # lower corners and a shallow crease below the upper stitched edge.
+        lower = math.exp(-((v+.76)/.26)**2)
+        corner = math.exp(-((abs(u)-.73+.32*(v+.77))/.075)**2)
+        crease = .006 * math.exp(-((v-.82+.06*u)/.08)**2)
+        y = side * fullness * (thickness*.5 - lower*corner*.027 - crease)
+        z -= .008 * (1-u*u) * max(0,v)**2
+        return (x, y, z)
+    for side in (-1, 1):
+        indices = {}
+        for j in range(segments + 1):
+            for i in range(segments + 1):
+                edge = i in (0,segments) or j in (0,segments)
+                if side == 1 and edge:
+                    indices[i,j] = j*(segments+1)+i
+                else:
+                    indices[i,j] = len(verts)
+                    verts.append(point(2*i/segments-1, 2*j/segments-1, side))
+        for j in range(segments):
+            for i in range(segments):
+                face = (indices[i,j],indices[i+1,j],indices[i+1,j+1],indices[i,j+1])
+                faces.append(face if side == -1 else tuple(reversed(face)))
+    mesh(name, verts, faces, material, loc, rotation, True)
+    pose = Matrix.Translation(Vector(loc)) @ Euler(rotation).to_matrix().to_4x4()
+    rim = [-1 + 2*i/segments for i in range(segments)]
+    path = [(u,-1) for u in rim] + [(1,v) for v in rim] + [(-u,1) for u in rim] + [(-1,-v) for v in rim]
+    curves(name+" · costura", [[tuple(pose @ Vector(point(u,v,1))) for u,v in path]],
+           material, .0017, True)
+
+
 # Sail-like open fabric curtains, pleated at the heading and softened near the hem.
 def drape(x, w):
     n, h = 112, 28
@@ -532,23 +659,15 @@ for s in (-1, 1):
     for inward, z, t, h in [
         (0.010, 0.060, 0.023, 0.12),
         (0.018, 0.122, 0.022, 0.019),
-        (0.018, H - 0.075, 0.037, 0.075),
-        (0.036, H - 0.043, 0.052, 0.044),
-        (0.058, H - 0.019, 0.078, 0.028),
     ]:
-        box(
-            "Cornisa o rodapié longitudinal",
-            (s * (X - inward), 0, z),
-            (t, D, h),
-            trim,
-            0.005,
-        )
+        box("Rodapié longitudinal", (s * (X - inward), 0, z), (t, D, h), trim, 0.005)
     for inward, z, t, h in [
         (0.018, H - 0.075, 0.037, 0.075),
         (0.036, H - 0.043, 0.052, 0.044),
         (0.058, H - 0.019, 0.078, 0.028),
     ]:
-        box("Cornisa de pared corta", (0, s * (Y - inward), z), (W, t, h), trim, 0.005)
+        box("Cornisa de pared longitudinal", (s * (X - inward), 0, z), (t, D, h), plaster, 0.005)
+        box("Cornisa de pared corta", (0, s * (Y - inward), z), (W, t, h), plaster, 0.005)
 for yy, spans in [
     (Y, [(-X, -1.30), (1.30, X)]),
     (-Y, [(-X, halls[0]), (halls[1], kit[0]), (kit[1], X)]),
@@ -585,21 +704,21 @@ def door(a, b, dual):
             "Tapajuntas · jamba",
             (xx, yy + 0.023, 1.048),
             (0.073, 0.064, 2.096),
-            trim,
+            door_paint,
             0.008,
         )
         box(
             "Filete de jamba",
             (xx, yy + 0.054, 1.048),
             (0.053, 0.020, 2.096),
-            trim,
+            door_paint,
             0.005,
         )
     box(
         "Tapajuntas superior",
         ((a + b) / 2, yy + 0.025, ht + 0.036),
         (b - a + 0.13, 0.066, 0.081),
-        trim,
+        door_paint,
         0.008,
     )
     count = 2 if dual else 1
@@ -613,10 +732,10 @@ def door(a, b, dual):
                     "Larguero hoja acristalada",
                     (c + x * (w / 2 - 0.045), f, ht / 2),
                     (0.084, 0.045, ht),
-                    trim,
+                    door_paint,
                 )
             for z, h in [(ht - 0.052, 0.104), (0.284, 0.568)]:
-                box("Travesaño hoja acristalada", (c, f, z), (w - 0.14, 0.047, h), trim)
+                box("Travesaño hoja acristalada", (c, f, z), (w - 0.14, 0.047, h), door_paint)
             box(
                 "Vidrio interior",
                 (c, f - 0.014, 1.262),
@@ -629,21 +748,21 @@ def door(a, b, dual):
                     "Junquillo horizontal",
                     (c, f + 0.004, z),
                     (w - 0.155, 0.038, 0.023),
-                    trim,
+                    door_paint,
                     0.004,
                 )
             box(
                 "Junquillo vertical",
                 (c, f + 0.004, 1.27),
                 (0.024, 0.038, 1.43),
-                trim,
+                door_paint,
                 0.004,
             )
             box(
                 "Cuarterón inferior",
                 (c, f + 0.031, 0.285),
                 (w - 0.19, 0.016, 0.345),
-                trim,
+                door_paint,
                 0.018,
             )
         else:
@@ -651,7 +770,7 @@ def door(a, b, dual):
                 "Hoja lacada de cocina",
                 (c, f, ht / 2),
                 (w - 0.012, 0.048, ht - 0.012),
-                trim,
+                door_paint,
                 0.009,
             )
             for z, h in [(0.405, 0.50), (1.37, 0.96)]:
@@ -660,14 +779,14 @@ def door(a, b, dual):
                         "Bocel de puerta",
                         (c + k * (w / 2 - 0.11), f + 0.028, z),
                         (0.023, 0.018, h),
-                        trim,
+                        door_paint,
                         0.007,
                     )
                     box(
                         "Bocel de puerta",
                         (c, f + 0.028, z + k * h / 2),
                         (w - 0.20, 0.018, 0.023),
-                        trim,
+                        door_paint,
                         0.007,
                     )
         atx = c + (w / 2 - 0.07) * (1 if i == 0 and dual else -1)
@@ -707,7 +826,7 @@ box(
     "Vestíbulo · puerta al fondo",
     (-1.12, -5.627, 1.021),
     (0.79, 0.045, 2.04),
-    wood["z"],
+    door_paint,
     0.008,
 )
 for sx in [-1, 1]:
@@ -715,14 +834,14 @@ for sx in [-1, 1]:
         "Vestíbulo · cerco al fondo",
         (-1.12 + sx * 0.417, -5.59, 1.046),
         (0.055, 0.058, 2.094),
-        trim,
+        door_paint,
     )
-box("Vestíbulo · dintel al fondo", (-1.12, -5.59, 2.07), (0.85, 0.055, 0.059), trim)
+box("Vestíbulo · dintel al fondo", (-1.12, -5.59, 2.07), (0.85, 0.055, 0.059), door_paint)
 # Corredera de dos paños y un solo hueco.
 for x in [-1.283, 1.283]:
-    box("Cerco blanco de ventana", (x, Y, 1.087), (0.083, 0.166, 2.174), trim, 0.006)
+    box("Cerco blanco de ventana", (x, Y, 1.087), (0.083, 0.166, 2.174), door_paint, 0.006)
 for z in [0.036, 2.143]:
-    box("Marco horizontal ventana", (0, Y, z), (2.60, 0.16, 0.072), trim)
+    box("Marco horizontal ventana", (0, Y, z), (2.60, 0.16, 0.072), door_paint)
 for i in [-1, 1]:
     cx = i * 0.621
     yy = Y - 0.012 + i * 0.024
@@ -731,7 +850,7 @@ for i in [-1, 1]:
             "Perfil vertical corredera",
             (x, yy, 1.089),
             (0.043, 0.058, 2.09),
-            trim,
+            door_paint,
             0.006,
         )
     for z in [0.082, 2.09]:
@@ -739,7 +858,7 @@ for i in [-1, 1]:
             "Perfil horizontal corredera",
             (cx, yy, z),
             (1.235, 0.055, 0.061),
-            trim,
+            door_paint,
             0.005,
         )
     box("Vidrio de corredera", (cx, yy, 1.089), (1.17, 0.003, 1.96), glass, 0)
@@ -757,22 +876,21 @@ box("Galería de cortinas", (0, 3.154, 2.603), (3.60, 0.23, 0.155), trim, 0.014)
 
 # Chimenea de obra. Las jambas, el hueco con ladrillo, el cesto y las cornisas
 # tienen volumen. La pantalla mide aprox. 1,17 × 0,68 m.
-def branch_vase(x, y, z, scale=1):
-    r = 0.072 * scale
-    turned(
-        "Jarrón de gres",
-        (x, y, z),
-        [
-            (0, r * 0.68),
-            (0.016 * scale, r * 0.9),
-            (0.072 * scale, r * 1.1),
-            (0.12 * scale, r),
-            (0.175 * scale, r * 0.57),
-            (0.202 * scale, r * 0.64),
-            (0.208 * scale, r * 0.64),
-        ],
-        earthen,
-    )
+vase_glass = mat("Vidrio incoloro del jarrón", "ffffff", rough=.055)
+vase_shader = vase_glass.node_tree.nodes.get("Principled BSDF")
+vase_shader.inputs["Transmission Weight"].default_value = 1
+vase_shader.inputs["IOR"].default_value = 1.46
+
+def branch_vase(x, y, z, scale=1, clear=False):
+    r = .100 if clear else .091
+    # A thin, open glass belly on the coffee table, ceramic on the dining table.
+    profile = [(0,r*.60),(.009,r*.72),(.038,r*.93),(.084,r),(.126,r*.90),
+               (.173,r*.54),(.204,r*.49),(.210,r*.52)]
+    if clear:
+        profile += [(z0, rad-.003) for z0,rad in reversed(profile[1:])] + [(.006,.002)]
+    turned("Jarrón de vidrio soplado" if clear else "Jarrón de gres",
+           (x, y, z), [(z0*scale,rad*scale) for z0,rad in profile],
+           vase_glass if clear else earthen, 64)
     lines = []
     vs = []
     fs = []
@@ -791,7 +909,10 @@ def branch_vase(x, y, z, scale=1):
                 )
             )
 
-        lines.append([pos(i / 9) for i in range(10)])
+        stem = [pos(i / 9) for i in range(10)]
+        if clear:
+            stem.insert(0,Vector((x - .046*scale*cos(az), y - .046*scale*sin(az), z + .009)))
+        lines.append(stem)
         for k in range(1, 11):
             a = pos(0.13 + k * 0.079)
             ang = az + (1 if k % 2 else -1) * rng.uniform(0.48, 1.20)
@@ -984,19 +1105,24 @@ with frame(-X, 1.68, 0, pi / 2):
             "Librería · costado",
             (xx, -depth / 2, 0.407),
             (0.047, depth, 0.73),
-            wood["z"],
+            oak["z"],
             0.008,
         )
+    # The frontal study shows two left-hand niches and a flush, narrow door at right.
+    box("Librería · división de los nichos", (0.238, -depth/2, .404),
+        (.024, depth-.018, .612), oak["z"], .0025)
+    box("Librería · puerta lisa", (.326, -.343, .403),
+        (.151, .018, .607), oak["z"], .0025)
     for z in [0.09, 0.379, 0.718]:
         box(
             "Librería · balda",
             (0, -depth / 2, z),
             (length - 0.07, depth, 0.037),
-            wood["x"],
+            oak["x"],
             0.007,
         )
-    box("Librería · zócalo", (0, -0.16, 0.045), (0.80, 0.27, 0.078), wood["x"], 0.006)
-    box("Librería · fondo", (0, -0.025, 0.40), (0.83, 0.03, 0.64), wood["x"], 0.003)
+    box("Librería · zócalo", (0, -0.16, 0.045), (0.80, 0.27, 0.078), oak["x"], 0.006)
+    box("Librería · fondo", (0, -0.025, 0.40), (0.83, 0.03, 0.64), oak["x"], 0.003)
     for i in range(9):
         x = -0.335 + i * 0.043
         h = rng.uniform(0.177, 0.272)
@@ -1088,92 +1214,45 @@ with frame(X - 0.50, 0.71, 0, -pi / 2):
     # +Y local es el respaldo, +X local apunta al comedor.
     for x in (-1.35, 1.35):
         for y in (-0.341, 0.34):
-            rod(
-                "Pata cónica de sofá",
-                (x, y, 0.015),
-                (x, y, 0.168),
-                0.024,
-                0.033,
-                wood["z"],
-            )
-    cloth_form(
-        "Bastidor tapizado",
-        (0, 0.003, 0.249),
-        (2.99, 0.90, 0.255),
-        linen,
-        shape=(0.24, 0.23),
-        seam=(piping, [-0.62]),
-    )
-    cloth_form(
-        "Respaldo tapizado",
-        (0, 0.352, 0.568),
-        (2.97, 0.212, 0.713),
-        linen,
-        rot=(math.radians(-5), 0, 0),
-        shape=(0.32, 0.19),
-    )
-    for s in (-1, 1):
-        cloth_form(
-            "Brazo tapizado",
-            (s * 1.427, -0.015, 0.461),
-            (0.188, 0.935, 0.576),
-            linen,
-            shape=(0.26, 0.29),
-            seam=(piping, [0.75]),
-            seed=5 + s,
-        )
-    for i, x in enumerate([-0.898, 0, 0.898]):
-        cloth_form(
-            "Cojín de asiento",
-            (x, -0.081, 0.400),
-            (0.900, 0.736, 0.178),
-            linen,
-            shape=(0.38, 0.26),
-            seam=(piping, [-0.48, 0.46]),
-            seed=i + 3,
-        )
-        cloth_form(
-            "Cojín mullido de respaldo",
-            (x, 0.236, 0.682),
-            (0.895, 0.226, 0.488),
-            linen,
-            rot=(math.radians(-12), 0, 0.005 * (i - 1)),
-            shape=(0.48, 0.35),
-            seam=(piping, [0.09]),
-            seed=5 - i,
-        )
-    for x, m, twist, slump, sz in [
-        (-1.105, sage, -0.15, -0.06, 0.47),
-        (-0.56, linen, 0.11, 0.08, 0.42),
-        (0.46, sage, -0.10, 0.04, 0.45),
-        (1.13, linen, 0.14, -0.07, 0.42),
+            rod("Sofá · pie corto de roble", (x, y, .002), (x, y, .132),
+                .024, .034, oak["z"])
+    box("Sofá · frente corrido tapizado", (0, .003, .191), (3.00, .90, .172),
+        upholstery, .021)
+    box("Sofá · bastidor posterior", (0, .376, .475), (2.96, .18, .69),
+        upholstery, .038)
+    for side in (-1, 1):
+        # The reference arm is a narrow, flat, upholstered side extending to the plinth.
+        box("Sofá · costado tapizado", (side * 1.455, -.004, .370),
+            (.13, .966, .525), upholstery, .024)
+    for i, x in enumerate((-.919, 0, .919)):
+        cloth_form("Sofá · asiento con costura perimetral", (x, -.077, .353),
+                   (.926, .788, .171), upholstery, shape=(.32, .20),
+                   seam=(piping, [-.32]), seed=2+i)
+        cloth_form("Sofá · respaldo independiente", (x, .235, .650),
+                   (.925, .218, .483), upholstery, rot=(math.radians(-10), 0, 0),
+                   shape=(.40, .26), seed=4-i)
+    # From the garden end towards the dining table, the loose cushions alternate.
+    for x, fabric, lean, twist, size in [
+        (-1.12, olive, -12, -6, .466), (-.60, upholstery, -14, 5, .47),
+        (.47, olive, -16, -5, .47), (1.10, upholstery, -12, 6, .46),
     ]:
-        # El plano de cosido rodea el perímetro visible del cojín.
-        cloth_form(
-            "Almohadón oliva o marfil",
-            (x, 0.01, 0.621),
-            (sz, sz, 0.176),
-            m,
-            rot=(math.radians(69), slump, twist),
-            shape=(0.72, 0.43),
-            seam=(m, [0]),
-            seed=1 + x,
-        )
+        sewn_pillow("Sofá · almohadón", (x, .105, .629), size, .453, .165, fabric,
+                    (math.radians(lean), math.radians(twist), 0))
 # Una mesa de centro rectangular, dos costados macizos y tablero de roble.
 with frame(0.47, 0.59):
     box(
-        "Mesa de centro · tablero", (0, 0, 0.371), (0.64, 1.56, 0.062), wood["y"], 0.014
+        "Mesa de centro · tablero", (0, 0, 0.371), (0.64, 1.56, 0.062), oak["y"], 0.005
     )
-    for y in [-0.586, 0.586]:
+    for y in [-0.742, 0.742]:
         box(
             "Mesa de centro · apoyo",
             (0, y, 0.178),
-            (0.595, 0.073, 0.351),
-            wood["z"],
-            0.01,
+            (0.636, 0.073, 0.351),
+            oak["z"],
+            0.004,
         )
     box(
-        "Mesa de centro · faldón", (0, 0, 0.315), (0.072, 1.14, 0.071), wood["y"], 0.006
+        "Mesa de centro · faldón", (0, 0, 0.315), (0.072, 1.14, 0.071), oak["y"], 0.006
     )
     turned(
         "Cuenco de madera",
@@ -1190,10 +1269,10 @@ with frame(0.47, 0.59):
             (0.016, 0.070),
             (0.015, 0.006),
         ],
-        wood["x"],
+        oak["x"],
         52,
     )
-    branch_vase(0.015, 0.32, 0.403, 0.96)
+    branch_vase(0.015, 0.32, 0.403, 0.83, clear=True)
 # Butaca de roble y lona, inclinada hacia el centro del salón.
 with frame(-2.01, 2.50, 0, math.radians(26)):
     for s in (-1, 1):
@@ -1203,7 +1282,7 @@ with frame(-2.01, 2.50, 0, math.radians(26)):
             (s * 0.261, -0.221, 0.567),
             0.018,
             0.031,
-            woodlight["z"],
+            oak["z"],
         )
         rod(
             "Butaca · montante trasero",
@@ -1211,7 +1290,7 @@ with frame(-2.01, 2.50, 0, math.radians(26)):
             (s * 0.264, 0.266, 0.54),
             0.019,
             0.032,
-            woodlight["z"],
+            oak["z"],
         )
         rod(
             "Butaca · respaldo de madera",
@@ -1219,41 +1298,32 @@ with frame(-2.01, 2.50, 0, math.radians(26)):
             (s * 0.259, 0.334, 0.831),
             0.030,
             0.023,
-            woodlight["z"],
+            oak["z"],
         )
-        rod(
-            "Butaca · brazo curvo",
-            (s * 0.282, -0.277, 0.556),
-            (s * 0.274, 0.243, 0.576),
-            0.029,
-            0.026,
-            woodlight["y"],
-        )
+        curves("Butaca · apoyabrazos curvado de roble", [[
+            (s*.286,-.288,.551), (s*.285,-.253,.555), (s*.283,-.172,.557),
+            (s*.282,-.045,.56), (s*.278,.087,.575), (s*.271,.177,.606),
+            (s*.268,.232,.665), (s*.263,.267,.742), (s*.258,.29,.80),
+        ]], oak["y"], .022)
         box(
             "Butaca · travesaño lateral",
             (s * 0.274, 0, 0.333),
             (0.037, 0.53, 0.065),
-            woodlight["y"],
+            oak["y"],
             0.011,
         )
     for y, z in [(-0.218, 0.321), (0.227, 0.344)]:
-        box("Butaca · traviesa", (0, y, z), (0.54, 0.048, 0.069), woodlight["x"], 0.009)
+        box("Butaca · traviesa", (0, y, z), (0.54, 0.048, 0.069), oak["x"], 0.009)
     cloth_form(
         "Butaca · asiento",
         (0, -0.014, 0.392),
         (0.56, 0.54, 0.137),
-        linen,
+        upholstery,
         shape=(0.44, 0.32),
         seam=(piping, [0.4]),
     )
-    cloth_form(
-        "Butaca · respaldo",
-        (0, 0.224, 0.602),
-        (0.55, 0.126, 0.442),
-        linen,
-        (math.radians(-15), 0, 0),
-        (0.46, 0.35),
-    )
+    sewn_pillow("Butaca · almohadón de respaldo", (0, .215, .639),
+                .54, .441, .118, upholstery, (math.radians(-14), 0, 0))
 
 
 # Pufs pera, con seis paños, base achatada e inclinación posterior.
@@ -1287,13 +1357,15 @@ def beanbag(x, y, turn, seed):
                     1
                     + 0.022 * sin(3 * t + seed) * sin(pi * v)
                     + 0.012 * cos(7 * t + seed) * sin(pi * v)
-                    - 0.020 * cos(6 * t) * sin(pi * v) ** 1.5
+                    - 0.027 * cos(6 * t) * sin(pi * v) ** 1.5
+                    + 0.014 * sin(13*t + seed + 3*v) * math.exp(-((v-.15)/.12)**2)
                 )
             )
             return (
                 rr * cos(t) + 0.028 * v * v * sin(seed),
                 rr * 0.94 * sin(t) - 0.132 * v**1.8,
-                z - 0.083 * max(0, sin(t)) ** 3 * sin(pi * v) ** 1.7,
+                z - 0.043 * max(0, sin(t)) ** 3 * sin(pi * v) ** 1.7
+                - .032 * max(0, (v-.90)/.10)**2,
             )
 
         n = 72
@@ -1305,19 +1377,19 @@ def beanbag(x, y, turn, seed):
         ]
         faces.append(tuple(range(len(verts) - n, len(verts))))
         faces.append(tuple(reversed(range(n))))
-        mesh("Puf pera de seis paños", verts, faces, sage, smooth=True)
+        mesh("Puf pera de seis paños", verts, faces, olive, smooth=True)
         for k in range(6):
             curves(
                 "Costura radial de puf",
                 [[pt(j, k * pi / 3, 1.0008) for j in range(len(prof))]],
                 sage_dark,
-                0.0015,
+                0.00085,
             )
         curves(
             "Costura de base de puf",
             [[pt(2, i * 2 * pi / n, 1.001) for i in range(n)]],
             sage_dark,
-            0.002,
+            0.0011,
             True,
         )
 
@@ -1337,7 +1409,7 @@ def dining_chair(x, y, rot):
                 (s * 0.179, -0.167, 0.446),
                 0.015,
                 0.024,
-                woodlight["z"],
+                oak["z"],
             )
             rod(
                 "Silla · pata trasera",
@@ -1345,7 +1417,7 @@ def dining_chair(x, y, rot):
                 (s * 0.181, 0.171, 0.466),
                 0.015,
                 0.026,
-                woodlight["z"],
+                oak["z"],
             )
             rod(
                 "Silla · montante",
@@ -1353,13 +1425,13 @@ def dining_chair(x, y, rot):
                 (s * 0.213, 0.245, 0.857),
                 0.024,
                 0.021,
-                woodlight["z"],
+                oak["z"],
             )
             box(
                 "Silla · larguero",
                 (s * 0.18, 0.002, 0.404),
                 (0.036, 0.349, 0.054),
-                woodlight["y"],
+                oak["y"],
                 0.007,
             )
         for yy in (-0.163, 0.165):
@@ -1367,14 +1439,14 @@ def dining_chair(x, y, rot):
                 "Silla · traviesa",
                 (0, yy, 0.407),
                 (0.362, 0.039, 0.060),
-                woodlight["x"],
+                oak["x"],
                 0.007,
             )
         cloth_form(
             "Silla · asiento tapizado",
             (0, -0.017, 0.459),
             (0.434, 0.412, 0.092),
-            linen,
+            upholstery,
             shape=(0.45, 0.29),
             seam=(piping, [0.05]),
         )
@@ -1394,7 +1466,7 @@ def dining_chair(x, y, rot):
                         for i in range(19)
                     ]
                 ],
-                woodlight["x"],
+                oak["x"],
                 rad,
             )
         lines = []
@@ -1424,50 +1496,27 @@ dining_x, dining_y = 0.40, -2.49
 with frame(dining_x, dining_y):
     for x in (-0.72, 0.72):
         for y in (-0.29, 0.29):
-            rod(
-                "Mesa comedor · pata",
-                (x * 1.04, y * 1.13, 0.011),
-                (x, y, 0.723),
-                0.030,
-                0.045,
-                wood["z"],
-            )
+            box("Mesa comedor · pata cuadrada", (x, y, .369),
+                (.075, .075, .72), oak["z"], .004)
     for s in (-1, 1):
         box(
             "Mesa comedor · faldón longitudinal",
             (0, s * 0.304, 0.681),
             (1.49, 0.045, 0.092),
-            wood["x"],
+            oak["x"],
             0.009,
         )
         box(
             "Mesa comedor · faldón transversal",
             (s * 0.733, 0, 0.681),
             (0.048, 0.623, 0.092),
-            wood["y"],
+            oak["y"],
             0.009,
         )
     box(
-        "Mesa del comedor · roble", (0, 0, 0.754), (1.78, 0.85, 0.063), wood["x"], 0.027
+        "Mesa del comedor · roble", (0, 0, 0.754), (1.78, 0.85, 0.063), oak["x"], 0.007
     )
-    # Centro bajo, conserva la visión sobre la mesa.
-    turned(
-        "Fuente de barro",
-        (0, 0.027, 0.786),
-        [
-            (0, 0.080),
-            (0.005, 0.089),
-            (0.029, 0.146),
-            (0.041, 0.176),
-            (0.045, 0.178),
-            (0.048, 0.171),
-            (0.030, 0.145),
-            (0.012, 0.087),
-            (0.011, 0.003),
-        ],
-        earthen,
-        64,
-    )
+    branch_vase(0, .027, .786, .87)
 # Las dos sillas traseras se muestran recogidas. Su travesaño arqueado queda
 # a 3,1 cm del yeso: hace falta revisar el espacio para retirarlas y sentarse.
 for offset in [-0.48, 0.52]:
@@ -1908,6 +1957,15 @@ world.use_nodes = True
 back = world.node_tree.nodes.get("Background")
 back.inputs["Color"].default_value = color("e2ebff")
 back.inputs["Strength"].default_value = 0.65
+if args.neutral_light:
+    # Soft daylight for comparing paint, with less fill so the furniture casts readable shadows.
+    for light in bpy.data.lights:
+        light.color = (1, 1, 1)
+    bpy.data.lights["Rebote del techo"].energy *= 0.55
+    sun.energy = 1.65
+    sun.angle = 0.18
+    back.inputs["Strength"].default_value = 0.50
+    back.inputs["Color"].default_value = (1, 1, 1, 1)
 sc.world = world
 sc.render.engine = "CYCLES"
 sc.cycles.samples = args.samples
@@ -1963,7 +2021,7 @@ elif args.view in ("planta", "mesa-planta"):
                 "Detector del techo",
                 "Dintel",
                 "Tapajuntas superior",
-                "Cornisa de pared corta",
+                "Cornisa de pared",
             )
         ):
             o.hide_render = True
@@ -1971,7 +2029,6 @@ elif args.view in ("planta", "mesa-planta"):
         # el hueco con la cornisa, la caja del dintel o el cabezal del marco.
         if o.location.z > 2.0 and o.name.startswith(
             (
-                "Cornisa o rodapié longitudinal",
                 "Marco horizontal ventana",
                 "Perfil horizontal corredera",
             )
@@ -1994,6 +2051,7 @@ else:
         "acceso": ((1.66, -3.235, 1.56), (-0.08, 1.70, 1.23)),
         "porche": ((0.04, 3.225, 1.56), (0.00, -2.20, 1.19)),
         "chimenea": ((1.37, -0.43, 1.56), (-2.20, 0.69, 1.25)),
+        "sofa": ((-2.10, -.18, 1.30), (2.31, .10, .65)),
         "comedor": ((-0.32, 1.82, 1.55), (-0.14, -2.40, 1.20)),
     }
     pos, target = locations[args.view]
@@ -2009,7 +2067,7 @@ sc.render.resolution_x = args.width
 sc.render.resolution_percentage = 100
 sc.view_settings.view_transform = "AgX"
 sc.view_settings.look = "AgX - Medium High Contrast"
-sc.view_settings.exposure = -0.87
+sc.view_settings.exposure = -0.50 if args.neutral_light else -0.87
 sc.render.image_settings.file_format = "JPEG"
 sc.render.image_settings.quality = 93
 args.output.parent.mkdir(exist_ok=True, parents=True)
@@ -2018,8 +2076,30 @@ print(
     f"Escena: {len(sc.objects)} objetos, {args.view}, {sc.render.resolution_x} × {sc.render.resolution_y}.",
     flush=True,
 )
-bpy.ops.render.render(write_still=True)
-if args.finish_mask:
+if args.neutral_light:
+    from tempfile import TemporaryDirectory
+    from PIL import Image, ImageChops
+
+    layout = "sin" if args.sin_pufs else "con"
+    mask_name = f"{args.camera}-{layout}.paint.webp"
+    paint_mask = args.output.with_name(mask_name)
+    if not paint_mask.exists():
+        paint_mask = HERE / "estudio" / mask_name
+    with TemporaryDirectory() as work, Image.open(paint_mask) as mask:
+        sc.render.image_settings.file_format = "PNG"
+        sc.render.filepath = str(Path(work) / "daylight.png")
+        bpy.ops.render.render(write_still=True)
+        with Image.open(sc.render.filepath) as rendered:
+            base = rendered.convert("RGB")
+            walls, ceiling_mask, doors = mask.convert("RGB").split()
+            coverage = ImageChops.add(ImageChops.add(walls, ceiling_mask), doors).resize(base.size, Image.Resampling.LANCZOS)
+            # A color reference: retain relief and shadows, removing colored bounce
+            # from the bare paint only. Furniture and ceramics retain their color.
+            neutral = base.convert("L").convert("RGB")
+            Image.composite(neutral, base, coverage).save(args.output, quality=94, subsampling=0)
+elif not args.paint_mask:
+    bpy.ops.render.render(write_still=True)
+if args.finish_mask or args.paint_mask:
     # Rojo: pavimento. Verde: pared del comedor. El resto de la geometría
     # ocluye los acabados, incluidos muebles, molduras y huecos de puertas.
     def emission_mask(name, rgb):
@@ -2031,13 +2111,31 @@ if args.finish_mask:
         return m
 
     black_mask = emission_mask("Oclusión", (0, 0, 0))
-    floor_mask = emission_mask("Arcilla", (1, 0, 0))
-    wall_mask = emission_mask("Pared del comedor", (0, 1, 0))
+    if args.paint_mask:
+        painted_walls = emission_mask("Pintura de paredes", (1, 0, 0))
+        painted_ceiling = emission_mask("Pintura de techo", (0, 1, 0))
+        painted_doors = emission_mask("Lacado fijo Neutral White", (0, 0, 1))
+        clear_glazing = bpy.data.materials.new("Vidrio transparente para la máscara")
+        clear_glazing.use_nodes = True
+        transparent = clear_glazing.node_tree.nodes.new("ShaderNodeBsdfTransparent")
+        clear_glazing.node_tree.links.new(transparent.outputs[0], clear_glazing.node_tree.nodes["Material Output"].inputs["Surface"])
+    else:
+        floor_mask = emission_mask("Arcilla", (1, 0, 0))
+        wall_mask = emission_mask("Pared del comedor", (0, 1, 0))
     for obj in sc.objects:
         if obj.type == "LIGHT":
             obj.hide_render = True
         mask = black_mask
-        if obj == tiles or obj.name.startswith("Base de juntas de arcilla"):
+        if args.paint_mask:
+            if obj.name.startswith(("Pared longitudinal", "Muro jardín", "Dintel jardín", "Pared comedor", "Dintel interior", "Cornisa de pared")):
+                mask = painted_walls
+            elif obj.name.startswith("Techo continuo"):
+                mask = painted_ceiling
+            elif obj.active_material == door_paint:
+                mask = painted_doors
+            elif obj.active_material == glass:
+                mask = clear_glazing
+        elif obj == tiles or obj.name.startswith("Base de juntas de arcilla"):
             mask = floor_mask
         elif obj.name.startswith(("Pared comedor", "Dintel interior")):
             mask = wall_mask
@@ -2051,7 +2149,8 @@ if args.finish_mask:
     sc.cycles.samples = 4
     sc.render.image_settings.file_format = "PNG"
     sc.render.image_settings.color_mode = "RGB"
-    sc.render.filepath = str(args.output.with_suffix(".mask.png").resolve())
+    suffix = ".paint.png" if args.paint_mask else ".mask.png"
+    sc.render.filepath = str(args.output.with_suffix(suffix).resolve())
     bpy.ops.render.render(write_still=True)
 if args.floor_pass:
     import json
@@ -2122,7 +2221,7 @@ if args.floor_pass:
     mask.save(mask_path, transparency=bytes(range(256)), optimize=True)
 
 
-if args.view == "pano":
+if args.view == "pano" and not args.paint_mask:
     # Inserción de un segmento XMP APP1: preserva el flujo JPEG del render sin recomprimirlo.
     width, height = sc.render.resolution_x, sc.render.resolution_y
     import struct

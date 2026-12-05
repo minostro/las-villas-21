@@ -3,13 +3,29 @@
 // The same material repeat is projected in metres in the sphere and the plan.
 // Red and green mark only visible surfaces. Blue carries their local lighting.
 const SalonFinishes = (() => {
-  const shader = `
-    uniform sampler2D surfaceMap, floorTile, wallTile;
-    uniform vec2 floorRepeat, wallRepeat;
+  // Indicative sRGB chips, independent of the TERRA ceramic catalog.
+  const paints = new Map([
+    ["neutral-white", {name:"Neutral White", rgb:[244, 244, 244]}],
+    ["linen-white",   {name:"Linen White",   rgb:[237, 225, 210]}]
+  ]);
+  // Midpoints of the two plaster colors used by scene.py for each material.
+  function paintGain(paint, original) {
+    return paint ? paints.get(paint).rgb.map((v, i) => v / original[i] - 1) : [0, 0, 0];
+  }
+  const {tileLight, sampler, tile, screenProgram} = RoomSurfaceGL;
+  const shader = tileLight + `
+    uniform sampler2D surfaceMap, floorTile, paintMap;
+    uniform vec3 wallGain, ceilingGain;
+    uniform bool customPaint;
+    uniform vec2 floorRepeat;
     uniform vec3 eye;
-    uniform bool planView, customFloor, customWall;
+    uniform bool planView, customFloor;
     vec3 finishedSurface(vec2 uv, vec3 base) {
-      if (!customFloor && !customWall) return base;
+      if (customPaint) {
+        vec2 coverage = texture2D(paintMap, uv).rg;
+        base *= 1.0 + coverage.r * wallGain + coverage.g * ceilingGain;
+      }
+      if (!customFloor) return base;
       vec3 surface = texture2D(surfaceMap, uv).rgb;
       float longitude = (uv.x - 0.5) * 2.0 * pi;
       float latitude = (0.5 - uv.y) * pi;
@@ -19,21 +35,20 @@ const SalonFinishes = (() => {
         origin = vec3((uv.x - 0.5) * 7.65 / 1.16, 0.06 + (0.5 - uv.y) * 7.65, 8.0);
         direction = vec3(0., 0., -1.);
       }
-      if (customFloor && surface.r > 0.01 && direction.z < -0.0001) {
+      if (surface.r > 0.01 && direction.z < -0.0001) {
         vec2 point = origin.xy + direction.xy * ((0.0037 - origin.z) / direction.z);
         vec3 tile = texture2D(floorTile, point / floorRepeat).rgb;
-        base = mix(base, tile * clamp(surface.b / 0.67, 0.15, 1.35), surface.r);
-      }
-      if (customWall && surface.g > 0.01 && direction.y < -0.0001 && !planView) {
-        vec2 point = origin.xz + direction.xz * ((-3.315 - origin.y) / direction.y);
-        vec3 tile = texture2D(wallTile, point / wallRepeat).rgb;
-        base = mix(base, tile * clamp(surface.b / 0.84, 0.15, 1.25), surface.g);
+        // The blue channel is the rendered brightness of the original TA018 in 2B.
+        // Transfer its light in linear space with a soft highlight shoulder.
+        // The official 2B sample has a linear luminance of about 0.50.
+        base = mix(base, litClay(tile, surface.b), surface.r);
       }
       return base;
     }`;
   const offlineLoads = new Map(), directory = "panorama/estudio/";
   async function photo(stem, kind) {
-    let source = directory + stem + (kind === "image" ? ".jpg" : ".webp");
+    const geometry = kind === "paint" ? stem.replace(/-neutra$/, "") : stem;
+    let source = directory + geometry + {image:".jpg", mask:".webp", paint:".paint.webp"}[kind];
     if (location.protocol === "file:") {
       if (!offlineLoads.has(stem)) {
         const ready = new Promise((resolve, reject) => {
@@ -51,70 +66,60 @@ const SalonFinishes = (() => {
     const image = new Image(); image.src = source; await image.decode(); return image;
   }
 
-  function sampler(gl, program, name, unit, repeat) {
-    const texture = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.uniform1i(gl.getUniformLocation(program, name), unit);
-    const wrap = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
-    for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, axis, wrap);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    gl.activeTexture(gl.TEXTURE0);
-    return image => {
-      gl.activeTexture(gl.TEXTURE0 + unit);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-      if (repeat) {
-        gl.generateMipmap(gl.TEXTURE_2D);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      }
-      gl.activeTexture(gl.TEXTURE0);
-    };
-  }
-
-  async function tile(shape, color) {
-    const material = await HouseRender.material({shape, color, bond: "recta"});
-    const pixels = material.levels[0];
-    const native = document.createElement("canvas");
-    native.width = pixels.width; native.height = pixels.height;
-    native.getContext("2d").putImageData(pixels, 0, 0);
-    // WebGL 1 repeat and mipmapping require power-of-two dimensions.
-    const texture = document.createElement("canvas"); texture.width = texture.height = 512;
-    texture.getContext("2d").drawImage(native, 0, 0, 512, 512);
-    return {image: texture, metres: [material.width / 100, material.height / 100]};
-  }
-
-  function connect(gl, program, redraw, config, plan = false) {
+  function connect(gl, program, redraw, config, setPlanBase = null) {
     const uniform = name => gl.getUniformLocation(program, name);
     const setMask = sampler(gl, program, "surfaceMap", 1, false);
     const setFloor = sampler(gl, program, "floorTile", 2, true);
-    const setWall = sampler(gl, program, "wallTile", 3, true);
-    gl.uniform3fv(uniform("eye"), config.eye);
+    const plan = Boolean(setPlanBase);
+    const setPaint = !plan && sampler(gl, program, "paintMap", 3, false);
+    const usePaint = uniform("customPaint"), wallGain = uniform("wallGain"), ceilingGain = uniform("ceilingGain");
+    let paintMask, uploadedPaintMask;
+    const eye = uniform("eye");
     gl.uniform1i(uniform("planView"), plan);
-    const useFloor = uniform("customFloor"), useWall = uniform("customWall");
-    const floorRepeat = uniform("floorRepeat"), wallRepeat = uniform("wallRepeat");
-    let mask, version = 0;
+    const useFloor = uniform("customFloor");
+    const floorRepeat = uniform("floorRepeat");
+    let stem, mask, base, version = 0;
     async function apply() {
       const current = ++version;
       const state = config.state;
-      const floor = state.floor !== "hexagono" || state.floorColor !== "2B";
-      const wall = !plan && state.wall !== "estuco";
+      const floor = state.floor.active && (state.floor.shape !== "hexagono" || state.floor.color !== "2B" || Boolean(state.floor.second));
+      const paint = !plan && Boolean(state.paint.walls || state.paint.ceiling);
       try {
-        if (floor || wall) {
-          config.status(plan, "loading");
-          mask ??= photo(config.stem, "mask").then(setMask).catch(error => { mask = null; throw error; });
-          const [, f, w] = await Promise.all([mask, floor && tile(state.floor, state.floorColor), wall && tile(state.wall, state.wallColor)]);
-          if (current !== version) return;
-          if (f) { setFloor(f.image); gl.uniform2fv(floorRepeat, f.metres); }
-          if (w) { setWall(w.image); gl.uniform2fv(wallRepeat, w.metres); }
+        if (stem !== config.stem) {
+          stem = config.stem;
+          mask = null;
+          paintMask = null;
+          gl.uniform1i(usePaint, false);
+          base = plan ? photo(stem, "image") : null;
+          gl.uniform3fv(eye, config.eye);
+          gl.uniform1i(useFloor, false);
         }
-        gl.uniform1i(useFloor, floor); gl.uniform1i(useWall, wall);
+        if (floor || paint || base) {
+          config.status(plan, "loading");
+          if (floor) mask ??= photo(stem, "mask");
+          if (paint) paintMask ??= photo(stem, "paint");
+          const [coverage, f, planImage, paintImage] = await Promise.all([
+            mask, floor && tile(state.floor), base, paint && paintMask
+          ]);
+          if (current !== version) return;
+          if (planImage) { setPlanBase(planImage); base = null; }
+          if (paintImage && paintImage !== uploadedPaintMask) {
+            setPaint(paintImage); uploadedPaintMask = paintImage;
+          }
+          if (coverage) setMask(coverage);
+          if (f) { setFloor(f.image); gl.uniform2fv(floorRepeat, f.metres); }
+        }
+        if (paint) {
+          const neutral = state.light === "neutra";
+          gl.uniform3fv(wallGain, paintGain(state.paint.walls, neutral ? [244, 244, 244] : [239, 233, 221]));
+          gl.uniform3fv(ceilingGain, paintGain(state.paint.ceiling, neutral ? [244, 244, 244] : [249, 245, 236]));
+        }
+        gl.uniform1i(usePaint, paint);
+        gl.uniform1i(useFloor, floor);
         redraw();
         config.status(plan, "ready");
       } catch (error) {
-        if (current === version) config.status(plan, "error", error);
+        if (current === version) { stem = null; config.status(plan, "error", error); }
       }
     }
     config.listen(apply); apply();
@@ -123,25 +128,13 @@ const SalonFinishes = (() => {
   async function planView(canvas, config) {
     const gl = canvas.getContext("webgl", {alpha:false, antialias:false, depth:false});
     if (!gl) throw Error("El navegador no admite los acabados interactivos en planta.");
-    const program = gl.createProgram();
-    function attach(type, code) {
-      const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
-      gl.attachShader(program,s); gl.deleteShader(s);
-    }
-    attach(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 uv; void main(){uv=vec2(p.x+1.0,1.0-p.y)*0.5;gl_Position=vec4(p,0.,1.);}');
-    attach(gl.FRAGMENT_SHADER, 'precision highp float; varying vec2 uv; uniform sampler2D baseImage; const float pi=3.14159265359;'+shader+
+    const program = screenProgram(gl, 'precision highp float; varying vec2 uv; uniform sampler2D baseImage; const float pi=3.14159265359;'+shader+
       'void main(){gl_FragColor=vec4(finishedSurface(uv,texture2D(baseImage,uv).rgb),1.);}');
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
-    gl.useProgram(program);
-    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-    const p = gl.getAttribLocation(program,"p");
-    gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
-    const base = await photo(config.stem,"image"); canvas.width=base.width; canvas.height=base.height;
-    gl.viewport(0,0,canvas.width,canvas.height); sampler(gl,program,"baseImage",0,false)(base);
-    connect(gl,program,()=>{gl.drawArrays(gl.TRIANGLES,0,3);canvas.hidden=false;},config,true);
+    const upload = sampler(gl,program,"baseImage",0,false);
+    connect(gl,program,()=>{gl.drawArrays(gl.TRIANGLES,0,3);canvas.hidden=false;},config,image=>{
+      canvas.width=image.width; canvas.height=image.height;
+      gl.viewport(0,0,canvas.width,canvas.height); upload(image);
+    });
   }
-  return {shader, connect, planView, photo};
+  return {shader, connect, planView, photo, paints, screenProgram, sampler, tile, tileLight};
 })();

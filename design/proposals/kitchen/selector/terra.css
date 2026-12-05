@@ -1,0 +1,24 @@
+.terra-surface { min-width: 0; --terra-line: var(--line); --terra-accent: #874e39; }
+.terra-surface h2 { margin: 0 0 8px; font: 500 24px/1.16 var(--serif); }
+.terra-surface h3 { margin: 10px 0 4px; line-height: 1.5; font-size: 13px; font-weight: 600; }
+.terra-surface .check { display: flex; align-items: center; gap: 7px; font-size: 14px; margin: 6px 0; }
+.terra-surface .check input { accent-color: var(--terra-accent); width: 16px; height: 16px; flex: none; }
+.terra-surface .picker { margin: 4px 0; border: 1px solid var(--terra-line); border-radius: 5px; background: #fcfaf5; }
+.terra-surface .picker summary { display: flex; align-items: center; gap: 10px; padding: 10px; cursor: pointer; font-size: 14px; line-height: 1.3; }
+.terra-surface .picker summary::-webkit-details-marker { display:none; }
+.terra-surface .picker summary::after { content: "⌄"; margin-left: auto; }
+.terra-surface .picker summary img { height: 28px; width: 30px; }
+.terra-surface .format-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,48px),1fr)); gap: 4px; padding: 5px; }
+.terra-surface button { cursor:pointer; font:inherit; color:inherit; height:auto; min-height:0; }
+.terra-surface .format-list button, .terra-surface .segments button { border: 1px solid var(--terra-line); border-radius: 4px; background: transparent; }
+.terra-surface .format-list button { min-width: 0; padding: 7px 2px; font-size: 11px; }
+.terra-surface .format-list img { width: 28px; height: 26px; display: block; margin: auto auto 3px; }
+.terra-surface .segments, .terra-surface .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.terra-surface .segments button { padding: 6px 12px; font-size: 13px; }
+.terra-surface .segments button[aria-pressed=true], .terra-surface .format-list button[aria-pressed=true] { border-color: var(--terra-accent); background: #e8dfd1; }
+.terra-surface .chip { display:block; min-width:34px; width:auto; padding:3px 4px; border:1px solid transparent; background:transparent; border-radius:4px; line-height:1.2; font-size:11px; }
+.terra-surface .chip img { border-radius:50%; width:26px; height:26px; display:block; margin:auto auto 3px; }
+.terra-surface .chip[aria-pressed=true] { border-color:var(--terra-accent); background:#fffaf0; }
+.terra-surface button:disabled { opacity:.45; cursor:default; }
+.terra-surface .source-link, .terra-surface .tip { font-size:12px; color:#66685e; }
+.terra-surface .source-link, .terra-surface .swap { display:block; width:fit-content; margin-top:7px; }

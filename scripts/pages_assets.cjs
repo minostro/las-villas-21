@@ -11,7 +11,7 @@ const assets = new Set();
 for (const video of catalog.videos) assets.add(video.file);
 for (const room of catalog.rooms) {
   for (const angle of room.angles) {
-    for (const file of [angle.image, angle.source, angle.proposal, angle.published]) {
+    for (const file of [angle.image, angle.dossierImage, angle.source, angle.proposal, angle.published]) {
       if (file) assets.add(file);
     }
   }

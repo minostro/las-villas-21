@@ -1,17 +1,15 @@
 "use strict";
 (() => {
-  const {formats,dual,planeList}=HouseRender;
+  const {formats,planeList}=HouseRender;
   const rooms=window.houseRooms;
   const $=id=>document.getElementById(id);
-  const selector="../kitchen/selector/",root="../../../",storageKey="villa21.room-studies.v1";
+  const root="../../../",storageKey="villa21.room-studies.v1";
   const objects=Object.fromEntries(rooms.map(r=>[r.id,r]));
-  const names={"2B":"Arcilla clara",T2:"Marfil","10B":"Crema","9A":"Ocre","7A":"Arcilla rojiza","6B":"Castaño","1A":"Arena","8B":"Terracota",T3:"Gris cálido","3B":"Tierra oscura",T1:"Carbón"};
   const copy=value=>JSON.parse(JSON.stringify(value));
   let saved={};
   try {saved=JSON.parse(localStorage.getItem(storageKey))||{};}catch{}
   let room,viewIndex=0,settings,pinned,original=false,version=0,blobURL,zoomTarget;
   const roomState=saved.rooms&&typeof saved.rooms==="object"?saved.rooms:{};
-  const openFormats={floor:false,wall:false};
   const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
   function button(label,callback,pressed) {
     const b=node("button",label);b.type="button";b.addEventListener("click",callback);
@@ -22,22 +20,9 @@
     input.addEventListener("change",()=>change(input.checked));label.append(input,document.createTextNode(title));return label;
   }
   function validShape(value,fallback) {return formats.has(value)?value:fallback;}
-  function normalizeSurface(surface,def) {
-    const shape=validShape(surface?.shape,def.shape),form=formats.get(shape);
-    const choose=(choice,fallback)=>[choice,choice?.replace(/F$/,""),fallback,"1A","T2",...form.colors].find(code=>form.colors.includes(code));
-    const requestedColor=surface?.preferredColor??surface?.color??def.color;
-    const preferredColor=HouseRender.colors.includes(requestedColor)?requestedColor:def.color;
-    const color=choose(preferredColor,def.color);
-    const requestedSecond=surface&&Object.hasOwn(surface,"preferredSecond")?surface.preferredSecond:surface?surface.second:def.second;
-    const preferredSecond=HouseRender.colors.includes(requestedSecond)?requestedSecond:null;
-    let second=preferredSecond&&dual.has(form.ref)?choose(preferredSecond,form.colors.find(c=>c!==color)):null;
-    if(second===color)second=form.colors.find(c=>c!==color)??null;
-    return {shape,color,second,preferredColor,preferredSecond,active:typeof surface?.active==="boolean"?surface.active:def.active,
-      bond:form.group==="Rectangulares"&&["horizontal","vertical","trabada"].includes(surface?.bond??def.bond)?(surface?.bond??def.bond):"vertical"};
-  }
   function normalize(r,value) {
-    const floor=normalizeSurface(value?.floor,{shape:validShape(r.defaultShape,"cuadrado"),color:r.defaultColor??"1A",second:r.defaultSecond,active:true,bond:r.defaultBond??"vertical"});
-    const wall=normalizeSurface(value?.wall,{shape:validShape(r.defaultWallShape,"ta030"),color:r.defaultWallColor??"1A",active:r.wallDefault??true,bond:r.defaultWallBond??"vertical"});
+    const floor=TerraPicker.normalize(value?.floor,{shape:validShape(r.defaultShape,"cuadrado"),color:r.defaultColor??"1A",second:r.defaultSecond,active:true,bond:r.defaultBond??"vertical"});
+    const wall=TerraPicker.normalize(value?.wall,{shape:validShape(r.defaultWallShape,"ta030"),color:r.defaultWallColor??"1A",active:r.wallDefault??true,bond:r.defaultWallBond??"vertical"});
     const toggles=Object.fromEntries((r.toggles??[]).map(t=>[t.id,typeof value?.toggles?.[t.id]==="boolean"?value.toggles[t.id]:t.default]));
     const state={floor,wall,toggles};
     if(r.layouts){
@@ -72,7 +57,7 @@
       url.searchParams.delete("base");
       url.searchParams.delete("vista");history.replaceState(null,"",url);
     }
-    openFormats.floor=openFormats.wall=false;
+    for (const picker of document.querySelectorAll(".terra-surface .picker")) picker.open = false;
     $("room").value=room.id;$("level").textContent=room.level;$("title").textContent=room.name;$("brief").textContent=room.brief;
     $("plan-wrap").hidden=!room.planBox;
     const study=$("room-study");
@@ -89,56 +74,17 @@
     history.replaceState(null,"","#"+encodeURIComponent(room.id));refresh();if($("sources").open)drawPlan();
   }
   function change(action) {action();original=false;refresh();}
-  function selectSurface(type,patch) {
-    const last=settings[type],next={...last,...patch};
-    if(Object.hasOwn(patch,"color"))next.preferredColor=patch.color;
-    if(Object.hasOwn(patch,"second"))next.preferredSecond=patch.second;
-    settings[type]=normalizeSurface(next,last);original=false;refresh();
-  }
-  function renderSurface(type,visible) {
-    const section=$(type);section.replaceChildren();section.hidden=!visible;if(!visible)return;
-    const state=settings[type],fmt=formats.get(state.shape),label=type==="floor"?"Suelo":room.wallLabel??"Pared";
-    section.append(node("h2",label));
-    if(!planeList(room.views[viewIndex],type).length)
-      section.append(node("p","Esta superficie se aprecia desde otro ángulo.","tip"));
-    if(type==="floor"||room.toggleWall) {
-      const title=type==="floor"?"Probar suelo TERRA":room.wallToggleLabel??"Mostrar el revestimiento";
-      section.append(checkbox(title,state.active,v=>selectSurface(type,{active:v})));
-      if(!state.active)return;
-    }
-    const picker=node("details",null,"picker");picker.open=openFormats[type];
-    picker.addEventListener("toggle",()=>{if(picker.isConnected)openFormats[type]=picker.open;});
-    const summary=node("summary"),icon=node("img");icon.src=selector+"formas/"+fmt.ref+".svg";icon.alt="";
-    summary.append(icon,document.createTextNode(fmt.name+" · "+fmt.size+" · "+fmt.ref));picker.append(summary);
-    const options=node("div",null,"format-list");options.setAttribute("aria-label","Formas TERRA de "+label.toLowerCase());
-    for(const f of formats.values()){
-      const b=button("",()=>{openFormats[type]=false;selectSurface(type,{shape:f.id});},f.id===fmt.id);
-      b.dataset.shape=f.id;b.title=b.ariaLabel=f.name+" · "+f.size+" · "+f.ref;
-      const icon=node("img");icon.src=selector+"formas/"+f.ref+".svg";icon.alt="";b.append(icon,document.createTextNode(f.ref));options.append(b);
-    }
-    picker.append(options);section.append(picker);
-    if(state.preferredColor!==state.color)section.append(node("p",state.preferredColor+" sin ficha en "+fmt.ref+" · se muestra "+state.color+".","tip"));
-    if(fmt.group==="Rectangulares"||dual.has(fmt.ref)){
-      const seg=node("div",null,"segments");section.append(node("h3",fmt.group==="Rectangulares"?"Colocación":"Patrón"),seg);
-      if(fmt.group==="Rectangulares") for(const [id,title] of [["vertical","Longitudinal"],["horizontal","Transversal"],["trabada","A matajunta"]])
-        seg.append(button(title,()=>selectSurface(type,{bond:id}),state.bond===id));
-      else {
-        seg.append(button("Unicolor",()=>selectSurface(type,{second:null}),!state.second));
-        seg.append(button(fmt.group==="Cuadrados"?"Damero":"Dos colores",()=>selectSurface(type,{second:state.second??fmt.colors.find(c=>c!==state.color)}),!!state.second));
-      }
-    }
-    for(const [key,title] of state.second?[["color","Baldosa A"],["second","Baldosa B"]]:[["color","Color"]]){
-      section.append(node("h3",title+" · "+state[key]));const chips=node("div",null,"chips");
-      for(const color of fmt.colors){
-        const b=button("",()=>selectSurface(type,{[key]:color}),state[key]===color);b.className="chip";
-        if(state.second&&color===state[key==="second"?"color":"second"])b.disabled=true;
-        b.title=b.ariaLabel=color+" · "+(names[color]??"Flow");b.dataset.color=color;
-        const im=node("img");im.src=selector+"muestras/"+color+".webp";im.alt="";b.append(im,document.createTextNode(color));chips.append(b);
-      }
-      section.append(chips);
-    }
-    const link=node("a","Ficha TERRA "+fmt.ref+" · "+state.color+" ↗","source-link");link.href="https://terra-tiles.com/es/"+fmt.ref.toLowerCase()+"-"+state.color.toLowerCase();link.target="_blank";link.rel="noreferrer";section.append(link);
-    if(fmt.ref==="TA023")section.append(node("p","El despiece pentagonal es orientativo.","tip"));
+  function renderSurface(type, visible) {
+    const section = $(type);
+    section.hidden = !visible;
+    if (!visible) { section.replaceChildren(); return; }
+    const floor = type === "floor";
+    TerraPicker.render(section, settings[type], {
+      label: floor ? "Suelo" : room.wallLabel ?? "Pared",
+      toggle: floor ? "Probar suelo TERRA" : room.toggleWall && (room.wallToggleLabel ?? "Mostrar el revestimiento"),
+      note: !planeList(room.views[viewIndex],type).length && "Esta superficie se aprecia desde otro ángulo.",
+      onChange: patch => change(() => { settings[type] = TerraPicker.change(settings[type],patch); })
+    });
   }
   function titleFor(s,type){
     const material=s[type],form=formats.get(material.shape);

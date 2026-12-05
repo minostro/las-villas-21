@@ -2,16 +2,12 @@
 
 Abre [el selector](index.html) en un navegador. La página puede abrirse directamente desde el disco. Arranca en la [vista con pared 1A](../terra-pared-y-suelo/damero-pared-1a.png), damero T2 y 1A, muebles blancos y madera miel.
 
-[Ver cocina en 360°](../panorama/index.html) abre la distribución a escala con los acabados de partida. Desde el selector, el visor recoge el estado de la mesa y mira hacia el frente que estabas explorando. Al volver, se conservan los acabados guardados y se actualiza la mesa. La [planta y las fotografías originales](../panorama/escala.html) permiten comprobar las cuatro direcciones.
-
-**Vista de la cocina** permite recorrer la misma combinación desde tres posiciones. Al cambiar de ángulo con **Fijar y comparar** activo, ambas propuestas se ven desde la misma cámara. **Guardar imagen** exporta la vista seleccionada.
-
-En **Mesa y sillas**, alterna entre **Con mesa** y **Sin mesa**. Se retiran el tablero que sobresale de la encimera y sus sillas en las tres vistas. El suelo y los acabados que quedan a la vista siguen tu selección. Las zonas antes ocultas son una reconstrucción visual. Puedes fijar una versión para compararlas lado a lado.
+La [página de cocina](../panorama/index.html) reúne las dos cámaras del 360°, las vistas de la visita, los acabados y la planta. La propuesta deja el paso sin mesa ni sillas. Las tres fotos de diseño reconstruyen el suelo y los frentes que ocultaban. El selector fotográfico permite fijar dos combinaciones, ampliar las vistas a tamaño original y guardar cada imagen.
 
 | Vista | Qué permite comparar | Fotografía de origen |
 | --- | --- | --- |
 | Zona de cocción | Los dos armarios elevables, la campana y el estor | [Informe del edificio, pág. 38](../../../../site/photos/building-survey/page-38-image178.jpg) |
-| Desde la entrada | El suelo junto a la península, las sillas y el frigorífico | [Tasación, pág. 31](../../../../site/photos/appraisal/page-31-im35.jpg) |
+| Desde la entrada | El paso libre entre frentes y el frigorífico | [Tasación, pág. 31](../../../../site/photos/appraisal/page-31-im35.jpg) |
 | Frente opuesto | Las puertas de la vitrina, la encimera y la columna de lavado | [Informe del edificio, pág. 38](../../../../site/photos/building-survey/page-38-image180.jpg) |
 
 Los dos ángulos nuevos son estudios de diseño a partir de las fotos de la casa. Conservan la pareja de puertas verticales de la vitrina del frente opuesto. La referencia de acabados usa pared TA030 de 15 × 5 cm en 1A a matajunta y suelo hexagonal TA018 de 17 × 15 cm en 8B, con mobiliario blanco, carpintería blanca y cristal transparente. La perspectiva y el tamaño de las juntas se estiman a partir de las imágenes.
@@ -20,7 +16,7 @@ En **Pared** y **Suelo**, abre **Forma** para ver los dibujos, los nombres y las
 
 Las paletas y enlaces de producto corresponden a las combinaciones publicadas para cada referencia. Si el fabricante no tiene ficha en el color preferido, el selector indica el tono disponible que muestra. Al volver al formato anterior recuperas tu preferencia. En la pared, todos los rectángulos admiten colocación vertical, horizontal o a matajunta. En el suelo, los cuadrados TA004 (10 × 10), TA003 (15 × 15) y TA002 (20 × 20 cm) admiten unicolor y damero.
 
-En **Muebles**, **Cristal de las puertas superiores** cambia los cuatro paños a ambos lados de la campana. **Esmerilado** difumina la vajilla. **Transparente** deja ver los platos y vasos en las baldas. Las combinaciones guardadas antes de añadir este control se abren con cristal esmerilado.
+El selector **Vidrio de las vitrinas** permite elegir el acabado de los paños de las vitrinas. **Esmerilado** difumina la vajilla. **Transparente** deja ver los platos y vasos en las baldas. Las combinaciones guardadas antes de añadir este control se abren con cristal esmerilado.
 
 En **Madera**, **Blanco liso** aplica un acabado opaco al marco de la ventana, las contraventanas y la carpintería de la puerta.
 
@@ -59,4 +55,4 @@ Con Playwright y Chrome instalados, `node verify_quality.cjs` comprueba la resol
 
 Para regenerar los demás formatos en los tres ángulos, ejecuta `python3 render_formats.py`. [Las tramas](formas/) y sus medidas de repetición describen la colocación estimada a partir de las piezas del fabricante. En particular, el despiece pentagonal TA023 es orientativo. Los dibujos SVG del selector proceden directamente del catálogo TERRA. Las capas precalculadas de material y juntas están en `catalogo/paredes/` y `catalogo/suelos/`.
 
-Para regenerar las vistas sin mesa, ejecuta `python3 render_table.py`. Los recortes de [las tres vistas sin mesa](angulos/sin-mesa/) conservan la resolución de cada cámara. `node verify_table.cjs` comprueba el cambio de mesa, el suelo descubierto, la comparación y las selecciones guardadas.
+Para regenerar las vistas sin mesa, ejecuta `python3 render_table.py`. Los recortes de [las tres vistas sin mesa](angulos/sin-mesa/) conservan la resolución de cada cámara. `node verify_table.cjs` comprueba la retirada permanente de la mesa y las sillas, el suelo descubierto, la comparación y las selecciones guardadas.

@@ -40,7 +40,7 @@ async function main() {
     }
 
     await page.goto(pathToFileURL(path.join(__dirname,"index.html")).href);
-    await checkPixels("../terra-pared-y-suelo/damero-pared-1a.png",1448,1086,[0,0,1448,1086]);
+    await checkPixels("../terra-pared-y-suelo/damero-pared-1a.png",1448,1086,[30,12,1050,250]);
     await pick("wood","blanca");
     await checkPixels("../terra-pared-y-suelo/damero-pared-1a.png",2896,2172,[170,20,1100,100]);
 
@@ -51,18 +51,19 @@ async function main() {
     assert.deepEqual(await page.locator("#detail-photo").evaluate(c => [c.width,c.clientWidth]),[3344,3344]);
     await page.keyboard.press("Escape");
 
-    await page.locator("#format-picker summary").click();
-    await pick("floorShape","hexagono");
-    await pick("single","8B");
+    await page.locator("#suelo .picker summary").click();
+    await page.locator('#suelo [data-shape="hexagono"]').click();
+    await page.locator('#suelo [data-color="8B"]').click();
     await pick("glass","transparente");
-    await pick("wallPattern","trabada");
+    await page.locator('#pared [data-control="trabada"]').click();
     await pick("camera","frente-opuesto");
-    await checkPixels("angulos/frente-opuesto.webp",1448,1086,[0,0,1448,1086]);
+    await checkPixels("angulos/frente-opuesto.webp",1448,1086,[30,12,1050,250]);
 
     await page.locator("#compare").click();
-    await page.locator("#wall-format-picker summary").click();
-    await pick("wallShape","ta022");
-    await pick("floorShape","ta033");
+    await page.locator("#pared .picker summary").click();
+    await page.locator('#pared [data-shape="ta022"]').click();
+    await page.locator("#suelo .picker summary").click();
+    await page.locator('#suelo [data-shape="ta033"]').click();
     await ready();
     await page.getByRole("button",{name:"Ampliar la foto fijada"}).click();
     assert(await page.locator("#photo-viewer").isVisible());

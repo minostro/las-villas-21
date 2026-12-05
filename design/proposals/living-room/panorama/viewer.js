@@ -50,7 +50,7 @@
 
   function showOriginal() {
     canvas.hidden = true;
-    controls.hidden = true;
+    if (controls) controls.hidden = true;
     original.hidden = false;
     notice.hidden = false;
     notice.textContent = "Se muestra la panorámica completa porque la vista interactiva no está disponible.";
@@ -58,9 +58,7 @@
 
   async function getTextureImage() {
     if (room.baseImage && location.protocol === "file:") {
-      const image = await room.baseImage();
-      document.getElementById("descargar").href = image.src;
-      return image;
+      return room.baseImage();
     }
     if (location.protocol !== "file:") {
       await original.decode();
@@ -134,18 +132,22 @@
     // The full-resolution photographic texture has a non-power-of-two width.
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    let texture = image;
-    const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE);
-    if (image.naturalWidth > limit) {
-      texture = document.createElement("canvas");
-      texture.width = limit;
-      texture.height = Math.round(limit * image.naturalHeight / image.naturalWidth);
-      const context = texture.getContext("2d");
-      context.imageSmoothingQuality = "high";
-      context.drawImage(image, 0, 0, texture.width, texture.height);
+    function setImage(image) {
+      gl.activeTexture(gl.TEXTURE0);
+      let texture = image;
+      const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+      if (image.naturalWidth > limit) {
+        texture = document.createElement("canvas");
+        texture.width = limit;
+        texture.height = Math.round(limit * image.naturalHeight / image.naturalWidth);
+        const context = texture.getContext("2d");
+        context.imageSmoothingQuality = "high";
+        context.drawImage(image, 0, 0, texture.width, texture.height);
+      }
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, texture);
+      if (gl.getError() !== gl.NO_ERROR) throw Error("No se pudo cargar la textura del panorama.");
     }
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, texture);
-    if (gl.getError() !== gl.NO_ERROR) throw Error("No se pudo cargar la textura del panorama.");
+    setImage(image);
     const projection = gl.getUniformLocation(program, "projection");
     const horizontal = gl.getUniformLocation(program, "yaw");
     const vertical = gl.getUniformLocation(program, "pitch");
@@ -165,7 +167,7 @@
       gl.uniform1f(vertical, pitch * degrees);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    return draw;
+    return {draw, setImage};
   }
 
   function lens(aspect) {
@@ -179,10 +181,10 @@
     const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false });
     if (!gl) return showOriginal();
     canvas.addEventListener("webglcontextlost", showOriginal);
-    const draw = renderer(gl, image);
+    const {draw, setImage} = renderer(gl, image);
     canvas.hidden = false;
     original.hidden = true;
-    controls.hidden = false;
+    if (controls) controls.hidden = false;
     let frame = 0;
     function update() {
       pitch = Math.max(-90, Math.min(90, pitch));
@@ -190,12 +192,14 @@
       zoom = Math.min(zoomMax, Math.max(zoomMin, zoom));
       const pose = "#vista=" + [yaw, pitch, zoom].map(v => Number(v.toFixed(3))).join(",");
       room.updateLinks(yaw, pose);
-      zoomIn.disabled = zoom >= zoomMax;
-      zoomOut.disabled = zoom <= zoomMin;
-      zoomOutput.value = Math.round(100 * zoom) + " %";
-      for (const button of presets) {
-        const offset = (yaw - room.bearings[button.dataset.vista]) % 360;
-        button.setAttribute("aria-pressed", String(Math.abs(offset) < 0.01 && Math.abs(pitch) < 0.01));
+      if (controls) {
+        zoomIn.disabled = zoom >= zoomMax;
+        zoomOut.disabled = zoom <= zoomMin;
+        zoomOutput.value = Math.round(100 * zoom) + " %";
+        for (const button of presets) {
+          const offset = (yaw - room.bearings[button.dataset.vista]) % 360;
+          button.setAttribute("aria-pressed", String(Math.abs(offset) < 0.01 && Math.abs(pitch) < 0.01));
+        }
       }
       if (!frame) frame = requestAnimationFrame(() => { frame = 0; draw(); });
     }
@@ -206,10 +210,12 @@
     }
     function reset() { zoom = 1; look(room.defaultView); }
     function changeZoom(factor) { zoom *= factor; update(); }
-    presets.forEach(button => button.addEventListener("click", () => look(button.dataset.vista)));
-    document.getElementById("inicio").addEventListener("click", reset);
-    zoomIn.addEventListener("click", () => changeZoom(1.25));
-    zoomOut.addEventListener("click", () => changeZoom(1 / 1.25));
+    if (controls) {
+      presets.forEach(button => button.addEventListener("click", () => look(button.dataset.vista)));
+      document.getElementById("inicio").addEventListener("click", reset);
+      zoomIn.addEventListener("click", () => changeZoom(1.25));
+      zoomOut.addEventListener("click", () => changeZoom(1 / 1.25));
+    }
     canvas.addEventListener("keydown", event => {
       switch (event.key) {
         case "ArrowLeft": yaw -= 8 / zoom; break;
@@ -271,6 +277,7 @@
     window.addEventListener("resize", update);
     new ResizeObserver(update).observe(canvas);
     followLink();
+    room.onReady?.({setImage, reset, update});
   }
   start().catch(showOriginal);
 })();

@@ -6,9 +6,7 @@ const HouseRender = (() => {
   const kitchen = "../kitchen/selector/";
   const houseBase = new URL(".", document.currentScript.src);
   const pictures = new Map(), textures = new Map();
-  const colors = tileFormats.find(f=>f.ref==="TA003").colors;
-  const formats = new Map(tileFormats.map(f=>[f.id,f]));
-  const dual = new Set(["TA002","TA003","TA004","TA018","TA019","TA021","TA022"]);
+  const {formats, colors, dual} = TerraPicker;
 
   const offline = location.protocol==="file:";
   const bundles=new Map(), photoKeys=new WeakMap();

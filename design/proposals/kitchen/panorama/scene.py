@@ -32,9 +32,9 @@ site/walkthroughs/IMG_2963.mp4 @ 00:04–00:05.5 (pasillo adyacente); site/photo
 15 × 5 cm, 1A vertical; blanco neutro, carpintería miel, vidrio esmerilado.
 Los muebles son una reconstrucción visual para comparar, sin despiece de taller.
 
-Las dos panorámicas comparten cámara (−0,04, −0,74, 1,55), lente esférica y
-posición de toda la obra fija. Con --sin-mesa se ocultan el vuelo de granito,
-su soporte y las dos sillas. El tramo fijo, la encimera y la vitrina se conservan.
+La cocina queda sin mesa ni sillas. Las cámaras panorámicas están en el paso
+(−0,04, −0,74, 1,55) y junto a la ventana (+0,44, +2,02, 1,55). El tramo fijo,
+la encimera y la vitrina se conservan.
 Las cámaras rectilíneas usan objetivo de 24 mm de formato completo, 73,74°
 horizontales, ojo a 1,55 m. Sus posiciones y puntos de mira están al pie del
 guion. La realización fotográfica usa las mismas lentes y geometría. Su
@@ -66,7 +66,8 @@ parser.add_argument(
     choices=("pano", "acceso", "inverso", "planta", "fregadero"),
     default="pano",
 )
-parser.add_argument("--sin-mesa", action="store_true")
+parser.add_argument("--camera", choices=("central", "ventana"), default="central")
+parser.add_argument("--sin-mesa", action="store_true", help=argparse.SUPPRESS)  # Legacy render command.
 parser.add_argument(
     "--fotografico",
     action="store_true",
@@ -77,25 +78,23 @@ parser.add_argument(
     action="store_true",
     help="Comprueba los elementos fijos de la cocina sin generar imágenes",
 )
+parser.add_argument("--finish-pass", choices=("surfaces", "joinery", "light"))
 parser.add_argument("--cpu", action="store_true")
 parser.add_argument("--output", type=Path)
 args = parser.parse_args(
     sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
 )
 if args.view == "pano":
-    preview_name = {
-        (False, False): "cocina-360",
-        (False, True): "cocina-sin-mesa",
-        (True, False): "cocina-fotografica",
-        (True, True): "cocina-fotografica-sin-mesa",
-    }[args.fotografico, args.sin_mesa]
+    preview_name = "cocina-fotografica-sin-mesa" if args.fotografico else "cocina-sin-mesa"
+    if args.camera == "ventana":
+        preview_name += "-ventana"
     default_width = 5120
     default_samples = 96 if args.fotografico else 64
 else:
     preview_name = {
         "acceso": "modelo-acceso",
         "inverso": "modelo-inverso",
-        "planta": "planta-mobiliario",
+        "planta": "planta-sin-mesa",
         "fregadero": "modelo-fregadero",
     }[args.view]
     default_width = 1150 if args.view == "planta" else 1650
@@ -588,6 +587,9 @@ def tilemat(code):
 sand, ivory = tilemat("1A"), tilemat("T2")
 
 
+TILE_FACE_OFFSET = 0.0028
+
+
 def tiles(name, start, u, v, normal, bounds, step, checker=False):
     origin = Vector(start)
     u = Vector(u)
@@ -613,7 +615,7 @@ def tiles(name, start, u, v, normal, bounds, step, checker=False):
             base = len(vs)
             qt = rng.uniform(0.945, 1.025)
             q = rng.randrange(4)
-            for margin, elev in [(0, 0.0013), (0.0007, 0.0028)]:
+            for margin, elev in [(0, 0.0013), (0.0007, TILE_FACE_OFFSET)]:
                 for x, y in [
                     (low + margin, bottom + margin),
                     (high - margin, bottom + margin),
@@ -656,7 +658,10 @@ def horizontal_polygon(name, poly, z, m):
     return mesh(name, [(x, y, z) for x, y in poly], [tuple(range(len(poly)))], m)
 
 
-horizontal_polygon("Placa bajo cerámica", outline, -0.001, grout)
+# Finish passes hide the individual tiles. Place their continuous replacement
+# at the tile face so the neighboring room slab cannot cover the kitchen threshold.
+floor_height = TILE_FACE_OFFSET if args.finish_pass else -0.001
+horizontal_polygon("Placa bajo cerámica", outline, floor_height, grout)
 tiles(
     "TERRA TA003 · damero en cuerpo principal",
     (0, 0, 0),
@@ -1335,7 +1340,7 @@ def glass_upper(c, w, z0, z1, two_levels=True, vertical=False):
             "Paño de vidrio",
             (c, front + 0.002, (lo + hi) / 2),
             (inner - 0.064, 0.004, hi - lo - 0.060),
-            clear if vertical else frost,
+            frost,
             0.001,
         )
         box(
@@ -1990,125 +1995,9 @@ with frame(X - 0.202, -0.072, 2.404):
     mesh("Follaje de hierbas", vs, fs, green, smooth=True)
 
 
-# Mesa/península desmontable. En la foto es un vuelo de granito con patas
-# metálicas y sillas bajas en el lado de acceso, unido al frente de la vitrina.
-def breakfast_chair(x, y):
-    with frame(x, y, 0, pi):
-        for s in (-1, 1):
-            rod(
-                "Silla · pata delantera",
-                (s * 0.183, -0.190, 0.013),
-                (s * 0.164, -0.145, 0.442),
-                0.012,
-                0.013,
-                chrome,
-            )
-            rod(
-                "Silla · pata trasera",
-                (s * 0.184, 0.193, 0.013),
-                (s * 0.164, 0.148, 0.448),
-                0.012,
-                0.013,
-                chrome,
-            )
-            rod(
-                "Silla · respaldo tubular",
-                (s * 0.167, 0.145, 0.400),
-                (s * 0.203, 0.195, 0.774),
-                0.012,
-                0.013,
-                chrome,
-            )
-            rod(
-                "Silla · travesaño lateral",
-                (s * 0.166, -0.146, 0.398),
-                (s * 0.166, 0.147, 0.398),
-                0.012,
-                0.013,
-                chrome,
-            )
-        cloth_form(
-            "Silla · asiento",
-            (0, -0.013, 0.448),
-            (0.408, 0.370, 0.058),
-            chaircloth,
-            shape=(0.35, 0.31),
-        )
-        for zz, hh in [(0.722, 0.092), (0.766, 0.033)]:
-            vs = []
-            fs = []
-            for j in range(25):
-                xx = (j / 24 - 0.5) * 0.436
-                cy = 0.178 + 0.056 * (1 - (xx / 0.218) ** 2)
-                vs.extend(
-                    [
-                        (xx, cy - 0.012, zz - hh / 2),
-                        (xx, cy + 0.014, zz - hh / 2),
-                        (xx, cy + 0.014, zz + hh / 2),
-                        (xx, cy - 0.012, zz + hh / 2),
-                    ]
-                )
-            for j in range(24):
-                for i in range(4):
-                    fs.append(
-                        (
-                            j * 4 + i,
-                            j * 4 + (i + 1) % 4,
-                            (j + 1) * 4 + (i + 1) % 4,
-                            (j + 1) * 4 + i,
-                        )
-                    )
-            fs.extend([(3, 2, 1, 0), (96, 97, 98, 99)])
-            bevel(mesh("Silla · respaldo de haya arqueada", vs, fs, honey["x"]), 0.003)
-
-
-if not args.sin_mesa:
-    with frame(0, 0):
-        shape = [
-            (-0.220, 0.15),
-            (-0.135, 0.038),
-            (0.971, 0.038),
-            (1.003, 0.060),
-            (1.003, 0.597),
-            (0.978, 0.628),
-            (-0.153, 0.628),
-            (-0.220, 0.537),
-        ]
-        vs = [(x, y, z) for z in [0.749, 0.783] for x, y in shape]
-        n = len(shape)
-        fs = [tuple(reversed(range(n))), tuple(range(n, n * 2))] + [
-            (j, (j + 1) % n, n + (j + 1) % n, n + j) for j in range(n)
-        ]
-        bevel(mesh("Mesa · vuelo removible de granito", vs, fs, stone), 0.009, 4)
-        for yy in [0.147, 0.51]:
-            rod(
-                "Mesa · pata de acero",
-                (-0.118, yy, 0.010),
-                (-0.118, yy, 0.75),
-                0.017,
-                0.019,
-                chrome,
-            )
-            turned(
-                "Mesa · pie regulable",
-                (-0.118, yy, 0.003),
-                [(0, 0.022), (0.010, 0.020)],
-                dark,
-                20,
-            )
-        box(
-            "Mesa · apoyo sobre lateral fijo",
-            (0.983, 0.341, 0.714),
-            (0.065, 0.467, 0.068),
-            inox,
-            0.006,
-        )
-        for xx in [0.039, 0.586]:
-            breakfast_chair(xx, -0.207)
-
-
 def verify_corner_sink():
     """Comprueba relaciones observadas en la inspección, pág. 38, imágenes 178 y 179."""
+    assert not any(obj.name.startswith(("Mesa ·", "Silla ·")) for obj in sc.objects)
     bpy.context.view_layer.update()
 
     def bounds(name):
@@ -2309,7 +2198,7 @@ cd.clip_end = 90
 if args.view == "pano":
     cd.type = "PANO"
     cd.panorama_type = "EQUIRECTANGULAR"
-    cam.location = (-0.04, -0.74, 1.55)
+    cam.location = (0.44, 2.02, 1.55) if args.camera == "ventana" else (-0.04, -0.74, 1.55)
     cam.rotation_euler = (pi / 2, 0, 0)
     height = args.width // 2
 elif args.view == "planta":
@@ -2363,6 +2252,9 @@ sc.view_settings.look = "AgX - Medium High Contrast"
 sc.view_settings.exposure = -0.56
 sc.render.image_settings.file_format = "JPEG"
 sc.render.image_settings.quality = 94
+if args.finish_pass:
+    from finish_pass import prepare
+    prepare(sc, args.finish_pass)
 args.output.parent.mkdir(exist_ok=True, parents=True)
 sc.render.filepath = str(args.output.resolve())
 print(
@@ -2370,7 +2262,7 @@ print(
     flush=True,
 )
 bpy.ops.render.render(write_still=True)
-if args.view == "pano":
+if args.view == "pano" and not args.finish_pass:
     raw = args.output.read_bytes()
     if raw[:2] != b"\xff\xd8":
         raise ValueError("Se esperaba un JPEG")

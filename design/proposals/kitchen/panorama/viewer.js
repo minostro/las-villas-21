@@ -1,104 +1,118 @@
+"use strict";
+
 (() => {
-  "use strict";
-
+  const id = key => document.getElementById(key);
+  const K = KitchenFinishes, M = KitchenMaterials;
   const query = new URLSearchParams(location.search);
-  const finish = query.get("acabado") === "modelo" ? "modelo" : "foto";
-  const table = query.get("mesa") === "sin" ? "sin" : "con";
-  const photo = finish === "foto";
-  const assets = {
-    modelo: { con: "cocina-360", sin: "cocina-sin-mesa" },
-    foto: { con: "cocina-fotografica", sin: "cocina-fotografica-sin-mesa" }
-  };
-  const basename = assets[finish][table];
-  const filename = basename + ".jpg";
-  const original = document.getElementById("original");
-  original.src = filename;
-  original.alt = (photo ? "Acabado fotográfico" : "Modelo a escala") +
-    " de la cocina en 360 grados " + (table === "sin" ? "sin mesa ni sillas." : "con mesa y sillas.");
-  original.hidden = false;
-  document.getElementById("completa").href = filename;
-  const download = document.getElementById("descargar");
-  download.href = filename;
-  download.download = filename;
-  const legacyPreview = query.get("origen") === "8321" && location.port === "8322" &&
-    ["127.0.0.1", "localhost"].includes(location.hostname);
-  const selector = new URL("../selector/index.html", location.href);
-  if (legacyPreview) {
-    selector.port = "8321";
-    selector.pathname = "/";
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(K.storageKey)) || {}; } catch {}
+  let state = {...K.initial,...K.restored(saved.selection),
+    ceiling:saved.selection?.ceiling==="linen-white"?"linen-white":"neutral-white",
+    finish:query.get("acabado")==="modelo"?"modelo":"foto"};
+  let camera = query.get("camara")==="ventana"?"ventana":"central";
+  let orientation=location.hash, side, mainPainter, renderer, lastImage, revision=0;
+  const directions = {ventana:0,lavado:90,accesos:180,coccion:-90};
+  const sourceSides = [
+    ["ventana","page-38-image179","Ventana y fregadero"],["lavado","page-38-image180","Vitrina y lavado"],
+    ["accesos","page-28-image133","Accesos interiores"],["coccion","page-38-image178","Cocción y frigorífico"]
+  ];
+  const original=id("original"), overlay=id("foto-original"), toggle=id("alternar-original");
+  const controls=K.mountControls(patch=>change(patch));
+  const gallery=kitchenGallery(), plan=id("planta-actual");
+  plan.width=1150;plan.height=1587;
+  const renderPlan=M.fixedView(plan);
+  let galleryState="", galleryTask=Promise.resolve(), planState="", planTask=Promise.resolve();
+  function link(nextCamera,hash) {
+    const url=new URL(location.href);
+    url.searchParams.delete("mesa");
+    url.searchParams.set("camara",nextCamera);
+    url.hash=hash;return url;
   }
-  selector.searchParams.set("mesa", table);
-  document.getElementById("selector").href = selector.href;
-  if (table === "sin") {
-    const plan = document.getElementById("planta-mesa");
-    plan.src = "planta-sin-mesa.jpg";
-    plan.alt = "Vista superior de la distribución sin mesa ni sillas";
-    document.getElementById("paso").textContent =
-      "Sin mesa quedan aproximadamente 1,99 m entre las dos encimeras en la misma sección, según el modelo.";
-  }
-
-  const links = [...document.querySelectorAll("[data-mesa], [data-acabado]")].map(link => {
-    const nextFinish = link.dataset.acabado || finish;
-    const nextTable = link.dataset.mesa || table;
-    if (nextFinish === finish && nextTable === table) link.setAttribute("aria-current", "page");
-    const params = new URLSearchParams();
-    if (nextFinish === "modelo") params.set("acabado", nextFinish);
-    if (nextTable === "sin") params.set("mesa", nextTable);
-    if (legacyPreview) params.set("origen", "8321");
-    const search = params.toString();
-    return { link, target: search ? "?" + search : "index.html" };
-  });
-  const directions = [...document.querySelectorAll("[data-vista]")];
-  const bearings = Object.fromEntries(directions.map(button => [button.dataset.vista, Number(button.dataset.grados)]));
-  const sourceSides = Object.fromEntries(directions.map(button => [
-    (Number(button.dataset.grados) / 90 + 4) % 4, button.dataset.vista
-  ]));
-  const sources = document.getElementById("foto-visita");
-  const inspection = {
-    ventana: ["page-38-image179", "Ventana y fregadero", 38],
-    lavado: ["page-38-image180", "Vitrina y lavado", 38],
-    accesos: ["page-28-image133", "Accesos", 28],
-    coccion: ["page-38-image178", "Cocción y frigorífico", 38]
-  };
-  const toggle = document.getElementById("alternar-original");
-  const overlay = document.getElementById("foto-original");
-  const siteImage = overlay.querySelector("img");
-  const caption = document.getElementById("tipo-vista");
-  const modeName = photo ? "Propuesta" : "Modelo a escala";
-  let side;
-  function showDirection() {
-    const [file, description, page] = inspection[side];
-    caption.textContent = (overlay.hidden ? modeName + " · 360°" : "Foto original") + " · " + description;
-    if (!overlay.hidden) {
-      siteImage.src = "../../../../site/photos/building-survey/" + file + ".jpg";
-      siteImage.alt = description + " en la vivienda original";
-      document.getElementById("foto-pie").textContent = "Inspección de la vivienda · pág. " + page;
+  function updateLinks(yaw,pose) {
+    orientation=pose;
+    const sector=((Math.round(yaw/90)%4)+4)%4;
+    side=sourceSides[sector];
+    id("estado").textContent=(overlay.hidden?(state.finish==="modelo"?"Modelo en 360°":"Propuesta en 360°"):"Foto original")+" · "+side[2];
+    id("foto-visita").href="#foto-"+side[0];
+    if(!overlay.hidden) {
+      const photo=overlay.querySelector("img");photo.src="../../../../site/photos/building-survey/"+side[1]+".jpg";photo.alt=side[2]+" · fotografía de inspección";
+    }
+    for(const a of document.querySelectorAll("[data-camara]")) {
+      const nextCamera=a.dataset.camara;
+      a.href=link(nextCamera,nextCamera===camera?pose:nextCamera==="ventana"?"#accesos":"#ventana");
+      if(nextCamera===camera) a.setAttribute("aria-current","page");
+      else a.removeAttribute("aria-current");
     }
   }
-  toggle.hidden = false;
-  toggle.addEventListener("click", () => {
-    overlay.hidden = !overlay.hidden;
-    toggle.setAttribute("aria-expanded", String(!overlay.hidden));
-    toggle.textContent = overlay.hidden ? "Ver original" : (photo ? "Volver a la propuesta" : "Volver al modelo");
-    document.getElementById("vista").inert = !overlay.hidden;
-    document.getElementById("acciones").inert = !overlay.hidden;
-    showDirection();
-  });
-  function updateLinks(yaw, pose) {
-    const sector = ((Math.round(yaw / 90) % 4) + 4) % 4;
-    const next = sourceSides[sector];
-    if (side !== next) {
-      side = next;
-      sources.href = "escala.html#" + side;
-      showDirection();
-    }
-    for (const { link, target } of links) link.href = target + pose;
+  function applyOriginal(visible) {
+    overlay.hidden=!visible;id("vista").inert=visible;
+    toggle.textContent=visible?"Volver a la propuesta":"Ver original";
+    toggle.setAttribute("aria-expanded",String(visible));
   }
-  const hash = location.hash.slice(1);
-  const initialYaw = hash.startsWith("vista=") ? Number(hash.slice(6).split(",")[0]) : bearings[hash];
-  updateLinks(Number.isFinite(initialYaw) ? initialYaw : 0, location.hash);
-
-  window.villa21Panorama = {
-    basename, dataKey: "cocina360Jpeg", defaultView: "ventana", bearings, updateLinks
+  toggle.hidden=false;
+  toggle.onclick=()=>{applyOriginal(overlay.hidden);updateLinks(directions[side[0]],orientation);};
+  id("foto-visita").onclick=()=>applyOriginal(false);
+  function change(patch) {
+    state={...state,...patch};
+    applyOriginal(false);
+    try { localStorage.setItem(K.storageKey,JSON.stringify({...saved,selection:state})); } catch {}
+    updateLinks(directions[side[0]],orientation);
+    refresh();
+  }
+  for(const a of document.querySelectorAll("[data-camara]")) a.onclick=event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return;
+    event.preventDefault();
+    const target=new URL(a.href);
+    const next=a.dataset.camara;
+    const moved=camera!==next;
+    camera=next;applyOriginal(false);
+    history.replaceState(null,"",target);
+    if(moved) {
+      config.defaultView=camera==="ventana"?"accesos":"ventana";
+      renderer?.reset();
+    }
+    updateLinks(moved?directions[config.defaultView]:directions[side[0]],moved?target.hash:orientation);
+    refresh();
   };
+  id("restablecer").onclick=()=>change({...K.initial,ceiling:"neutral-white"});
+  for(const button of id("techo").querySelectorAll("button"))
+    button.onclick=()=>change({ceiling:button.dataset.value});
+  async function refresh() {
+    const ticket=++revision, snapshot=state, position=camera;
+    controls(snapshot);
+    for(const button of id("techo").querySelectorAll("button"))
+      button.setAttribute("aria-pressed",String(snapshot.ceiling===button.dataset.value));
+    const stem=M.sphereName(position,snapshot);
+    if(original.getAttribute("src")!==stem+".jpg") original.src=stem+".jpg";
+    id("error").hidden=true;id("vista").dataset.acabado="loading";
+    try {
+      const key=JSON.stringify(snapshot);
+      if(galleryState!==key) {galleryState=key;galleryTask=gallery(snapshot);}
+      const work=[galleryTask];
+      if(renderPlan && planState!==key) {
+        planState=key;
+        planTask=renderPlan(snapshot,"central").then(updated=>{if(updated) plan.hidden=false;});
+      }
+      work.push(planTask);
+      if(mainPainter&&renderer) work.push(mainPainter(snapshot,position,img=>{
+        if(img!==lastImage){renderer.setImage(img);lastImage=img;}
+      }));
+      await Promise.all(work);
+      if(ticket===revision && renderer) id("vista").dataset.acabado="ready";
+    } catch(error) {
+      if(ticket!==revision)return;
+      galleryState=planState=""; id("vista").dataset.acabado="error";
+      id("error").textContent="No se pudo cargar un acabado de la cocina.";id("error").hidden=false;
+      console.error(error);
+    }
+  }
+  const config=window.villa21Panorama={
+    defaultView:camera==="ventana"?"accesos":"ventana",initialPitch:-8,horizontalFov:74,bearings:directions,
+    baseImage:()=>M.sphere(camera,state),updateLinks,
+    finishes:{shader:M.shader,connect(gl,program,draw){mainPainter=M.painter(gl,program,draw,false);}},
+    onReady(api){renderer=api;refresh();}
+  };
+  updateLinks(directions[config.defaultView],orientation);
+  refresh();
+  const anchor=id(location.hash.slice(1));if(anchor)anchor.scrollIntoView();
 })();

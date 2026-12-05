@@ -81,6 +81,10 @@
     ]
   };
 
+  // The room page uses the same survey-photo masks and furniture treatments.
+  window.salonPhotoRoom = living;
+  if (!window.houseRooms) return;
+
   const entranceFloor = landscape.plane([120, 120], '291,283 360,284 373,316 282,315',
     '0,324 159,275 186,275 187,274 228,274 231,271 250,271 259,280 294,287 319,255 353,255 355,253 401,255 402,271 461,336 0,336');
   const entranceReverse = camera(682, 512);

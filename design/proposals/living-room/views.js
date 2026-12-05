@@ -1,9 +1,8 @@
 "use strict";
-(() => {
+function livingRoomReferences(state) {
   const root = "../../../";
   const still = root + "site/video-stills/living-room/";
   const survey = root + "site/photos/building-survey/";
-  const pdf = root + "design/dossiers/villa-21-current.pdf#page=";
   const clip = (film, sec) => root + "site/walkthroughs/IMG_" + film + ".mp4#t=" + sec;
   const video = (film, time, sec) => ["Vídeo IMG_" + film + " · " + time, clip(film, sec)];
   const views = [
@@ -13,7 +12,7 @@
     {id:"comedor", name:"Desde el comedor hacia el ventanal", point:[453,518,-3],
       image:still+"2962-024-hacia-porche.jpg", source:video(2962,"0:24",24),
       proposed:root+"design/dossier-images/current/page-65-01.png", kind:"Diseño original · página 65",
-      note:"La última lámina sitúa el sofá enfrente de la chimenea y las dos peras mirando al jardín. El vídeo muestra la misma dirección desde un punto más lateral y recoge el porche cubierto.", evidence:["Abrir la página 65",pdf+65]},
+      note:"La última lámina sitúa el sofá enfrente de la chimenea y las dos peras mirando al jardín. El vídeo muestra la misma dirección desde un punto más lateral y recoge el porche cubierto.", dossier:"images/dossier-65.webp"},
     {id:"diagonal",name:"Diagonal junto al comedor",point:[439,485,-31],
       image:still+"2962-021-diagonal.jpg",source:video(2962,"0:21,6",21.6),
       note:"En el giro de la visita aparecen la chimenea y el ventanal en el mismo encuadre. Permite comparar el mueble oscuro actual con el hogar despejado de la propuesta."},
@@ -32,63 +31,159 @@
       note:"El contracampo exterior recoge el ancho del hueco, la reja plegable, el ventilador y la mesa del porche. Los muebles exteriores ocultan parte del salón."},
     {id:"distribuidor",name:"Salida al distribuidor",point:[369,544,185],
       image:still+"2963-000-distribuidor.jpg",source:video(2963,"0:00",0),
-      note:"El segundo vídeo empieza dentro del salón. Esta vista muestra cómo se encuentran el panal propuesto, las puertas acristaladas en blanco cálido y el suelo que sigue por el distribuidor."},
-    {id:"hueco",name:"Detalle del hueco al porche",point:[439,332,-26],
-      image:still+"2962-047-ventanal.jpg",source:video(2962,"0:47",47),
-      proposed:survey+"page-20-image100.jpg",kind:"Fotografía de inspección · carpintería actual",
-      note:"El vídeo y la inspección muestran la corredera, la persiana y la reja plegable. El ancho útil con la hoja abierta se tiene que medir en la casa.",evidence:["Abrir la foto de inspección",survey+"page-20-image100.jpg"]},
-    {id:"paso",name:"Detalle del paso entre muebles",point:[422,373,174],
-      image:survey+"page-29-image137.jpg",source:["Foto de inspección · imagen 137",survey+"page-29-image137.jpg"],
-      proposed:survey+"page-29-image138.jpg",kind:"Fotografía de inspección · pie de la chimenea",
-      note:"La inspección muestra el paso entre la mesa actual y los asientos, y el resalte delante de la chimenea. Son dos puntos donde conviene comprobar las distancias antes de encargar los muebles.",evidence:["Abrir el detalle de la chimenea",survey+"page-29-image138.jpg"]}
+      note:"El segundo vídeo empieza dentro del salón. Esta vista muestra cómo se encuentran el panal propuesto, las puertas acristaladas en blanco cálido y el suelo que sigue por el distribuidor."}
   ];
-  const el = id => document.getElementById(id);
-  const select = el("view");
-  const links = views.map((view, index) => {
-    const option = new Option(view.name, view.id);
-    select.add(option);
+  const studies = SalonPhotoStudies.gallery(state);
+  const byId = id => document.getElementById(id);
+  const gallery = byId("vistas-dossier");
+  const dialog = byId("lamina");
+  const content = byId("lamina-contenido");
+  const furniture = byId("foto-muebles");
+  const room = window.salonPhotoRoom;
+  let activePhoto, version = 0;
+
+  function image(src, alt) {
+    const img = document.createElement("img");
+    img.alt = alt;
+    img.src = src;
+    return img;
+  }
+
+  function showMedia(title, node) {
+    activePhoto = null;
+    furniture.hidden = true;
+    byId("lamina-titulo").textContent = title;
+    content.replaceChildren(node);
+    dialog.showModal();
+  }
+  byId("cerrar-lamina").onclick = () => dialog.close();
+  dialog.addEventListener("close", () => {
+    if (dialog.open) return;
+    activePhoto = null;
+    content.replaceChildren();
+  });
+  byId("ampliar-plano").onclick = () => showMedia("Plano original acotado",
+    image(byId("plano-original").querySelector("image").getAttribute("href"), "Lámina completa con las cotas de las tres plantas"));
+
+  function photoFigure(label, node, viewName, mode) {
+    const figure = document.createElement("figure");
+    const caption = document.createElement("figcaption");
+    caption.textContent = label;
     const button = document.createElement("button");
     button.type = "button";
-    const image = new Image(); image.src = view.image; image.alt = ""; image.loading = "lazy";
-    const name = document.createElement("span"); name.textContent = view.name;
-    button.append(image, name);
-    button.addEventListener("click", () => {show(index); el("view").scrollIntoView({block:"start"});});
-    el("filmstrip").append(button);
+    button.className = "miniatura";
+    button.dataset.modo = mode;
+    const title = label + " · " + viewName;
+    button.setAttribute("aria-label", "Ampliar " + title);
+    button.onclick = () => showMedia(title, studies.enlarge(node));
+    button.append(node);
+    figure.append(caption, button);
+    return figure;
+  }
+
+  function orientedPlan(view) {
+    const plan = byId("plano-original").cloneNode(true);
+    plan.removeAttribute("id");
+    plan.setAttribute("viewBox", "166 145 508 505");
+    plan.setAttribute("aria-label", "Plano acotado con la dirección de la toma · " + view.name);
+    const [x, y, angle] = view.point;
+    const pin = plan.querySelector(".camara-foto");
+    pin.removeAttribute("hidden");
+    pin.setAttribute("transform", "translate(" + x + " " + y + ") rotate(" + angle + ")");
+    return plan;
+  }
+
+  async function updateFloor() {
+    if (!activePhoto || !dialog.open) return;
+    const ticket = ++version;
+    const caption = byId("foto-pie");
+    caption.textContent = "Aplicando el suelo a la foto…";
+    try {
+      const rendered = await HouseRender.render(room, activePhoto, {
+        floor:state.floor, wall:{active:false},
+        toggles:{mesa:byId("foto-mesa").checked, carpinteria:byId("foto-madera").checked}
+      });
+      if (ticket !== version || !activePhoto || !dialog.open) return;
+      rendered.setAttribute("role","img");
+      rendered.setAttribute("aria-label","Foto de la casa con el suelo seleccionado");
+      content.replaceChildren(rendered);
+      const floor = state.floor;
+      caption.textContent = floor.active ? "Suelo TERRA " + HouseRender.formats.get(floor.shape).ref + " · " +
+        [floor.color,floor.second].filter(Boolean).join(" / ") : "Suelo original";
+    } catch {
+      if (ticket === version && activePhoto) caption.textContent = "No se pudo aplicar el suelo a esta foto.";
+    }
+  }
+  byId("foto-mesa").onchange = byId("foto-madera").onchange = updateFloor;
+
+  function action(label, callback) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.onclick = callback;
     return button;
-  });
-  let current = 0;
-  function link(parent, text, href) {
-    const a = document.createElement("a");
-    a.href = href; a.textContent = text; parent.append(a);
   }
-  function show(index) {
-    current = (index + views.length) % views.length;
-    const v = views[current], render = v.proposed ?? "images/" + v.id + ".webp";
-    select.value = v.id; el("note").textContent = v.note;
-    links.forEach((b, n) => b.setAttribute("aria-pressed", String(n === current)));
-    el("actual-label").textContent = "Casa actual · " + (v.source[0].startsWith("Vídeo") ? "fotograma" : "fotografía");
-    el("study-label").textContent = v.kind ?? "Diseño · reconstrucción de este ángulo";
-    el("actual").src = v.image; el("actual").alt = "Estado actual · " + v.name;
-    el("study").src = render; el("study").alt = el("study-label").textContent + " · " + v.name;
-    el("actual-open").href = v.image; el("study-open").href = render;
-    el("actual-source").replaceChildren(); link(el("actual-source"), ...v.source);
-    el("study-source").replaceChildren();
-    if(v.evidence) link(el("study-source"), ...v.evidence);
-    else link(el("study-source"), "Ver esta imagen a tamaño completo", render);
-    const [x,y,a] = v.point;
-    el("pin").setAttribute("transform", "translate(" + x + " " + y + ") rotate(" + a + ")");
-    // The panorama stays in the center of the room and turns toward the same wall.
-    const heading = Math.round(((a % 360) + 360) % 360 / 90) % 4;
-    document.querySelector(".tour").href = "panorama/index.html#" + ["ventanal","sofa","comedor","chimenea"][heading];
-    history.replaceState(null, "", "#" + v.id);
+  for (const view of views) {
+    const article = document.createElement("article");
+    article.id = view.id;
+    article.tabIndex = -1;
+    const title = document.createElement("h3");
+    title.textContent = view.name;
+    const row = document.createElement("div");
+    row.className = "vistas-comparadas";
+    const study = view.id === "comedor" ? "Estudio sobre la pág. 65" : "Estudio de diseño";
+    const photo = studies.frame(view.id, image(view.proposed ?? "images/" + view.id + ".webp", view.name + " · " + study));
+    row.append(
+      photoFigure("Foto original", image(view.image, view.name + " · " + view.source[0]), view.name, "original"),
+      photoFigure(study, photo, view.name, "estudio"),
+      photoFigure("Plano original acotado", orientedPlan(view), view.name, "plano")
+    );
+    const actions = document.createElement("div");
+    actions.className = "fuentes-vista";
+    const video = [view.source, view.evidence].find(item => item && item[1].includes(".mp4"));
+    if (video) actions.append(action(video[0], () => {
+      const player = document.createElement("video");
+      player.controls = true;
+      player.playsInline = true;
+      player.src = video[1];
+      showMedia(video[0] + " · " + view.name, player);
+    }));
+    else actions.append(view.source[0]);
+    if (view.dossier) {
+      const title = "Página 65 del dossier";
+      const button = action("Ver página 65 del dossier", () => showMedia(title, image(view.dossier, title)));
+      button.id = "dossier";
+      actions.append(button);
+    }
+
+    const sourcePhoto = room.views.find(v => view.image === root + v.image);
+    if (sourcePhoto) actions.append(action("Probar mi suelo en la foto", () => {
+      showMedia("Suelo TERRA · " + view.name, image(view.image, view.name));
+      activePhoto = sourcePhoto;
+      furniture.hidden = false;
+      updateFloor();
+    }));
+    article.append(title, row, actions);
+    gallery.append(article);
   }
-  select.addEventListener("change", () => show(select.selectedIndex));
-  el("prev").addEventListener("click", () => show(current - 1));
-  el("next").addEventListener("click", () => show(current + 1));
-  function showLinkedView() {
-    const index = views.findIndex(v => v.id === location.hash.slice(1));
-    show(index < 0 ? 0 : index);
+
+  function openSource(info) {
+    if (!info.view) {
+      showMedia(info.caption, image(info.image, info.caption));
+      return;
+    }
+    const target = byId(info.view);
+    target.scrollIntoView({block:"start"});
+    target.querySelector('[data-modo="original"]').focus({preventScroll:true});
   }
-  window.addEventListener("hashchange", showLinkedView);
-  showLinkedView();
-})();
+  function openBookmark() {
+    const id = location.hash.slice(1);
+    if (id === "medidas") byId(id).open = true;
+    else if (id === "hueco" || id === "paso") byId("referencias").scrollIntoView();
+    else if (views.some(view => view.id === id)) byId(id).focus();
+  }
+  openBookmark();
+  window.addEventListener("hashchange",openBookmark);
+  studies.update();
+  return {openSource, updateFloor, updateStudies:studies.update};
+}

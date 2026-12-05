@@ -2,11 +2,17 @@
 
 Apply the [TERRA tile rule](README.md#terra-tile-rule) to every floor tile and ceramic wall tile proposed for this house, including renders and material schedules.
 
-Carry the kitchen’s full TERRA shape and color selectors into every room. Use the same catalog for floor and ceramic wall tile controls, allow independent selections, and offer every verified color for the chosen shape.
+Carry the kitchen’s full TERRA shape and color selectors into every room. Use the same catalog for floor and ceramic wall tile controls, allow independent selections, and offer every verified color for the chosen shape. Mount the shared [TERRA picker](design/proposals/kitchen/selector/terra.js) for each surface, with its illustrated shapes, color swatches, supported patterns and product links. Put layout and finish controls to the right of the main view so the owners can compare changes in place. Show the furnished plan and the dimensioned original together in one visible group when both are available.
 
 Show every room from multiple camera positions using the repository’s walkthrough videos, extracted frames and photos. Record the source for each angle. Base all views on one layout scaled to the [dimensioned floor plans](plans/dimensioned-floor-plans.pdf), use real furniture and tile sizes, and flag dimensions that still need measuring.
 
 When starting another room, use [Designing the next room](README.md#designing-the-next-room) for the workflow and the distinction between exploratory views and owner decisions.
+
+## Room page structure
+
+Use the living room and the [kitchen](design/proposals/kitchen/panorama/index.html) as examples. Open on the proposal in 360° when a scaled panorama exists. Keep a one-click original for the current direction and place finish controls beside the main image. Show all recorded angles before the measurements. Pair each original with its matching study and a direction arrow on the dimensioned plan. Label nearby reconstructed viewpoints and show the source and arrow for angles without an authored proposal. Open evidence at full resolution on the same page. Apply the same finish and furniture decisions in the panorama, editable photos and furnished plan. Keep archival dossier sheets with their corresponding angle.
+
+The approved kitchen proposal removes the projecting breakfast tabletop, its supports and both kitchen chairs. Keep the fitted counter and corner sink in place. The original inspection photos retain the existing furnishings for comparison.
 
 ## Keep existing fixtures in place
 

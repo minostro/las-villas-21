@@ -8,6 +8,15 @@
   <title>Salón y comedor en 360° · Villa 21</title>
   <link rel="stylesheet" href="viewer.css">
   <script defer src="viewer.js"></script>
+  <script>
+    if (new URLSearchParams(location.search).has("integrado")) document.documentElement.classList.add("integrado");
+  </script>
+  <style>
+    .integrado header, .integrado main > :not(section), .integrado #acciones { display: none !important; }
+    .integrado main { padding: 0; max-width: none; }
+    .integrado #vista { height: 100vh; }
+    .integrado .marco { border-radius: 0; }
+  </style>
 </head>
 <body>
   <header>

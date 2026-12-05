@@ -1,100 +1,76 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5ef">
-  <link rel="icon" href="data:,">
-  <title>Cocina en 360° · Villa 21</title>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef"><link rel="icon" href="data:,">
+  <title>Cocina · Villa 21</title>
   <link rel="stylesheet" href="../../living-room/panorama/viewer.css">
+  <link rel="stylesheet" href="../../living-room/estudio.css"><link rel="stylesheet" href="../selector/terra.css">
   <link rel="stylesheet" href="viewer.css">
-  <script defer src="viewer.js"></script>
-  <script defer src="../../living-room/panorama/viewer.js"></script>
+  <script defer src="../selector/formas.js"></script><script defer src="../selector/terra.js"></script>
+  <script defer src="../selector/finishes.js"></script><script defer src="../../house/render.js"></script>
+  <script defer src="../../house/surface-gl.js"></script><script defer src="materials.js"></script>
+  <script defer src="../../../../site/angle-index/catalog.js"></script><script defer src="gallery.js"></script>
+  <script defer src="viewer.js"></script><script defer src="../../living-room/panorama/viewer.js"></script>
 </head>
 <body>
-  <header>
-    <a class="marca" href="../../../../index.html#estancias"><i aria-hidden="true"></i>Villa 21</a><span class="lugar">Rocafort</span>
-    <a class="volver" href="../../house/index.html">← Estancias</a>
-  </header>
+  <header><a class="marca" href="../../../../index.html#estancias"><i aria-hidden="true"></i>Villa 21</a><span class="lugar">Planta baja</span><a class="volver" href="../../house/index.html">← Estancias</a></header>
   <main>
     <h1>Cocina</h1>
-    <section aria-label="Panorama de la cocina">
-      <div class="marco">
-        <img id="original" width="5120" height="2560" alt="Panorámica completa de la cocina." hidden>
-        <noscript><img class="plana" width="5120" height="2560" src="cocina-fotografica.jpg" alt="Panorámica completa de la propuesta con mesa y sillas."></noscript>
-        <canvas id="vista" tabindex="0" role="group" aria-label="Panorama interactivo de la cocina" aria-describedby="ayuda" hidden></canvas>
-        <div id="foto-original" hidden><img alt=""><span id="foto-pie"></span></div>
-        <button type="button" id="alternar-original" aria-controls="foto-original" aria-expanded="false" hidden>Ver original</button>
-      </div>
-      <p id="tipo-vista">Propuesta · Cocina en 360°</p>
-      <p id="aviso" role="status" hidden></p>
-      <div id="acciones" hidden>
-        <div class="controles">
-          <div class="direcciones" role="group" aria-label="Mirar hacia">
-            <button type="button" data-vista="ventana" data-grados="0" aria-pressed="true">Ventana y fregadero</button>
-            <button type="button" data-vista="lavado" data-grados="90" aria-pressed="false">Vitrina y lavado</button>
-            <button type="button" data-vista="accesos" data-grados="180" aria-pressed="false">Accesos</button>
-            <button type="button" data-vista="coccion" data-grados="-90" aria-pressed="false">Cocción y frigorífico</button>
-          </div>
-          <div class="lente" role="group" aria-label="Ampliación de la vista">
-            <button type="button" id="alejar" aria-label="Alejar" title="Alejar">−</button>
-            <output id="zoom" aria-live="off" aria-label="Zoom">100 %</output>
-            <button type="button" id="acercar" aria-label="Acercar" title="Acercar">+</button>
-          </div>
-          <button type="button" id="inicio">Restablecer vista</button>
+    <div class="estudio">
+      <section class="visor" id="propuesta" aria-label="Propuesta de cocina">
+        <div class="marco">
+          <img id="original" width="5120" height="2560" src="cocina-fotografica-sin-mesa.jpg" alt="Panorámica completa de la cocina">
+          <canvas id="vista" tabindex="0" role="group" aria-label="Propuesta de cocina en 360 grados" aria-describedby="ayuda" hidden></canvas>
+          <div id="foto-original" hidden><img alt=""><a id="foto-visita" href="#foto-ventana">Fuente de la visita</a></div>
+          <button type="button" id="alternar-original" aria-controls="foto-original" aria-expanded="false" hidden>Ver original</button>
         </div>
-        <p id="ayuda">Arrastra o usa las flechas del teclado para girar. Acerca la vista con la rueda, con dos dedos o con los botones de zoom.</p>
-      </div>
-      <noscript><p>Otras panorámicas completas</p>
-        <div class="archivos">
-          <a href="cocina-sin-mesa.jpg">Modelo sin mesa</a>
-          <a href="cocina-fotografica.jpg">Acabado fotográfico con mesa</a>
-          <a href="cocina-fotografica-sin-mesa.jpg">Acabado fotográfico sin mesa</a>
-        </div>
-      </noscript>
+        <div class="camaras"><div class="modos" aria-label="Posición de la cámara">
+          <a data-camara="central" href="?camara=central">Desde el paso</a><a data-camara="ventana" href="?camara=ventana">Desde la ventana</a>
+        </div><span id="estado" aria-live="polite"></span></div>
+        <p id="aviso" role="status" hidden></p>
+        <p id="ayuda" hidden>Arrastra o usa las flechas para girar. Usa la rueda o dos dedos para ajustar el zoom.</p>
+      </section>
+      <aside class="ajustes" aria-label="Acabados de la cocina"><div id="kitchen-controls">
+        <section><h2>Muebles</h2><div id="paint" class="muestras" role="group" aria-label="Acabado de los muebles"></div></section>
+        <section id="vidrios" aria-labelledby="titulo-vidrios"><h2 id="titulo-vidrios">Vidrio de las vitrinas</h2>
+          <div id="glass" class="muestras" role="group" aria-labelledby="titulo-vidrios">
+            <button type="button" data-value="esmerilado"><img src="../selector/muestras/cristal-esmerilado.webp" alt="">Esmerilado</button>
+            <button type="button" data-value="transparente"><img src="../selector/muestras/cristal-transparente.webp" alt="">Transparente</button>
+          </div></section>
+        <section><h2>Carpintería</h2><div id="wood" class="muestras" role="group" aria-label="Acabado de la madera"></div></section>
+        <section><h2>Techo</h2><div id="techo" class="muestras" role="group" aria-label="Pintura del techo">
+          <button data-value="neutral-white"><i style="background:#f4f4f4"></i>Neutral White</button>
+          <button data-value="linen-white"><i style="background:#ede1d2"></i>Linen White</button>
+        </div></section>
+        <section id="pared" aria-label="Pared TERRA"></section><section id="suelo" aria-label="Suelo TERRA"></section>
+        <button id="restablecer" type="button">Restablecer acabados</button><p id="error" role="alert" hidden></p>
+      </div></aside>
+    </div>
+    <section class="bloque" id="referencias" aria-labelledby="titulo-dossier">
+      <h2 id="titulo-dossier">Fotos de la visita y dossier</h2>
+      <p class="leyenda-camara">Las flechas sitúan cada toma en el plano. Puedes ampliar cada imagen.</p>
+      <div id="vistas-dossier"></div>
     </section>
-    <section class="bloque" aria-labelledby="distribucion">
-      <h2 id="distribucion">Distribución y acabados</h2>
-      <div id="variantes" class="modos">
-        <a data-mesa="con" href="index.html">Con mesa y sillas</a>
-        <a data-mesa="sin" href="?mesa=sin">Sin mesa ni sillas</a>
-      </div>
-      <p><a id="selector" href="../selector/index.html">Elegir suelo, pared, muebles y cristales</a></p>
-    </section>
-    <section class="bloque" aria-labelledby="planos">
-      <h2 id="planos">Medidas y planos</h2>
+    <section class="bloque" id="medidas" aria-labelledby="planos"><h2 id="planos">Medidas y planos</h2>
       <details><summary>Dimensiones y paso libre</summary>
-        <p>La parte principal de la cocina en L mide aproximadamente 3,22 × 4,93 m en el plano.</p>
-        <p id="paso">Con mesa quedan unos 77 cm del tablero a la encimera opuesta y 73 cm hasta el tirador del horno, según el modelo.</p>
+        <p>El plano acota 3,45 m de frente y 5,30 m hasta la cara exterior de la fachada. Entre las caras interiores se estiman 3,22 × 4,93 m. El retranqueo del aseo ocupa unos 1,40 × 1,30 m.</p>
+        <p id="paso">Sin mesa ni sillas, el modelo deja unos 1,99 m entre las dos encimeras en la zona de paso.</p>
+        <p>Falta comprobar en la casa la distancia entre frentes, el ancho de los huecos y el giro de la puerta junto a la columna de lavado.</p>
       </details>
-      <details><summary>Vista en planta amueblada</summary>
-        <figure><img id="planta-mesa" loading="lazy" src="planta-mobiliario.jpg" alt="Vista superior de la distribución con mesa y sillas">
-          <figcaption>La terraza queda abajo, en la misma orientación que el plano original.</figcaption>
-        </figure>
-      </details>
-      <details><summary>Plano original acotado</summary>
-        <a href="../../../../plans/dimensioned-floor-plans.pdf">
-          <svg viewBox="245 550 396 531" role="img" aria-label="La cocina en el plano original de la planta baja. Abrir la lámina completa.">
+      <div class="planos-comparados" role="group" aria-label="Comparación de planos">
+        <div><h3>Vista en planta amueblada</h3><figure><div class="planta-imagen"><img id="planta-mesa" src="planta-sin-mesa.jpg" width="1150" height="1587" alt="Vista superior de la cocina sin mesa ni sillas"><canvas id="planta-actual" hidden role="img" aria-label="Planta con los acabados seleccionados"></canvas></div><figcaption>Terraza abajo · frente de cocción a la derecha.</figcaption></figure></div>
+        <div><h3>Plano original acotado</h3>
+          <svg id="plano-original" viewBox="245 550 396 531" role="img" aria-label="Cocina en L en el plano original de la planta baja">
             <image href="../../../../plans/dimensioned-floor-plans.jpg" width="1852" height="1348"/>
-            <path d="M403 826H563V600H474V661H403Z" fill="#79865b" fill-opacity=".12" stroke="#50643b" stroke-width="2.2"/>
-          </svg>Abrir el plano completo
-        </a>
-      </details>
-      <details id="modelo"><summary>Modelo 3D a escala</summary>
-        <div class="modos">
-          <a data-acabado="modelo" href="?acabado=modelo">Ver modelo en 360°</a>
-          <a data-acabado="foto" href="?acabado=foto">Ver propuesta en 360°</a>
+            <path d="M403 826H563V600H474V661H403Z" fill="#79865b" fill-opacity=".12" stroke="#50643b" stroke-width="2"/>
+          </svg><button id="ampliar-plano" type="button">Ver lámina completa</button>
         </div>
-      </details>
-    </section>
-    <footer>
-      <div class="archivos">
-        <a id="foto-visita" href="escala.html#ventana">Ver las referencias de este lado</a>
-        <a href="escala.html">Comprobar las medidas de la cocina</a>
-        <a id="completa" href="cocina-360.jpg">Abrir panorámica completa</a>
-        <a id="descargar" href="cocina-360.jpg" download="cocina-360.jpg">Descargar JPG <span aria-hidden="true">↓</span></a>
       </div>
-    </footer>
+    </section>
+    <dialog id="lamina" aria-labelledby="lamina-titulo">
+      <div class="lamina-barra"><h2 id="lamina-titulo"></h2><button type="button" id="cerrar-lamina" autofocus>Cerrar</button></div>
+      <div id="lamina-contenido"></div>
+    </dialog>
   </main>
-</body>
-</html>
+</body></html>
