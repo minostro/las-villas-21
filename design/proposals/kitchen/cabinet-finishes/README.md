@@ -9,6 +9,14 @@ The existing window and shutters bring timber into all three options. The design
 
 A is the original survey photograph. B and C are AI paint studies from that photograph. The lighting, knobs and some small details vary between renders. The floor shown is the existing floor. TERRA selections are open.
 
+## Lower cabinet fronts
+
+| A · Repaint existing moulded fronts | B · Fit flat fronts to existing cabinets |
+| --- | --- |
+| [![Moulded lower fronts](moulded-lower-fronts.png)](moulded-lower-fronts.png) | [![Flat lower fronts](flat-lower-fronts.png)](flat-lower-fronts.png) |
+
+Both studies use warm white, horizontal pulls and frosted upper doors.
+
 ## Reusing the cabinet doors
 
 The owners want to retain as much of the existing kitchen cabinetry as possible. The [survey photo of the opposite wall](../../../../site/photos/building-survey/page-38-image180.jpg) shows two glazed doors and open shelving at the end of the run. Both details could be repeated on the cooking wall using a single double cupboard between the fridge and the extractor.
@@ -41,5 +49,14 @@ Precise local photo edit. Use the supplied image of Villa 21's existing two-tone
 **Open cupboard**
 
 Precise local photo edit. Use the supplied image of Villa 21's existing two-tone kitchen as the edit target. Reuse-first design. Edit only the pair of tall adjoining warm-white upper cupboard doors immediately to the LEFT of the extractor hood and to the RIGHT of the refrigerator, with the two round knobs that meet in the middle. Preserve the existing box footprint, depth, crown, lower light rail, bay outline, warm white paint, old-fashioned profiles, honey wood bases and window. Behind these exact two doors show a plausible existing cupboard interior with two simple shelves and a modest set of everyday ivory ceramic plates, bowls and short clear glasses. Realistic survey camera. All other doors stay solid. Preserve the same image dimensions and view, camera, lighting, worktop, hob and hood, fridge, window blinds, fabric valance, appliances, wall tile, floor, objects. No labels or new styling. Show this one double cupboard with BOTH doors fully removed and put away. The whole existing cupboard box and cornice remain in place. At this bay there are no swinging doors, no knobs and no glass; the warm white shelf fronts and simple pale cupboard interior are visible directly. Other cupboards untouched.
+
+</details>
+
+<details>
+<summary>Generation prompts for the lower fronts</summary>
+
+Precise architectural photo edit for comparison A. Make one high fidelity 4:3 landscape image, no label, same framing and same lens as the reference kitchen. Transform only these cabinet finishes: (1) paint the existing LOWER wooden cabinet doors, drawer fronts and wood plinth the same warm off-white satin as the upper cabinets. KEEP the existing raised central panels, arched routed mouldings and moulded borders on all lower doors and drawers, with shadows making the relief clearly visible. (2) Replace the lower wooden knobs with slim horizontal brushed-nickel bar pulls, one per door/drawer, aligned on neighboring fronts. (3) Frost the glass in the existing one glazed upper pair between fridge and hood, translucent satin glass with soft dish silhouettes. Keep upper frames, knobs and profiles. Do not change wood window or door frame, counter, hob, oven, dishwasher, fridge, lower open end shelf layout, tile floors, levels, lighting or any cabinet and drawer sizes. Never replace cupboard doors with drawers. Return one believable photo of this actual Villa 21 kitchen.
+
+Comparison B, surgical local edit of the supplied comparison A photo. Change ONE thing: remove the routed arch, raised panel and moulded borders on every LOWER cupboard door and drawer face, producing completely smooth unembellished flat slab fronts in the exact same warm white paint. Keep each door and drawer joint, number of drawers, hinge orientation, size, outer edge and all slim brushed nickel bar handles in their EXACT current positions. All uppers including the frosted glass, all wood trim, flooring, appliances, wall tiles, worktop pattern, light, exposure, and the 4:3 camera framing must be visually identical. The two large doors to the left of the oven and the cupboard and drawer stack to the right of it must clearly have smooth faces without any decorative centre line. No new drawers, no handle redesign, no labels. One photograph.
 
 </details>
