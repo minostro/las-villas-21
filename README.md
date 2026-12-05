@@ -19,7 +19,7 @@ The [live Villa 21 site](https://villas-21.minostro.com/) updates after each pus
 | Walk through the kitchen layout | [Kitchen in 360° with and without the table](design/proposals/kitchen/panorama/index.html) · [Floor plan, opposing views and original site photos](design/proposals/kitchen/panorama/escala.html) |
 | Kitchen wall, floor and cabinet colors | [Checkerboard floor with sand or red clay walls, earlier TERRA pairings and cabinet colors](design/proposals/kitchen/terra-pared-y-suelo/README.md) |
 | Earlier kitchen wall tile studies | [Three visual studies with unverified materials](design/proposals/kitchen/wall-tiles/README.md) |
-| The living-room layout studies | [Walkthrough angles and the final design](design/proposals/living-room/index.html) · [360° view](design/proposals/living-room/panorama/index.html) · [Earlier layout studies](design/living-room-layouts/) |
+| The living-room layout studies | [Full-room proposal and TERRA finishes](design/proposals/living-room/index.html) · [Original walkthrough angles](design/proposals/living-room/angulos.html) · [Earlier layout studies](design/living-room-layouts/) |
 
 ## Designing the next room
 

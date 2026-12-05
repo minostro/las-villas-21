@@ -172,82 +172,84 @@ const visitCatalog = {
           "name": "Hacia la chimenea",
           "image": "site/photos/building-survey/page-31-image147.jpg",
           "proposal": "design/proposals/house/index.html?vista=page-31-image147#salon",
-          "published": "design/proposals/living-room/index.html#chimenea"
+          "published": "design/proposals/living-room/angulos.html#chimenea"
         },
         {
           "name": "Hacia el comedor",
           "image": "site/photos/appraisal/page-33-im41.jpg",
           "proposal": "design/proposals/house/index.html?vista=page-33-im41#salon",
-          "published": "design/proposals/living-room/index.html#sofa"
+          "published": "design/proposals/living-room/angulos.html#sofa"
         },
         {
           "name": "Desde el umbral hacia el jardín",
           "image": "site/video-stills/living-room/2962-001-umbral.jpg",
           "video": 2962,
           "time": 1,
-          "proposal": "design/proposals/living-room/index.html#acceso"
+          "proposal": "design/proposals/living-room/index.html?camara=umbral",
+          "published": "design/proposals/living-room/angulos.html#acceso"
         },
         {
           "name": "Desde el comedor hacia el ventanal",
           "image": "site/video-stills/living-room/2962-024-hacia-porche.jpg",
           "video": 2962,
           "time": 24,
-          "proposal": "design/proposals/living-room/index.html#comedor"
+          "proposal": "design/proposals/living-room/angulos.html#comedor"
         },
         {
           "name": "La chimenea y el ventanal en diagonal",
           "image": "site/video-stills/living-room/2962-021-diagonal.jpg",
           "video": 2962,
           "time": 21.6,
-          "proposal": "design/proposals/living-room/index.html#diagonal"
+          "proposal": "design/proposals/living-room/angulos.html#diagonal"
         },
         {
           "name": "Desde las puertas del salón hacia el distribuidor",
           "image": "site/video-stills/living-room/2963-000-distribuidor.jpg",
           "video": 2963,
           "time": 0,
-          "proposal": "design/proposals/living-room/index.html#distribuidor"
+          "proposal": "design/proposals/living-room/angulos.html#distribuidor"
         },
         {
           "name": "La corredera y su marco vistos desde dentro",
           "image": "site/video-stills/living-room/2962-047-ventanal.jpg",
           "video": 2962,
           "time": 47,
-          "published": "design/proposals/living-room/index.html#hueco"
+          "published": "design/proposals/living-room/angulos.html#hueco"
         },
         {
           "name": "Desde el ventanal hacia las puertas del comedor",
           "image": "site/photos/building-survey/page-24-image119.jpg",
-          "proposal": "design/proposals/living-room/index.html#interior"
+          "proposal": "design/proposals/living-room/index.html?camara=corredera",
+          "published": "design/proposals/living-room/angulos.html#interior"
         },
         {
           "name": "Paso entre mesa y sofá",
           "image": "site/photos/building-survey/page-29-image137.jpg",
-          "published": "design/proposals/living-room/index.html#paso"
+          "published": "design/proposals/living-room/angulos.html#paso"
         },
         {
           "name": "Desde el porche hacia el interior",
           "image": "site/video-stills/garden-porch/vuelta.jpg",
           "video": 2962,
           "time": 96.6,
-          "proposal": "design/proposals/living-room/index.html#porche"
+          "proposal": "design/proposals/living-room/angulos.html#porche"
         },
         {
           "name": "La puerta del salón junto a la chimenea",
           "image": "site/video-stills/living-room/2962-010-puerta-chimenea.jpg",
           "video": 2962,
           "time": 10.6,
-          "published": "design/proposals/living-room/index.html#interior"
+          "published": "design/proposals/living-room/angulos.html#interior"
         },
         {
           "name": "Pie de la chimenea y espacio de paso",
           "image": "site/photos/building-survey/page-29-image138.jpg",
-          "published": "design/proposals/living-room/index.html#paso"
+          "published": "design/proposals/living-room/angulos.html#paso"
         },
         {
           "name": "La carpintería del ventanal desde el estar",
           "image": "site/photos/building-survey/page-20-image100.jpg",
-          "published": "design/proposals/living-room/index.html#hueco"
+          "published": "design/proposals/living-room/angulos.html#hueco"
         },
         {
           "name": "Vista general hacia el comedor desde la zona de estar",
@@ -378,7 +380,7 @@ const visitCatalog = {
           "image": "site/video-stills/garden-porch/vuelta.jpg",
           "video": 2962,
           "time": 96.6,
-          "published": "design/proposals/living-room/index.html#porche",
+          "published": "design/proposals/living-room/angulos.html#porche",
           "proposal": "design/proposals/house/index.html?mesa=actual&vista=vuelta&base=visita#porche"
         },
         {

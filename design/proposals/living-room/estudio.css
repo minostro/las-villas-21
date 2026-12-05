@@ -1,0 +1,28 @@
+h1 { margin-bottom: 14px; }
+.marco { position: relative; }
+#comparar { position: absolute; top: 12px; left: 12px; background: var(--paper); }
+#visita { position: absolute; inset: 0; background: #e8e4da; }
+#visita img { width: 100%; height: 100%; object-fit: contain; }
+#credito { position: absolute; bottom: 8px; right: 8px; max-width: calc(100% - 16px); padding: 3px 7px; background: var(--paper); font-size: 13px; }
+.camaras, .materiales, .materiales fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.camaras { justify-content: space-between; margin-block: 10px 0; }
+#estado, figcaption, #acabado-estado { color: var(--muted); font-size: 13px; }
+#acabado-estado:empty { display: none; }
+.bloque { border-top: 1px solid var(--line); padding-block: 14px; margin-top: 10px; }
+.bloque h2 { margin: 0 0 12px; font: 400 26px var(--serif); }
+.bloque details, #acciones { margin-top: 5px; }
+summary { cursor: pointer; padding-block: 8px; }
+.bloque p { max-width: 76ch; margin-block: 8px; }
+.bloque figure { margin: 10px 0; }
+.planta-imagen, .bloque svg { display: block; width: min(100%, 550px); margin: 8px auto; }
+.planta-imagen { position: relative; }
+#cotas-pufs { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; pointer-events: none; }
+.planta-imagen img, .planta-imagen canvas, noscript img { display: block; width: 100%; height: auto; }
+figcaption { text-align: center; }
+.materiales { align-items: flex-start; }
+.materiales fieldset { min-width: 0; padding: 10px 0; border: 0; align-items: flex-start; }
+.materiales fieldset + fieldset { padding-left: 18px; border-left: 1px solid var(--line); }
+.materiales legend { font-weight: 600; }
+.materiales label { display: grid; gap: 4px; font-size: 14px; }
+select { font: inherit; max-width: 100%; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; min-height: 40px; }
+@media (max-width: 720px) { .materiales { display: grid; } .materiales fieldset + fieldset { padding-left: 0; border-left: 0; } }

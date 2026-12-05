@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3eb"><link rel="icon" href="data:,">
+  <title>El salón desde cada ángulo · Villa 21</title>
+  <link rel="stylesheet" href="views.css"><script defer src="views.js"></script>
+</head>
+<body>
+  <header><a href="index.html">← Salón en 360°</a><a href="../../../site/angle-index/index.html#salon">Índice de vistas</a><span>Villa 21 · Rocafort</span></header>
+  <main>
+    <div class="heading"><div><p class="eyebrow">Planta baja</p><h1>Salón y comedor</h1></div><a class="tour" href="panorama/index.html">Girar en 360° ↗</a></div>
+    <p><a href="escala.html">Comprobar el tamaño en el plano y en dos vistas a escala ↗</a></p>
+    <div class="pick"><label for="view">Ángulo</label><select id="view"></select><button id="prev" aria-label="Ángulo anterior">←</button><button id="next" aria-label="Ángulo siguiente">→</button></div>
+    <p id="note" aria-live="polite"></p>
+    <div class="pair">
+      <figure><figcaption id="actual-label"></figcaption><a id="actual-open"><img id="actual" alt=""></a><p id="actual-source"></p></figure>
+      <figure id="study-card"><figcaption id="study-label"></figcaption><a id="study-open"><img id="study" alt=""></a><p id="study-source"></p></figure>
+    </div>
+    <div class="extra"><section><h2>Vistas de la casa</h2><div id="filmstrip"></div></section>
+      <section class="plan"><h2>Posición en planta</h2>
+      <svg viewBox="245 130 364 580" role="img" aria-labelledby="plan-title"><title id="plan-title">Posición y dirección aproximadas sobre la planta baja</title>
+        <image href="../../../plans/dimensioned-floor-plans.jpg" x="0" y="0" width="1852" height="1348"/>
+        <g id="pin"><path d="M0 -43 L-11 -15 L11 -15 Z" fill="#993e25" stroke="white" stroke-width="2"/><circle r="8" fill="#993e25" stroke="white" stroke-width="3"/></g>
+      </svg><p><a href="../../../plans/dimensioned-floor-plans.pdf">Abrir el plano acotado ↗</a></p></section></div>
+    <footer><p>El dibujo acota 6,05 m de ancho de crujía y 7,00 m de fondo. Las cámaras son aproximadas. El ancho libre, los huecos y las medidas del mobiliario requieren comprobación en la casa.</p>
+      <p>La página 65 fija la distribución del estar. La 26 recoge la carpintería en blanco cálido y la 55 el panal rosa. El dossier cita TA019 en 2B. Para las vistas nuevas se ha tomado como referencia el TA018 de 17 × 15 cm, disponible en 2B en el catálogo del proyecto. <a href="../../dossiers/villa-21-current.pdf#page=65">Ver el dossier ↗</a></p></footer>
+  </main>
+</body></html>

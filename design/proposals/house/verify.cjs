@@ -85,7 +85,12 @@ async function main(){
     assert.equal(await page.locator("#room option").count(),rooms.length);
     let angles=0;
     for(const r of rooms){
-      await page.selectOption("#room",r.id);await ready();
+      await page.selectOption("#room",r.id);
+      if(r.id==="salon"){
+        await page.waitForURL("**/living-room/index.html");
+        await page.goto(url+"#salon"); // The original photo-finishes workspace stays addressable.
+      }
+      await ready();
       const choices=page.locator("#proposals button");
       assert.equal(await choices.count(),3);
       for(const i of [1,2,0]){
@@ -177,6 +182,7 @@ async function main(){
     });assert(jpeg);
     await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
     await page.getByRole("link",{name:"Cocina",exact:true}).click();
+    await page.locator("#selector").click();
     await page.locator("#house-link").click();await ready();
     assert.equal(await page.locator("#room option").count(),rooms.length);
     await page.goto(new URL(heroURL,url).href);

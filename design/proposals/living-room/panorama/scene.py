@@ -53,6 +53,10 @@ rng = random.Random(21065)
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--width", type=int, default=5120)
 parser.add_argument("--samples", type=int, default=80)
+parser.add_argument("--sin-pufs", action="store_true")
+parser.add_argument("--camera", choices=("centro", "umbral", "corredera"), default="centro")
+parser.add_argument("--finish-mask", action="store_true",
+                    help="Guarda la máscara del pavimento y de la pared del comedor.")
 parser.add_argument(
     "--view",
     choices=(
@@ -95,6 +99,10 @@ if args.output is None:
             / "mesa-lateral"
             / f"{args.view}{suffix}.jpg"
         )
+    elif args.sin_pufs or args.finish_mask or args.camera != "centro":
+        name = args.camera if args.view == "pano" else args.view
+        layout = "sin" if args.sin_pufs else "con"
+        args.output = HERE / "estudio" / f"{name}-{layout}.jpg"
     else:
         args.output = HERE / "salon-360.jpg"
 
@@ -1314,8 +1322,9 @@ def beanbag(x, y, turn, seed):
         )
 
 
-beanbag(-0.59, -1.06, -0.07, 2)
-beanbag(0.48, -1.08, 0.085, 6)
+if not args.sin_pufs:
+    beanbag(-0.59, -1.06, -0.07, 2)
+    beanbag(0.48, -1.08, 0.085, 6)
 
 
 # Mesa y sillas del comedor. La rejilla es geometría perforada con curvatura.
@@ -1931,7 +1940,11 @@ cd.clip_end = 160
 if args.view == "pano":
     cd.type = "PANO"
     cd.panorama_type = "EQUIRECTANGULAR"
-    cam.location = (-0.42, -0.19, 1.55)
+    cam.location = {
+        "centro": (-0.42, -0.19, 1.55),
+        "umbral": (1.66, -3.235, 1.56),
+        "corredera": (0.04, 3.225, 1.56),
+    }[args.camera]
     cam.rotation_euler = (pi / 2, 0, 0)
     sc.render.resolution_y = args.width // 2
 elif args.view in ("planta", "mesa-planta"):
@@ -2006,6 +2019,40 @@ print(
     flush=True,
 )
 bpy.ops.render.render(write_still=True)
+if args.finish_mask:
+    # Rojo: pavimento. Verde: pared del comedor. El resto de la geometría
+    # ocluye los acabados, incluidos muebles, molduras y huecos de puertas.
+    def emission_mask(name, rgb):
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        emit = m.node_tree.nodes.new("ShaderNodeEmission")
+        emit.inputs["Color"].default_value = (*rgb, 1)
+        m.node_tree.links.new(emit.outputs[0], m.node_tree.nodes["Material Output"].inputs["Surface"])
+        return m
+
+    black_mask = emission_mask("Oclusión", (0, 0, 0))
+    floor_mask = emission_mask("Arcilla", (1, 0, 0))
+    wall_mask = emission_mask("Pared del comedor", (0, 1, 0))
+    for obj in sc.objects:
+        if obj.type == "LIGHT":
+            obj.hide_render = True
+        mask = black_mask
+        if obj == tiles or obj.name.startswith("Base de juntas de arcilla"):
+            mask = floor_mask
+        elif obj.name.startswith(("Pared comedor", "Dintel interior")):
+            mask = wall_mask
+        for slot in obj.material_slots:
+            slot.material = mask
+    back.inputs["Strength"].default_value = 0
+    sc.view_settings.view_transform = "Raw"
+    sc.view_settings.look = "None"
+    sc.view_settings.exposure = 0
+    sc.cycles.use_denoising = False
+    sc.cycles.samples = 4
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGB"
+    sc.render.filepath = str(args.output.with_suffix(".mask.png").resolve())
+    bpy.ops.render.render(write_still=True)
 if args.floor_pass:
     import json
     from bpy_extras.object_utils import world_to_camera_view

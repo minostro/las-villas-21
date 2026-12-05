@@ -1,6 +1,6 @@
 # Salón y comedor · Villa 21
 
-[Recorrer las vistas](index.html) · [Comprobar la escala desde ambos extremos](escala.html) · [Girar desde el centro del salón](panorama/index.html) · [Abrir el selector de acabados](../house/index.html#salon)
+[Comparar la propuesta en 360°](index.html) · [Recorrer las fotos de la visita](angulos.html) · [Comprobar la escala desde ambos extremos](escala.html) · [Girar desde el centro del salón](panorama/index.html) · [Abrir el selector de acabados](../house/index.html#salon)
 
 ## Qué se ve en la visita
 
@@ -30,3 +30,11 @@ La panorámica proyecta una sola escena y conserva el mismo punto de vista al gi
 Para estudiar el giro de las hojas del distribuidor, la mesa del modelo se desplazó 53 cm hacia el lado de la cocina. Las separaciones mínimas en planta entre sillas recogidas y pufs son de unos 23 y 18 cm. En el lado opuesto, entre los respaldos y la pared quedan unos 3 cm. Para comprobar estos márgenes hay que medir el ancho y fondo interiores terminados, el sofá, la mesa, las sillas y los pufs.
 
 Para reproducir el panorama se usa [la escena](panorama/scene.py). Después de actualizar el JPEG se puede regenerar el [recurso de apertura desde disco](panorama/bundle_local.py).
+
+## Distribución y acabados en los dos extremos
+
+La página del salón abre desde el umbral. La segunda cámara está junto a la corredera. Ambas usan las posiciones de las cámaras rectilíneas, a 1,56 m de altura, y abren con 74° de campo horizontal. Al girar o cambiar de distribución se conserva la dirección de la mirada. La foto hacia el comedor muestra parte del muro y de sus puertas. La galería conserva las demás referencias de esa dirección.
+
+Las dos variantes salen de la misma escena. Al retirar los pufs se retiran también sus sombras y se ve el suelo que tapaban. La planta conserva el porche arriba. El selector aplica el catálogo compartido TERRA al suelo y, opcionalmente, a la pared del comedor, con el formato y color independientes para cada superficie. Las repeticiones se proyectan en metros y respetan los huecos y las oclusiones de los muebles.
+
+Para regenerar los recursos, ejecuta desde `panorama/` la escena para las cámaras `--camera umbral` y `--camera corredera`, y para `--view planta --width 1100`. Usa `--samples 56 --finish-mask` y `--output estudio/<cámara>-con.jpg`. Repite con `--sin-pufs` y el sufijo `-sin.jpg`. Ejecuta `estudio_assets.py` para empaquetar los mapas de acabados y sus versiones de apertura desde disco.

@@ -83,7 +83,7 @@
       if(room.layoutStudy.angles){
         const angles=node("a","Todos los ángulos del porche");angles.href=room.layoutStudy.angles;study.append(angles);
       }
-    }else if(room.id==="salon")study.append(sourceLink("Ver el salón desde todos los ángulos y en 360° ↗","../living-room/index.html"));
+    }else if(room.id==="salon")study.append(sourceLink("Explorar el salón en 360° con y sin pufs ↗","../living-room/index.html"));
     $("angle-index").href="../../../site/angle-index/index.html#"+room.id;
     document.title=room.name+" · Villa 21";
     history.replaceState(null,"","#"+encodeURIComponent(room.id));refresh();if($("sources").open)drawPlan();
@@ -275,7 +275,10 @@
     for(const r of rooms.filter(r=>r.level===level)){const option=node("option",r.name);option.value=r.id;group.append(option);}
     $("room").append(group);
   }
-  $("room").onchange=()=>setRoom($("room").value);
+  $("room").onchange=()=>{
+    if ($("room").value==="salon") location.assign("../living-room/index.html");
+    else setRoom($("room").value);
+  };
   $("pin").onclick=()=>{pinned=pinned?null:{settings:copy(settings),original};refresh();};
   $("original").onclick=()=>{original=!original;refresh();};
   $("fit-plan").onclick=()=>{

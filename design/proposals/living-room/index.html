@@ -2,28 +2,84 @@
 <html lang="es">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f3eb"><link rel="icon" href="data:,">
-  <title>El salón desde cada ángulo · Villa 21</title>
-  <link rel="stylesheet" href="views.css"><script defer src="views.js"></script>
+  <meta name="theme-color" content="#f7f5ef"><link rel="icon" href="data:,">
+  <title>Salón y comedor · Villa 21</title>
+  <link rel="stylesheet" href="panorama/viewer.css"><link rel="stylesheet" href="estudio.css">
+  <script>
+    // Conserva los marcadores de cámaras de la antigua galería.
+    if (["acceso","comedor","diagonal","chimenea","sofa","interior","porche","distribuidor","hueco","paso"].includes(location.hash.slice(1))) {
+      location.replace("angulos.html" + location.search + location.hash);
+    }
+  </script>
+  <script defer src="../kitchen/selector/formas.js"></script><script defer src="../house/render.js"></script>
+  <script defer src="acabados.js"></script><script defer src="estudio.js"></script>
+  <script defer src="panorama/viewer.js"></script>
 </head>
 <body>
-  <header><a href="../house/index.html#salon">← Estancias</a><a href="../../../site/angle-index/index.html#salon">Índice de vistas</a><span>Villa 21 · Rocafort</span></header>
+  <header><span class="marca"><i aria-hidden="true"></i>Villa 21</span><span class="lugar">Planta baja</span><a class="volver" href="../house/index.html">← Estancias</a></header>
   <main>
-    <div class="heading"><div><p class="eyebrow">Planta baja</p><h1>Salón y comedor</h1></div><a class="tour" href="panorama/index.html">Girar en 360° ↗</a></div>
-    <p><a href="escala.html">Comprobar el tamaño en el plano y en dos vistas a escala ↗</a></p>
-    <div class="pick"><label for="view">Ángulo</label><select id="view"></select><button id="prev" aria-label="Ángulo anterior">←</button><button id="next" aria-label="Ángulo siguiente">→</button></div>
-    <p id="note" aria-live="polite"></p>
-    <div class="pair">
-      <figure><figcaption id="actual-label"></figcaption><a id="actual-open"><img id="actual" alt=""></a><p id="actual-source"></p></figure>
-      <figure id="study-card"><figcaption id="study-label"></figcaption><a id="study-open"><img id="study" alt=""></a><p id="study-source"></p></figure>
-    </div>
-    <div class="extra"><section><h2>Vistas de la casa</h2><div id="filmstrip"></div></section>
-      <section class="plan"><h2>Posición en planta</h2>
-      <svg viewBox="245 130 364 580" role="img" aria-labelledby="plan-title"><title id="plan-title">Posición y dirección aproximadas sobre la planta baja</title>
-        <image href="../../../plans/dimensioned-floor-plans.jpg" x="0" y="0" width="1852" height="1348"/>
-        <g id="pin"><path d="M0 -43 L-11 -15 L11 -15 Z" fill="#993e25" stroke="white" stroke-width="2"/><circle r="8" fill="#993e25" stroke="white" stroke-width="3"/></g>
-      </svg><p><a href="../../../plans/dimensioned-floor-plans.pdf">Abrir el plano acotado ↗</a></p></section></div>
-    <footer><p>El dibujo acota 6,05 m de ancho de crujía y 7,00 m de fondo. Las cámaras son aproximadas. El ancho libre, los huecos y las medidas del mobiliario requieren comprobación en la casa.</p>
-      <p>La página 65 fija la distribución del estar. La 26 recoge la carpintería en blanco cálido y la 55 el panal rosa. El dossier cita TA019 en 2B. Para las vistas nuevas se ha tomado como referencia el TA018 de 17 × 15 cm, disponible en 2B en el catálogo del proyecto. <a href="../../dossiers/villa-21-current.pdf#page=65">Ver el dossier ↗</a></p></footer>
+    <h1>Salón y comedor</h1>
+    <section aria-label="Propuesta en 360°">
+      <div class="marco">
+        <img id="original" width="5120" height="2560" alt="Panorámica completa de la propuesta">
+        <canvas id="vista" tabindex="0" role="group" aria-label="Propuesta del salón en 360 grados" aria-describedby="ayuda" hidden></canvas>
+        <div id="visita" hidden><img alt=""><a id="credito" href="angulos.html"></a></div>
+        <button id="comparar" type="button" aria-expanded="false" aria-controls="visita" hidden>Ver original</button>
+      </div>
+      <p id="aviso" role="status" hidden></p>
+      <div class="camaras"><div class="modos" aria-label="Posición de la cámara">
+        <a data-camara="umbral" href="?camara=umbral">Desde el umbral</a>
+        <a data-camara="corredera" href="?camara=corredera">Desde la corredera</a>
+      </div><span id="estado" aria-live="polite"></span></div>
+      <details id="acciones" hidden><summary>Girar y ajustar el zoom</summary>
+        <div class="controles"><div class="direcciones" aria-label="Dirección">
+          <button data-vista="ventanal" type="button">Ventanal</button><button data-vista="sofa" type="button">Sofá</button>
+          <button data-vista="comedor" type="button">Comedor</button><button data-vista="chimenea" type="button">Chimenea</button>
+        </div><div class="lente"><button id="alejar" aria-label="Alejar">−</button><output id="zoom">100 %</output><button id="acercar" aria-label="Acercar">+</button></div><button id="inicio">Restablecer vista</button></div>
+        <p id="ayuda">Arrastra o usa las flechas para girar. Al cambiar de extremo la cámara mira hacia el interior del salón.</p>
+      </details>
+      <noscript><img src="panorama/modelo-acceso.jpg" width="1650" height="1100" alt="Propuesta desde el acceso"><p>Activa JavaScript para girar y cambiar los acabados.</p></noscript>
+    </section>
+    <section class="bloque" aria-labelledby="distribucion"><h2 id="distribucion">Distribución y acabados</h2>
+      <div class="modos"><a data-pufs="con" href="?pufs=con">Con los dos pufs</a><a data-pufs="sin" href="?pufs=sin">Sin pufs</a></div>
+      <details id="materiales"><summary>Acabados TERRA</summary>
+        <div class="materiales">
+          <fieldset><legend>Suelo</legend><label>Formato<select id="suelo-forma"></select></label><label>Color<select id="suelo-color"></select></label></fieldset>
+          <fieldset><legend>Pared del comedor</legend><label>Acabado<select id="pared-forma"></select></label><label>Color<select id="pared-color"></select></label></fieldset>
+        </div>
+        <p>La pared del comedor se ve de frente desde la corredera.</p>
+        <p id="acabado-estado" role="status"></p>
+      </details>
+    </section>
+    <section class="bloque" aria-labelledby="planos"><h2 id="planos">Medidas y planos</h2>
+      <details><summary>Dimensiones y espacio para las sillas</summary>
+        <p>El plano acota una crujía de 6,05 m y un fondo de 7,00 m. Entre caras interiores se estiman 5,60 × 6,63 m, unos 37 m².</p>
+        <p id="paso"></p><p>En el otro lado de la mesa quedan unos 3 cm entre los respaldos y la pared en ambas opciones. Falta medir en la casa el ancho libre, el fondo hasta la corredera y las sillas retiradas de la mesa.</p>
+      </details>
+      <details id="planta"><summary>Vista en planta amueblada</summary>
+        <figure><div class="planta-imagen"><img id="planta-base" alt="Vista superior del modelo con el porche arriba"><canvas id="planta-acabada" aria-label="Planta del modelo con los acabados elegidos" role="img" hidden></canvas>
+          <svg id="cotas-pufs" viewBox="0 0 1000 1160" role="img" aria-label="Del respaldo al puf más próximo quedan 23 y 18 centímetros en el modelo" hidden>
+            <g fill="none" stroke="#923e27" stroke-width="4">
+              <path d="M431 810l16 -8m-8 4 16 31m-8 4 16 -8 M587 817l16 -8m-8 4 12 24m-8 4 16 -8"/>
+              <path d="M447 821H275L246 799 M601 825h95l33 -26"/>
+            </g>
+            <g fill="#803a25" font-family="system-ui,sans-serif" font-size="30" font-weight="600" stroke="#fff9ee" stroke-width="7" paint-order="stroke">
+              <text x="238" y="803" text-anchor="end">23 cm</text><text x="739" y="803">18 cm</text>
+            </g>
+          </svg></div>
+        <figcaption>Porche arriba · chimenea a la izquierda · sofá a la derecha.</figcaption></figure>
+      </details>
+      <details><summary>Plano original acotado</summary>
+        <a href="../../../plans/dimensioned-floor-plans.pdf"><svg viewBox="166 201 508 447" role="img" aria-label="Salón señalado en el plano acotado de la planta baja">
+          <image href="../../../plans/dimensioned-floor-plans.jpg" width="1852" height="1348"/>
+          <path d="M284 298H563V592H284Z" fill="#79865b" fill-opacity=".12" stroke="#50643b" stroke-width="2.2"/>
+        </svg>Abrir la lámina completa</a>
+      </details>
+      <details><summary>Modelo 3D y fuentes</summary>
+        <p>El 360° y la planta salen del mismo modelo a escala. Las cámaras están a 1,56 m de altura, con 74° de campo horizontal inicial. Las fotos y los vídeos se tomaron desde posiciones próximas.</p>
+        <p><a href="escala.html">Comprobación de escala</a> · <a href="angulos.html">Galería de la visita</a> · <a href="panorama/index.html?acabado=foto">Estudio fotográfico desde el centro</a> · <a href="../house/index.html#salon">Probar acabados sobre las fotos de la casa</a> · <a href="../../dossiers/villa-21-current.pdf#page=65">Propuesta del dossier, pág. 65</a></p>
+        <p><a id="descargar" download>Descargar panorámica base de esta distribución</a></p>
+      </details>
+    </section>
   </main>
 </body></html>

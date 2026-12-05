@@ -4,6 +4,7 @@
 const HouseRender = (() => {
   const root = "../../../";
   const kitchen = "../kitchen/selector/";
+  const houseBase = new URL(".", document.currentScript.src);
   const pictures = new Map(), textures = new Map();
   const colors = tileFormats.find(f=>f.ref==="TA003").colors;
   const formats = new Map(tileFormats.map(f=>[f.id,f]));
@@ -15,7 +16,7 @@ const HouseRender = (() => {
   function openBundle(name) {
     if(!offline)return Promise.resolve();
     if(!bundles.has(name))bundles.set(name,new Promise((resolve,reject)=>{
-      const script=document.createElement("script");script.src="offline/"+name+".js";
+      const script=document.createElement("script");script.src=new URL("offline/"+name+".js",houseBase);
       script.onload=()=>{script.remove();resolve();};
       script.onerror=()=>{script.remove();bundles.delete(name);reject(Error("Falta el paquete "+name));};
       document.head.append(script);
@@ -46,7 +47,7 @@ const HouseRender = (() => {
   let pitches;
   function getPitches() {
     if(window.housePitches)return Promise.resolve(window.housePitches);
-    if (!pitches) pitches=fetch(kitchen+"formas/repeticiones.json").then(r=>{
+    if (!pitches) pitches=fetch(new URL(kitchen+"formas/repeticiones.json",houseBase)).then(r=>{
       if(!r.ok)throw Error("No se pudo leer el catálogo TERRA.");
       return r.json();
     }).catch(e=>{pitches=null;throw e;});
@@ -57,8 +58,10 @@ const HouseRender = (() => {
     const key=[sel.shape,sel.color,sel.second??"",sel.bond].join("/");
     return cached(textures,key,8,async()=>{
       const format=formats.get(sel.shape);
-      const [grain,form,pitches]=await Promise.all([image("materials/arcilla.webp"),
-        image("materials/"+format.ref+".png"),getPitches()]);
+      if(offline)await openBundle("materiales");
+      const sample=path=>image(offline?path:new URL(path,houseBase).href);
+      const [grain,form,pitches]=await Promise.all([sample("materials/arcilla.webp"),
+        sample("materials/"+format.ref+".png"),getPitches()]);
       const geo=bitmap(form), g=geo.getContext("2d").getImageData(0,0,geo.width,geo.height).data;
       const tile=grain.naturalWidth/6;
       const chip=code=>{
@@ -319,5 +322,5 @@ const HouseRender = (() => {
     }
     return output;
   }
-  return {render,dual,formats,colors,planeList,usesSitePhoto,originalImage};
+  return {render,material,dual,formats,colors,planeList,usesSitePhoto,originalImage};
 })();

@@ -41,7 +41,7 @@
       defaultView: "ventanal",
       bearings: { ventanal: 0, sofa: 90, comedor: 180, chimenea: -90 },
       updateLinks(yaw, pose) {
-        visitLink.href = "../index.html#" + galleryViews[Math.round((yaw + 360) / 90) % 4];
+        visitLink.href = "../angulos.html#" + galleryViews[Math.round((yaw + 360) / 90) % 4];
         modelLink.href = "index.html" + pose;
         photoLink.href = "?acabado=foto" + pose;
       }
@@ -57,6 +57,11 @@
   }
 
   async function getTextureImage() {
+    if (room.baseImage && location.protocol === "file:") {
+      const image = await room.baseImage();
+      document.getElementById("descargar").href = image.src;
+      return image;
+    }
     if (location.protocol !== "file:") {
       await original.decode();
       return original;
@@ -103,13 +108,16 @@
       uniform vec2 projection;
       uniform float yaw, pitch;
       const float pi = 3.14159265359;
+      ${room.finishes?.shader || ""}
       void main() {
         vec3 ray = normalize(vec3(screen * projection, 1.0));
         float height = ray.y * cos(pitch) + ray.z * sin(pitch);
         float forward = ray.z * cos(pitch) - ray.y * sin(pitch);
         float u = 0.5 + (atan(ray.x, forward) + yaw) / (2.0 * pi);
         float v = 0.5 - asin(clamp(height, -1.0, 1.0)) / pi;
-        gl_FragColor = texture2D(panorama, vec2(fract(u), v));
+        vec2 uv = vec2(fract(u), v);
+        gl_FragColor = texture2D(panorama, uv);
+        ${room.finishes ? "gl_FragColor.rgb = finishedSurface(uv, gl_FragColor.rgb);" : ""}
       }
     `);
     gl.linkProgram(program);
@@ -141,7 +149,8 @@
     const projection = gl.getUniformLocation(program, "projection");
     const horizontal = gl.getUniformLocation(program, "yaw");
     const vertical = gl.getUniformLocation(program, "pitch");
-    return () => {
+    room.finishes?.connect(gl, program, () => requestAnimationFrame(draw));
+    function draw() {
       if (canvas.hidden) return;
       const width = Math.max(1, Math.round(canvas.clientWidth * devicePixelRatio));
       const height = Math.max(1, Math.round(canvas.clientHeight * devicePixelRatio));
@@ -155,10 +164,12 @@
       gl.uniform1f(horizontal, yaw * degrees);
       gl.uniform1f(vertical, pitch * degrees);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-    };
+    }
+    return draw;
   }
 
   function lens(aspect) {
+    if (room.horizontalFov) return Math.tan(room.horizontalFov * degrees / 2) / aspect / zoom;
     // Limit both vertical and horizontal angles on unusually tall or wide screens.
     return Math.min(Math.tan(35 * degrees), Math.tan(52.5 * degrees) / aspect) / zoom;
   }
@@ -190,7 +201,7 @@
     }
     function look(name) {
       yaw = room.bearings[name] ?? 0;
-      pitch = 0;
+      pitch = name === room.defaultView ? (room.initialPitch ?? 0) : 0;
       update();
     }
     function reset() { zoom = 1; look(room.defaultView); }
