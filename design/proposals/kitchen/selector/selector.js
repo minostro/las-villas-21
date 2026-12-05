@@ -23,13 +23,14 @@ const woods = [
 const menus = { wall: floorTiles, first: floorTiles, second: floorTiles, single: floorTiles, paint: paints, wood: woods };
 const formatsById = Object.fromEntries(tileFormats.map(format => [format.id, format]));
 const buttonGroups = {
+  table: { con: "Con mesa", sin: "Sin mesa" },
   glass: { esmerilado: "Esmerilado", transparente: "Transparente" },
   wallPattern: { vertical: "Vertical", horizontal: "Horizontal", trabada: "A matajunta" },
   wallShape: Object.fromEntries(tileFormats.map(format => [format.id, format.name])),
   floorShape: Object.fromEntries(tileFormats.map(format => [format.id, format.name])),
   squarePattern: { damero: "Damero", unicolor: "Unicolor" },
 };
-const initial = { wall: "1A", first: "T2", second: "1A", paint: "blanco", wood: "miel", glass: "esmerilado",
+const initial = { table: "con", wall: "1A", first: "T2", second: "1A", paint: "blanco", wood: "miel", glass: "esmerilado",
   wallPattern: "vertical", wallShape: "ta030", floorShape: "cuadrado", squarePattern: "damero", single: null };
 const storageKey = "villa21.kitchen-selector.v1";
 const el = (id) => document.getElementById(id);
@@ -111,7 +112,7 @@ function angleLayers(state, view) {
   if (state.wallShape === "ta030" && (state.wallPattern !== "trabada" || wallColor(state) !== "1A")) {
     layers.push([prefix+"pared-"+state.wallPattern,wallColor(state)]);
   }
-  if (!usesFloorLayer(state)) {
+  if (state.table === "con" && !usesFloorLayer(state)) {
     if (isChecker(state)) {
       layers.push([prefix+"cuadrado",firstColor(state)],[prefix+"baldosa-b",secondColor(state)]);
     } else if (state.floorShape !== "hexagono" || singleColor(state) !== "8B") {
@@ -131,7 +132,7 @@ function cookingLayers(state) {
     const bond = state.wallPattern === "vertical" ? "pared" : state.wallPattern;
     layers.push(["cocina/pared-"+bond,wall]);
   }
-  if (!usesFloorLayer(state)) {
+  if (state.table === "con" && !usesFloorLayer(state)) {
     if (!isChecker(state)) layers.push(["cocina/"+state.floorShape,singleColor(state)]);
     else if (firstColor(state) !== "T2" || secondColor(state) !== "1A") {
       layers.push(["cocina/damero-"+firstColor(state),secondColor(state)]);
@@ -149,10 +150,40 @@ function extraSurfaces(state, view) {
     const pattern = [state.wallShape,wallBond(state)].filter(Boolean).join("-");
     layers.push([key+"material",wallColor(state)], [key+"juntas",pattern]);
   }
-  if (usesFloorLayer(state)) {
+  if (state.table === "con" && usesFloorLayer(state)) {
     const key = "suelos/"+view+"-";
     layers.push([key+"material",isChecker(state) ? firstColor(state) : singleColor(state)]);
     if (isChecker(state)) layers.push([key+state.floorShape+"-b",secondColor(state)]);
+    layers.push([key+"juntas",state.floorShape]);
+  }
+  return layers;
+}
+
+function withoutTableLayers(state, view) {
+  const key = "sin-mesa/"+view+"-";
+  const layers = [[key+"escena","base"]];
+  if (view !== "coccion") {
+    if (state.paint !== "blanco") layers.push([key+"escena",state.paint]);
+    if (state.wood !== "blanca") layers.push([key+"escena",state.wood]);
+    if (state.wallShape !== "ta030") {
+      const bond = [state.wallShape,wallBond(state)].filter(Boolean).join("-");
+      layers.push([key+"pared-material",wallColor(state)], [key+"pared-juntas",bond]);
+    } else if (state.wallPattern !== "trabada" || wallColor(state) !== "1A") {
+      layers.push([key+"pared-"+state.wallPattern,wallColor(state)]);
+    }
+  }
+  const checker = isChecker(state);
+  // The angle photographs already contain TA018 in 8B. Tint their tile
+  // faces for solid finishes, keeping the photographed joints in place.
+  if (view !== "coccion" && state.floorShape === "hexagono" && !singleColor(state).endsWith("F")) {
+    if (singleColor(state) !== "8B") layers.push([key+"hexagono",singleColor(state)]);
+    return layers;
+  }
+  const originalChecker = view === "coccion" && checker && state.floorShape === "cuadrado"
+    && firstColor(state) === "T2" && secondColor(state) === "1A";
+  if (!originalChecker) {
+    layers.push([key+"material",checker ? firstColor(state) : singleColor(state)]);
+    if (checker) layers.push([key+floorFormat(state).ref.toLowerCase()+"-b",secondColor(state)]);
     layers.push([key+"juntas",state.floorShape]);
   }
   return layers;
@@ -176,6 +207,7 @@ function newCanvas(width,height) {
 
 async function picture(state, view) {
   const paths = view === "coccion" ? cookingLayers(state) : angleLayers(state,view);
+  if (state.table === "sin") paths.push(...withoutTableLayers(state,view));
   const layers = await Promise.all(paths.map(decodeLayer));
   const photo = layers[0].image;
   const native = newCanvas(photo.naturalWidth,photo.naturalHeight);
@@ -214,7 +246,7 @@ function glassCaption(state) { return "Cristal " + state.glass; }
 
 function caption(state) {
   return ["Pared " + wallCaption(state), floorCaption(state),
-    name("paint", state.paint), glassCaption(state), name("wood", state.wood)].join(" · ");
+    name("paint", state.paint), glassCaption(state), name("wood", state.wood), buttonGroups.table[state.table]].join(" · ");
 }
 
 function swatch(key, option) {
@@ -247,7 +279,8 @@ async function showImage(image, state, download) {
     wallBond(state) === "vertical" ? "" : wallBond(state)].filter(Boolean);
   const view = camera;
   const prefix = view === "coccion" ? [] : [view];
-  const filename = [...prefix,...pattern,wallColor(state),...floor,state.paint,state.wood,...glassSuffix(state)].join("-");
+  const filename = [...prefix,...pattern,wallColor(state),...floor,state.paint,state.wood,...glassSuffix(state),
+    ...(state.table === "sin" ? ["sin-mesa"] : [])].join("-");
   if (image.dataset.request === filename) return;
   image.dataset.request = filename;
   image.setAttribute("aria-busy", "true");

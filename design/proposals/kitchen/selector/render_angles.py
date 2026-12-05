@@ -40,7 +40,7 @@ def save(view, group, contents):
     save_bundle("angulos/"+view+"-"+group, contents)
 
 
-def wall_layers(view, photo, rgb, geo, samples):
+def wall_layers(view, photo, rgb, geo, samples, save_group=save):
     size = photo.size
     y, x = np.indices(rgb.shape[:2], dtype="float32")
     smooth = np.asarray(photo.filter(ImageFilter.MedianFilter(7)), dtype="float32")
@@ -80,7 +80,7 @@ def wall_layers(view, photo, rgb, geo, samples):
             else:
                 finish = smooth*ratio*(1-joints[:,:,None])+(smooth*.55+[92,87,82])*joints[:,:,None]
             tiles[code] = layer(finish, total)
-        save(view, "pared-"+pattern, tiles)
+        save_group(view, "pared-"+pattern, tiles)
 
 
 def floor_geometry(photo, rgb, geo):
@@ -114,16 +114,20 @@ def floor_layers(view, photo, rgb, geo, samples):
         save(view, group, {c:layer(floor+squares[c], coverage, (x0,y0)) for c in TILES})
     # The reference photograph supplies the hexagons for solid colours. Flow
     # uses TERRA's photographed hexagonal pieces, projected on this floor plane.
-    r, g, b = floor.transpose(2,0,1)
-    pigment = ramp((r-b)/np.maximum(r,1),.23,.46)[:,:,None]
-    hexes = {c:layer(floor*(1+pigment*(samples[c]/samples["8B"]-1)),mask,(x0,y0))
-             for c in SOLIDS if c != "8B"}
+    hexes = photographic_hexes(floor,mask,(x0,y0),samples)
     flow = hex_floors(floor,mask,exposure,uv,{c:samples[c] for c in (*FLOW, "1A")},PALETTE.parent)
     for c in FLOW:
         delta = flow[c]
         finish = floor + delta/np.maximum(mask[:,:,None],.01)
         hexes[c] = layer(finish,mask,(x0,y0))
     save(view, "hexagono", hexes)
+
+
+def photographic_hexes(floor,mask,offset,samples):
+    r, _, b = floor.transpose(2,0,1)
+    pigment = ramp((r-b)/np.maximum(r,1),.23,.46)[:,:,None]
+    return {c:layer(floor*(1+pigment*(samples[c]/samples["8B"]-1)),mask,offset)
+             for c in SOLIDS if c != "8B"}
 
 
 def joinery_layers(view, photo, rgb, geo):
@@ -140,6 +144,10 @@ def joinery_layers(view, photo, rgb, geo):
     soft = np.asarray(photo.filter(ImageFilter.GaussianBlur(6)),dtype="float32")
     save(view,"cristal", {"esmerilado":layer(.75*soft+[47,46,43],glass)})
     wood = outline(photo.size, geo["wood"], geo["wood_holes"])
+    save(view,"madera",wood_finishes(photo,rgb,wood))
+
+
+def wood_finishes(photo,rgb,wood):
     # Sample actual timber from the upper-right cupboard in the reverse survey
     # photograph. White-painted rails supply the shape and lighting of the trim.
     sample = HERE.parents[3]/"site/photos/building-survey/page-38-image180.jpg"
@@ -148,8 +156,8 @@ def joinery_layers(view, photo, rgb, geo):
     grain = np.tile(grain,(photo.height//grain.shape[0]+1,photo.width//grain.shape[1]+1))
     grain = grain[:photo.height,:photo.width]
     shade = (np.mean(rgb,axis=2)/226)**1.20 * (1+(grain-np.mean(grain))/500)
-    save(view,"madera",{code:layer(shade[:,:,None]*tone,wood*ramp(r,42,128))
-                        for code,tone in [("miel",[177,110,48]),("claro",[205,173,136]),("nogal",[116,80,54])]})
+    return {code:layer(shade[:,:,None]*tone,wood*ramp(rgb[:,:,0],42,128))
+                        for code,tone in [("miel",[177,110,48]),("claro",[205,173,136]),("nogal",[116,80,54])]}
 
 
 def entrance_window():

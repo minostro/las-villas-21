@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#f6f3eb">
   <title>Villa 21 · Acabados de cocina</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="selector.css?v=native1">
+  <link rel="stylesheet" href="selector.css?v=mesa1">
   <script defer src="formas.js"></script>
-  <script defer src="selector.js?v=native1"></script>
+  <script defer src="selector.js?v=mesa1"></script>
 </head>
 <body>
   <header class="masthead">
@@ -19,13 +19,21 @@
     <div class="intro"><h1>Acabados de cocina</h1></div>
     <div class="workspace">
       <section class="view-panel" aria-label="Vista y comparación">
-        <fieldset class="camera-options"><legend>Vista de la cocina</legend>
-          <div class="floor-picker" id="camera">
-            <button type="button" data-value="coccion" aria-pressed="true">Zona de cocción</button>
-            <button type="button" data-value="entrada" aria-pressed="false">Desde la entrada</button>
-            <button type="button" data-value="frente-opuesto" aria-pressed="false">Frente opuesto</button>
-          </div>
-        </fieldset>
+        <div class="view-options">
+          <fieldset class="camera-options"><legend>Vista de la cocina</legend>
+            <div class="floor-picker" id="camera">
+              <button type="button" data-value="coccion" aria-pressed="true">Zona de cocción</button>
+              <button type="button" data-value="entrada" aria-pressed="false">Desde la entrada</button>
+              <button type="button" data-value="frente-opuesto" aria-pressed="false">Frente opuesto</button>
+            </div>
+          </fieldset>
+          <fieldset class="camera-options"><legend>Mesa y sillas</legend>
+            <div class="floor-picker" id="table">
+              <button type="button" data-value="con" aria-pressed="true">Con mesa</button>
+              <button type="button" data-value="sin" aria-pressed="false">Sin mesa</button>
+            </div>
+          </fieldset>
+        </div>
         <div class="photos" id="photos">
           <figure id="reference" hidden>
             <div class="frame"><canvas id="pinned-image" role="img" aria-label="Vista de la combinación fijada"></canvas><button type="button" class="enlarge" data-photo="pinned-image" aria-label="Ampliar la foto fijada" disabled><span aria-hidden="true">⤢</span></button><span class="photo-badge">A · Fijada</span></div>

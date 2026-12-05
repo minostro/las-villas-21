@@ -4,6 +4,8 @@ Abre [el selector](index.html) en un navegador. La página puede abrirse directa
 
 **Vista de la cocina** permite recorrer la misma combinación desde tres posiciones. Al cambiar de ángulo con **Fijar y comparar** activo, ambas propuestas se ven desde la misma cámara. **Guardar imagen** exporta la vista seleccionada.
 
+En **Mesa y sillas**, alterna entre **Con mesa** y **Sin mesa**. Se retiran el tablero que sobresale de la encimera y sus sillas en las tres vistas. El suelo y los acabados que quedan a la vista siguen tu selección. Las zonas antes ocultas son una reconstrucción visual. Puedes fijar una versión para compararlas lado a lado.
+
 | Vista | Qué permite comparar | Fotografía de origen |
 | --- | --- | --- |
 | Zona de cocción | Los dos armarios elevables, la campana y el estor | [Informe del edificio, pág. 38](../../../../site/photos/building-survey/page-38-image178.jpg) |
@@ -54,3 +56,5 @@ La fotografía de cocción tiene 1448 × 1086 píxeles. Con la ventana blanca o 
 Con Playwright y Chrome instalados, `node verify_quality.cjs` comprueba la resolución y los píxeles de las vistas, la ampliación, la comparación y la descarga desde disco.
 
 Para regenerar los demás formatos en los tres ángulos, ejecuta `python3 render_formats.py`. [Las tramas](formas/) y sus medidas de repetición describen la colocación estimada a partir de las piezas del fabricante. En particular, el despiece pentagonal TA023 es orientativo. Los dibujos SVG del selector proceden directamente del catálogo TERRA. Las capas precalculadas de material y juntas están en `catalogo/paredes/` y `catalogo/suelos/`.
+
+Para regenerar las vistas sin mesa, ejecuta `python3 render_table.py`. Los recortes de [las tres vistas sin mesa](angulos/sin-mesa/) conservan la resolución de cada cámara. `node verify_table.cjs` comprueba el cambio de mesa, el suelo descubierto, la comparación y las selecciones guardadas.

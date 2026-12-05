@@ -118,14 +118,15 @@ def grout_mask(image, uv, pitch, bond, mask):
     return result
 
 
-def bake(view, surface, mask, light, uv, offset, samples):
+def bake(view, surface, mask, light, uv, offset, samples, prefix=None):
     wall = surface=="paredes"
-    prefix = surface+"/"+view+"-"
+    open_floor = surface=="sin-mesa"
+    prefix = prefix or surface+"/"+view+"-"
     (HERE/"catalogo"/surface).mkdir(exist_ok=True)
     colors = {code:layer(field*light,mask,offset) for code,field in materials(uv,samples,wall)}
     save_bundle(prefix+"material",colors)
     if not wall:
-        for ref in ("TA002","TA004"):
+        for ref in (("TA002","TA003","TA004") if open_floor else ("TA002","TA004")):
             size = PITCHES[ref][0]
             second = checker_coverage(uv[0]/size,uv[1]/size)
             keep = next(f["colors"] for f in FORMATS if f["ref"]==ref)
@@ -135,7 +136,7 @@ def bake(view, surface, mask, light, uv, offset, samples):
     grout = (light*[184,162,140]*.54+[108,102,94]) if wall else light*[148,131,112]
     for form in FORMATS:
         ref=form["ref"]
-        if (wall and ref=="TA030") or (not wall and ref in ("TA003","TA018")):
+        if (wall and ref=="TA030") or (surface=="suelos" and ref in ("TA003","TA018")):
             continue
         texture=np.asarray(Image.open(HERE/"formas"/(ref+".png")),dtype="float32")/255
         bonds = ("vertical","horizontal","trabada") if wall and form["group"]=="Rectangulares" else ("",)
