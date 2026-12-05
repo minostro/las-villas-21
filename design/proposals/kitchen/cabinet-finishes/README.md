@@ -1,6 +1,10 @@
 # Kitchen cabinet finishes
 
-The existing window and shutters bring timber into all three options. The design question is how much additional wood to keep on the cabinets.
+## Selected cabinetry reference
+
+On 5 December 2026 the owners chose [this kitchen view](../window-treatments/estor-lino-crudo.png) as the base for future cabinetry and flooring comparisons. It shows warm-white flat fronts, brushed-metal bar pulls, wide drawers left of the oven, and frosted-glass lift-up doors on either side of the extractor. Retaining the existing cabinet boxes wherever possible is a priority. The TERRA floor selection is open.
+
+## Earlier finish studies
 
 | A · Existing wood | B · White uppers, wood bases | C · All warm white |
 | --- | --- | --- |
