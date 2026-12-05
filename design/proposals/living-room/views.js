@@ -85,6 +85,10 @@
   select.addEventListener("change", () => show(select.selectedIndex));
   el("prev").addEventListener("click", () => show(current - 1));
   el("next").addEventListener("click", () => show(current + 1));
-  const initial = views.findIndex(v => v.id === location.hash.slice(1));
-  show(initial < 0 ? 0 : initial);
+  function showLinkedView() {
+    const index = views.findIndex(v => v.id === location.hash.slice(1));
+    show(index < 0 ? 0 : index);
+  }
+  window.addEventListener("hashchange", showLinkedView);
+  showLinkedView();
 })();

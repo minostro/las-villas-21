@@ -20,6 +20,8 @@ The [kitchen sink](design/proposals/kitchen/panorama/README.md#fregadero-de-esqu
 
 ## Review the design in a site photo and check fit in plan
 
+Start with the [visual index](site/angle-index/index.html) and the [timecoded walkthroughs](site/angle-index/index.html#videos). Keep the original video filenames. In the [camera catalogue](site/angle-index/catalog.js), add an entry for each newly identified angle with its room, camera direction, original image and video time or dossier page. Link the exact website camera when a proposal is published. Add a source-only entry while the proposed view is missing. A room can span several clips and a clip can cross several rooms.
+
 - Start the visual comparison with the sharpest site photo or walkthrough frame that shows the decision. For an edit, keep that camera position, crop, daylight, openings and fixed features. Publish the original at its available resolution beside the proposal and label the edit. Use the dossier to identify the design intent.
 - Carry the same furniture, seat count, orientation and tile specification through every angle and the furnished plan. Choose at least one view where the owners can see the whole arrangement. If the camera crops a chair, use another real angle to show it.
 - Before calling the views complete, check each pictured panel on the room’s dossier pages against the walkthrough and inspection photos. Record where the camera stood and what it faced. A view through closed glass, a reverse side view, and a view from farther down a corridor can reveal different details. Link distinct source views even when only some have a design overlay.

@@ -63,8 +63,13 @@
       url.searchParams.delete("mesa");history.replaceState(null,"",url);
     }
     if(url.searchParams.has("vista")){
-      const requested=room.views.findIndex(v=>v.id===url.searchParams.get("vista"));
-      if(requested>=0){viewIndex=requested;original=false;}
+      const target=url.searchParams.get("vista");
+      const requested=room.views.findIndex(v=>(v.id??v.image.split("/").pop().replace(/\.[^.]+$/,""))===target);
+      if(requested>=0){
+        viewIndex=requested;original=false;
+        if(room.views[requested].visitFrame)settings.sitePhoto=url.searchParams.get("base")==="visita";
+      }
+      url.searchParams.delete("base");
       url.searchParams.delete("vista");history.replaceState(null,"",url);
     }
     openFormats.floor=openFormats.wall=false;
@@ -79,6 +84,7 @@
         const angles=node("a","Todos los ángulos del porche");angles.href=room.layoutStudy.angles;study.append(angles);
       }
     }else if(room.id==="salon")study.append(sourceLink("Ver el salón desde todos los ángulos y en 360° ↗","../living-room/index.html"));
+    $("angle-index").href="../../../site/angle-index/index.html#"+room.id;
     document.title=room.name+" · Villa 21";
     history.replaceState(null,"","#"+encodeURIComponent(room.id));refresh();if($("sources").open)drawPlan();
   }

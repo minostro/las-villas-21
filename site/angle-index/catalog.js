@@ -1,0 +1,1217 @@
+// Camera sources and publication links, relative to the repository root. Times are seconds in the original MP4.
+const visitCatalog = {
+  "rooms": [
+    {
+      "id": "terraza-entrada",
+      "name": "Terraza de entrada",
+      "level": "Planta baja",
+      "pages": [
+        24,
+        25,
+        41
+      ],
+      "angles": [
+        {
+          "name": "Hacia la casa",
+          "image": "site/photos/appraisal/page-33-im40.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-33-im40#terraza-entrada"
+        },
+        {
+          "name": "Hacia la cancela",
+          "image": "site/photos/building-survey/page-12-image67.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-12-image67#terraza-entrada"
+        },
+        {
+          "name": "Fachada desde un lateral del patio",
+          "image": "site/photos/building-survey/page-01-image14.jpg"
+        },
+        {
+          "name": "Fachada, puerta y balcón superior",
+          "image": "site/photos/building-survey/page-13-image70.jpg"
+        },
+        {
+          "name": "Cancela de acceso desde fuera",
+          "image": "site/photos/building-survey/page-43-image197.jpg"
+        },
+        {
+          "name": "Cancela desde el acceso exterior",
+          "image": "site/photos/appraisal/page-29-im31.jpg"
+        },
+        {
+          "name": "Desde la cancela hacia la fachada y la canasta",
+          "image": "design/studies/pdfs/terrace-source-0.jpg",
+          "page": 24
+        }
+      ],
+      "note": "La pág. 24 identifica la toma de la fachada como IMG_2958, 00:15. El repositorio conserva el fotograma y el dossier. El archivo de vídeo no figura entre los siete originales disponibles."
+    },
+    {
+      "id": "vestibulo",
+      "name": "Vestíbulo y pasillo",
+      "level": "Planta baja",
+      "pages": [
+        9
+      ],
+      "angles": [
+        {
+          "name": "Desde el vestíbulo",
+          "image": "site/photos/appraisal/page-30-im34.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-30-im34#vestibulo"
+        },
+        {
+          "name": "Desde el aseo",
+          "image": "design/proposals/house/media/ground/pasillo-desde-aseo.jpg",
+          "video": 2963,
+          "time": 42.8,
+          "proposal": "design/proposals/house/index.html?vista=pasillo-desde-aseo#vestibulo"
+        },
+        {
+          "name": "De frente a la puerta",
+          "image": "design/proposals/house/media/ground/puerta-frontal.webp",
+          "proposal": "design/proposals/house/index.html?vista=puerta#vestibulo",
+          "page": 9
+        },
+        {
+          "name": "Al pie de la escalera",
+          "image": "design/proposals/house/media/ground/pie-de-escalera.webp",
+          "proposal": "design/proposals/house/index.html?vista=escalera#vestibulo",
+          "page": 9
+        },
+        {
+          "name": "Desde el salón hacia la entrada",
+          "image": "design/proposals/house/media/ground/eje-desde-salon.jpg",
+          "video": 2963,
+          "time": 0.6,
+          "proposal": "design/proposals/house/index.html?vista=eje#vestibulo"
+        },
+        {
+          "name": "Puerta y fijo acristalado desde el vestíbulo",
+          "image": "site/photos/building-survey/page-19-image95.jpg",
+          "rotation": 90
+        },
+        {
+          "name": "Armario abierto del pasillo",
+          "image": "site/video-stills/index/IMG_2963-35s-armario.jpg",
+          "video": 2963,
+          "time": 35
+        }
+      ]
+    },
+    {
+      "id": "cocina",
+      "name": "Cocina",
+      "level": "Planta baja",
+      "pages": [
+        3,
+        31
+      ],
+      "angles": [
+        {
+          "name": "Frente de cocción y fregadero de esquina",
+          "image": "site/photos/building-survey/page-38-image178.jpg",
+          "proposal": "design/proposals/kitchen/selector/index.html?vista=coccion"
+        },
+        {
+          "name": "Desde la entrada hacia la ventana",
+          "image": "site/photos/appraisal/page-31-im35.jpg",
+          "proposal": "design/proposals/kitchen/selector/index.html?vista=entrada"
+        },
+        {
+          "name": "Frente de lavado, vitrina y mesa",
+          "image": "site/photos/building-survey/page-38-image180.jpg",
+          "proposal": "design/proposals/kitchen/selector/index.html?vista=frente-opuesto"
+        },
+        {
+          "name": "Ventana, fregadero y puerta exterior",
+          "image": "site/photos/building-survey/page-38-image179.jpg",
+          "published": "design/proposals/kitchen/panorama/escala.html#ventana"
+        },
+        {
+          "name": "Hacia las dos puertas interiores",
+          "image": "site/photos/building-survey/page-28-image133.jpg",
+          "published": "design/proposals/kitchen/panorama/escala.html#accesos"
+        },
+        {
+          "name": "Carpintería de la ventana en detalle",
+          "image": "site/photos/building-survey/page-18-image90.jpg",
+          "published": "design/proposals/kitchen/panorama/escala.html#ventana"
+        },
+        {
+          "name": "Entrada a la cocina vista desde el pasillo",
+          "image": "site/video-stills/kitchen/2963-004-puerta-pasillo.jpg",
+          "video": 2963,
+          "time": 4.2,
+          "published": "design/proposals/kitchen/panorama/escala.html#accesos"
+        },
+        {
+          "name": "Ventana de la cocina desde el patio",
+          "image": "site/photos/building-survey/page-18-image91.jpg"
+        },
+        {
+          "name": "Desde el paso junto a la mesa hacia el frigorífico y el horno",
+          "image": "site/angle-index/dossier/pag-03-frigorifico-horno.webp",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "id": "salon",
+      "name": "Salón y comedor",
+      "level": "Planta baja",
+      "pages": [
+        1,
+        2,
+        14,
+        15,
+        16,
+        55,
+        65
+      ],
+      "angles": [
+        {
+          "name": "Hacia la chimenea",
+          "image": "site/photos/building-survey/page-31-image147.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-31-image147#salon",
+          "published": "design/proposals/living-room/index.html#chimenea"
+        },
+        {
+          "name": "Hacia el comedor",
+          "image": "site/photos/appraisal/page-33-im41.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-33-im41#salon",
+          "published": "design/proposals/living-room/index.html#sofa"
+        },
+        {
+          "name": "Desde el umbral hacia el jardín",
+          "image": "site/video-stills/living-room/2962-001-umbral.jpg",
+          "video": 2962,
+          "time": 1,
+          "proposal": "design/proposals/living-room/index.html#acceso"
+        },
+        {
+          "name": "Desde el comedor hacia el ventanal",
+          "image": "site/video-stills/living-room/2962-024-hacia-porche.jpg",
+          "video": 2962,
+          "time": 24,
+          "proposal": "design/proposals/living-room/index.html#comedor"
+        },
+        {
+          "name": "La chimenea y el ventanal en diagonal",
+          "image": "site/video-stills/living-room/2962-021-diagonal.jpg",
+          "video": 2962,
+          "time": 21.6,
+          "proposal": "design/proposals/living-room/index.html#diagonal"
+        },
+        {
+          "name": "Desde las puertas del salón hacia el distribuidor",
+          "image": "site/video-stills/living-room/2963-000-distribuidor.jpg",
+          "video": 2963,
+          "time": 0,
+          "proposal": "design/proposals/living-room/index.html#distribuidor"
+        },
+        {
+          "name": "La corredera y su marco vistos desde dentro",
+          "image": "site/video-stills/living-room/2962-047-ventanal.jpg",
+          "video": 2962,
+          "time": 47,
+          "published": "design/proposals/living-room/index.html#hueco"
+        },
+        {
+          "name": "Desde el ventanal hacia las puertas del comedor",
+          "image": "site/photos/building-survey/page-24-image119.jpg",
+          "proposal": "design/proposals/living-room/index.html#interior"
+        },
+        {
+          "name": "Paso entre mesa y sofá",
+          "image": "site/photos/building-survey/page-29-image137.jpg",
+          "published": "design/proposals/living-room/index.html#paso"
+        },
+        {
+          "name": "Desde el porche hacia el interior",
+          "image": "site/video-stills/garden-porch/vuelta.jpg",
+          "video": 2962,
+          "time": 96.6,
+          "proposal": "design/proposals/living-room/index.html#porche"
+        },
+        {
+          "name": "La puerta del salón junto a la chimenea",
+          "image": "site/video-stills/living-room/2962-010-puerta-chimenea.jpg",
+          "video": 2962,
+          "time": 10.6,
+          "published": "design/proposals/living-room/index.html#interior"
+        },
+        {
+          "name": "Pie de la chimenea y espacio de paso",
+          "image": "site/photos/building-survey/page-29-image138.jpg",
+          "published": "design/proposals/living-room/index.html#paso"
+        },
+        {
+          "name": "La carpintería del ventanal desde el estar",
+          "image": "site/photos/building-survey/page-20-image100.jpg",
+          "published": "design/proposals/living-room/index.html#hueco"
+        },
+        {
+          "name": "Vista general hacia el comedor desde la zona de estar",
+          "image": "site/photos/building-survey/page-24-image118.jpg"
+        },
+        {
+          "name": "Hacia el sofá y las hojas del ventanal",
+          "image": "site/photos/building-survey/page-21-image105.jpg"
+        },
+        {
+          "name": "Del sofá a las puertas interiores",
+          "image": "site/photos/building-survey/page-33-image156.jpg"
+        },
+        {
+          "name": "Rincón del estar junto al ventanal",
+          "image": "site/video-stills/index/IMG_2962-36s-rincon-ventanal.jpg",
+          "video": 2962,
+          "time": 36
+        },
+        {
+          "name": "A lo largo de la mesa del comedor hacia el ventanal",
+          "image": "site/angle-index/dossier/pag-02-comedor-ventanal.webp",
+          "page": 2
+        },
+        {
+          "name": "Diagonal del salón desde el lado del comedor",
+          "image": "site/angle-index/dossier/pag-14-diagonal-comedor.webp",
+          "page": 14
+        }
+      ],
+      "note": "La pág. 16 identifica su vista inversa como una reconstrucción. Las fotos y los fotogramas de este índice permiten contrastarla con la casa."
+    },
+    {
+      "id": "porche",
+      "name": "Porche del jardín",
+      "level": "Planta baja",
+      "pages": [
+        13,
+        56
+      ],
+      "angles": [
+        {
+          "name": "Hacia el jardín",
+          "image": "site/video-stills/garden-porch/comedor-desde-salon.jpg",
+          "video": 2962,
+          "time": 57.2,
+          "proposal": "design/proposals/house/index.html?vista=page-24-im12#porche",
+          "published": "design/proposals/garden-porch/mesa-lateral/index.html#foto-comedor-desde-salon"
+        },
+        {
+          "name": "Hacia el salón",
+          "image": "site/video-stills/garden-porch/comedor-desde-jardin.jpg",
+          "video": 2962,
+          "time": 95.87,
+          "proposal": "design/proposals/house/index.html?vista=vuelta#porche",
+          "published": "design/proposals/garden-porch/mesa-lateral/index.html#foto-comedor-desde-jardin"
+        },
+        {
+          "name": "Desde el salón, con la corredera cerrada",
+          "image": "site/video-stills/garden-porch/2962-046-corredera-cerrada.jpg",
+          "video": 2962,
+          "time": 46,
+          "published": "design/proposals/garden-porch/mesa-lateral/index.html#foto-2962-046-corredera-cerrada",
+          "proposal": "design/renders/garden-porch/study-048.png",
+          "proposalLabel": "Estudio del umbral"
+        },
+        {
+          "name": "Desde el lateral opuesto",
+          "image": "site/photos/building-survey/page-16-image82.jpg",
+          "published": "design/proposals/garden-porch/mesa-lateral/index.html#foto-page-16-image82"
+        },
+        {
+          "name": "De lado, con el jardín a la derecha",
+          "image": "site/photos/building-survey/page-23-image115.jpg",
+          "proposal": "design/proposals/garden-porch/mesa-lateral/index.html#seis-plazas",
+          "published": "design/proposals/garden-porch/mesa-lateral/index.html#foto-page-23-image115"
+        },
+        {
+          "name": "Fachada desde el fondo del jardín",
+          "image": "site/photos/appraisal/page-24-im15.jpg",
+          "published": "design/proposals/garden-porch/mesa-lateral/index.html#foto-page-24-im15"
+        },
+        {
+          "name": "En diagonal hacia el jardín",
+          "image": "site/photos/appraisal/page-24-im12.jpg",
+          "published": "design/proposals/garden-porch/mesa-lateral/index.html#foto-page-24-im12",
+          "proposal": "design/proposals/house/index.html?mesa=actual&vista=page-24-im12&base=visita#porche"
+        },
+        {
+          "name": "En diagonal hacia la reja",
+          "image": "site/photos/building-survey/page-20-image99.jpg",
+          "published": "design/proposals/garden-porch/mesa-lateral/index.html#foto-page-20-image99"
+        },
+        {
+          "name": "Desde el borde del porche hacia el jardín",
+          "image": "site/photos/building-survey/page-45-image207.jpg",
+          "published": "design/proposals/garden-porch/mesa-lateral/index.html#foto-page-45-image207"
+        },
+        {
+          "name": "Eje completo desde la entrada del salón",
+          "image": "site/video-stills/living-room/2962-001-umbral.jpg",
+          "video": 2962,
+          "time": 1,
+          "published": "design/proposals/garden-porch/mesa-lateral/index.html#foto-2962-001-umbral"
+        },
+        {
+          "name": "El césped visto de frente",
+          "image": "site/video-stills/garden-porch/cesped.jpg",
+          "video": 2962,
+          "time": 70.5,
+          "published": "design/proposals/garden-porch/mesa-lateral/index.html#foto-page-45-image207"
+        },
+        {
+          "name": "El raíl y el lateral del jardín",
+          "image": "site/video-stills/garden-porch/jardin.jpg",
+          "video": 2962,
+          "time": 74.4,
+          "published": "design/proposals/garden-porch/mesa-lateral/index.html#foto-page-45-image207"
+        },
+        {
+          "name": "La mesa desde el rincón del porche",
+          "image": "site/video-stills/garden-porch/comedor.jpg",
+          "video": 2962,
+          "time": 60.7
+        },
+        {
+          "name": "Del jardín al hueco de la corredera",
+          "image": "site/video-stills/garden-porch/vuelta.jpg",
+          "video": 2962,
+          "time": 96.6,
+          "published": "design/proposals/living-room/index.html#porche",
+          "proposal": "design/proposals/house/index.html?mesa=actual&vista=vuelta&base=visita#porche"
+        },
+        {
+          "name": "Encuentro del césped con la celosía",
+          "image": "site/photos/building-survey/page-14-image76.jpg"
+        },
+        {
+          "name": "Contraventana exterior junto a la corredera",
+          "image": "site/video-stills/index/IMG_2962-103s-contraventana.jpg",
+          "video": 2962,
+          "time": 103
+        }
+      ]
+    },
+    {
+      "id": "aseo",
+      "name": "Aseo de cortesía",
+      "level": "Planta baja",
+      "pages": [
+        10
+      ],
+      "angles": [
+        {
+          "name": "Desde el pasillo",
+          "image": "design/proposals/house/media/upper/aseo-puerta.jpg",
+          "proposal": "design/proposals/house/index.html?vista=aseo-puerta#aseo",
+          "source": "site/photos/building-survey/page-37-image175.jpg"
+        },
+        {
+          "name": "Junto al lavabo",
+          "image": "design/proposals/house/media/upper/aseo-lavabo.jpg",
+          "video": 2963,
+          "time": 10.05,
+          "proposal": "design/proposals/house/index.html?vista=aseo-lavabo#aseo"
+        },
+        {
+          "name": "Desde el lavabo hacia el radiador",
+          "image": "site/video-stills/index/IMG_2963-15s-radiador.jpg",
+          "video": 2963,
+          "time": 15
+        }
+      ]
+    },
+    {
+      "id": "escalera",
+      "name": "Escalera interior",
+      "level": "Entre plantas",
+      "pages": [
+        9,
+        64
+      ],
+      "angles": [
+        {
+          "name": "Tramo desde el vestíbulo",
+          "image": "design/proposals/house/media/upper/escalera-tramo.jpg",
+          "proposal": "design/proposals/house/index.html?vista=escalera-tramo#escalera",
+          "source": "site/photos/building-survey/page-34-image162.jpg"
+        },
+        {
+          "name": "Arranque desde el rellano",
+          "image": "site/video-stills/stairs/rellano.jpg",
+          "video": 2966,
+          "time": 6.67,
+          "proposal": "design/proposals/house/index.html?vista=rellano#escalera"
+        },
+        {
+          "name": "Paso del rellano junto a la balaustrada",
+          "image": "site/photos/building-survey/page-34-image161.jpg"
+        },
+        {
+          "name": "Hueco de la escalera entre plantas",
+          "image": "site/photos/building-survey/page-34-image163.jpg"
+        },
+        {
+          "name": "Giro junto al pie de la barandilla",
+          "image": "site/video-stills/index/IMG_2963-55p55s-balaustrada.jpg",
+          "video": 2963,
+          "time": 55.55
+        },
+        {
+          "name": "Hueco y descansillo desde la primera planta",
+          "image": "site/video-stills/index/IMG_2966-4s-rellano.jpg",
+          "video": 2966,
+          "time": 4
+        },
+        {
+          "name": "Barandilla y tramo inferior desde el rellano",
+          "image": "site/video-stills/stairs/balaustrada.jpg",
+          "video": 2966,
+          "time": 5.2
+        },
+        {
+          "name": "Primer tramo de madera visto desde abajo",
+          "image": "site/video-stills/stairs/subida.jpg",
+          "video": 2963,
+          "time": 70
+        }
+      ]
+    },
+    {
+      "id": "pasillo",
+      "name": "Pasillo de los dormitorios",
+      "level": "Primera planta",
+      "pages": [
+        57
+      ],
+      "angles": [
+        {
+          "name": "Desde el rellano",
+          "image": "design/proposals/house/media/upper/rellano-pasillo.jpg",
+          "video": 2966,
+          "time": 11.58,
+          "proposal": "design/proposals/house/index.html?vista=rellano-pasillo#pasillo"
+        },
+        {
+          "name": "Desde el dormitorio infantil",
+          "image": "design/proposals/house/media/upper/pasillo-rellano.jpg",
+          "video": 2967,
+          "time": 45.85,
+          "proposal": "design/proposals/house/index.html?vista=pasillo-rellano#pasillo"
+        },
+        {
+          "name": "Paso entre el vestidor y el baño familiar",
+          "image": "site/video-stills/index/IMG_2968-219s-puerta-bano.jpg",
+          "video": 2968,
+          "time": 219
+        },
+        {
+          "name": "Eje hasta el rellano desde el umbral del dormitorio",
+          "image": "site/video-stills/landing/pasillo-43.jpg",
+          "video": 2967,
+          "time": 43
+        }
+      ]
+    },
+    {
+      "id": "principal",
+      "name": "Dormitorio principal",
+      "level": "Primera planta",
+      "pages": [
+        4,
+        58
+      ],
+      "angles": [
+        {
+          "name": "Hacia el cabecero",
+          "image": "site/video-stills/primary-bedroom/lado-cama.jpg",
+          "video": 2968,
+          "time": 91.0,
+          "proposal": "design/proposals/house/index.html?vista=lado-cama#principal",
+          "page": 58
+        },
+        {
+          "name": "Desde la terraza hacia el vestidor",
+          "image": "site/video-stills/primary-bedroom/desde-ventana.jpg",
+          "video": 2968,
+          "time": 185.0,
+          "proposal": "design/proposals/house/index.html?vista=desde-ventana#principal"
+        },
+        {
+          "name": "Del vestidor a la terraza",
+          "image": "site/video-stills/primary-bedroom/hacia-cama.jpg",
+          "video": 2968,
+          "time": 84.0,
+          "proposal": "design/proposals/house/index.html?vista=hacia-cama#principal"
+        },
+        {
+          "name": "Puerta del dormitorio hacia la terraza",
+          "image": "site/video-stills/index/IMG_2968-104s-umbral-terraza.jpg",
+          "video": 2968,
+          "time": 104
+        }
+      ]
+    },
+    {
+      "id": "vestidor",
+      "name": "Vestidor",
+      "level": "Primera planta",
+      "pages": [
+        4
+      ],
+      "angles": [
+        {
+          "name": "Desde la puerta hacia los armarios",
+          "image": "design/proposals/house/media/bedrooms/vestidor-desde-puerta.jpg",
+          "video": 2968,
+          "time": 3.0,
+          "proposal": "design/proposals/house/index.html?vista=vestidor-desde-puerta#vestidor"
+        },
+        {
+          "name": "Desde el dormitorio hacia el baño",
+          "image": "design/proposals/house/media/bedrooms/vestidor-hacia-bano.jpg",
+          "video": 2968,
+          "time": 208.0,
+          "proposal": "design/proposals/house/index.html?vista=vestidor-hacia-bano#vestidor"
+        },
+        {
+          "name": "Interior del armario junto a la silla",
+          "image": "site/video-stills/index/IMG_2968-24s-armario-abierto.jpg",
+          "video": 2968,
+          "time": 24
+        }
+      ]
+    },
+    {
+      "id": "bano-suite",
+      "name": "Baño de la suite",
+      "level": "Primera planta",
+      "pages": [
+        8
+      ],
+      "angles": [
+        {
+          "name": "Desde el vestidor",
+          "image": "site/photos/appraisal/page-25-im20.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-25-im20#bano-suite"
+        },
+        {
+          "name": "Desde el lavabo hacia la bañera",
+          "image": "site/photos/building-survey/page-36-image170.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-36-image170#bano-suite"
+        },
+        {
+          "name": "Frente del lavabo y sanitario",
+          "image": "site/photos/building-survey/page-36-image169.jpg"
+        },
+        {
+          "name": "Vista general al entrar al baño de la suite",
+          "image": "site/video-stills/index/IMG_2968-48s-entrada-suite.jpg",
+          "video": 2968,
+          "time": 48
+        },
+        {
+          "name": "Bañera y borde junto al lavabo",
+          "image": "site/video-stills/index/IMG_2968-72s-banera-suite.jpg",
+          "video": 2968,
+          "time": 72
+        }
+      ]
+    },
+    {
+      "id": "terraza-dormitorios",
+      "name": "Terraza de dormitorios",
+      "level": "Primera planta",
+      "pages": [
+        13
+      ],
+      "angles": [
+        {
+          "name": "Desde el dormitorio",
+          "image": "site/photos/building-survey/page-12-image66.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-12-image66#terraza-dormitorios"
+        },
+        {
+          "name": "Desde el extremo opuesto",
+          "image": "site/photos/building-survey/page-16-image83.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-16-image83#terraza-dormitorios"
+        },
+        {
+          "name": "Unidad exterior junto al pavimento",
+          "image": "site/photos/building-survey/page-42-image194.jpg"
+        },
+        {
+          "name": "A lo largo del balcón, entre ventanales y pretil",
+          "image": "site/photos/appraisal/page-27-im25.jpg"
+        },
+        {
+          "name": "El pavimento y el pretil desde la puerta del dormitorio",
+          "image": "site/video-stills/index/IMG_2968-120s-desde-puerta.jpg",
+          "video": 2968,
+          "time": 120
+        },
+        {
+          "name": "Hacia la fachada, bajo el toldo",
+          "image": "site/video-stills/index/IMG_2968-132s-fachada.jpg",
+          "video": 2968,
+          "time": 132
+        },
+        {
+          "name": "Vistas del tejado desde el pretil",
+          "image": "site/video-stills/index/IMG_2968-151s-sobre-pretil.jpg",
+          "video": 2968,
+          "time": 151
+        },
+        {
+          "name": "Umbral y contraventana vistos desde la terraza",
+          "image": "site/video-stills/index/IMG_2968-174s-umbral.jpg",
+          "video": 2968,
+          "time": 174
+        },
+        {
+          "name": "Rincón de la terraza junto a las lamas",
+          "image": "site/angle-index/dossier/pag-13-rincon-terraza.webp",
+          "page": 13
+        }
+      ]
+    },
+    {
+      "id": "infantil",
+      "name": "Dormitorio infantil",
+      "level": "Primera planta",
+      "pages": [
+        5,
+        59
+      ],
+      "angles": [
+        {
+          "name": "Desde la entrada",
+          "image": "site/video-stills/bedrooms/infantil-original.jpg",
+          "video": 2967,
+          "time": 5.0,
+          "proposal": "design/proposals/house/index.html?vista=infantil-original#infantil",
+          "page": 59
+        },
+        {
+          "name": "Del escritorio hacia el pasillo",
+          "image": "design/proposals/house/media/bedrooms/infantil-hacia-pasillo.jpg",
+          "video": 2967,
+          "time": 38.0,
+          "proposal": "design/proposals/house/index.html?vista=infantil-hacia-pasillo#infantil"
+        },
+        {
+          "name": "Cama y escritorio",
+          "image": "site/photos/building-survey/page-32-image151.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-32-image151#infantil"
+        },
+        {
+          "name": "Escritorio y ventana desde la cama",
+          "image": "site/video-stills/index/IMG_2967-17s-escritorio.jpg",
+          "video": 2967,
+          "time": 17
+        },
+        {
+          "name": "Desde el centro del cuarto hacia las estanterías",
+          "image": "site/video-stills/index/IMG_2967-25s-estantes.jpg",
+          "video": 2967,
+          "time": 25
+        },
+        {
+          "name": "Dormitorio y cama desde el pasillo",
+          "image": "site/video-stills/landing/umbral.jpg",
+          "video": 2967,
+          "time": 0.5
+        },
+        {
+          "name": "Del dormitorio hacia la puerta y el pasillo",
+          "image": "site/video-stills/landing/hacia-pasillo.jpg",
+          "video": 2967,
+          "time": 41.4
+        }
+      ]
+    },
+    {
+      "id": "invitados",
+      "name": "Dormitorio de invitados",
+      "level": "Primera planta",
+      "pages": [
+        6,
+        60
+      ],
+      "angles": [
+        {
+          "name": "Entrada junto a las camas",
+          "image": "site/video-stills/bedrooms/invitados-original.jpg",
+          "video": 2964,
+          "time": 4.0,
+          "proposal": "design/proposals/house/index.html?vista=invitados-original#invitados",
+          "page": 60
+        },
+        {
+          "name": "Desde la ventana hacia el espejo",
+          "image": "design/proposals/house/media/bedrooms/invitados-desde-ventana.jpg",
+          "video": 2964,
+          "time": 21.0,
+          "proposal": "design/proposals/house/index.html?vista=invitados-desde-ventana#invitados"
+        },
+        {
+          "name": "Vista general de las dos camas",
+          "image": "site/photos/appraisal/page-27-im24.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-27-im24#invitados"
+        },
+        {
+          "name": "Las dos camas desde el lateral de la ventana",
+          "image": "site/video-stills/index/IMG_2964-13s-dos-camas.jpg",
+          "video": 2964,
+          "time": 13
+        },
+        {
+          "name": "Las lamas desde el interior del dormitorio",
+          "image": "site/video-stills/index/IMG_2964-32s-lamas.jpg",
+          "video": 2964,
+          "time": 32
+        },
+        {
+          "name": "Desde la ventana hacia la cama y el armario",
+          "image": "site/video-stills/index/IMG_2964-57s-hacia-armario.jpg",
+          "video": 2964,
+          "time": 57
+        }
+      ]
+    },
+    {
+      "id": "flexible",
+      "name": "Despacho y cuarto flexible",
+      "level": "Primera planta",
+      "pages": [
+        7,
+        61
+      ],
+      "angles": [
+        {
+          "name": "Umbral del despacho",
+          "image": "site/video-stills/bedrooms/flexible-original.jpg",
+          "video": 2965,
+          "time": 1.0,
+          "proposal": "design/proposals/house/index.html?vista=flexible-original#flexible",
+          "page": 61
+        },
+        {
+          "name": "Desde el lateral de la cama",
+          "image": "site/photos/building-survey/page-32-image152.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-32-image152#flexible"
+        },
+        {
+          "name": "Paso junto al armario",
+          "image": "design/proposals/house/media/bedrooms/flexible-frente-armario.jpg",
+          "video": 2965,
+          "time": 38.0,
+          "proposal": "design/proposals/house/index.html?vista=flexible-frente-armario#flexible"
+        },
+        {
+          "name": "Escritorio bajo la ventana",
+          "image": "site/video-stills/index/IMG_2965-14s-escritorio.jpg",
+          "video": 2965,
+          "time": 14
+        },
+        {
+          "name": "Desde el despacho hacia la escalera",
+          "image": "site/video-stills/index/IMG_2965-20s-hacia-rellano.jpg",
+          "video": 2965,
+          "time": 20
+        },
+        {
+          "name": "Ventana y techo desde la zona del armario",
+          "image": "site/video-stills/index/IMG_2965-41s-escritorio-regreso.jpg",
+          "video": 2965,
+          "time": 41
+        },
+        {
+          "name": "Cabecero, cuadro de paisaje y estantería",
+          "image": "site/photos/building-survey/page-17-image86.jpg"
+        }
+      ]
+    },
+    {
+      "id": "bano-familiar",
+      "name": "Baño familiar",
+      "level": "Primera planta",
+      "pages": [
+        10
+      ],
+      "angles": [
+        {
+          "name": "Lavabo y mampara",
+          "image": "site/photos/building-survey/page-36-image171.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-36-image171#bano-familiar"
+        },
+        {
+          "name": "Hacia el bidé y el radiador",
+          "image": "design/proposals/house/media/upper/familiar-bide.jpg",
+          "video": 2968,
+          "time": 225.2,
+          "proposal": "design/proposals/house/index.html?vista=familiar-bide#bano-familiar"
+        },
+        {
+          "name": "Bañera, grifería y mampara desde el lavabo",
+          "image": "site/video-stills/index/IMG_2968-245s-mampara.jpg",
+          "video": 2968,
+          "time": 245
+        }
+      ]
+    },
+    {
+      "id": "buhardilla",
+      "name": "Buhardilla",
+      "level": "Buhardilla",
+      "pages": [
+        11,
+        62,
+        63
+      ],
+      "angles": [
+        {
+          "name": "Desde la escalera a la terraza",
+          "image": "site/video-stills/attic/estar-origen.jpg",
+          "proposal": "design/proposals/house/index.html?vista=estar-origen#buhardilla",
+          "page": 62
+        },
+        {
+          "name": "Desde la terraza al estar",
+          "image": "site/photos/appraisal/page-28-im27.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-28-im27#buhardilla"
+        },
+        {
+          "name": "Rincón de trabajo",
+          "image": "site/video-stills/attic/trabajo-origen.jpg",
+          "proposal": "design/proposals/house/index.html?vista=trabajo-origen#buhardilla",
+          "page": 63
+        }
+      ],
+      "note": "Las cámaras del estar y del escritorio se conservan como fotogramas de archivo y aparecen en las págs. 62 y 63. No se ha identificado una toma equivalente en los siete vídeos."
+    },
+    {
+      "id": "terraza-buhardilla",
+      "name": "Terraza de la buhardilla",
+      "level": "Buhardilla",
+      "pages": [
+        13
+      ],
+      "angles": [
+        {
+          "name": "Desde la corredera",
+          "image": "site/photos/appraisal/page-28-im28.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-28-im28#terraza-buhardilla"
+        },
+        {
+          "name": "Hacia el desagüe",
+          "image": "site/photos/building-survey/page-12-image65.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-12-image65#terraza-buhardilla"
+        },
+        {
+          "name": "Desde el lateral de la terraza bajo el alero",
+          "image": "site/angle-index/dossier/pag-13-terraza-alero.webp",
+          "page": 13
+        }
+      ]
+    },
+    {
+      "id": "trastero",
+      "name": "Trastero",
+      "level": "Sótano",
+      "pages": [
+        12
+      ],
+      "angles": [
+        {
+          "name": "Desde la puerta",
+          "image": "design/proposals/house/media/service/trastero-puerta.jpg",
+          "proposal": "design/proposals/house/index.html?vista=trastero-puerta#trastero",
+          "page": 12
+        },
+        {
+          "name": "Hacia las estanterías",
+          "image": "site/photos/appraisal/page-32-im38.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-32-im38#trastero"
+        },
+        {
+          "name": "Acceso desde el garaje comunitario",
+          "image": "site/photos/building-survey/page-15-image79.jpg"
+        },
+        {
+          "name": "Plaza 21 junto al acceso al trastero",
+          "image": "site/photos/appraisal/page-32-im37.jpg"
+        }
+      ]
+    }
+  ],
+  "videos": [
+    {
+      "number": 2962,
+      "name": "Salón, comedor y porche del jardín",
+      "file": "site/walkthroughs/IMG_2962.mp4",
+      "duration": 116.367,
+      "chapters": [
+        {
+          "start": 0,
+          "room": "salon",
+          "name": "Del umbral al comedor"
+        },
+        {
+          "start": 10,
+          "room": "salon",
+          "name": "Chimenea, sofá y ventanal"
+        },
+        {
+          "start": 33,
+          "room": "salon",
+          "name": "Rincón junto al ventanal"
+        },
+        {
+          "start": 45,
+          "room": "porche",
+          "name": "La mesa a través de la corredera"
+        },
+        {
+          "start": 56.5,
+          "room": "porche",
+          "name": "Comedor exterior bajo el toldo"
+        },
+        {
+          "start": 65,
+          "room": "porche",
+          "name": "Césped, borde y raíl"
+        },
+        {
+          "start": 92,
+          "room": "porche",
+          "name": "Regreso hacia la fachada y la contraventana"
+        }
+      ]
+    },
+    {
+      "number": 2963,
+      "name": "Distribuidor, aseo y escalera",
+      "file": "site/walkthroughs/IMG_2963.mp4",
+      "duration": 74.467,
+      "chapters": [
+        {
+          "start": 0,
+          "room": "vestibulo",
+          "name": "Del salón al distribuidor, con la cocina a la izquierda"
+        },
+        {
+          "start": 6,
+          "room": "aseo",
+          "name": "Lavabo, inodoro y radiador"
+        },
+        {
+          "start": 26,
+          "room": "vestibulo",
+          "name": "Armario del pasillo"
+        },
+        {
+          "start": 42,
+          "room": "vestibulo",
+          "name": "Hacia la entrada y el paso lateral"
+        },
+        {
+          "start": 55,
+          "room": "escalera",
+          "name": "Balaustrada y subida desde el vestíbulo"
+        }
+      ]
+    },
+    {
+      "number": 2964,
+      "name": "Dormitorio de invitados",
+      "file": "site/walkthroughs/IMG_2964.mp4",
+      "duration": 72.5,
+      "chapters": [
+        {
+          "start": 0,
+          "room": "invitados",
+          "name": "De la puerta a las dos camas"
+        },
+        {
+          "start": 18,
+          "room": "invitados",
+          "name": "Espejo, radiador y ventana"
+        },
+        {
+          "start": 26,
+          "room": "invitados",
+          "name": "Carpintería y lamas"
+        },
+        {
+          "start": 52,
+          "room": "invitados",
+          "name": "Desde la ventana hacia las camas y el armario"
+        }
+      ]
+    },
+    {
+      "number": 2965,
+      "name": "Despacho y cuarto flexible",
+      "file": "site/walkthroughs/IMG_2965.mp4",
+      "duration": 41.767,
+      "chapters": [
+        {
+          "start": 0,
+          "room": "flexible",
+          "name": "Entrada junto a la cama"
+        },
+        {
+          "start": 10,
+          "room": "flexible",
+          "name": "Escritorio bajo la ventana"
+        },
+        {
+          "start": 19,
+          "room": "flexible",
+          "name": "Giro hacia la puerta y el armario"
+        },
+        {
+          "start": 39,
+          "room": "flexible",
+          "name": "De vuelta hacia la cama y el escritorio"
+        }
+      ]
+    },
+    {
+      "number": 2966,
+      "name": "Rellano de la primera planta y pasillo",
+      "file": "site/walkthroughs/IMG_2966.mp4",
+      "duration": 12.3,
+      "chapters": [
+        {
+          "start": 0,
+          "room": "escalera",
+          "name": "Rellano, hueco y barandilla"
+        },
+        {
+          "start": 6.5,
+          "room": "escalera",
+          "name": "Consola y arranque del tramo superior"
+        },
+        {
+          "start": 10.8,
+          "room": "pasillo",
+          "name": "Giro hacia los dormitorios"
+        }
+      ]
+    },
+    {
+      "number": 2967,
+      "name": "Dormitorio infantil y pasillo",
+      "file": "site/walkthroughs/IMG_2967.mp4",
+      "duration": 49.033,
+      "chapters": [
+        {
+          "start": 0,
+          "room": "infantil",
+          "name": "Entrada y cama junto a la pared del cuadro"
+        },
+        {
+          "start": 15,
+          "room": "infantil",
+          "name": "Escritorio, ventana y estanterías"
+        },
+        {
+          "start": 33,
+          "room": "infantil",
+          "name": "Desde la cama hacia el armario y la puerta"
+        },
+        {
+          "start": 43,
+          "room": "pasillo",
+          "name": "Salida al pasillo hacia el rellano"
+        }
+      ]
+    },
+    {
+      "number": 2968,
+      "name": "Vestidor, suite, terraza y baño familiar",
+      "file": "site/walkthroughs/IMG_2968.mp4",
+      "duration": 262.133,
+      "chapters": [
+        {
+          "start": 0,
+          "room": "vestidor",
+          "name": "Entrada y dos frentes de armarios"
+        },
+        {
+          "start": 11,
+          "room": "vestidor",
+          "name": "Interior de los armarios y cajones"
+        },
+        {
+          "start": 46,
+          "room": "bano-suite",
+          "name": "Baño de la suite desde el vestidor"
+        },
+        {
+          "start": 62,
+          "room": "bano-suite",
+          "name": "Del lavabo a la bañera"
+        },
+        {
+          "start": 82,
+          "room": "principal",
+          "name": "Entrada al dormitorio, cama y cómoda"
+        },
+        {
+          "start": 103,
+          "room": "principal",
+          "name": "Aproximación a la puerta de la terraza"
+        },
+        {
+          "start": 115,
+          "room": "terraza-dormitorios",
+          "name": "Desde la puerta hacia el pretil y el toldo"
+        },
+        {
+          "start": 130,
+          "room": "terraza-dormitorios",
+          "name": "Desde el extremo hacia la fachada"
+        },
+        {
+          "start": 143,
+          "room": "terraza-dormitorios",
+          "name": "Vista sobre el pretil y el tejado"
+        },
+        {
+          "start": 163,
+          "room": "terraza-dormitorios",
+          "name": "Persiana y umbral del dormitorio"
+        },
+        {
+          "start": 184,
+          "room": "principal",
+          "name": "Desde la terraza hacia la cama y el vestidor"
+        },
+        {
+          "start": 207,
+          "room": "vestidor",
+          "name": "Regreso al vestidor y sus puertas"
+        },
+        {
+          "start": 216,
+          "room": "pasillo",
+          "name": "Tránsito hacia el segundo baño"
+        },
+        {
+          "start": 222,
+          "room": "bano-familiar",
+          "name": "Bidé, radiador y lavabo"
+        },
+        {
+          "start": 239,
+          "room": "bano-familiar",
+          "name": "Bañera y mampara"
+        }
+      ]
+    }
+  ]
+};

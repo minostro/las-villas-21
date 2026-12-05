@@ -94,7 +94,15 @@ try {
   pinned = restored(saved?.pinned);
   if (Object.hasOwn(cameras, saved?.camera)) camera = saved.camera;
 } catch { /* The page also works with browser storage disabled. */ }
-const linkTable = new URLSearchParams(location.search).get("mesa");
+const linkParams = new URLSearchParams(location.search);
+const linkCamera = linkParams.get("vista");
+if (Object.hasOwn(cameras,linkCamera)) {
+  camera = linkCamera;
+  const clean = new URL(location.href);
+  clean.searchParams.delete("vista");
+  history.replaceState(null,"",clean);
+}
+const linkTable = linkParams.get("mesa");
 if (Object.hasOwn(buttonGroups.table, linkTable)) selection.table = linkTable;
 
 // Embedded assets also work when the selector is opened directly from disk.
