@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from angulos.geometry import ENTRADA, OPUESTO
-from layouts import floor_light, hex_floors, projection, square_floors
+from layouts import checker_coverage, floor_light, hex_floors, projection, square_floors
 from render import FLOW, SOLIDS, TILES, PALETTE, flow_textures, palette_samples, ramp, save_bundle
 
 HERE = Path(__file__).resolve().parent
@@ -32,7 +32,7 @@ def layer(rgb, mask, offset=(0, 0)):
     image = Image.fromarray(np.uint8(np.clip(rgb[y:bottom, x:right], 0, 255)))
     image.putalpha(alpha.crop(box))
     buf = BytesIO()
-    image.save(buf, format="WEBP", quality=92, method=3, alpha_quality=100)
+    image.save(buf, format="WEBP", lossless=True, method=2)
     return [x+offset[0], y+offset[1], b64encode(buf.getvalue()).decode("ascii")]
 
 
@@ -109,8 +109,8 @@ def floor_layers(view, photo, rgb, geo, samples):
     # Supply a full field to the material renderer, then clip each layer once.
     ones = np.ones_like(mask)
     squares = square_floors(floor, ones, exposure, uv, targets)
-    parity = ((np.floor(uv[0])+np.floor(uv[1]))%2 == 0)
-    for group, coverage in [("cuadrado",mask), ("baldosa-a",mask*parity), ("baldosa-b",mask*~parity)]:
+    second = checker_coverage(*uv)
+    for group, coverage in [("cuadrado",mask), ("baldosa-b",mask*second)]:
         save(view, group, {c:layer(floor+squares[c], coverage, (x0,y0)) for c in TILES})
     # The reference photograph supplies the hexagons for solid colours. Flow
     # uses TERRA's photographed hexagonal pieces, projected on this floor plane.
@@ -152,6 +152,46 @@ def joinery_layers(view, photo, rgb, geo):
                         for code,tone in [("miel",[177,110,48]),("claro",[205,173,136]),("nogal",[116,80,54])]})
 
 
+def entrance_window():
+    """Register the approved close-up to the blind and panes of the wide shot."""
+    from render import WINDOW_DETAIL
+    close = Image.open(WINDOW_DETAIL).convert("RGB")
+    # Points run clockwise from the top left. The blind face and pleats lie on
+    # different planes. The jamb, handles, and objects at the sill stay in the wide shot.
+    cloth = [(41,101),(422,39),(409,211),(36,222)]
+    crease = [(36,222),(409,211),(406,249),(40,251)]
+    fabric = [(851,282),(1074,269),(1073,366),(850,368)]
+    fold = [(850,368),(1073,366),(1074,387),(854,386)]
+    panes = [
+        ([(76,252),(173,252),(169,320),(73,313)],
+         [(880,387),(945,387),(945,436),(880,434)]),
+        ([(207,252),(340,250),(333,330),(202,323)],
+         [(966,388),(1044,389),(1044,438),(966,436)]),
+    ]
+    x0,y0 = 845,262
+    factor = 2
+    result = {}
+    for key, quads in [("estor",[(cloth,fabric),(crease,fold)]),("lamas",panes)]:
+        detail = Image.new("RGBA",(465,365))
+        for source, target in quads:
+            points = [(factor*(x-x0),factor*(y-y0)) for x,y in target]
+            system, values = [], []
+            for (x,y),(sx,sy) in zip(points,source):
+                sx,sy = sx*close.width/518,sy*close.height/430
+                system += [[x,y,1,0,0,0,-sx*x,-sx*y],[0,0,0,x,y,1,-sy*x,-sy*y]]
+                values += [sx,sy]
+            coeff = np.linalg.solve(system,values)
+            patch = close.transform(detail.size,Image.Transform.PERSPECTIVE,coeff,Image.Resampling.BICUBIC)
+            alpha = Image.new("L",detail.size)
+            ImageDraw.Draw(alpha).polygon(points,fill=255)
+            patch.putalpha(alpha.filter(ImageFilter.GaussianBlur(1)))
+            detail.alpha_composite(patch)
+        data = BytesIO()
+        detail.save(data, format="WEBP",lossless=True,method=3)
+        result[key] = [x0,y0,b64encode(data.getvalue()).decode("ascii")]
+    save("entrada","detalle-ventana",result)
+
+
 def bake(view, geo, samples):
     source = SOURCES/(view+".webp")
     with Image.open(source) as image:
@@ -166,6 +206,7 @@ def bake(view, geo, samples):
 
 if __name__ == "__main__":
     BUNDLES.mkdir(parents=True,exist_ok=True)
+    entrance_window()
     colors = palette_samples()
     for name, geometry in [("entrada", ENTRADA), ("frente-opuesto", OPUESTO)]:
         bake(name,geometry,colors)

@@ -82,8 +82,7 @@ try {
   if (Object.hasOwn(cameras, saved?.camera)) camera = saved.camera;
 } catch { /* The page also works with browser storage disabled. */ }
 
-// The catalogue stores the already-encoded JPEG bytes in two reusable pieces.
-// A script bundle also loads from disk when the selector is opened offline.
+// Embedded assets also work when the selector is opened directly from disk.
 window.villa21Scans = Object.create(null);
 const pending = new Map();
 function bundle(key) {
@@ -91,9 +90,7 @@ function bundle(key) {
   if (pending.has(key)) return pending.get(key);
   const request = new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    // The white finish uses larger scans. Both halves must use the same encoding.
-    const revision = key.split("-")[1] === "blanca" ? "?v=2" : "";
-    script.src = "catalogo/" + key + ".js" + revision;
+    script.src = "catalogo/" + key + ".js?v=native1";
     function done() {
       script.remove();
       pending.delete(key);
@@ -108,28 +105,41 @@ function bundle(key) {
   return request;
 }
 
-// New camera views use independently photographed/rendered surfaces. The
-// saved WebP layers are embedded in scripts so the canvas can export offline.
-async function anglePicture(state, view) {
-  const layers = [["base", "base"]];
-  if (state.wallShape === "ta030" && (state.wallPattern !== "trabada" || wallColor(state) !== "1A")) layers.push(["pared-"+state.wallPattern, wallColor(state)]);
-  if (!usesFloorLayer(state)) {
-    if (isChecker(state)) layers.push(["baldosa-a",firstColor(state)],["baldosa-b",secondColor(state)]);
-    else if (state.floorShape !== "hexagono" || singleColor(state) !== "8B") layers.push([state.floorShape,singleColor(state)]);
+function angleLayers(state, view) {
+  const prefix = "angulos/"+view+"-";
+  const layers = [[prefix+"base","base"], ...extraSurfaces(state, view)];
+  if (state.wallShape === "ta030" && (state.wallPattern !== "trabada" || wallColor(state) !== "1A")) {
+    layers.push([prefix+"pared-"+state.wallPattern,wallColor(state)]);
   }
-  if (state.paint !== "blanco") layers.push(["muebles",state.paint]);
-  if (state.wood !== "blanca") layers.push(["madera",state.wood]);
-  if (state.glass !== "transparente") layers.push(["cristal",state.glass]);
+  if (!usesFloorLayer(state)) {
+    if (isChecker(state)) {
+      layers.push([prefix+"cuadrado",firstColor(state)],[prefix+"baldosa-b",secondColor(state)]);
+    } else if (state.floorShape !== "hexagono" || singleColor(state) !== "8B") {
+      layers.push([prefix+state.floorShape,singleColor(state)]);
+    }
+  }
+  if (state.paint !== "blanco") layers.push([prefix+"muebles",state.paint]);
+  if (state.wood !== "blanca") layers.push([prefix+"madera",state.wood]);
+  if (state.glass !== "transparente") layers.push([prefix+"cristal",state.glass]);
+  return layers;
+}
 
-  const paths = layers.map(([group, id]) => ["angulos/"+view+"-"+group, id]);
-  paths.splice(1, 0, ...extraSurfaces(state, view));
-  const decoded = await Promise.all(paths.map(decodeLayer));
-  const canvas = document.createElement("canvas");
-  canvas.width = decoded[0].image.naturalWidth;
-  canvas.height = decoded[0].image.naturalHeight;
-  const context = canvas.getContext("2d");
-  for (const {image,x,y} of decoded) context.drawImage(image,x,y);
-  return canvas.toDataURL("image/jpeg",.94);
+function cookingLayers(state) {
+  const layers = [["cocina/base","base"], ...extraSurfaces(state,"coccion")];
+  const wall = wallColor(state);
+  if (state.wallShape === "ta030" && (wall !== "1A" || state.wallPattern !== "vertical")) {
+    const bond = state.wallPattern === "vertical" ? "pared" : state.wallPattern;
+    layers.push(["cocina/pared-"+bond,wall]);
+  }
+  if (!usesFloorLayer(state)) {
+    if (!isChecker(state)) layers.push(["cocina/"+state.floorShape,singleColor(state)]);
+    else if (firstColor(state) !== "T2" || secondColor(state) !== "1A") {
+      layers.push(["cocina/damero-"+firstColor(state),secondColor(state)]);
+    }
+  }
+  if (state.paint !== "blanco") layers.push(["cocina/muebles",state.paint]);
+  if (state.wood !== "miel") layers.push(["cocina/madera",state.wood]);
+  return layers;
 }
 
 function extraSurfaces(state, view) {
@@ -157,34 +167,41 @@ async function decodeLayer([key,id]) {
   return {image,x,y};
 }
 
-async function picture(state, view) {
-  if (view !== "coccion") return anglePicture(state, view);
-  const finishes = state.paint + "-" + state.wood;
-  const originalWall = state.wallShape === "ta030";
-  const wallKey = !originalWall || state.wallPattern === "vertical" ? "pared" : state.wallPattern;
-  const upperColor = originalWall ? wallColor(state) : "1A";
-  const upperKey = [finishes, wallKey, ...glassSuffix(state)].join("-");
-  const checker = isChecker(state);
-  const extra = usesFloorLayer(state);
-  const floorKey = extra ? "T2" : checker ? firstColor(state) : state.floorShape;
-  const floorColor = extra ? "1A" : checker ? secondColor(state) : singleColor(state);
-  const [upper, lower] = await Promise.all([
-    bundle(upperKey), bundle(finishes + "-" + floorKey),
-  ]);
-  if (!upper[upperColor] || !lower[floorColor]) throw new Error("Vista incompleta");
-  const url = "data:image/jpeg;base64," + upper[upperColor] + lower[floorColor];
-  if (!extra && originalWall) return url;
-  const photo = new Image();
-  photo.src = url;
-  const [, ...layers] = await Promise.all([photo.decode(), ...extraSurfaces(state,view).map(decodeLayer)]);
+function newCanvas(width,height) {
   const canvas = document.createElement("canvas");
-  canvas.width = photo.naturalWidth;
-  canvas.height = photo.naturalHeight;
-  const context = canvas.getContext("2d");
-  context.drawImage(photo,0,0);
-  context.scale(canvas.width/1448,canvas.height/1086);
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+
+async function picture(state, view) {
+  const paths = view === "coccion" ? cookingLayers(state) : angleLayers(state,view);
+  const layers = await Promise.all(paths.map(decodeLayer));
+  const photo = layers[0].image;
+  const native = newCanvas(photo.naturalWidth,photo.naturalHeight);
+  const context = native.getContext("2d");
   for (const {image,x,y} of layers) context.drawImage(image,x,y);
-  return canvas.toDataURL("image/jpeg",.96);
+
+  // The window and clear glass have registered close-up photographs. Scale
+  // the finished wide shot just once, then draw those from their own masters.
+  const details = [];
+  if (view === "coccion" && state.wood === "blanca") details.push(["cocina/detalles","blanca",1036,860]);
+  if (view === "coccion" && state.glass === "transparente") details.push(["cocina/detalles","transparente",1548,990]);
+  if (view === "entrada") {
+    details.push(["angulos/entrada-detalle-ventana","estor"]);
+    if (state.wood === "blanca") details.push(["angulos/entrada-detalle-ventana","lamas"]);
+  }
+  if (!details.length) return native;
+  const large = newCanvas(native.width*2,native.height*2);
+  const ctx = large.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(native,0,0,large.width,large.height);
+  native.width = native.height = 1;
+  for (const [key,id,width,height] of details) {
+    const {image,x,y} = await decodeLayer([key,id]);
+    ctx.drawImage(image,x*2,y*2,width ?? image.naturalWidth,height ?? image.naturalHeight);
+  }
+  return large;
 }
 
 function name(key, id) {
@@ -234,14 +251,31 @@ async function showImage(image, state, download) {
   if (image.dataset.request === filename) return;
   image.dataset.request = filename;
   image.setAttribute("aria-busy", "true");
-  if (download) download.removeAttribute("href");
+  const enlarge = image.parentElement.querySelector(".enlarge");
+  enlarge.disabled = true;
+  if (download) {
+    if (download.href.startsWith("blob:")) URL.revokeObjectURL(download.href);
+    download.removeAttribute("href");
+  }
   try {
-    const url = await picture(state, view);
-    if (image.dataset.request !== filename) return;
-    image.src = url;
-    image.alt = "Vista de la cocina. " + cameras[view] + " · " + caption(state);
+    const rendered = await picture(state, view);
+    if (image.dataset.request !== filename) {
+      rendered.width = rendered.height = 1;
+      return;
+    }
+    image.width = rendered.width;
+    image.height = rendered.height;
+    image.getContext("2d").drawImage(rendered,0,0);
+    rendered.width = rendered.height = 1;
+    image.setAttribute("aria-label", cameras[view] + " · " + caption(state));
+    enlarge.disabled = false;
+    el("error").hidden = true;
     if (download) {
-      download.href = url;
+      // JPEG is only for the saved file. The live photo keeps its source pixels.
+      const jpeg = await new Promise(resolve => image.toBlob(resolve,"image/jpeg",.99));
+      if (image.dataset.request !== filename) return;
+      if (!jpeg) throw new Error("No se pudo exportar la foto");
+      download.href = URL.createObjectURL(jpeg);
       download.download = "Villa21-" + filename + ".jpg";
     }
   } catch {
@@ -399,14 +433,28 @@ el("reset").addEventListener("click", () => {
   selection = { ...initial };
   update();
 });
-for (const id of ["current-image", "pinned-image"]) {
-  el(id).addEventListener("error", () => {
-    el("error").textContent = "No se pudo cargar esta imagen. Vuelve a abrir la página desde la carpeta del selector.";
-    el("error").hidden = false;
-  });
-  el(id).addEventListener("load", () => {
-    const visibleImages = pinned ? [el("pinned-image"), el("current-image")] : [el("current-image")];
-    if (visibleImages.every(img => img.complete && img.naturalWidth)) el("error").hidden = true;
+const viewer = el("photo-viewer");
+const detail = el("detail-photo");
+for (const open of document.querySelectorAll(".enlarge")) {
+  open.addEventListener("click", () => {
+    const source = el(open.dataset.photo);
+    detail.width = source.width;
+    detail.height = source.height;
+    detail.getContext("2d").drawImage(source,0,0);
+    detail.setAttribute("aria-label",source.getAttribute("aria-label"));
+    el("viewer-title").textContent = cameras[camera];
+    viewer.classList.remove("native-size");
+    el("viewer-size").setAttribute("aria-pressed","false");
+    viewer.showModal();
   });
 }
+el("viewer-size").addEventListener("click",event => {
+  const zoom = viewer.classList.toggle("native-size");
+  event.currentTarget.setAttribute("aria-pressed",String(zoom));
+  const scroller = el("viewer-scroll");
+  scroller.scrollLeft = zoom ? (scroller.scrollWidth-scroller.clientWidth)/2 : 0;
+  scroller.scrollTop = zoom ? (scroller.scrollHeight-scroller.clientHeight)/2 : 0;
+});
+el("viewer-close").addEventListener("click",() => viewer.close());
+viewer.addEventListener("close",() => { detail.width = detail.height = 1; });
 update();

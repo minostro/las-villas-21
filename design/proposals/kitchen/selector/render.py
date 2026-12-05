@@ -1,12 +1,8 @@
-"""Bake catalogue JPEGs. Every finished view shares a top and a bottom scan."""
-from base64 import b64decode, b64encode
-from io import BytesIO
+"""Prepare the registered photographic surfaces of the cooking view."""
 import json
-from concurrent.futures import ThreadPoolExecutor
-from itertools import product
 from pathlib import Path
 
-from layouts import floor_coordinates, floor_light, hex_floors, square_floors, wall_layouts
+from layouts import sample_bilinear, floor_coordinates, floor_light, hex_floors, square_floors, wall_layouts
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -19,17 +15,9 @@ PALETTE = HERE.parents[3] / "materials/terra/paleta-colores.png"
 SOLIDS = ("2B", "T2", "10B", "9A", "7A", "6B", "1A", "8B", "T3", "3B", "T1")
 FLOW = ("2BF", "6BF", "9AF", "7AF", "1AF", "3BF", "T1F")
 TILES = SOLIDS + FLOW
-CABINETS = ("blanco", "calido", "bicolor")
-WOODS = ("miel", "claro", "nogal", "blanca")
 OUTPUT = HERE / "catalogo"
-SIZE = (1088, 816)
 # The wall ends above this line and the checkerboard starts below it.
-SPLIT = 576
 SOURCE_SPLIT = 768
-# The white window detail is registered to (930, 180, 1448, 610) on the master.
-# Render this finish at 1.5x the master so the mouldings retain their detail.
-DETAIL_SIZE = (2172, 1629)
-DETAIL_SPLIT = 1152
 WINDOW_DETAIL = HERE / "detalles/ventana-blanco-liso.webp"
 GLASS_DETAIL = HERE / "detalles/cristal-transparente.webp"
 # The glass cutout covers this rectangle on the 1448 x 1086 master.
@@ -197,8 +185,8 @@ def flow_textures(uv, samples):
         def axis(coord, length):
             tile, fraction = np.divmod(coord, 1)
             position = 0.074 + ((tile % 3) + 0.035 + fraction*0.93)*0.286
-            return np.clip((position*length).astype(int), 0, length-1)
-        texture = source[axis(v,sheet.height),axis(u,sheet.width)].astype("float32")
+            return position*length
+        texture = sample_bilinear(source,axis(u,sheet.width),axis(v,sheet.height)).astype("float32")
         mean = np.mean(source[int(sheet.height*.09):int(sheet.height*.91),
                               int(sheet.width*.09):int(sheet.width*.91)],axis=(0,1))
         textures[code] = texture * (samples[code]/mean) * ([175,147,124]/samples["1A"])
@@ -219,36 +207,6 @@ def palette_samples():
     return samples
 
 
-def jpeg_scan(pixels, top, window_detail=None, glass_layer=None):
-    # A JPEG restart boundary lets all top scans share all bottom scans. Joining
-    # their existing bytes gives a complete, standard JPEG without re-encoding.
-    size, split = (SIZE, SPLIT) if window_detail is None else (DETAIL_SIZE, DETAIL_SPLIT)
-    height = split if top else size[1]-split
-    image = Image.fromarray(np.uint8(np.clip(pixels,0,255)))
-    image = image.resize((size[0],height),Image.Resampling.LANCZOS)
-    if top and window_detail is not None:
-        image.paste(window_detail, (1395,270), window_detail.getchannel("A"))
-    if glass_layer is not None:
-        panes, position = glass_layer
-        image.paste(panes, position, panes.getchannel("A"))
-    buf = BytesIO()
-    quality = 85 if window_detail is None else 91
-    image.save(buf,format="JPEG",quality=quality,subsampling=2,restart_marker_rows=split//16)
-    data = bytearray(buf.getvalue())
-    if top:
-        frame = data.index(b"\xff\xc0")
-        assert b"\xff\xdd" in data and data[-2:] == b"\xff\xd9"
-        data[frame+5:frame+7] = size[1].to_bytes(2,"big")
-        # JPEG permits any number of FF fill bytes before a marker. Align the
-        # prefix to three bytes so its base64 joins directly with any suffix.
-        data[-2:] = b"\xff" * (1 + (-len(data)) % 3) + b"\xd0"
-        assert len(data) % 3 == 0
-    else:
-        start = data.index(b"\xff\xda") + 2
-        data = data[start+int.from_bytes(data[start:start+2],"big"):]
-    return b64encode(data).decode("ascii")
-
-
 def save_bundle(key, scans):
     # Plain scripts can be loaded on file:// as well as over HTTP.
     path = OUTPUT/(key+".js")
@@ -258,66 +216,9 @@ def save_bundle(key, scans):
     temp.replace(path)
 
 
-def save_comparison_views():
-    directory = HERE / "comparacion"
-    directory.mkdir(exist_ok=True)
-    examples = [
-        ("actual","pared","T2","1A"),
-        ("horizontal","horizontal","T2","1A"),
-        ("hexagonos","pared","hexagono","T2"),
-    ]
-    def load_scans(name):
-        text = (OUTPUT/("blanco-miel-"+name+".js")).read_text()
-        return json.loads(text.split("]=",1)[1].removesuffix(";\n"))
-    for name,wall,floor,color in examples:
-        data = load_scans(wall)["1A"] + load_scans(floor)[color]
-        (directory/(name+".jpg")).write_bytes(b64decode(data,validate=True))
-
-
-def glass_layers(master_width):
-    x0, y0, x1, y1 = GLASS_BOX
-    layers = {}
-    with Image.open(GLASS_DETAIL) as panes:
-        for size, split in [(SIZE, SPLIT), (DETAIL_SIZE, DETAIL_SPLIT)]:
-            sx, sy = size[0] / master_width, split / SOURCE_SPLIT
-            left, top = round(x0*sx), round(y0*sy)
-            shape = (round(x1*sx)-left, round(y1*sy)-top)
-            layers[size] = (panes.resize(shape,Image.Resampling.LANCZOS), (left,top))
-    return layers
-
-
 def bake():
-    OUTPUT.mkdir(exist_ok=True)
-    original, wall_patterns, floors, cabinets, woods = prepare_layers(palette_samples())
-
-    with Image.open(WINDOW_DETAIL) as detail:
-        white_window = detail.convert("RGBA").resize((777,645),Image.Resampling.LANCZOS)
-
-    glass = glass_layers(original.shape[1])
-
-    def save_finishes(choice):
-        paint, wood = choice
-        window = white_window if wood == "blanca" else None
-        base = (original + cabinets[paint] + woods[wood]).astype("float32")
-        key = paint+"-"+wood
-        top, bottom = base[:SOURCE_SPLIT], base[SOURCE_SPLIT:]
-        clear = glass[DETAIL_SIZE if window is not None else SIZE]
-        for pattern,walls in wall_patterns.items():
-            wall_key = key+"-"+pattern
-            save_bundle(wall_key,{c: jpeg_scan(top+walls[c],True,window) for c in SOLIDS})
-            save_bundle(wall_key+"-transparente",{
-                c: jpeg_scan(top+walls[c],True,window,clear) for c in SOLIDS})
-        for shape in ("cuadrado","hexagono"):
-            save_bundle(key+"-"+shape,{c: jpeg_scan(bottom+floors[shape][c],False,window) for c in TILES})
-        for first in TILES:
-            floor_a = bottom + floors["a"][first]
-            save_bundle(key+"-"+first,{second: jpeg_scan(floor_a+floors["b"][second],False,window)
-                        for second in TILES if second != first})
-
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        list(pool.map(save_finishes,product(CABINETS,WOODS)))
-    save_comparison_views()
-    print("Saved all wall patterns and floor layouts.")
+    from render_cooking import bake as bake_cooking
+    bake_cooking()
 
 
 if __name__ == "__main__":

@@ -33,10 +33,10 @@ h1 { margin: 0; font: 400 clamp(36px,4.2vw,67px)/1.07 var(--serif); letter-spaci
 .workspace { display: grid; grid-template-columns: minmax(0,1.9fr) minmax(283px, .87fr); gap: clamp(24px, 3.4vw, 55px); align-items: start; }
 .camera-options { border: 0; min-width: 0; margin: 0 0 10px; padding: 0; }
 .camera-options legend { padding: 0; margin-bottom: 5px; font-size: 12px; color: var(--subtle); }
-#photos[data-camera="entrada"] .frame img { aspect-ratio: 1672 / 941; object-fit: contain; }
+#photos[data-camera="entrada"] .frame canvas { aspect-ratio: 1672 / 941; object-fit: contain; }
 figure { margin: 0; min-width: 0; }
 .frame { position: relative; overflow: hidden; background: #e6e1d6; border-radius: 5px; }
-.frame img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+.frame canvas { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; }
 .photos.is-comparing { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
 .photo-badge { position: absolute; left: 10px; top: 10px; border-radius: 3px; background: rgba(253,251,246,.94); padding: 4px 8px; font-size: 12px; font-weight: 600; }
 figcaption { padding: 7px 1px 2px; font-size: 12px; color: var(--subtle); }
@@ -53,7 +53,8 @@ figcaption { padding: 7px 1px 2px; font-size: 12px; color: var(--subtle); }
 .examples summary { cursor: pointer; color: var(--subtle); }
 .example-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; padding-top: 9px; }
 .example-grid a { font-size: 12px; }
-.example-grid img { display: block; width: 100%; aspect-ratio: 4/3; border-radius: 3px; margin-bottom: 4px; }
+.example-grid img { display: block; width: 100%; height: auto; border-radius: 3px; margin-bottom: 4px; }
+.example-grid .wide-example { grid-column: 1 / -1; }
 .note { color: var(--subtle); font-size: 12px; margin: 12px 0 0; }
 .materials { border-top: 1px solid var(--line); }
 .group { padding: 15px 0 17px; border-bottom: 1px solid var(--line); }
@@ -98,14 +99,14 @@ h2 { margin: 0; font: 400 26px/1.2 var(--serif); letter-spacing: -.045em; }
   .materials { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:22px; }
   .group, .group:first-child { padding-top: 14px; }
   .photo-tools { margin-block: 10px 13px; }
-  .frame img { max-height: min(42vh, 370px); object-fit: contain; }
+  .frame canvas { max-height: min(42vh, 370px); object-fit: contain; }
   .frame { background: #ece9e1; }
 }
 @media (max-width: 520px) {
   .masthead { height: 54px; }
   .materials { display:block; }
   .intro { padding: 19px 0 15px; }
-  .frame img { max-height: none; }
+  .frame canvas { max-height: none; }
   .photos { box-shadow: 0 3px 4px #28201812; }
   .selection { grid-template-columns: .7fr 1fr 1.3fr 1fr; gap: 4px; }
   .selection strong { font-size: 12px; }
@@ -131,3 +132,18 @@ h2 { margin: 0; font: 400 26px/1.2 var(--serif); letter-spacing: -.045em; }
 .format-family button img { width: 39px; height: 39px; mix-blend-mode: multiply; }
 .format-family button small { font-size: 10px; color: #64584a; }
 .format-family button[aria-pressed=true] { border-color: #77543c; background: #eee2d5; }
+
+.enlarge { position: absolute; inset: 0; width: 100%; background: transparent; border: 0; cursor: zoom-in; }
+.enlarge span { position: absolute; right: 9px; bottom: 9px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 4px; background: #272a26b8; color: white; font: 20px/1 system-ui; }
+.enlarge:focus-visible { outline-offset: -4px; }
+.photo-badge { pointer-events: none; }
+#photo-viewer { padding: 0; border: 0; background: #201f1d; color: white; width: min(96vw, 2400px); max-width: 100vw; height: 93dvh; max-height: 100dvh; border-radius: 6px; }
+#photo-viewer[open] { display: flex; flex-direction: column; }
+#photo-viewer::backdrop { background: #161513dc; }
+.viewer-toolbar { display: flex; align-items: center; gap: 8px; padding: 9px 12px; }
+.viewer-toolbar strong { flex: 1; font-weight: 500; }
+.viewer-toolbar button { border: 1px solid #827b6f; background: transparent; color: white; border-radius: 4px; padding: 4px 9px; }
+.viewer-toolbar button[aria-pressed=true] { color: #24211d; background: var(--paper); }
+#viewer-scroll { flex: 1; min-height: 0; overflow: auto; }
+#detail-photo { display: block; width: 100%; height: 100%; object-fit: contain; }
+.native-size #detail-photo { width: auto; height: auto; margin: 0 auto; }

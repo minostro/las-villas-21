@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 from angulos.geometry import ENTRADA, OPUESTO
-from layouts import floor_coordinates, floor_light, projection, wall_coordinates, wall_coverage
+from layouts import checker_coverage, sample_bilinear, floor_coordinates, floor_light, projection, wall_coordinates, wall_coverage
 from render import (HERE, MASTER, SOURCE_SPLIT, STUDIES, TILES, cooking_floor_mask,
                     cooking_wall_mask, flow_textures, palette_samples, ramp, save_bundle)
 from render_angles import floor_geometry, layer, outline
@@ -74,7 +74,7 @@ def materials(uv, samples, wall):
     u,v = (q/15 for q in uv)
     sheet = np.asarray(Image.open(HERE.parents[3]/"materials/terra/1A-ta018-official.webp")
                        .convert("L").resize((420,420)),dtype="float32")
-    grain = sheet[70+(v%1*48).astype(int),144+(u%1*40).astype(int)]
+    grain = sample_bilinear(sheet,144+(u%1)*40,70+(v%1)*48)
     grain = np.clip(grain/np.median(grain),.92,1.08)
     grain *= 1 + .014*np.sin(13*u+4*v)*np.sin(2.2*v-u)
     base = np.array([184,162,140] if wall else [175,147,124])
@@ -127,7 +127,7 @@ def bake(view, surface, mask, light, uv, offset, samples):
     if not wall:
         for ref in ("TA002","TA004"):
             size = PITCHES[ref][0]
-            second = (np.floor(uv[0]/size)+np.floor(uv[1]/size))%2 == 1
+            second = checker_coverage(uv[0]/size,uv[1]/size)
             keep = next(f["colors"] for f in FORMATS if f["ref"]==ref)
             save_bundle(prefix+ref.lower()+"-b",{code:layer(field*light,mask*second,offset)
                          for code,field in materials(uv,samples,wall) if code in keep})

@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#f6f3eb">
   <title>Villa 21 · Acabados de cocina</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="selector.css">
+  <link rel="stylesheet" href="selector.css?v=native1">
   <script defer src="formas.js"></script>
-  <script defer src="selector.js"></script>
+  <script defer src="selector.js?v=native1"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="brand"><span class="brand-mark" aria-hidden="true"></span><strong>Villa 21</strong><span class="brand-divider"></span><span class="location">Rocafort</span></div>
-    <a class="download" id="download" href="vistas/1A-T2-1A-blanco-miel.webp" download>Guardar imagen <span aria-hidden="true">↓</span></a>
+    <a class="download" id="download" download>Guardar imagen <span aria-hidden="true">↓</span></a>
   </header>
   <main>
     <div class="intro"><h1>Acabados de cocina</h1></div>
@@ -28,11 +28,11 @@
         </fieldset>
         <div class="photos" id="photos">
           <figure id="reference" hidden>
-            <div class="frame"><img id="pinned-image" alt="Vista de la combinación fijada"><span class="photo-badge">A · Fijada</span></div>
+            <div class="frame"><canvas id="pinned-image" role="img" aria-label="Vista de la combinación fijada"></canvas><button type="button" class="enlarge" data-photo="pinned-image" aria-label="Ampliar la foto fijada" disabled><span aria-hidden="true">⤢</span></button><span class="photo-badge">A · Fijada</span></div>
             <figcaption id="pinned-caption"></figcaption>
           </figure>
           <figure>
-            <div class="frame"><img id="current-image" src="vistas/1A-T2-1A-blanco-miel.webp" alt="Cocina con pared arena, damero marfil y arena, muebles blancos y madera miel"><span class="photo-badge" id="live-badge" hidden>B · Actual</span></div>
+            <div class="frame"><canvas id="current-image" role="img" aria-label="Vista de la cocina"></canvas><button type="button" class="enlarge" data-photo="current-image" aria-label="Ampliar la foto actual" disabled><span aria-hidden="true">⤢</span></button><span class="photo-badge" id="live-badge" hidden>B · Actual</span></div>
             <figcaption id="live-caption" hidden></figcaption>
           </figure>
         </div>
@@ -49,7 +49,7 @@
             <a href="comparacion/actual.jpg" target="_blank" rel="noreferrer"><img loading="lazy" src="comparacion/actual.jpg" alt="Pared vertical 1A y damero T2/1A">Actual</a>
             <a href="comparacion/horizontal.jpg" target="_blank" rel="noreferrer"><img loading="lazy" src="comparacion/horizontal.jpg" alt="Pared horizontal 1A y el mismo damero">Pared horizontal</a>
             <a href="comparacion/hexagonos.jpg" target="_blank" rel="noreferrer"><img loading="lazy" src="comparacion/hexagonos.jpg" alt="Pared vertical 1A y hexágonos T2">Suelo hexagonal</a>
-            <a href="comparacion/formas-pared.jpg" target="_blank" rel="noreferrer"><img loading="lazy" src="comparacion/formas-pared.jpg" alt="Detalle de la pared 1A en rectángulo, carrete y escama">Tres formas de pared</a>
+            <a class="wide-example" href="comparacion/formas-pared.jpg" target="_blank" rel="noreferrer"><img loading="lazy" src="comparacion/formas-pared.jpg" alt="Detalle de la pared 1A en rectángulo, carrete y escama">Tres formas de pared</a>
           </div>
         </details>
         <p role="status" id="status" class="sr-only"></p>
@@ -102,7 +102,11 @@
           <div id="wood" class="choices finishes" role="group" aria-label="Tono de la madera"></div></section>
       </aside>
     </div>
-    <noscript>Activa JavaScript para cambiar los acabados.</noscript>
+    <noscript><img src="../terra-pared-y-suelo/damero-pared-1a.png" width="724" alt="Vista de la cocina con pared arena y damero marfil y arena"><p>Activa JavaScript para cambiar los acabados.</p></noscript>
   </main>
+  <dialog id="photo-viewer" aria-labelledby="viewer-title">
+    <div class="viewer-toolbar"><strong id="viewer-title"></strong><button id="viewer-size" type="button" aria-pressed="false">Tamaño original</button><button type="button" id="viewer-close" autofocus>Cerrar</button></div>
+    <div id="viewer-scroll"><canvas id="detail-photo" role="img"></canvas></div>
+  </dialog>
 </body>
 </html>

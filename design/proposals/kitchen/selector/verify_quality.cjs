@@ -1,0 +1,84 @@
+// Run with Playwright and a local Chrome installation. All fixtures load offline.
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const {pathToFileURL} = require("node:url");
+const {chromium} = require("playwright");
+
+async function main() {
+  const browser = await chromium.launch({channel: "chrome"});
+  try {
+    const page = await browser.newPage({deviceScaleFactor: 2});
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    const pick = (menu, value) => page.locator(`#${menu} [data-value="${value}"]`).click();
+    const ready = () => page.waitForFunction(() => {
+      const photo = document.getElementById("current-image");
+      return !photo.hasAttribute("aria-busy") && document.getElementById("download").href.startsWith("blob:");
+    });
+    async function checkPixels(file, width, height, box) {
+      await ready();
+      const bytes = await fs.readFile(path.join(__dirname,file));
+      const mime = file.endsWith(".png") ? "image/png" : "image/webp";
+      if (mime === "image/webp") assert.equal(bytes.toString("ascii",12,16),"VP8L",file);
+      const result = await page.evaluate(async ({url,width,height,box}) => {
+        const original = new Image();
+        original.src = url;
+        await original.decode();
+        const reference = document.createElement("canvas");
+        reference.width = width;
+        reference.height = height;
+        const context = reference.getContext("2d");
+        context.imageSmoothingQuality = "high";
+        context.drawImage(original,0,0,width,height);
+        const live = document.getElementById("current-image");
+        const actual = live.getContext("2d").getImageData(...box).data;
+        const expected = context.getImageData(...box).data;
+        return [live.width,live.height,actual.every((channel,i) => channel === expected[i])];
+      }, {url:`data:${mime};base64,${bytes.toString("base64")}`,width,height,box});
+      assert.deepEqual(result,[width,height,true],file);
+    }
+
+    await page.goto(pathToFileURL(path.join(__dirname,"index.html")).href);
+    await checkPixels("../terra-pared-y-suelo/damero-pared-1a.png",1448,1086,[0,0,1448,1086]);
+    await pick("wood","blanca");
+    await checkPixels("../terra-pared-y-suelo/damero-pared-1a.png",2896,2172,[170,20,1100,100]);
+
+    await pick("camera","entrada");
+    await checkPixels("angulos/entrada.webp",3344,1882,[1200,40,400,120]);
+    await page.getByRole("button",{name:"Ampliar la foto actual"}).click();
+    await page.locator("#viewer-size").click();
+    assert.deepEqual(await page.locator("#detail-photo").evaluate(c => [c.width,c.clientWidth]),[3344,3344]);
+    await page.keyboard.press("Escape");
+
+    await page.locator("#format-picker summary").click();
+    await pick("floorShape","hexagono");
+    await pick("single","8B");
+    await pick("glass","transparente");
+    await pick("wallPattern","trabada");
+    await pick("camera","frente-opuesto");
+    await checkPixels("angulos/frente-opuesto.webp",1448,1086,[0,0,1448,1086]);
+
+    await page.locator("#compare").click();
+    await page.locator("#wall-format-picker summary").click();
+    await pick("wallShape","ta022");
+    await pick("floorShape","ta033");
+    await ready();
+    await page.getByRole("button",{name:"Ampliar la foto fijada"}).click();
+    assert(await page.locator("#photo-viewer").isVisible());
+    await page.locator("#viewer-close").click();
+    const exported = await page.evaluate(async () => {
+      const response = await fetch(document.getElementById("download").href);
+      const blob = await response.blob();
+      const image = await createImageBitmap(blob);
+      return [blob.type,image.width,image.height];
+    });
+    assert.deepEqual(exported,["image/jpeg",1448,1086]);
+    assert.deepEqual(errors,[]);
+    console.log("Verified native pixels, registered detail sizes, enlarged views, comparison and offline JPEG export.");
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

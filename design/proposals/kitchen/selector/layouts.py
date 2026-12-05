@@ -86,6 +86,30 @@ def floor_light(mask, reference_light):
     return np.where(support>0.08,np.clip(exposure,0.42,1.18),1)[:,:,None]
 
 
+def checker_coverage(u, v):
+    """Cover subpixel checker boundaries continuously in the camera plane."""
+    uy,ux = np.gradient(u)
+    vy,vx = np.gradient(v)
+    samples = np.zeros_like(u, dtype="float32")
+    for x in (-.375,-.125,.125,.375):
+        for y in (-.375,-.125,.125,.375):
+            cell = np.floor(u+x*ux+y*uy) + np.floor(v+x*vx+y*vy)
+            samples += cell % 2
+    return samples/16
+
+
+def sample_bilinear(image, x, y):
+    """Sample a material photo at fractional texel coordinates."""
+    x = np.clip(x,0,image.shape[1]-1)
+    y = np.clip(y,0,image.shape[0]-1)
+    ix,iy = x.astype(int),y.astype(int)
+    jx,jy = np.minimum(ix+1,image.shape[1]-1),np.minimum(iy+1,image.shape[0]-1)
+    fx,fy = x-ix,y-iy
+    if image.ndim == 3:
+        fx,fy = fx[:,:,None],fy[:,:,None]
+    return (image[iy,ix]*(1-fx)+image[iy,jx]*fx)*(1-fy)+(image[jy,ix]*(1-fx)+image[jy,jx]*fx)*fy
+
+
 def square_floors(rgb, mask, exposure, uv, targets):
     u,v = uv
     distance = 15*np.minimum(abs((u+0.5)%1-0.5),abs((v+0.5)%1-0.5))
