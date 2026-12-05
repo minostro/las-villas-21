@@ -27,6 +27,14 @@ The owners prefer the flat fronts. This study shows one shallow drawer and two p
 
 [![Warm-white flat uppers, rectangular frosted panes and brushed-metal bar pulls](flat-uppers-matching-pulls.png)](flat-uppers-matching-pulls.png)
 
+### Frosted glass on both sides of the extractor
+
+| Closed | Lifted open |
+| --- | --- |
+| [![Closed frosted bi-fold doors](lift-up-glass-closed.png)](lift-up-glass-closed.png) | [![Both independent bi-fold doors open](lift-up-glass-open.png)](lift-up-glass-open.png) |
+
+One handle opens both leaves of each cupboard. A fitter should verify the existing cabinet boxes, ceiling and window-treatment clearance, and the weight of the framed glass. [Blum AVENTOS HF top](https://www.blum.com/es/es/products/liftsystems/aventos-hf-top/programme/)
+
 ## Reusing the cabinet doors
 
 The owners want to retain as much of the existing kitchen cabinetry as possible. The [survey photo of the opposite wall](../../../../site/photos/building-survey/page-38-image180.jpg) shows two glazed doors and open shelving at the end of the run. Both details could be repeated on the cooking wall using a single double cupboard between the fridge and the extractor.
@@ -82,5 +90,14 @@ A targeted photograph edit of the provided Villa 21 flat-front kitchen photo. Re
 <summary>Generation prompt for the flat upper cabinets</summary>
 
 Make one precise design edit to this supplied Villa 21 survey-based kitchen visual, camera locked. Modernize only the wall cabinets above the counter and fridge. Every opaque upper door, including the cropped one above the fridge and the door over the extractor, has a perfectly plain, flat slab front in the exact existing warm white. Remove ALL arched profiles, routed borders, bevels, trim, decorative crown and bottom moulding; use a simple flat straight top and bottom edge in their place. Keep the two frosted-glass doors left of the extractor: transform their arched glass openings into clean rectangular panes in plain straight warm-white frames, with squared top corners and frosted translucent glass throughout. Replace every round upper knob with a slim HORIZONTAL brushed-nickel bar pull, the same cylindrical style, scale and finish as the existing pulls on the LOWER drawers. One pull per upper door, neatly aligned near its lower edge and fitted into the wood rail beneath the glass. Retain all original cabinet widths and door divisions, any upper cabinet partially visible at left. Preserve the entire lower run including three wide flat-front white drawers left of the oven and the narrow drawers right of it, dark speckled worktop, existing wall and floor tiles, appliances, timber window, curtain and shutters, geometry and lighting. Keep identical camera angle, perspective, landscape 4:3 crop. No text. Single photorealistic kitchen view.
+
+</details>
+
+<details>
+<summary>Generation prompts for closed and open lift-up doors</summary>
+
+Precise local photo edit of Villa 21's supplied kitchen render, same exact camera and interior, for a cabinet hardware visualization. The range hood sits between two wall cupboard bays. Replace their front assemblies only, each with a matching CLOSED two-piece upward bi-fold lift door. LEFT bay is the current pair of vertical frosted doors between fridge and hood. RIGHT bay is the whole tall solid cupboard run between hood and timber window. In each bay, show TWO WIDE frosted translucent rectangular glass panes STACKED one ABOVE the other. Each glass leaf spans its entire bay width, slim square-edged warm-white frames, one narrow horizontal joint halfway up and absolutely no vertical central door division. On each bay one slim horizontal brushed-nickel bar pull centered on the bottom rail of the lower leaf. The two separate lift units are fully closed with subtle silhouettes of crockery behind satin glass. The center opaque slab directly ABOVE THE HOOD remains solid warm white with its own handle. Preserve actual sizes and locations of bays (right bay appears narrower with perspective), ceiling line, trim, all other appliances, three wide drawers below, metal pulls, window, worktop, existing tiles, natural light and original landscape crop. Do not generate any opening over the hood, overlay, labels or diagrams. One convincing photo.
+
+Same kitchen photograph, now show the two glazed upper wall cabinet bays OPEN UPWARDS, independently, both in the mid-open position. Two separate bi-fold lift systems, one bay each side of the solid center cabinet and cooker hood. In each bay the TWO stacked framed rectangular frosted-glass panels hinge to one another along the horizontal midline: the top leaf pivots outward from the top of the original cupboard, the bottom leaf folds back under it, like an outward horizontal elbow. Together the original pair of leaves visibly folds at the middle near the top half of its own opening below ceiling height, with a slim brushed-metal handle on the lower free edge. A realistic small lift arm on the interior side wall of each bay holds the folding front up. Reveal the existing shelves with plates, bowls and glasses below the folded doors. The middle opaque cupboard and the hood remain intact and CLOSED, separating the openings, with absolutely no door spanning across them. No side-hinged doors. Preserve dimensions, lens, light, framing, room finishes, lower cupboards, floor, timber window, existing appliances, and camera position. No arrows or labels. One realistic photographic concept.
 
 </details>
