@@ -3,13 +3,233 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Villa 21 · Estancias y acabados</title>
+  <meta name="theme-color" content="#f8f6f0">
+  <meta name="description" content="Villa 21 en Rocafort. Un recorrido por las 19 estancias de la casa, con las propuestas de diseño, las fotos de la visita y los planos.">
+  <title>Villa 21 · La casa de Rocafort</title>
+  <link rel="icon" href="data:,">
   <script>
-    location.replace("design/proposals/house/index.html" + location.search + location.hash);
+    // The old home forwarded bookmarks to a room, a camera or a porch layout.
+    const landingAnchors = ["", "#inicio", "#estancias"];
+    if (!landingAnchors.includes(location.hash) ||
+        ["vista", "mesa", "base"].some(key => new URLSearchParams(location.search).has(key))) {
+      location.replace("design/proposals/house/index.html" + location.search + location.hash);
+    }
   </script>
-  <meta http-equiv="refresh" content="0;url=design/proposals/house/index.html">
+  <link rel="stylesheet" href="site/room-tour/tour.css">
+  <script defer src="site/room-tour/tour.js"></script>
 </head>
-<body>
-  <a href="design/proposals/house/index.html">Abrir Villa 21</a>
+<body id="inicio">
+  <a class="skip" href="#estancias">Ir a las estancias</a>
+  <header class="masthead">
+    <a class="brand" href="#inicio"><span class="tile" aria-hidden="true"></span>Villa 21</a>
+    <nav aria-label="Navegación principal">
+      <a href="#estancias">Estancias</a>
+      <a href="plans/dimensioned-floor-plans.pdf">Planos</a>
+      <a href="design/dossiers/villa-21-current.pdf">Dossier</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="intro">
+        <p class="eyebrow"><span aria-hidden="true"></span>Proyecto de interiorismo</p>
+        <h1 id="title">La casa de <em>Rocafort</em></h1>
+        <p class="lead">Del patio a la buhardilla, un recorrido por las 19 estancias de Villa 21 y las propuestas para cada espacio.</p>
+        <a class="explore" href="#estancias">Recorrer la casa</a>
+      </div>
+      <figure class="cover">
+        <img src="site/room-tour/portada.webp" width="1536" height="1024" fetchpriority="high" alt="Propuesta del salón con dos pufs verdes frente al jardín y el sofá junto al ventanal.">
+        <figcaption><a href="design/proposals/living-room/index.html"><span>Salón y comedor</span><small>Propuesta de diseño</small></a></figcaption>
+      </figure>
+    </section>
+    <section id="estancias" class="directory" aria-labelledby="directory-title">
+      <div class="directory-title"><h2 id="directory-title">Las estancias</h2><p id="count" aria-live="polite">19 espacios</p></div>
+      <div class="floors" role="group" aria-label="Filtrar por planta" hidden>
+          <button type="button" aria-pressed="true">Todas</button>
+          <button type="button" aria-pressed="false">Planta baja</button>
+          <button type="button" aria-pressed="false">Entre plantas</button>
+          <button type="button" aria-pressed="false">Primera planta</button>
+          <button type="button" aria-pressed="false">Buhardilla</button>
+          <button type="button" aria-pressed="false">Sótano</button>
+      </div>
+      <div class="rooms">
+        <article class="room" data-room="terraza-entrada" data-floor="Planta baja">
+          <a class="room-link" href="design/proposals/house/index.html#terraza-entrada" aria-labelledby="nombre-terraza-entrada">
+            <figure><img src="site/room-tour/terraza-entrada.webp" loading="lazy" decoding="async" alt="Banco junto a la puerta y pavimento bicolor en el patio de entrada."><figcaption>Dossier, pág. 41</figcaption></figure>
+            <span class="floor-name">Planta baja</span>
+            <h3 id="nombre-terraza-entrada">Terraza de entrada</h3>
+          </a>
+          <p>La jardinera y el banco de madera enmarcan el patio. Las piezas curvas dibujan un damero de barro y arena.</p>
+          <a class="visit" href="site/angle-index/index.html#terraza-entrada" aria-label="Fotos de la visita, Terraza de entrada">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="cocina" data-floor="Planta baja">
+          <a class="room-link" href="design/proposals/kitchen/panorama/index.html" aria-labelledby="nombre-cocina">
+            <figure><img src="site/room-tour/cocina.webp" loading="lazy" decoding="async" alt="Propuesta con armarios claros, encimera oscura y estor en la ventana."><figcaption>Estudio de la cocina</figcaption></figure>
+            <span class="floor-name">Planta baja</span>
+            <h3 id="nombre-cocina">Cocina</h3>
+          </a>
+          <p>La encimera oscura recorre la esquina del fregadero. Los frentes claros y el estor de lino suavizan el contraste.</p>
+          <a class="visit" href="site/angle-index/index.html#cocina" aria-label="Fotos de la visita, Cocina">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="porche" data-floor="Planta baja">
+          <a class="room-link" href="design/proposals/garden-porch/mesa-lateral/index.html#seis-plazas" aria-labelledby="nombre-porche">
+            <figure><img src="site/room-tour/porche.webp" loading="lazy" decoding="async" alt="Mesa y seis sillas sobre el pavimento de barro del porche."><figcaption>Estudio de seis plazas</figcaption></figure>
+            <span class="floor-name">Planta baja</span>
+            <h3 id="nombre-porche">Porche del jardín</h3>
+          </a>
+          <p>Una mesa de seis plazas junto a la pared deja libre la salida del salón hacia el césped.</p>
+          <a class="visit" href="site/angle-index/index.html#porche" aria-label="Fotos de la visita, Porche del jardín">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="salon" data-floor="Planta baja">
+          <a class="room-link" href="design/proposals/living-room/index.html" aria-labelledby="nombre-salon">
+            <figure><img src="site/room-tour/salon.webp" loading="lazy" decoding="async" alt="Dos pufs verdes y un sofá claro frente a la chimenea y al ventanal."><figcaption>Dossier, pág. 65</figcaption></figure>
+            <span class="floor-name">Planta baja</span>
+            <h3 id="nombre-salon">Salón y comedor</h3>
+          </a>
+          <p>Dos pufs miran al jardín. Entre el sofá y la chimenea queda el paso que une el comedor con el porche.</p>
+          <a class="visit" href="site/angle-index/index.html#salon" aria-label="Fotos de la visita, Salón y comedor">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="vestibulo" data-floor="Planta baja">
+          <a class="room-link" href="design/proposals/house/index.html#vestibulo" aria-labelledby="nombre-vestibulo">
+            <figure><img src="site/room-tour/vestibulo.webp" loading="lazy" decoding="async" alt="Puerta clara con un paño de vidrio junto a una consola de madera."><figcaption>Dossier, pág. 9</figcaption></figure>
+            <span class="floor-name">Planta baja</span>
+            <h3 id="nombre-vestibulo">Vestíbulo y pasillo</h3>
+          </a>
+          <p>El vidrio junto a la puerta lleva luz al recibidor. Desde la consola se ve el arranque de la escalera de madera.</p>
+          <a class="visit" href="site/angle-index/index.html#vestibulo" aria-label="Fotos de la visita, Vestíbulo y pasillo">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="aseo" data-floor="Planta baja">
+          <a class="room-link" href="design/proposals/house/index.html#aseo" aria-labelledby="nombre-aseo">
+            <figure><img src="site/room-tour/aseo.webp" loading="lazy" decoding="async" alt="Lavabo blanco con mueble de madera y espejo en la propuesta del aseo."><figcaption>Dossier, pág. 10</figcaption></figure>
+            <span class="floor-name">Planta baja</span>
+            <h3 id="nombre-aseo">Aseo de cortesía</h3>
+          </a>
+          <p>Un mueble de madera bajo el lavabo y un espejo ancho aprovechan la pared del pequeño aseo de la entrada.</p>
+          <a class="visit" href="site/angle-index/index.html#aseo" aria-label="Fotos de la visita, Aseo de cortesía">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="escalera" data-floor="Entre plantas">
+          <a class="room-link" href="design/proposals/house/index.html#escalera" aria-labelledby="nombre-escalera">
+            <figure><img src="site/room-tour/escalera.webp" loading="lazy" decoding="async" alt="Tramo de escalera con cantos de madera y peldaños de cerámica."><figcaption>Dossier, pág. 64</figcaption></figure>
+            <span class="floor-name">Entre plantas</span>
+            <h3 id="nombre-escalera">Escalera interior</h3>
+          </a>
+          <p>La propuesta de los peldaños conserva el canto de madera y prolonga el dibujo del suelo entre plantas.</p>
+          <a class="visit" href="site/angle-index/index.html#escalera" aria-label="Fotos de la visita, Escalera interior">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="principal" data-floor="Primera planta">
+          <a class="room-link" href="design/proposals/house/index.html#principal" aria-labelledby="nombre-principal">
+            <figure><img src="site/room-tour/principal.webp" loading="lazy" decoding="async" alt="Cama con cabecero claro, manta verde y dos lámparas de lectura."><figcaption>Dossier, pág. 58</figcaption></figure>
+            <span class="floor-name">Primera planta</span>
+            <h3 id="nombre-principal">Dormitorio principal</h3>
+          </a>
+          <p>El cabecero tapizado, las mesillas y la colcha verde componen el dormitorio que da a la terraza.</p>
+          <a class="visit" href="site/angle-index/index.html#principal" aria-label="Fotos de la visita, Dormitorio principal">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="vestidor" data-floor="Primera planta">
+          <a class="room-link" href="design/proposals/house/index.html#vestidor" aria-labelledby="nombre-vestidor">
+            <figure><img src="site/room-tour/vestidor.webp" loading="lazy" decoding="async" alt="Propuesta de pavimento arena frente a los armarios del vestidor."><figcaption>Selector de acabados</figcaption></figure>
+            <span class="floor-name">Primera planta</span>
+            <h3 id="nombre-vestidor">Vestidor</h3>
+          </a>
+          <p>Dos frentes de armario acompañan el paso del dormitorio al baño. En el estudio se puede probar una alfombra de yute.</p>
+          <a class="visit" href="site/angle-index/index.html#vestidor" aria-label="Fotos de la visita, Vestidor">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="bano-suite" data-floor="Primera planta">
+          <a class="room-link" href="design/proposals/house/index.html#bano-suite" aria-labelledby="nombre-bano-suite">
+            <figure><img src="site/room-tour/bano-suite.webp" loading="lazy" decoding="async" alt="Lavabo sobre un mueble de madera y suelo claro en el baño de la suite."><figcaption>Dossier, pág. 8</figcaption></figure>
+            <span class="floor-name">Primera planta</span>
+            <h3 id="nombre-bano-suite">Baño de la suite</h3>
+          </a>
+          <p>El lavabo sobre un mueble de madera clara y la cerámica cálida recogen los tonos del dormitorio.</p>
+          <a class="visit" href="site/angle-index/index.html#bano-suite" aria-label="Fotos de la visita, Baño de la suite">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="infantil" data-floor="Primera planta">
+          <a class="room-link" href="design/proposals/house/index.html#infantil" aria-labelledby="nombre-infantil">
+            <figure><img src="site/room-tour/infantil.webp" loading="lazy" decoding="async" alt="Dormitorio infantil con la cama a la izquierda y el escritorio bajo la ventana."><figcaption>Dossier, pág. 59</figcaption></figure>
+            <span class="floor-name">Primera planta</span>
+            <h3 id="nombre-infantil">Dormitorio infantil</h3>
+          </a>
+          <p>La cama y el escritorio comparten la luz de la ventana. Una alfombra amarilla delimita el rincón de trabajo.</p>
+          <a class="visit" href="site/angle-index/index.html#infantil" aria-label="Fotos de la visita, Dormitorio infantil">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="invitados" data-floor="Primera planta">
+          <a class="room-link" href="design/proposals/house/index.html#invitados" aria-labelledby="nombre-invitados">
+            <figure><img src="site/room-tour/invitados.webp" loading="lazy" decoding="async" alt="Dos camas con mantas verdes y mesilla central en el cuarto de invitados."><figcaption>Dossier, pág. 60</figcaption></figure>
+            <span class="floor-name">Primera planta</span>
+            <h3 id="nombre-invitados">Dormitorio de invitados</h3>
+          </a>
+          <p>Las dos camas gemelas comparten la mesilla. El paso a sus pies comunica la ventana con la entrada.</p>
+          <a class="visit" href="site/angle-index/index.html#invitados" aria-label="Fotos de la visita, Dormitorio de invitados">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="flexible" data-floor="Primera planta">
+          <a class="room-link" href="design/proposals/house/index.html#flexible" aria-labelledby="nombre-flexible">
+            <figure><img src="site/room-tour/flexible.webp" loading="lazy" decoding="async" alt="Cama individual y zona de escritorio en la propuesta del despacho."><figcaption>Dossier, pág. 61</figcaption></figure>
+            <span class="floor-name">Primera planta</span>
+            <h3 id="nombre-flexible">Despacho y cuarto flexible</h3>
+          </a>
+          <p>Una cama junto a la pared y un escritorio bajo la ventana permiten usar el cuarto para trabajar o recibir visitas.</p>
+          <a class="visit" href="site/angle-index/index.html#flexible" aria-label="Fotos de la visita, Despacho y cuarto flexible">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="bano-familiar" data-floor="Primera planta">
+          <a class="room-link" href="design/proposals/house/index.html#bano-familiar" aria-labelledby="nombre-bano-familiar">
+            <figure><img src="site/room-tour/bano-familiar.webp" loading="lazy" decoding="async" alt="Propuesta del baño familiar con ducha, mampara y pavimento rosado."><figcaption>Dossier, pág. 10</figcaption></figure>
+            <span class="floor-name">Primera planta</span>
+            <h3 id="nombre-bano-familiar">Baño familiar</h3>
+          </a>
+          <p>Una mampara transparente deja a la vista el frente de ducha. El pavimento de barro aporta color al conjunto.</p>
+          <a class="visit" href="site/angle-index/index.html#bano-familiar" aria-label="Fotos de la visita, Baño familiar">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="pasillo" data-floor="Primera planta">
+          <a class="room-link" href="design/proposals/house/index.html#pasillo" aria-labelledby="nombre-pasillo">
+            <figure><img src="site/room-tour/pasillo.webp" loading="lazy" decoding="async" alt="Pasillo de paredes claras y pavimento en panal visto hacia un dormitorio."><figcaption>Dossier, pág. 57</figcaption></figure>
+            <span class="floor-name">Primera planta</span>
+            <h3 id="nombre-pasillo">Pasillo de los dormitorios</h3>
+          </a>
+          <p>El pavimento en panal enlaza el rellano con los dormitorios y continúa bajo los umbrales.</p>
+          <a class="visit" href="site/angle-index/index.html#pasillo" aria-label="Fotos de la visita, Pasillo de los dormitorios">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="terraza-dormitorios" data-floor="Primera planta">
+          <a class="room-link" href="design/proposals/house/index.html#terraza-dormitorios" aria-labelledby="nombre-terraza-dormitorios">
+            <figure><img src="site/room-tour/terraza-dormitorios.webp" loading="lazy" decoding="async" alt="Silla y plantas en el rincón de la terraza de dormitorios."><figcaption>Dossier, pág. 13</figcaption></figure>
+            <span class="floor-name">Primera planta</span>
+            <h3 id="nombre-terraza-dormitorios">Terraza de dormitorios</h3>
+          </a>
+          <p>Una silla plegable, una mesa auxiliar y varias macetas forman un rincón de lectura junto al pretil.</p>
+          <a class="visit" href="site/angle-index/index.html#terraza-dormitorios" aria-label="Fotos de la visita, Terraza de dormitorios">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="buhardilla" data-floor="Buhardilla">
+          <a class="room-link" href="design/proposals/house/index.html#buhardilla" aria-labelledby="nombre-buhardilla">
+            <figure><img src="site/room-tour/buhardilla.webp" loading="lazy" decoding="async" alt="Estar bajo la cubierta inclinada con salida a la terraza."><figcaption>Dossier, pág. 62</figcaption></figure>
+            <span class="floor-name">Buhardilla</span>
+            <h3 id="nombre-buhardilla">Buhardilla</h3>
+          </a>
+          <p>Bajo la pendiente del tejado, la zona de estar se abre a la terraza y deja sitio para un escritorio.</p>
+          <a class="visit" href="site/angle-index/index.html#buhardilla" aria-label="Fotos de la visita, Buhardilla">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="terraza-buhardilla" data-floor="Buhardilla">
+          <a class="room-link" href="design/proposals/house/index.html#terraza-buhardilla" aria-labelledby="nombre-terraza-buhardilla">
+            <figure><img src="site/room-tour/terraza-buhardilla.webp" loading="lazy" decoding="async" alt="Dos butacas de madera bajo el alero de la terraza superior."><figcaption>Dossier, pág. 13</figcaption></figure>
+            <span class="floor-name">Buhardilla</span>
+            <h3 id="nombre-terraza-buhardilla">Terraza de la buhardilla</h3>
+          </a>
+          <p>Dos butacas y una mesa baja aprovechan el espacio bajo el alero, junto a la puerta de la buhardilla.</p>
+          <a class="visit" href="site/angle-index/index.html#terraza-buhardilla" aria-label="Fotos de la visita, Terraza de la buhardilla">Fotos de la visita</a>
+        </article>
+        <article class="room" data-room="trastero" data-floor="Sótano">
+          <a class="room-link" href="design/proposals/house/index.html#trastero" aria-labelledby="nombre-trastero">
+            <figure><img src="site/room-tour/trastero.webp" loading="lazy" decoding="async" alt="Estantes, cajas y banco de trabajo en la propuesta del trastero."><figcaption>Dossier, pág. 12</figcaption></figure>
+            <span class="floor-name">Sótano</span>
+            <h3 id="nombre-trastero">Trastero</h3>
+          </a>
+          <p>Las estanterías reúnen las cajas al fondo. Un banco de trabajo ocupa la pared contigua y despeja el centro.</p>
+          <a class="visit" href="site/angle-index/index.html#trastero" aria-label="Fotos de la visita, Trastero">Fotos de la visita</a>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <a class="brand" href="#inicio"><span class="tile" aria-hidden="true"></span>Villa 21</a>
+    <p>Rocafort, Valencia</p>
+    <a class="footer-link" href="site/angle-index/index.html">Índice de vistas</a>
+  </footer>
 </body>
 </html>
