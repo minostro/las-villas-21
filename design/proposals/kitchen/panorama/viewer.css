@@ -1,6 +1,18 @@
-#variantes { display: flex; flex-wrap: wrap; gap: 8px 26px; }
-#variantes fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
-#variantes legend { padding: 0; margin-bottom: 4px; font-size: 13px; color: var(--muted); }
+h1 { margin-bottom: 12px; }
+.marco { position: relative; }
+#alternar-original { position: absolute; top: 12px; left: 12px; background: var(--paper); }
+#foto-original { position: absolute; inset: 0; background: #e8e4da; }
+#foto-original img { width: 100%; height: 100%; object-fit: contain; }
+#foto-pie { position: absolute; bottom: 8px; right: 8px; padding: 2px 6px; background: var(--paper); font-size: 13px; }
+#acciones[inert] { visibility: hidden; }
+.bloque { border-top: 1px solid var(--line); padding-block: 14px; margin-top: 10px; }
+.bloque h2 { margin: 0 0 10px; font: 400 26px var(--serif); }
+.bloque p { margin-block: 8px; }
+.bloque summary { padding-block: 8px; cursor: pointer; }
+.bloque figure { margin: 8px 0; }
+.bloque figure img, .bloque svg { display: block; width: min(100%, 480px); height: auto; margin: 8px auto; }
+#planta-mesa { transform: rotate(180deg); }
+.bloque figcaption { color: var(--muted); font-size: 13px; text-align: center; }
 .plana { display: block; width: 100%; height: auto; }
 @media (max-width: 680px) {
   .direcciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }

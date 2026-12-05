@@ -14,32 +14,19 @@
 <body>
   <header>
     <span class="marca"><i aria-hidden="true"></i>Villa 21</span><span class="lugar">Rocafort</span>
-    <a class="volver" id="selector" href="../selector/index.html">← Selector de cocina</a>
+    <a class="volver" href="../../house/index.html">← Estancias</a>
   </header>
   <main>
-    <h1>Cocina en 360°</h1>
-    <p class="introduccion">Gira desde un punto fijo de la cocina para ver los dos frentes y comparar el espacio de paso con y sin mesa.</p>
-    <div id="variantes" hidden>
-      <fieldset><legend>Vista</legend>
-        <div class="modos">
-          <a data-acabado="modelo" href="index.html">Modelo a escala</a>
-          <a data-acabado="foto" href="?acabado=foto">Acabado fotográfico</a>
-        </div>
-      </fieldset>
-      <fieldset><legend>Mobiliario</legend>
-        <div class="modos">
-          <a data-mesa="con" href="index.html">Con mesa y sillas</a>
-          <a data-mesa="sin" href="?mesa=sin">Sin mesa ni sillas</a>
-        </div>
-      </fieldset>
-    </div>
-    <p id="tipo-vista">El modelo sitúa los muebles sobre el plano de la cocina.</p>
+    <h1>Cocina</h1>
     <section aria-label="Panorama de la cocina">
       <div class="marco">
         <img id="original" width="5120" height="2560" alt="Panorámica completa de la cocina." hidden>
-        <noscript><img class="plana" width="5120" height="2560" src="cocina-360.jpg" alt="Panorámica completa del modelo de cocina con mesa y sillas."></noscript>
+        <noscript><img class="plana" width="5120" height="2560" src="cocina-fotografica.jpg" alt="Panorámica completa de la propuesta con mesa y sillas."></noscript>
         <canvas id="vista" tabindex="0" role="group" aria-label="Panorama interactivo de la cocina" aria-describedby="ayuda" hidden></canvas>
+        <div id="foto-original" hidden><img alt=""><span id="foto-pie"></span></div>
+        <button type="button" id="alternar-original" aria-controls="foto-original" aria-expanded="false" hidden>Ver original</button>
       </div>
+      <p id="tipo-vista">Propuesta · Cocina en 360°</p>
       <p id="aviso" role="status" hidden></p>
       <div id="acciones" hidden>
         <div class="controles">
@@ -65,6 +52,40 @@
           <a href="cocina-fotografica-sin-mesa.jpg">Acabado fotográfico sin mesa</a>
         </div>
       </noscript>
+    </section>
+    <section class="bloque" aria-labelledby="distribucion">
+      <h2 id="distribucion">Distribución y acabados</h2>
+      <div id="variantes" class="modos">
+        <a data-mesa="con" href="index.html">Con mesa y sillas</a>
+        <a data-mesa="sin" href="?mesa=sin">Sin mesa ni sillas</a>
+      </div>
+      <p><a id="selector" href="../selector/index.html">Elegir suelo, pared, muebles y cristales</a></p>
+    </section>
+    <section class="bloque" aria-labelledby="planos">
+      <h2 id="planos">Medidas y planos</h2>
+      <details><summary>Dimensiones y paso libre</summary>
+        <p>La parte principal de la cocina en L mide aproximadamente 3,22 × 4,93 m en el plano.</p>
+        <p id="paso">Con mesa quedan unos 77 cm del tablero a la encimera opuesta y 73 cm hasta el tirador del horno, según el modelo.</p>
+      </details>
+      <details><summary>Vista en planta amueblada</summary>
+        <figure><img id="planta-mesa" loading="lazy" src="planta-mobiliario.jpg" alt="Vista superior de la distribución con mesa y sillas">
+          <figcaption>La terraza queda abajo, en la misma orientación que el plano original.</figcaption>
+        </figure>
+      </details>
+      <details><summary>Plano original acotado</summary>
+        <a href="../../../../plans/dimensioned-floor-plans.pdf">
+          <svg viewBox="245 550 396 531" role="img" aria-label="La cocina en el plano original de la planta baja. Abrir la lámina completa.">
+            <image href="../../../../plans/dimensioned-floor-plans.jpg" width="1852" height="1348"/>
+            <path d="M403 826H563V600H474V661H403Z" fill="#79865b" fill-opacity=".12" stroke="#50643b" stroke-width="2.2"/>
+          </svg>Abrir el plano completo
+        </a>
+      </details>
+      <details id="modelo"><summary>Modelo 3D a escala</summary>
+        <div class="modos">
+          <a data-acabado="modelo" href="?acabado=modelo">Ver modelo en 360°</a>
+          <a data-acabado="foto" href="?acabado=foto">Ver propuesta en 360°</a>
+        </div>
+      </details>
     </section>
     <footer>
       <div class="archivos">

@@ -15,19 +15,27 @@ async function main() {
     await page.goto(entry + "#lavado");
     const viewport = page.locator("#vista");
     await viewport.waitFor({ state: "visible" });
+    assert.equal(await page.locator("#original").getAttribute("src"), "cocina-fotografica.jpg");
     await page.getByRole("button", { name: "Acercar" }).click();
     await viewport.focus();
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowDown");
     const pose = new URL(await page.locator('[data-mesa="sin"]').getAttribute("href"), entry).hash;
+    await page.getByRole("button", { name: "Ver original" }).click();
+    const inspection = page.locator("#foto-original img");
+    await inspection.evaluate(image => image.decode());
+    assert.match(await inspection.getAttribute("src"), /page-38-image180\.jpg$/);
+    await page.getByRole("button", { name: "Volver a la propuesta" }).click();
+    assert.equal(new URL(await page.locator('[data-mesa="sin"]').getAttribute("href"), entry).hash, pose);
 
     const states = [
-      ['[data-mesa="sin"]', "cocina-sin-mesa.jpg"],
-      ['[data-acabado="foto"]', "cocina-fotografica-sin-mesa.jpg"],
-      ['[data-mesa="con"]', "cocina-fotografica.jpg"],
-      ['[data-acabado="modelo"]', "cocina-360.jpg"]
+      ['[data-mesa="sin"]', "cocina-fotografica-sin-mesa.jpg"],
+      ['[data-acabado="modelo"]', "cocina-sin-mesa.jpg"],
+      ['[data-mesa="con"]', "cocina-360.jpg"],
+      ['[data-acabado="foto"]', "cocina-fotografica.jpg"]
     ];
     for (const [control, filename] of states) {
+      if (control.startsWith("[data-acabado")) await page.locator("#modelo summary").click();
       await page.locator(control).click();
       await viewport.waitFor({ state: "visible" });
       assert.equal(new URL(page.url()).hash, pose, "The camera moved when the finish or furniture changed");
@@ -45,6 +53,13 @@ async function main() {
       assert(source.includes('GPano:ProjectionType="equirectangular"'), "Missing spherical metadata");
       assert.deepEqual(await fs.readFile(await download.path()), source);
       assert((await page.locator("#foto-visita").getAttribute("href")).endsWith("#lavado"));
+      const noTable = filename.includes("sin-mesa");
+      await page.getByText("Vista en planta amueblada", { exact: true }).click();
+      const plan = page.locator("#planta-mesa");
+      assert.equal(await plan.getAttribute("src"), noTable ? "planta-sin-mesa.jpg" : "planta-mobiliario.jpg");
+      await plan.evaluate(image => image.decode());
+      assert.match(await page.locator("#paso").textContent(), noTable ? /1,99 m/ : /77 cm/);
+      assert.equal(new URL(await page.locator("#selector").getAttribute("href")).searchParams.get("mesa"), noTable ? "sin" : "con");
     }
     await page.locator("#foto-visita").click();
     assert.equal(new URL(page.url()).hash, "#lavado");
@@ -58,7 +73,7 @@ async function main() {
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     assert.deepEqual(errors, []);
-    console.log("Verified four full-resolution panoramas, downloads, fixed camera pose, fixture evidence, comparison images and mobile width.");
+    console.log("Verified proposal, original photo and return pose, all four 360° panoramas, downloads, both furnished plans, clearances, selector state and mobile width.");
   } finally {
     await browser.close();
   }
