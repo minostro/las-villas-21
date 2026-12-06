@@ -104,27 +104,27 @@
 
   // The footprint of the front courtyard is absent from the drawing. Extend
   // its two *documented* facade faces, retaining their 3.10 m setback. The
-  // provisional gate line is 4.10 m beyond the hall. It is not a survey mark.
+  // video-derived gate line is about 5.6 m beyond the hall. It is not a survey mark.
   room("terraza-entrada","ground",[
     // Optical poses fitted to both door headers, the front corner and kitchen
     // shutter. Each camera opens on the complete native frame at its recorded pitch.
-    camera("Desde la entrada hacia la fachada",[320.5,825.6],[308.7,766.4],appraisal(33,40),
-      {eye:1.33,pitch:10.4,photoFov:76.7}),
-    camera("Desde la casa hacia la cancela",[304.8,623],[298.9,682.8],inspection(12,67),
-      {eye:1.32,pitch:-4.3,photoFov:61}),
-    camera("Fachada desde el lateral",[327.8,825.6],[305.7,768.4],
+    camera("Desde la entrada hacia la fachada",[298.2,836.4],[296.2,776.4],appraisal(33,40),
+      {eye:1.16,pitch:8.05,photoFov:63.07}),
+    camera("Desde la casa hacia la cancela",[236,754.8],[258.2,812.0],inspection(12,67),
+      {eye:1.14,pitch:-7.2,photoFov:96.2}),
+    camera("Fachada desde el lateral",[293.7,838.4],[286.4,778.7],
       {image:modelMedia+"ground/patio-fachada-inspeccion.jpg",source:"Inspección · pág. 1, imagen 14"},
-      {eye:1.43,pitch:15.9,photoFov:106.4}),
-    camera("Desde la cancela hacia el desagüe y la entrada",[283.4,825.6],[285.3,765.6],
+      {eye:1.44,pitch:9.3,photoFov:87.85}),
+    camera("Desde la cancela hacia el desagüe y la entrada",[260.6,842.2],[272.9,783.1],
       {image:modelMedia+"ground/patio-IMG_2958-15s.webp",source:"IMG_2958 · 00:15"},
-      {eye:1.40,pitch:-12.8,photoFov:111.8})
-  ],"El plano fija las fachadas escalonadas de cocina y vestíbulo. Las fotos sitúan la canasta junto a la puerta principal, la ventana junto a la salida de cocina, la jardinera lateral y la cancela. Esquema exterior: se adopta provisionalmente un fondo de 4,10 m desde el vestíbulo hasta la cancela. La ventana de invitados queda sobre el cuerpo del vestíbulo y la del despacho sobre la cocina. La inspección muestra la medianera alta, la celosía sobre el murete de la jardinera y la entrada cubierta de la cancela. Las posiciones de cámara, alturas de fachada y vuelos de tejaroces son aproximados. Medir fondo, retranqueos laterales y luz de cancela.",{
+      {eye:1.13,pitch:-8.81,photoFov:95.13})
+  ],"El plano fija las fachadas escalonadas de cocina y vestíbulo. Las fotos sitúan la canasta junto a la puerta principal, la ventana junto a la salida de cocina, la jardinera lateral y la cancela. Esquema exterior: el recorrido IMG_2958 permite estimar un fondo de unos 5,6 m desde el vestíbulo hasta la cancela. La ventana de invitados queda sobre el cuerpo del vestíbulo y la del despacho sobre la cocina. La inspección muestra la medianera alta, la celosía sobre el murete de la jardinera y la entrada cubierta de la cancela. Las posiciones de cámara, alturas de fachada y vuelos de tejaroces son aproximados. Medir fondo, retranqueos laterales y luz de cancela.",{
     exterior:true,height:1.75,parapetHeight:.97,
     edges:[edge(line(198,705,299,705),2.65),edge(line(299,705,299,612),2.65),edge(line(299,612,417,612),2.60)],
     openings:[{...opening("door",line(234,705,263,705),0,2.06),closed:true,sidelight:"right"},
       {...opening("door",line(309,612,335,612),0,2.10),closed:true},
       {...opening("window",line(347,612,397,612),1.13,2.18,false),shutters:true},
-      {...opening("gate",line(232,828,267,828),0,1.85),closed:true}]
+      {...opening("gate",line(232,873,267,873),0,1.85),closed:true}]
   });
   room("vestibulo","ground",[
     camera("De la entrada hacia el salón",[258,652],[261,570],appraisal(30,34)),

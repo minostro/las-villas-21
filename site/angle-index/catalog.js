@@ -42,9 +42,35 @@ const visitCatalog = {
         {
           "name": "Desde la cancela hacia el desagüe y la entrada",
           "image": "design/proposals/house/media/ground/patio-IMG_2958-15s.webp",
+          "video": 2958,
+          "time": 15,
           "captureLabel": "IMG_2958 · 00:15",
           "page": 24,
           "proposal": "design/proposals/house/index.html?vista=terrace-source-0#terraza-entrada"
+        },
+        {
+          "name": "Cancela cubierta y armario de servicio",
+          "image": "design/proposals/house/media/ground/patio-surfaces/gate/visita-0050.webp",
+          "video": 2958,
+          "time": 1.667
+        },
+        {
+          "name": "Celosía y jardinera lateral",
+          "image": "design/proposals/house/media/ground/patio-surfaces/facade/frames/IMG_2958-06s.webp",
+          "video": 2958,
+          "time": 6
+        },
+        {
+          "name": "El escalón de la medianera",
+          "image": "design/proposals/house/media/ground/patio-surfaces/gate/visita-0620.webp",
+          "video": 2958,
+          "time": 20.667
+        },
+        {
+          "name": "Puerta ventilada del armario",
+          "image": "design/proposals/house/media/ground/patio-surfaces/gate/visita-0750.webp",
+          "video": 2958,
+          "time": 25
         },
         {
           "name": "Detalle del desagüe",
@@ -1010,6 +1036,19 @@ const visitCatalog = {
     }
   ],
   "videos": [
+    {
+      "number": 2958,
+      "name": "Terraza de entrada",
+      "file": "site/walkthroughs/IMG_2958.mp4",
+      "duration": 38.633,
+      "chapters": [
+        {"start": 0, "room": "terraza-entrada", "name": "Cancela y armario de servicio"},
+        {"start": 4, "room": "terraza-entrada", "name": "Celosía y jardinera"},
+        {"start": 8, "room": "terraza-entrada", "name": "Fachadas de la cocina y del vestíbulo"},
+        {"start": 19, "room": "terraza-entrada", "name": "Medianera escalonada"},
+        {"start": 23, "room": "terraza-entrada", "name": "Regreso al armario de servicio"}
+      ]
+    },
     {
       "number": 2962,
       "name": "Salón, comedor y porche del jardín",

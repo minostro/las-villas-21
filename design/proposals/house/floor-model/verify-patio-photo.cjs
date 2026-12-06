@@ -68,7 +68,10 @@ async function main(){
     for(let i=0;i<4;i++){
       await cameras.nth(i).click();await ready();
       for(const pose of ["anchor","turned"]){
-        if(pose==="turned")for(let k=0;k<6;k++)await canvas.press("ArrowRight");
+        if(pose==="turned"){
+          for(let k=0;k<4;k++)await canvas.press("=");
+          for(let k=0;k<2;k++)await canvas.press("ArrowRight");
+        }
         const result=await registration(page,i);
         assert(result.count>350 && result.detail>20,JSON.stringify(result));
         assert(result.mean<7,JSON.stringify(result));
@@ -76,7 +79,7 @@ async function main(){
         console.log(result.image,pose,"mean RGB error",result.mean.toFixed(2));
       }
       for(let k=0;k<18;k++)await canvas.press("Shift+ArrowRight");
-      assert.equal(await page.evaluate(()=>HouseFloor3D.photoCoverage()),null);
+      assert.notEqual(await page.evaluate(()=>HouseFloor3D.photoCoverage()?.kind),"anchor","A turn beyond the source must leave the opening photograph");
       await canvas.press("Home");
       assert(await page.evaluate(()=>HouseFloor3D.photoCoverage()?.atCenter));
     }

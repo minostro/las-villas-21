@@ -114,9 +114,10 @@ window.HouseFloor3D = (() => {
     }
     strip(group,a,b,n,back,front,bottom,top,mat,shadow=true) {
       const hA=Array.isArray(top)?top[0]:top,hB=Array.isArray(top)?top[1]:top;
-      if(Math.max(hA,hB)<=bottom+.0001||distance(a,b)<.001||Math.abs(front-back)<.0001)return;
+      const lowA=Array.isArray(bottom)?bottom[0]:bottom,lowB=Array.isArray(bottom)?bottom[1]:bottom;
+      if(Math.max(hA-lowA,hB-lowB)<=.0001||distance(a,b)<.001||Math.abs(front-back)<.0001)return;
       const corner=[plus(a,n,back),plus(b,n,back),plus(b,n,front),plus(a,n,front)];
-      const low=corner.map(p=>atHeight(p,bottom));
+      const low=corner.map((p,i)=>atHeight(p,i===0||i===3?lowA:lowB));
       const high=corner.map((p,i)=>atHeight(p,i===0||i===3?hA:hB));
       const faces=[low,[...high].reverse(),...corner.map((p,i)=>{
         const j=(i+1)%4;return [low[i],high[i],high[j],low[j]];
@@ -143,6 +144,7 @@ window.HouseFloor3D = (() => {
     }
     furnishings(group,id,model,state,to) {
       for(const item of model.things||[]) {
+        if(id==="terraza-entrada" && !this.cutaway && item.kind==="planter")continue;
         if(item.when&&!state.toggles?.[item.when])continue;
         if(this.cutaway&&['fan','roller','art','mini-split'].includes(item.kind))continue;
         if(item.layout && item.layout!==state.layout)continue;
@@ -266,10 +268,10 @@ window.HouseFloor3D = (() => {
     const atticSide=id==='terraza-buhardilla' && Math.abs(u[1])>.98;
     const terraceBox=atticSide?bounds(room.outline):null;
     const patioSide=id==='terraza-entrada' && Math.abs(u[1])>.98 && Math.abs(a[0]-room.outline[0][0])<.025;
+    const patioWallStep=patioSide?to([198,810])[1]:0;
     function height(p) {
       if(patioSide) {
-        const front=room.outline[0][1],gate=room.outline.at(-1)[1];
-        return mix(5.85,2.80,clamp((p[1]-front)/(gate-front),0,1));
+        return p[1]<patioWallStep?5.85:2.80;
       }
       return atticSide?mix(.95,2.25,(p[1]-terraceBox[1])/(terraceBox[3]-terraceBox[1])):(exteriorWall??roof.height(p));
     }
@@ -305,6 +307,7 @@ window.HouseFloor3D = (() => {
     if(Math.abs(b[roof.axis]-a[roof.axis])>.001)for(const [v] of roof.points) {
       const t=length*(v-a[roof.axis])/(b[roof.axis]-a[roof.axis]);if(t>0&&t<length)marks.add(t);
     }
+    if(patioSide)marks.add((patioWallStep-a[1])/u[1]);
     const limits=[...marks].sort((x,y)=>x-y);
     function solidPiece(start,end,low,top,decorate) {
       const p=from(start),q=from(end);
@@ -314,7 +317,7 @@ window.HouseFloor3D = (() => {
       // wall section so that these finish choices remain visible in cutaway.
       const cut=surfaceSpan&&finishBase>limit?Math.min(finishHeight(id,record),1.25):limit;
       const topAt=point=>Math.min(top,height(point),cut);
-      const h=[topAt(p),topAt(q)];
+      const h=patioSide?[topAt(from(mid)),topAt(from(mid))]:[topAt(p),topAt(q)];
       if(Math.max(...h)<low+.001)return;
       bld.strip(group,p,q,n,-thick,0,low,h,solid);
       if(decorate && low<.001){
@@ -342,7 +345,7 @@ window.HouseFloor3D = (() => {
             roofTile(group,bld,atHeight(l,height(l)+crown),atHeight(r,height(r)+crown),.080,j);
           }
         }
-      }else if(record.exterior && height(p)<1.6&&!bld.cutaway && top>=height(p))
+      }else if(record.exterior && id!=="terraza-entrada" && height(p)<1.6&&!bld.cutaway && top>=height(p))
         bld.strip(group,p,q,n,-thick-.025,.022,h[0],h[0]+.043,cap);
     }
     for(let i=1;i<limits.length;i++){
@@ -557,16 +560,16 @@ window.HouseFloor3D = (() => {
       bld.strip(group,a,b,[-u[1],u[0]],-.018,.018,top-.026,top+.018,lattice);
     }
     const gateLeft=gate[0],gateRight=gate[1];
-    const endOfReturn=along(near,far,.56),east=direction(near,far),inside=[-east[1],east[0]];
+    const startOfReturn=to([417,674]),east=direction(near,far),inside=[-east[1],east[0]];
     // In the reverse inspection the neighbour's rendered return ends before
     // the white mesh starts. Its lean-to eave is visible above the planter.
-    bld.strip(group,near,endOfReturn,inside,-.11,0,.965,[2.97,2.52],stucco);
-    bld.strip(group,near,endOfReturn,inside,-.15,.095,2.47,[3.02,2.57],stucco);
-    trellis(endOfReturn,far);trellis(far,plus(gateRight,[1,0],.17));
-    const gateOuter=plus(gateRight,[1,0],.22),side=plus(gateLeft,[-1,0],.12);
-    bld.strip(group,gateEnd,side,[0,-1],-.13,.075,0,2.52,stucco);
-    bld.strip(group,gateRight,gateOuter,[0,-1],-.13,.075,0,2.52,stucco);
-    bld.strip(group,gateEnd,gateOuter,[0,-1],-.22,.39,2.52,2.69,stucco);
+    bld.strip(group,startOfReturn,far,inside,-.11,0,.965,[2.97,2.52],stucco);
+    bld.strip(group,startOfReturn,far,inside,-.15,.095,[2.78,2.32],[3.02,2.57],stucco);
+    trellis(near,startOfReturn);trellis(far,plus(gateRight,[1,0],.17));
+    const gateOuter=plus(gateRight,[1,0],.22),side=plus(gateLeft,[-1,0],.008);
+    bld.strip(group,gateEnd,side,[0,-1],-.13,.385,0,2.52,stucco);
+    bld.strip(group,gateRight,gateOuter,[0,-1],-.13,.385,0,2.52,stucco);
+    bld.strip(group,gateEnd,gateOuter,[0,-1],-.22,.39,2.52,2.78,stucco);
     bld.slab(group,[plus(side,[0,-1],.39),plus(gateRight,[0,-1],.39),
       plus(gateRight,[0,-1],-.22),plus(side,[0,-1],-.22)],soffit,2.519,true);
     for(const [depth,rise] of [[.33,.16],[.59,.08]])
@@ -869,7 +872,7 @@ window.HouseFloor3D = (() => {
           shader.fragmentShader='uniform float seam;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
             #include <map_fragment>
             vec2 boundary=min(vMapUv,1.0-vMapUv);
-            diffuseColor.a*=mix(1.0,smoothstep(0.0,0.018,min(boundary.x,boundary.y)),seam);`);
+            diffuseColor.a*=smoothstep(-0.005,mix(-0.001,0.16,seam),min(boundary.x,boundary.y));`);
         };
         const aspect=photo.width/photo.height,half=Math.tan(anchor.photoFov*Math.PI/360);
         const size=bld.own(new T.PlaneGeometry(2*half*aspect,2*half));
@@ -880,7 +883,8 @@ window.HouseFloor3D = (() => {
         const eye=new T.Vector3(x,y,z);
         mesh.position.copy(eye).add(forward);mesh.lookAt(eye);
         mesh.renderOrder=100;mesh.visible=false;bld.scene.add(mesh);mesh.updateMatrixWorld(true);
-        sector={mesh,eye,forward,aspect,half,seam,image:anchor.image};
+        const right=new T.Vector3(-Math.cos(az),0,Math.sin(az));
+        sector={mesh,eye,forward,right,up:right.clone().cross(forward),aspect,half,seam,image:anchor.image};
         bld.photoSectors.set(anchor.image,sector);
       }
     }
@@ -889,23 +893,34 @@ window.HouseFloor3D = (() => {
     }
   }
 
+  // Keep the native photograph while all four screen corners are inside it.
+  // As the view uncovers the model, feather the border and dissolve the
+  // entire photograph over the first eight degrees to avoid a floating rectangle.
+  function anchorOpacity(photo, dir) {
+    const T=stage.T, hx=Math.tan(verticalFov*Math.PI/360)*camera.aspect;
+    const hy=Math.tan(verticalFov*Math.PI/360);
+    const right=new T.Vector3(-Math.cos(yaw),0,Math.sin(yaw));
+    const up=right.clone().cross(dir);
+    let extent=0;
+    for(const x of [-hx,hx])for(const y of [-hy,hy]){
+      const ray=dir.clone().addScaledVector(right,x).addScaledVector(up,y);
+      const depth=ray.dot(photo.forward);
+      if(depth<=0)return 0;
+      extent=Math.max(extent,Math.abs(ray.dot(photo.right))/(depth*photo.half*photo.aspect),
+        Math.abs(ray.dot(photo.up))/(depth*photo.half));
+    }
+    if(extent<=1.004)return 1;
+    const turn=Math.acos(clamp(dir.dot(photo.forward),-1,1))*180/Math.PI;
+    const angularFade=clamp((8-turn)/5,0,1);
+    const edgeFade=clamp((1.36-extent)/.29,0,1);
+    return Math.min(angularFade,edgeFade);
+  }
   function photoCoverage() {
     const photo=stage?.activePhoto;
     if(!active||!photo?.mesh.visible||stage.cutaway)return null;
-    const T=stage.T,dir=new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
-    const depth=dir.dot(photo.forward);
-    if(depth>0){
-      const hit=photo.eye.clone().addScaledVector(dir,1/depth);
-      photo.mesh.worldToLocal(hit);
-      if(Math.abs(hit.x)<photo.aspect*photo.half && Math.abs(hit.y)<photo.half)return {image:photo.image,atCenter:true};
-    }
-    // A turn can leave just the edge of a source visible. Test the actual
-    // corners against the viewing frustum, rather than a sphere around it.
-    const corners=photo.mesh.geometry.attributes.position;
-    const invView=new T.Matrix4().lookAt(photo.eye,photo.eye.clone().add(dir),camera.up).setPosition(photo.eye).invert();
-    const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,invView));
-    const world=Array.from({length:corners.count},(_,i)=>new T.Vector3().fromBufferAttribute(corners,i).applyMatrix4(photo.mesh.matrixWorld));
-    return frustum.planes.every(pl=>world.some(v=>pl.distanceToPoint(v)>=0))?{image:photo.image,atCenter:false}:null;
+    const dir=new stage.T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+    if(anchorOpacity(photo,dir)>.5)return {image:photo.image,atCenter:true,kind:"anchor"};
+    return PatioPhotos.atCenter(stage,photo.eye,dir);
   }
 
   function draw() {
@@ -935,7 +950,8 @@ window.HouseFloor3D = (() => {
       const photo=stage.activePhoto;
       if(photo){
         const alignment=photo.forward.x*Math.sin(yaw)*Math.cos(pitch)+photo.forward.y*Math.sin(pitch)+photo.forward.z*Math.cos(yaw)*Math.cos(pitch);
-        photo.seam.value=clamp((1-alignment)*160 + Math.max(0,Math.tan(verticalFov*Math.PI/360)/photo.half-1)*8,0,1);
+        photo.mesh.material.opacity=anchorOpacity(photo,new stage.T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)));
+        photo.seam.value=clamp((1-alignment)*700 + Math.max(0,Math.tan(verticalFov*Math.PI/360)/photo.half-1)*8,0,1);
       }
       const flat=Math.cos(pitch);
       camera.lookAt(camera.position.x+Math.sin(yaw)*flat,camera.position.y+Math.sin(pitch),camera.position.z+Math.cos(yaw)*flat);
@@ -1125,7 +1141,7 @@ window.HouseFloor3D = (() => {
     if(stage.bounce)stage.bounce.userData.placed=true;
     const current=stage;
     try {
-      await Promise.all([...current.tileJobs,preparePhotoSector(current,roomId,cameraIndex,state)]);
+      await Promise.all([...current.tileJobs,PatioPhotos.prepare(current,roomId,state),preparePhotoSector(current,roomId,cameraIndex,state)]);
       if(run!==ticket||stage!==current)return true;
       draw();return true;
     } catch(error) {

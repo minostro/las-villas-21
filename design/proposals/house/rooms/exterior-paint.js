@@ -200,26 +200,29 @@ const ExteriorPaint = (() => {
   // Alpha holes in these cutouts already follow the woodwork and vegetation.
   const patch=frame(100,100),whole="0,0 100,0 100,100 0,100";
   const rectified={
-    "cancela-dintel":{walls:patch(["0,19 100,15 100,100 0,100"])},
+    "cancela-dintel":{walls:patch([whole])},
     "cancela-sofito":{ceiling:patch(["0,0 100,0 100,100 0,100"],["50,39 78,38 86,69 58,72"])},
     "cancela-pilar":{walls:patch([whole])},
-    "cancela-jamba":{walls:patch(["0,0 100,0 100,12 40,14 81,100 0,100"])},
+    "cancela-jamba":{walls:patch([whole])},
     "armario-muro":{walls:patch([whole],["11,12 20,12 28,17 27,22 17,21 13,18",
       "44,33 96,32 95,100 43,100","8,0 14,0 14,3 9,3"])},
-    "medianera-alta":{walls:patch(["0,0 100,0 100,58 91,59 89,65 100,67 100,98 0,98"])},
-    "medianera-baja":{walls:patch(["0,2 100,2 100,96 0,96"])},
+    "medianera-alta":{walls:patch([whole])},
+    "medianera-baja":{walls:patch([whole])},
+    "medianera-albardilla":{walls:patch([whole])},
     "front-upper-stucco":{walls:patch(["0,19 100,17 100,100 0,100"]),ceiling:patch(["0,13 100,10 100,17 0,22"])},
     "front-recess":{walls:patch(["1,5 93,1 96,98 0,97"])},
     "front-entry-light":{walls:patch([whole],["33,50 39,46 55,46 59,53 60,68 57,81 36,86 33,77"])},
     "front-pier-plaque":{walls:patch([whole],["5,5 64,0 96,89 30,93"])},
     "kitchen-lower-wall":{walls:patch([whole],["56,24 68,24 69,33 55,33","57,91 64,90 65,98 57,98"])},
     "kitchen-upper-wall":{walls:patch(["0,15 100,15 100,98 0,98"]),ceiling:patch(["0,9 100,9 100,15 0,15"])},
-    "back-lattice-east":{walls:patch(["0,61 100,57 100,100 0,100"],["60,71 67,68 70,80 59,81"])},
-    "back-lattice-west":{walls:patch(["0,60 100,60 100,100 0,100"])},
+    "front-stucco":{walls:patch([whole])},
+    "back-plaster-east":{walls:patch([whole])},
+    "back-plaster-west":{walls:patch([whole])},
     "side-kitchen-lattice":{walls:patch(["0,64 100,61 100,100 0,100"])},
-    "side-planting":{walls:patch(["0,51 100,85 100,100 0,100"])},
-    "back-garden-east":{walls:patch(["0,64 45,63 74,65 92,58 100,52 100,100 0,100"])},
-    "back-garden-west":{walls:patch(["0,41 48,55 82,52 100,30 100,100 0,100"])}
+    "side-curb-kitchen":{walls:patch([whole])},
+    "back-garden-east":{walls:patch([whole])},
+    "back-garden-west":{walls:patch([whole])},
+    "back-garden-cap":{walls:patch([whole])}
   };
   return {towardGarden,towardHouse,sixSeats,rectified};
 })();

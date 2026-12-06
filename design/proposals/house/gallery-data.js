@@ -31,6 +31,10 @@ window.houseCameraGuide = (() => {
         dossier(24,"24-02.jpg","Estudio del patio en el dossier"),
         dossier(42,"42-04.jpg","Estudio del carrete A en la fachada · encuadre reinterpretado")
       ]),
+      "visita-0050.webp": sight(null,"La puerta ventilada se sitúa junto a la hoja oscura, debajo de la cubierta. Este detalle queda fuera de la lámina acotada."),
+      "IMG_2958-06s.webp": sight(null,"La cámara recorre la jardinera desde la cancela hacia la fachada. Se reconocen el respiradero, el árbol y la chimenea. Este detalle queda fuera de la lámina acotada."),
+      "visita-0620.webp": sight(null,"El remate alto junto al vestíbulo baja en un escalón hacia la cancela. Este detalle queda fuera de la lámina acotada."),
+      "visita-0750.webp": sight(null,"Se ve de cerca la puerta de instalaciones que queda bajo la cubierta de la cancela. Este detalle queda fuera de la lámina acotada."),
       "page-14-image75.jpg": sight(null,"Vista vertical del sumidero de la terraza delantera; la inspección identifica la estancia. El detalle no fija el sentido de cámara en planta."),
       "page-18-image91.jpg": exterior("Se reconocen las contraventanas de la cocina. El encuadre cerrado muestra la carpintería exterior.",true),
       "page-29-im31.jpg": sight(null,"Desde el paso común se ven el número 21 y la cara exterior de la cancela."),

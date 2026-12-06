@@ -233,13 +233,14 @@
   function visitAngle(image){
     return visitCatalog.rooms.find(r=>r.id===room.id)?.angles.find(a=>a.image===image);
   }
-  function tourCaption(){
+  function tourCaption(event){
     if(!room.photographicTour || modelMode!=="room" || original)return;
-    const coverage=HouseFloor3D.photoCoverage?.();
+    const coverage=event?.detail?event.detail.photo:HouseFloor3D.photoCoverage?.();
     const camera=survey(room.id).cameras[modelCamera];
     const angle=coverage?.atCenter && visitAngle(coverage.image);
-    const label=coverage?.atCenter?"Foto de la visita con tus acabados · "+(angle?HouseGallery.sourceLabel(angle):camera.source)
-      :coverage?"Reconstrucción 3D con foto parcial":"Reconstrucción 3D";
+    const label=coverage?.kind==="surface"?[coverage.label,...coverage.sources].join(" · ")
+      :coverage?.atCenter?"Foto de la visita con tus acabados · "+(angle?HouseGallery.sourceLabel(angle):camera.source)
+      :"Reconstrucción 3D";
     const text=label+" · "+camera.name;
     if($("caption").textContent!==text)$("caption").textContent=text;
   }
@@ -255,6 +256,8 @@
   function modelReference() {
     const record=survey(room.id);
     const coverage=room.photographicTour && modelMode==="room" && HouseFloor3D.photoCoverage?.();
+    if(coverage?.kind==="surface")return {name:coverage.label,image:coverage.original,
+      originalLabel:["Fuente de la visita",coverage.label,...coverage.sources].join(" · ")};
     if(coverage?.atCenter){
       const camera=record.cameras[modelCamera],angle=visitAngle(coverage.image);
       return {name:camera.name,image:coverage.image,originalLabel:["Foto original",camera.name,

@@ -24,18 +24,18 @@
       schematic:true,sx:605/221,sy:310/93,crop:[134,570,465,781],
       // Same two surveyed facade faces used in the ground floor 3D model.
       // The gate and lateral boundaries extend beyond the printed sheet.
-      outline:[[198,705],[299,705],[299,612],[417,612],[417,828],[198,828]],
-      wall:[[[199,712],[199,822]]],
+      outline:[[198,705],[299,705],[299,612],[417,612],[417,873],[198,873]],
+      wall:[[[199,712],[199,867]]],
       doors:[door(234,705,263,705,234,681),door(309,612,335,612,309,591)],
-      windows:[[[347,612],[397,612]]],gaps:[[[232,828],[267,828]]],
+      windows:[[[347,612],[397,612]]],gaps:[[[232,873],[267,873]]],
       things:[
-        item("planter",408,748,44,340,"Jardinera lateral"),
+        item("planter",408,771,44,494,"Jardinera lateral"),
         item("hoop",225,724,85,84,"Canasta portátil",{when:"canasta"})
       ],
-      edges:[[251,686,"Vestíbulo"],[357,602,"Cocina"],[254,819,"Cancela"]],
+      edges:[[251,686,"Vestíbulo"],[357,602,"Cocina"],[254,864,"Cancela"]],
       title:"Disposición del patio · sin escala",
       original:"Final de la planta baja",
-      note:"La cota de 3,10 m abarca el tramo entre el frente del vestíbulo y la fachada retranqueada de la cocina. El plano dibuja una puerta exterior en cada frente y la ventana junto a la puerta de la cocina. La tasación (pág. 33, imagen 40) muestra ambos accesos y la canasta. La inspección (pág. 12, imagen 67) muestra la cancela y la jardinera. La planta y el modelo 3D comparten una hipótesis de 4,10 m entre el frente del vestíbulo y la cancela. Hay que medir ese fondo, la luz de la cancela y la jardinera."
+      note:"La cota de 3,10 m abarca el tramo entre el frente del vestíbulo y la fachada retranqueada de la cocina. El plano dibuja una puerta exterior en cada frente y la ventana junto a la puerta de la cocina. La tasación (pág. 33, imagen 40) muestra ambos accesos y la canasta. La inspección (pág. 12, imagen 67) muestra la cancela y la jardinera. La planta y el modelo 3D comparten una estimación fotogramétrica de unos 5,6 m entre el frente del vestíbulo y la cancela. Hay que medir ese fondo, la luz de la cancela y la jardinera."
     },
     porche:{
       crop:[162,76,448,227], original:"Porche en la planta baja", title:"Planta amueblada del modelo",

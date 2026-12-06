@@ -71,9 +71,11 @@ const {chromium}=require("playwright");
     await page.locator('#floor [data-slot=color] [data-color="7A"]').click();await ready();assert.notEqual(await pixels(),charcoal);
     const viewer=page.locator("#floor-model");await viewer.focus();
     let covered=await photo();
-    for(let i=0;i<32&&covered?.atCenter;i++){await viewer.press("ArrowRight");covered=await photo();}
-    assert(!covered?.atCenter,"turning outside the photo enters the reconstruction");
-    assert.match(await page.locator("#caption").innerText(),/Reconstrucción 3D/);
+    for(let i=0;i<32&&covered?.kind==="anchor";i++){await viewer.press("ArrowRight");covered=await photo();}
+    assert.notEqual(covered?.kind,"anchor");
+    const caption=await page.locator("#caption").innerText();
+    if(covered?.kind==="surface")assert(caption.includes(covered.label));
+    else assert.match(caption,/Reconstrucción 3D/);
     await mode("Fotografías").click();await ready();
     const angles=await page.locator("#views button").count();
     assert(angles>=cameras.length);
