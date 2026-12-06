@@ -23,12 +23,17 @@ const KitchenFinishes = (() => {
     squarePattern: { damero: "Damero", unicolor: "Unicolor" },
   };
   const initial = { wall: "1A", first: "T2", second: "1A", paint: "blanco", wood: "miel", glass: "esmerilado",
+    walls:"linen-white", ceiling:"neutral-white", wallTiled:true,
     wallPattern: "vertical", wallShape: "ta030", floorShape: "cuadrado", squarePattern: "damero", single: null };
   const storageKey = "villa21.kitchen-selector.v1";
   function restored(candidate) {
     if (!candidate || typeof candidate !== "object") return null;
     const state = { ...initial, ...candidate };
     delete state.table; // Retired layout in older saved comparisons.
+    for (const surface of ["walls","ceiling"]) {
+      if (!RoomPaint.tones.has(state[surface])) state[surface] = initial[surface];
+    }
+    if (typeof state.wallTiled !== "boolean") state.wallTiled = initial.wallTiled;
     const supported = Object.entries(menus).every(([key, options]) =>
       options.some(option => option.id === state[key])
     ) && Object.entries(buttonGroups).every(([key, options]) => Object.hasOwn(options,state[key]));
@@ -54,6 +59,7 @@ const KitchenFinishes = (() => {
   function wallColor(state) { return availableColor(wallFormat(state).colors, state.wall); }
   function wallBond(state) { return wallFormat(state).group === "Rectangulares" ? state.wallPattern : ""; }
   function wallCaption(state) {
+    if (!state.wallTiled) return RoomPaint.tones.get(state.walls).name;
     const format = wallFormat(state);
     return [format.ref, buttonGroups.wallPattern[wallBond(state)] ?? format.name, wallColor(state)].join(" · ");
   }
@@ -91,7 +97,7 @@ const KitchenFinishes = (() => {
   function angleLayers(state, view) {
     const prefix = "angulos/"+view+"-";
     const layers = [[prefix+"base","base"], ...extraSurfaces(state, view)];
-    if (state.wallShape === "ta030" && (state.wallPattern !== "trabada" || wallColor(state) !== "1A")) {
+    if (state.wallTiled && state.wallShape === "ta030" && (state.wallPattern !== "trabada" || wallColor(state) !== "1A")) {
       layers.push([prefix+"pared-"+state.wallPattern,wallColor(state)]);
     }
     if (state.paint !== "blanco") layers.push([prefix+"muebles",state.paint]);
@@ -103,7 +109,7 @@ const KitchenFinishes = (() => {
   function cookingLayers(state) {
     const layers = [["cocina/base","base"], ...extraSurfaces(state,"coccion")];
     const wall = wallColor(state);
-    if (state.wallShape === "ta030" && (wall !== "1A" || state.wallPattern !== "vertical")) {
+    if (state.wallTiled && state.wallShape === "ta030" && (wall !== "1A" || state.wallPattern !== "vertical")) {
       const bond = state.wallPattern === "vertical" ? "pared" : state.wallPattern;
       layers.push(["cocina/pared-"+bond,wall]);
     }
@@ -114,7 +120,7 @@ const KitchenFinishes = (() => {
 
   function extraSurfaces(state, view) {
     const layers = [];
-    if (state.wallShape !== "ta030") {
+    if (state.wallTiled && state.wallShape !== "ta030") {
       const key = "paredes/"+view+"-";
       const pattern = [state.wallShape,wallBond(state)].filter(Boolean).join("-");
       layers.push([key+"material",wallColor(state)], [key+"juntas",pattern]);
@@ -128,10 +134,10 @@ const KitchenFinishes = (() => {
     if (view !== "coccion") {
       if (state.paint !== "blanco") layers.push([key+"escena",state.paint]);
       if (state.wood !== "blanca") layers.push([key+"escena",state.wood]);
-      if (state.wallShape !== "ta030") {
+      if (state.wallTiled && state.wallShape !== "ta030") {
         const bond = [state.wallShape,wallBond(state)].filter(Boolean).join("-");
         layers.push([key+"pared-material",wallColor(state)], [key+"pared-juntas",bond]);
-      } else if (state.wallPattern !== "trabada" || wallColor(state) !== "1A") {
+      } else if (state.wallTiled && (state.wallPattern !== "trabada" || wallColor(state) !== "1A")) {
         layers.push([key+"pared-"+state.wallPattern,wallColor(state)]);
       }
     }
@@ -168,6 +174,45 @@ const KitchenFinishes = (() => {
     return canvas;
   }
 
+  // Trace the ceiling against the photographed cornices and tall cabinets.
+  // Coordinates use a 960-pixel-wide reference for each native camera crop.
+  const ceilingOutline={
+    coccion:[[42,0],[960,0],[960,86],[593,166],[139,40],[139,31]],
+    entrada:[[0,0],[806,0],[774,18],[774,48],[741,63],[747,75],[754,84],[754,97],
+      [741,100],[741,118],[728,121],[728,124],[472,141],[236,99],[236,91],[20,42],[0,38]],
+    "frente-opuesto":[[108,0],[960,0],[960,92],[758,92],[758,73],[377,77],[361,53],[196,55]]
+  };
+  function paintCeiling(canvas, view, tone) {
+    // The native photographic proposal supplies Neutral White under the room lighting.
+    if (tone === initial.ceiling) return;
+    const ctx = canvas.getContext("2d");
+    ctx.save();
+    const scale = canvas.width/960;
+    ctx.beginPath();
+    ceilingOutline[view].forEach(([x,y],i) => ctx[i ? "lineTo" : "moveTo"](x*scale,y*scale));
+    ctx.closePath();
+    ctx.globalCompositeOperation = "multiply";
+    const rgb = RoomPaint.tones.get(tone).rgb;
+    const white = RoomPaint.tones.get(initial.ceiling).rgb;
+    ctx.fillStyle = "rgb("+rgb.map((v,i)=>Math.min(255,Math.round(v*255/white[i]))).join(",")+")";
+    ctx.fill();
+    ctx.restore();
+  }
+
+  async function paintWall(ctx, view, tone) {
+    const {image,x,y} = await decodeLayer(["paredes/"+view+"-pintura","luz"]);
+    const layer = newCanvas(image.width,image.height);
+    const paint = layer.getContext("2d");
+    paint.fillStyle = RoomPaint.tones.get(tone).color;
+    paint.fillRect(0,0,layer.width,layer.height);
+    paint.globalCompositeOperation = "multiply";
+    paint.drawImage(image,0,0);
+    paint.globalCompositeOperation = "destination-in";
+    paint.drawImage(image,0,0);
+    ctx.drawImage(layer,x,y);
+    layer.width = layer.height = 1;
+  }
+
   async function picture(state, view) {
     const paths = view === "coccion" ? cookingLayers(state) : angleLayers(state,view);
     paths.push(...withoutTableLayers(state,view));
@@ -176,6 +221,8 @@ const KitchenFinishes = (() => {
     const native = newCanvas(photo.naturalWidth,photo.naturalHeight);
     const context = native.getContext("2d");
     for (const {image,x,y} of layers) context.drawImage(image,x,y);
+    if (!state.wallTiled) await paintWall(context,view,state.walls);
+    paintCeiling(native,view,state.ceiling);
 
     // The window and clear glass have registered close-up photographs. Scale
     // the finished wide shot just once, then draw those from their own masters.
@@ -208,7 +255,7 @@ const KitchenFinishes = (() => {
   function glassCaption(state) { return "Cristal " + state.glass; }
 
   function caption(state) {
-    return ["Pared " + wallCaption(state), floorCaption(state),
+    return ["Pared " + wallCaption(state), "Techo " + RoomPaint.tones.get(state.ceiling).name, floorCaption(state),
       name("paint", state.paint), glassCaption(state), name("wood", state.wood)].join(" · ");
   }
 
@@ -231,12 +278,13 @@ const KitchenFinishes = (() => {
 
   function renderSurfaces(selection, onChange) {
     TerraPicker.render(el("pared"), {
-      active:true, shape:selection.wallShape, color:wallColor(selection),
+      active:selection.wallTiled, shape:selection.wallShape, color:wallColor(selection),
       preferredColor:selection.wall, bond:selection.wallPattern
     }, {
-      label:"Pared", twoColors:false,
+      label:"Revestimiento de pared", toggle:"Usar cerámica TERRA", twoColors:false,
       onChange(patch) {
-        if (patch.shape) onChange({wallShape:patch.shape});
+        if (Object.hasOwn(patch,"active")) onChange({wallTiled:patch.active});
+        else if (patch.shape) onChange({wallShape:patch.shape});
         else if (patch.color) onChange({wall:patch.color});
         else if (patch.bond) onChange({wallPattern:patch.bond});
       }
@@ -265,7 +313,11 @@ const KitchenFinishes = (() => {
     for (const button of el("glass").querySelectorAll("button")) {
       button.onclick = () => onChange({glass:button.dataset.value});
     }
+    const walls = RoomPaint.bind(document.querySelector('[data-paint="walls"]'), tone => onChange({walls:tone,wallTiled:false}));
+    const ceiling = RoomPaint.bind(document.querySelector('[data-paint="ceiling"]'), tone => onChange({ceiling:tone}));
     return selection => {
+      walls(selection.walls);
+      ceiling(selection.ceiling);
       for (const key of ["paint","wood","glass"]) {
         for (const button of el(key).querySelectorAll("button"))
           button.setAttribute("aria-pressed", String(selection[key] === button.dataset.value));

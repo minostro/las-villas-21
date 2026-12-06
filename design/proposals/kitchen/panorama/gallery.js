@@ -94,21 +94,6 @@ function kitchenGallery() {
     if(info.id==="entrada") sourceAction(actions,"Lámina histórica · propuesta de la pág. 31",()=>show("Dossier · pág. 31",image(root+view.dossierImage,"Propuesta de acabados del dossier")));
     article.append(heading,row,actions);byId("vistas-dossier").append(article);
   }
-  // Trace the ceiling against the photographed cornices and tall cabinets.
-  // Coordinates use a 960-pixel-wide reference for each native camera crop.
-  const ceilingOutline={
-    coccion:[[42,0],[960,0],[960,86],[593,166],[139,40],[139,31]],
-    entrada:[[0,0],[806,0],[774,18],[774,48],[741,63],[747,75],[754,84],[754,97],
-      [741,100],[741,118],[728,121],[728,124],[472,141],[236,99],[236,91],[20,42],[0,38]],
-    "frente-opuesto":[[108,0],[960,0],[960,92],[758,92],[758,73],[377,77],[361,53],[196,55]]
-  };
-  function tintCeiling(canvas,id,tone) {
-    const ctx=canvas.getContext("2d");ctx.save();ctx.beginPath();
-    const scale=canvas.width/960;
-    ceilingOutline[id].forEach(([x,y],i)=>ctx[i?"lineTo":"moveTo"](scale*x,scale*y));
-    ctx.closePath();ctx.globalCompositeOperation="color";ctx.fillStyle=tone==="linen-white"?"#ede1d2":"#f4f4f4";
-    ctx.fill();ctx.restore();
-  }
   let ticket=0;
   return async s=>{
     const current=++ticket;
@@ -117,7 +102,6 @@ function kitchenGallery() {
       if(current===ticket) {
         canvas.width=result.width;canvas.height=result.height;
         canvas.getContext("2d").drawImage(result,0,0);
-        tintCeiling(canvas,id,s.ceiling);
       }
       result.width=result.height=1;
     })]);

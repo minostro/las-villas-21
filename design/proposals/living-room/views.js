@@ -100,12 +100,12 @@ function livingRoomReferences(state) {
     caption.textContent = "Aplicando el suelo a la foto…";
     try {
       const rendered = await HouseRender.render(room, activePhoto, {
-        floor:state.floor, wall:{active:false},
+        floor:state.floor, paint:state.paint, wall:{active:false},
         toggles:{mesa:byId("foto-mesa").checked, carpinteria:byId("foto-madera").checked}
       });
       if (ticket !== version || !activePhoto || !dialog.open) return;
       rendered.setAttribute("role","img");
-      rendered.setAttribute("aria-label","Foto de la casa con el suelo seleccionado");
+      rendered.setAttribute("aria-label","Foto de la casa con el suelo y la pintura seleccionados");
       content.replaceChildren(rendered);
       const floor = state.floor;
       caption.textContent = floor.active ? "Suelo TERRA " + HouseRender.formats.get(floor.shape).ref + " · " +

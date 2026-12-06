@@ -40,6 +40,31 @@ async function main() {
     }
 
     await page.goto(pathToFileURL(path.join(__dirname,"index.html")).href);
+    await ready();
+    assert.equal(await page.locator(".room-paint fieldset[data-paint] button[data-tone]").count(),4);
+    const paint = (surface,tone) => page.locator('[data-paint="'+surface+'"] [data-tone="'+tone+'"]').click();
+    for(const [view,wallPoint] of [["coccion",[345,375]],["entrada",[685,145]],["frente-opuesto",[825,250]]]) {
+      await pick("camera",view);
+      await ready();
+      const sample = point => page.locator("#current-image").evaluate((c,[x,y]) =>
+        Array.from(c.getContext("2d").getImageData(Math.round(x*c.width/960),Math.round(y*c.width/960),1,1).data),point);
+      const ceramic=await sample(wallPoint), ceiling=await sample([650,35]);
+      await paint("walls","neutral-white"); await ready();
+      assert.equal(await page.locator("#pared [data-control=active]").isChecked(),false);
+      const neutral=await sample(wallPoint);
+      assert.notDeepEqual(neutral,ceramic,"Walls should show paint in "+view);
+      assert.deepEqual(await sample([650,35]),ceiling);
+      await paint("walls","linen-white"); await ready();
+      const linen=await sample(wallPoint);
+      assert.notDeepEqual(linen,neutral);
+      await paint("ceiling","linen-white"); await ready();
+      assert.notDeepEqual(await sample([650,35]),ceiling,"Ceiling should show paint in "+view);
+      assert.deepEqual(await sample(wallPoint),linen);
+      await page.locator("#pared [data-control=active]").check(); await ready();
+      assert.deepEqual(await sample(wallPoint),ceramic);
+      await page.locator("#reset").click(); await ready();
+    }
+    await pick("camera","coccion");
     await checkPixels("../terra-pared-y-suelo/damero-pared-1a.png",1448,1086,[30,12,1050,250]);
     await pick("wood","blanca");
     await checkPixels("../terra-pared-y-suelo/damero-pared-1a.png",2896,2172,[170,20,1100,100]);

@@ -39,7 +39,8 @@ async function showImage(image, state, download) {
   const view = camera;
   const prefix = view === "coccion" ? [] : [view];
   const filename = [...prefix,...pattern,wallColor(state),...floor,state.paint,state.wood,...glassSuffix(state),
-    "sin-mesa"].join("-");
+    ...(!state.wallTiled ? ["paredes",state.walls] : []),
+    ...(state.ceiling !== initial.ceiling ? ["techo",state.ceiling] : []), "sin-mesa"].join("-");
   if (image.dataset.request === filename) return;
   image.dataset.request = filename;
   image.setAttribute("aria-busy", "true");
@@ -82,6 +83,11 @@ async function showImage(image, state, download) {
 
 function update() {
   panoramaUrl.hash = { coccion: "coccion", entrada: "ventana", "frente-opuesto": "lavado" }[camera];
+  // The folder-only preview and local HTML files have separate browser storage.
+  if (panoramaUrl.origin !== location.origin || location.protocol === "file:") {
+    const finishes = Object.fromEntries(Object.keys(initial).map(key=>[key,selection[key]]));
+    panoramaUrl.searchParams.set("seleccion",JSON.stringify(finishes));
+  }
   el("panorama-link").href = panoramaUrl.href;
   el("photos").dataset.camera = camera;
   for (const button of el("camera").querySelectorAll("button")) {

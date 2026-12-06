@@ -25,6 +25,12 @@
   .site-angles img{width:auto;height:auto;max-width:100%;max-height:100%;min-height:0;object-fit:contain}
   .site-angles figcaption strong{display:block}
   @media(max-width:760px){.options{grid-template-columns:1fr}.references{grid-template-columns:1fr 1fr}.options article{margin-bottom:1em}}
+  .paint-frame{position:relative;display:inline-block;max-width:100%;vertical-align:top}
+  .paint-frame>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .options .paint-frame{display:block}
+  #paint-detail{border:0;padding:1rem;background:#faf9f5;max-width:96vw;max-height:94vh}
+  #paint-detail button{display:block;margin:0 0 .5rem auto}
+  #paint-detail img{width:auto;max-width:100%;max-height:79vh}
 </style></head>
 <body><main>
 <nav class="view-guide"><a href="../../../../index.html#estancias">Estancias de Villa 21</a><a href="../../house/index.html#porche">← Selector del porche</a><a href="#angulos">Todos los ángulos del porche</a><a href="../../../../site/angle-index/index.html#porche">Índice de vistas</a></nav>
@@ -49,7 +55,7 @@
   <article data-layout="lateral"><h3>Mesa junto a la pared</h3><a href="terra/lateral-jardin.jpg"><img src="terra/lateral-jardin.jpg" alt="Mesa de vidrio en la pared lateral, vista desde el jardín."></a><p>La misma mesa gira un cuarto de vuelta hacia la pared izquierda al salir del salón. Dos sillas en cada lateral y una en cada cabecera permiten comer seis. El centro queda abierto hacia el jardín.</p></article>
   <article data-layout="madera"><h3>Mesa de madera del dossier</h3><a href="terra/madera-jardin.jpg"><img src="terra/madera-jardin.jpg" alt="Mesa de madera con sillas de cojines claros, vista desde el jardín."></a><p>El tablero de listones y las cuatro sillas con cojines claros interpretan la página 13. Aquí se combinan con el barro rojo de la página 56.</p></article>
 </div>
-<p><a class="pick" href="../../house/index.html?mesa=lateral#porche">Cambiar forma y color del suelo TERRA ↗</a></p>
+<p><a class="pick" href="../../house/index.html?mesa=lateral#porche">Elegir suelo y pinturas del porche ↗</a></p>
 <section class="panel" id="angulos"><h2>Todos los ángulos del porche</h2>
 <p>Abre cada foto para verla a su resolución original. Las páginas 13 y 56 comparten la vista hacia el césped. La 56 también mira de vuelta hacia la casa.</p>
 <div class="site-angles">
@@ -75,7 +81,12 @@
 <p>Las vistas frontales son estudios fotográficos. La mesa actual procede de la página 56 y las otras posiciones reinterpretan esa referencia. La planta comparte un único modelo a escala para las tres opciones. El plano acota la fachada en 6,05 m. El fondo cubierto se estima en unos 3 m. La mesa de 1,70 × 0,85 m y su posición se han aproximado a partir de las fotos. En la variante lateral hay 90 cm desde la pared al tablero y unos 60 cm en cada cabecera antes de contar la silla. El fondo útil y la mesa requieren medición.</p>
 <p class="source"><a href="bases/lateral-salon.jpg">Modelo desde el salón</a><a href="bases/lateral-jardin.jpg">Modelo desde el jardín</a><a href="terra/lateral-planta.jpg">Planta con las seis sillas</a></p>
 <p class="source"><a href="../../../../plans/dimensioned-floor-plans.pdf">Plano acotado</a><a href="fotografias/seis-plazas.webp">Vista lateral con las seis sillas</a><a href="fotografias/referencias.json">Referencias de las imágenes</a></p></details>
-</main><script>
+</main>
+<dialog id="paint-detail" aria-label="Detalle de la propuesta"><form method="dialog"><button>Cerrar</button></form><div></div></dialog>
+<script src="../../kitchen/selector/paint.js?v=eda56bd5f9"></script>
+<script src="../../house/rooms/exterior-paint.js?v=078cb6ebf4"></script>
+<script src="pinturas.js?v=65703c292f"></script>
+<script>
   const review=document.querySelector('#seis-plazas');
   for(const link of review.querySelectorAll('nav a'))link.addEventListener('click',event=>{
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
@@ -86,6 +97,7 @@
     image.alt=link.dataset.alt;image.src=link.href;
     review.querySelector('figure a').href=link.href;
     review.querySelector('figcaption').textContent=link.dataset.caption;
+    PorchStudyPaint.show(image,link===review.querySelector('nav a')?ExteriorPaint.sixSeats:null);
   });
   const buttons = document.querySelectorAll('[data-angle]');
   for (const button of buttons) button.addEventListener('click', () => {
@@ -96,6 +108,17 @@
       const image = card.querySelector('img');
       image.src = file;
       image.alt = card.querySelector('h3').textContent + ' · ' + button.textContent;
+      PorchStudyPaint.show(image,PorchStudyPaint.angle(card.dataset.layout,button.dataset.angle));
     }
   });
+  function restorePaint(){
+    const proposal=review.querySelector('nav a').getAttribute('aria-current')==='true';
+    PorchStudyPaint.show(review.querySelector('img'),proposal?ExteriorPaint.sixSeats:null);
+    const angle=document.querySelector('[data-angle][aria-pressed=true]').dataset.angle;
+    for(const card of document.querySelectorAll('[data-layout]'))
+      PorchStudyPaint.show(card.querySelector('img'),PorchStudyPaint.angle(card.dataset.layout,angle));
+  }
+  restorePaint();
+  addEventListener("pageshow",restorePaint);
+  addEventListener("storage",e=>{if(e.key==="villa21.room-studies.v1.porche")restorePaint();});
 </script></body></html>

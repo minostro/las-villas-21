@@ -61,9 +61,9 @@ const KitchenMaterials = (() => {
 
   const shader = tileLight + `
     uniform sampler2D surfaces, joinery, lightPass, floorTile, wallTile;
-    uniform vec3 eye;
+    uniform vec3 eye, wallPaint, ceilingPaint;
     uniform vec2 floorRepeat, wallRepeat;
-    uniform bool planView, customFloor, customWall, clearGlass, linenCeiling;
+    uniform bool planView, customFloor, customWall, paintedWall, clearGlass;
     uniform int cabinet, wood;
     // Intersect a ray with the six segments of the blueprint's L-shaped interior.
     void wallHit(float pos, vec2 bounds, bool xPlane, vec3 ray, inout float nearest, inout vec2 wallUV) {
@@ -97,7 +97,12 @@ const KitchenMaterials = (() => {
         wallHit(2.465,vec2(-1.61,1.61),false,ray,nearest,p);
         base = mix(base,litClay(texture2D(wallTile,p/wallRepeat).rgb,luma),m.g);
       }
-      if (m.b>.001) base=mix(base,vec3(luma)*(linenCeiling?vec3(1.,.951,.888):vec3(1.)),m.b);
+      if (paintedWall && m.g>.001 && !planView) {
+        // The clay light pass uses a 50% diffuse wall. Raise its reflectance for plaster.
+        vec3 plaster = min(1.,luma*1.16)*wallPaint;
+        base = mix(base,plaster,m.g);
+      }
+      if (m.b>.001) base=mix(base,luma*ceilingPaint,m.b);
       if (cabinet==1) base*=mix(vec3(1.),vec3(1.018,.957,.892),min(1.,j.r*2.));
       if (cabinet==2) base*=mix(vec3(1.),vec3(.805,.705,.598),clamp(j.r*2.-1.,0.,1.));
       if (wood>0 && j.g>.001) {
@@ -122,7 +127,7 @@ const KitchenMaterials = (() => {
       const checker=isChecker(s), first=checker?firstColor(s):singleColor(s), second=checker?secondColor(s):null;
       const wall=wallColor(s);
       const replaceFloor=s.floorShape!=="cuadrado" || first!=="T2" || second!=="1A";
-      const replaceWall=!plan && (s.wallShape!=="ta030" || wall!=="1A" || s.wallPattern!=="vertical");
+      const replaceWall=!plan && s.wallTiled && (s.wallShape!=="ta030" || wall!=="1A" || s.wallPattern!=="vertical");
       const [m,j,l,f,w,b] = await Promise.all([
         ...["surfaces","joinery","light"].map(k=>map(stem,k,s)),
         replaceFloor && material(s.floorShape,first,second,"vertical"),
@@ -135,8 +140,13 @@ const KitchenMaterials = (() => {
       if (f && f!==lastFloor) {setFloor(f.image); gl.uniform2fv(loc("floorRepeat"),f.metres); lastFloor=f;}
       if (w && w!==lastWall) {setWall(w.image); gl.uniform2fv(loc("wallRepeat"),w.metres); lastWall=w;}
       gl.uniform3fv(loc("eye"),camera==="ventana"?[.44,2.02,1.55]:[-.04,-.74,1.55]);
+      for (const [uniform,tone] of [["ceilingPaint",s.ceiling],["wallPaint",s.walls]]) {
+        const {rgb}=RoomPaint.tones.get(tone);
+        gl.uniform3fv(loc(uniform),rgb.map(channel=>channel/rgb[0]));
+      }
       for (const [key,value] of Object.entries({planView:plan, customFloor:replaceFloor,customWall:replaceWall,
-        clearGlass:s.glass==="transparente",linenCeiling:s.ceiling==="linen-white",
+        paintedWall:!s.wallTiled,
+        clearGlass:s.glass==="transparente",
         cabinet:["blanco","calido","bicolor"].indexOf(s.paint),wood:["miel","claro","nogal","blanca"].indexOf(s.wood)}))
         gl.uniform1i(loc(key),Number(value));
       draw(); return true;

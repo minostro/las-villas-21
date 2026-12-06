@@ -1,9 +1,4 @@
 "use strict";
-const HousePaint = new Map([
-  ["neutral-white", {name:"Neutral White", color:"#f4f4f4"}],
-  ["linen-white", {name:"Linen White", color:"#ede1d2"}]
-]);
-
 // Bounds on the dimensioned drawing, measured on a proportional 1350 × 983 copy.
 // They locate the studied room. Written dimensions on the sheet govern scale.
 (() => {
@@ -57,6 +52,8 @@ const HousePaint = new Map([
   };
   for(const room of window.houseRooms){
     const entry=guide[room.id];if(!entry)continue;
+    room.defaultPaint??={walls:room.id==="salon"?"neutral-white":"linen-white",ceiling:"neutral-white"};
+    room.paintReplacesTile=["aseo","bano-suite","bano-familiar"].includes(room.id);
     room.openingView=openingViews[room.id]??0;
     room.proposals=(directions[room.id]??[]).map(choice=>typeof choice==="string"?[choice,{}]:choice);
     room.planBox??=entry[0];room.inspiration??="design/dossier-images/current/page-"+entry[1];

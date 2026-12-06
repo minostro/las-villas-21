@@ -4,10 +4,11 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f5ef"><link rel="icon" href="data:,">
   <title>Salón y comedor · Villa 21</title>
-  <link rel="stylesheet" href="panorama/viewer.css"><link rel="stylesheet" href="estudio.css"><link rel="stylesheet" href="../kitchen/selector/terra.css">
-  <script defer src="../kitchen/selector/formas.js"></script><script defer src="../kitchen/selector/terra.js"></script><script defer src="../house/render.js"></script>
-  <script defer src="../house/rooms/ground.js"></script><script defer src="estudios-foto.js"></script><script defer src="views.js"></script>
-  <script defer src="../house/surface-gl.js"></script><script defer src="acabados.js"></script><script defer src="estudio.js"></script>
+  <link rel="stylesheet" href="panorama/viewer.css"><link rel="stylesheet" href="estudio.css?v=145da91473"><link rel="stylesheet" href="../kitchen/selector/terra.css">
+  <link rel="stylesheet" href="../kitchen/selector/paint.css?v=b470714092"><script defer src="../kitchen/selector/paint.js?v=eda56bd5f9"></script>
+  <script defer src="../kitchen/selector/formas.js"></script><script defer src="../kitchen/selector/terra.js"></script><script defer src="../house/render.js?v=c019157285"></script>
+  <script defer src="../house/rooms/ground.js?v=90f31d595b"></script><script defer src="estudios-foto.js"></script><script defer src="views.js?v=793f2b8a1b"></script>
+  <script defer src="../house/surface-gl.js"></script><script defer src="acabados.js?v=7b35799070"></script><script defer src="estudio.js?v=d25ebeb786"></script>
   <script defer src="panorama/viewer.js"></script>
 </head>
 <body>
@@ -30,14 +31,16 @@
       <p id="ayuda" hidden>Arrastra o usa las flechas para girar. Usa la rueda, dos dedos o las teclas + y − para ajustar el zoom.</p>
       <noscript><img src="panorama/modelo-acceso.jpg" width="1650" height="1100" alt="Propuesta desde el acceso"><p>Activa JavaScript para girar y cambiar los acabados.</p></noscript>
     </section>
-    <aside class="ajustes" aria-labelledby="distribucion"><h2 id="distribucion">Distribución</h2>
-      <div class="modos"><a data-pufs="con" href="?pufs=con">Con los dos pufs</a><a data-pufs="sin" href="?pufs=sin">Sin pufs</a></div>
-      <section id="pintura" aria-labelledby="pintura-titulo"><h2 id="pintura-titulo">Pintura</h2>
+    <aside class="ajustes" aria-label="Acabados y distribución">
+      <section id="pintura" class="room-paint" aria-labelledby="pintura-titulo"><h2 id="pintura-titulo">Pintura</h2>
+        <fieldset data-paint="walls"><legend>Paredes</legend></fieldset>
+        <fieldset data-paint="ceiling"><legend>Techo</legend></fieldset>
         <fieldset id="luz"><legend>Iluminación del 360°</legend>
           <div class="modos"><a data-luz="neutra" href="?luz=neutra">Luz neutra</a><a data-luz="calida" href="?luz=calida">Luz cálida</a></div>
         </fieldset>
-        <fieldset data-paint="ceiling"><legend>Techo</legend></fieldset>
-        <fieldset data-paint="walls"><legend>Paredes</legend></fieldset>
+      </section>
+      <section><h2 id="distribucion">Distribución</h2>
+        <div class="modos"><a data-pufs="con" href="?pufs=con">Con los dos pufs</a><a data-pufs="sin" href="?pufs=sin">Sin pufs</a></div>
       </section>
       <div id="materiales">
         <section id="suelo" aria-label="Suelo TERRA"></section>

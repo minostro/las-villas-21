@@ -13,8 +13,12 @@
   const surveyOffice = frame(640, 480);
   const appraisalGuest = frame(640, 358);
 
+  function plaster(points, mask, holes = []) {
+    return { mask: mask.map(points), holes: holes.map(points) };
+  }
+
   function plane(points, cm, calibration, mask, holes = []) {
-    return { cm, quad: points(calibration), mask: mask.map(points), holes: holes.map(points) };
+    return { cm, quad: points(calibration), ...plaster(points, mask, holes) };
   }
   // Corners project the stated textile dimensions through the adjoining floor's homography.
   function rug(points, cm, corners, color) {
@@ -48,6 +52,13 @@
       views: [
         {
           name: 'Hacia el cabecero', image: archive + 'primary-bedroom/lado-cama.jpg',
+          paint: {
+            walls: plaster(portrait, ['0,39 227,0 360,0 360,406 354,398 342,381 337,374 326,369 297,362 295,322 324,316 318,298 309,280 300,277 287,277 278,281 270,303 268,311 278,316 291,317 285,361 245,362 244,321 243,298 13,280 10,296 0,296'], [
+              '33,102 188,88 187,271 51,265',
+              '258,84 284,81 282,109 257,111'
+            ]),
+            ceiling: plaster(portrait, ['0,0 223,0 0,39'])
+          },
           source: 'Vídeo IMG_2968, 1:31 · site/video-stills/primary-bedroom/lado-cama.jpg',
           overlays: { linen: { image: media + 'lino-principal-cabecero.webp', rect: [0, 0.5582417582, 0.65234375, 0.4417582418] } },
           floor: plane(portrait, [90, 120], '154,438 356,471 401,668 102,611', [
@@ -57,6 +68,13 @@
         },
         {
           name: 'Desde la terraza hacia el vestidor', image: archive + 'primary-bedroom/desde-ventana.jpg',
+          paint: {
+            walls: plaster(portrait, ['0,117 67,144 227,129 229,173 287,172 360,56 360,128 338,305 346,312 360,323 360,328 339,326 337,314 333,308 326,308 321,316 321,322 315,326 315,335 319,357 316,381 285,319 286,192 279,200 240,202 239,307 228,307 227,332 112,327 112,317 89,315 83,289 90,285 84,270 73,269 68,272 65,285 75,289 79,313 53,307 46,290 0,306 0,286 11,282 0,214'], [
+              '292,209 301,205 299,246 291,244',
+              '303,204 319,199 316,250 302,248'
+            ]),
+            ceiling: plaster(portrait, ['0,0 360,0 360,56 287,172 229,173 227,129 67,144 0,117'], ['107,4 115,5 131,15 143,68 143,81 140,87 153,92 214,120 169,114 145,108 140,111 122,113 112,111 106,105 42,110 95,99 105,93 112,86'])
+          },
           source: 'Vídeo IMG_2968, 3:05 · site/video-stills/primary-bedroom/desde-ventana.jpg',
           wall: plane(portrait, [137, 35], '283,286 319,339 316,391 282,315', ['283,286 317,337 316,353 320,359 316,392 282,315']),
           overlays: { linen: { image: media + 'lino-principal-desde-terraza.webp', rect: [0, 0.5131868132, 0.669921875, 0.4076923077] } },
@@ -67,6 +85,13 @@
         },
         {
           name: 'Del vestidor a la terraza', image: archive + 'primary-bedroom/hacia-cama.jpg',
+          paint: {
+            walls: plaster(portrait, ['0,0 138,0 233,157 236,160 236,188 238,200 247,208 242,278 240,279 240,307 233,317 224,317 224,325 219,324 216,336 210,338 210,346 226,340 226,390 95,640 0,640 0,319 100,300 90,162 0,120'], [
+              '131,182 176,200 179,284 136,294',
+              '215,188 242,207 242,303 216,319'
+            ]),
+            ceiling: plaster(portrait, ['138,0 360,0 360,165 261,178 256,177 256,169 247,166 239,163 233,157'])
+          },
           source: 'Vídeo IMG_2968, 1:24 · site/video-stills/primary-bedroom/hacia-cama.jpg',
           note: 'Desde el vestidor solo se ve el extremo de la colcha junto a la terraza.',
           wall: plane(portrait, [180, 35], '97,537 224,365 223,403 98,640', ['47,640 223,366 223,383 226,389 223,403 98,640']),
@@ -87,6 +112,21 @@
       views: [
         {
           name: 'Desde la entrada', image: childDoor,
+          paint: {
+            walls: plaster(portrait, [
+              '0,108 36,122 52,291 46,292 43,288 36,269 24,268 20,270 12,289 14,294 26,297 0,308',
+              '110,272 251,271 251,295 112,294',
+              '315,131 335,96 348,40 360,0 360,375 351,360 346,359 345,357 345,349 347,343 346,342 346,329 344,326 347,323 347,318 346,317 331,316 330,311 333,309 334,306 333,304 319,302 318,300 321,297 321,294 310,292 314,291 316,289 316,288 308,286 310,283 309,281 309,280 316,224',
+              '320,375 360,379 360,571 315,429'
+            ], [
+              '326,164 342,159 339,228 325,231',
+              '346,180 360,174 360,254 343,251'
+            ]),
+            ceiling: plaster(portrait, ['0,0 357,0 349,28 330,38 318,65 309,95 268,108 92,125 36,125 0,109'], [
+              '0,0 32,0 27,26 19,35 0,49',
+              '44,0 137,0 126,24 112,42 108,47 113,60 147,84 201,108 139,88 98,54 86,52 72,54 56,49 41,41 27,26'
+            ])
+          },
           source: 'Vídeo IMG_2967, 0:05 · site/video-stills/bedrooms/infantil-original.jpg',
           note: 'Al retirar la alfombra se reconstruye únicamente el pavimento que tapaba.',
           wall: plane(portrait, [130, 23], '110,271 250,271 250,293 111,293', ['110,271 250,271 250,293 111,293']),
@@ -96,6 +136,10 @@
         },
         {
           name: 'Del escritorio hacia el pasillo', image: childWardrobe,
+          paint: {
+            walls: plaster(portrait, ['0,114 139,126 140,103 155,97 360,122 360,157 181,143 185,517 360,492 360,495 162,528 153,517 149,200 0,195']),
+            ceiling: plaster(portrait, ['0,0 360,0 360,122 155,97 140,103 139,126 0,114'])
+          },
           source: 'Vídeo IMG_2967, 0:38 · vista hacia la puerta y el armario',
           note: 'Solo entra en el encuadre una esquina de la colcha. Al retirar la alfombra se reconstruye el suelo que tapaba.',
           overlays: { linen: { image: media + 'lino-infantil-desde-escritorio.webp', rect: [0.5078125, 0.8505494505, 0.4921875, 0.1494505495] } },
@@ -104,6 +148,17 @@
         },
         {
           name: 'Cama y escritorio', image: 'site/photos/building-survey/page-32-image151.jpg',
+          paint: {
+            walls: plaster(surveyChild, [
+              '0,0 90,0 201,39 202,73 215,210 204,242 195,243 184,218 173,214 163,216 150,235 148,243 161,248 90,275 55,271 26,272 0,277 0,245 97,231 81,62 0,44',
+              '279,220 468,228 467,264 280,249',
+              '568,49 586,38 607,0 640,0 640,483 626,483 624,439 618,428 607,406 605,404 607,400 598,378 599,363 594,358 601,351 600,346 598,342 581,339 581,330 580,329 581,328 576,323 582,321 583,313 579,310 571,309 571,303 563,302 564,301 563,296 565,293 565,289 562,286 563,284 560,283 557,280 553,279 561,276 560,272 550,267 549,264 553,261 550,255 552,245 545,244 551,190'
+            ], [
+              '584,104 606,93 598,192 580,185',
+              '605,139 639,129 627,254 600,241'
+            ]),
+            ceiling: plaster(surveyChild, ['92,0 492,0 486,10 269,38 264,29 253,28 252,43 228,45 206,40'])
+          },
           source: 'Inspección de la vivienda, pág. 32 · site/photos/building-survey/page-32-image151.jpg',
           note: 'La alfombra existente queda fuera de este encuadre.',
           wall: plane(surveyChild, [130, 23], '280,221 468,230 466,259 281,249', ['280,221 468,230 466,259 281,249']),
@@ -123,6 +178,13 @@
       views: [
         {
           name: 'Entrada junto a las camas', image: archive + 'bedrooms/invitados-original.jpg',
+          paint: {
+            walls: plaster(portrait, [
+              '0,0 37,0 125,145 165,153 167,164 169,296 197,292 195,285 290,285 290,294 324,296 326,161 331,159 333,151 339,148 330,317 156,321 156,371 147,371 147,356 151,324 149,316 139,312 144,305 144,300 138,298 133,301 131,298 127,300 126,296 130,219 101,192 99,194 110,333 127,319 125,329 107,348 109,356 119,356 125,414 93,525 80,401 77,390 84,393 89,385 89,376 85,376 81,380 77,378 37,52',
+              '348,0 360,0 360,640 320,640 309,610'
+            ]),
+            ceiling: plaster(portrait, ['37,0 348,0 339,148 333,151 166,150 125,145'], ['284,63 294,59 304,60 308,67 314,63 328,51 341,50 345,54 339,80 329,99 317,112 339,118 340,132 315,131 309,126 301,133 289,136 279,132 267,131 212,143 265,125 274,120 282,109 293,96 294,84 286,83'])
+          },
           source: 'Vídeo IMG_2964, 0:04 · site/video-stills/bedrooms/invitados-original.jpg',
           wall: plane(portrait, [140, 35], '91,453 144,349 144,373 94,529', ['85,486 124,372 124,405 128,410 129,425 97,521 94,529']),
           floor: plane(portrait, [95, 100], '136,411 226,412 253,563 83,545', [
@@ -132,6 +194,12 @@
         },
         {
           name: 'Desde la ventana hacia el espejo', image: media + 'invitados-desde-ventana.jpg',
+          paint: {
+            walls: plaster(portrait, [
+              '0,0 360,0 360,73 191,13 188,13 179,304 185,301 182,311 173,316 159,317 152,321 150,332 155,340 190,346 225,334 224,420 0,527',
+              '310,327 323,321 325,314 345,308 359,305 360,305 360,383 341,377 306,397'
+            ])
+          },
           source: 'Vídeo IMG_2964, 0:21 · paso de los pies de cama',
           wall: plane(portrait, [150, 35], '0,448 224,377 224,433 0,532', ['0,448 222,377 220,425 224,432 0,532']),
           floor: plane(portrait, [65, 110], '233,444 320,405 376,486 218,566', [
@@ -141,6 +209,13 @@
         },
         {
           name: 'Vista general de las dos camas', image: 'site/photos/appraisal/page-27-im24.jpg',
+          paint: {
+            walls: plaster(appraisalGuest, [
+              '0,0 70,0 93,24 97,116 60,112 109,358 55,358 0,207',
+              '93,24 145,34 148,38 172,228 209,223 209,216 308,200 312,203 339,198 336,64 334,59 341,58 339,50 381,48 552,0 629,0 595,281 429,226 365,205 355,205 161,257 149,260 145,253 136,248 126,249 118,251 115,256 118,249 110,247 101,250 95,226 93,119'
+            ], ['404,101 481,90 477,194 406,182']),
+            ceiling: plaster(appraisalGuest, ['70,0 552,0 381,48 339,50 146,34 93,24'], ['339,0 347,0 354,15 372,9 381,0 413,0 386,16 369,24 356,25 361,30 392,37 372,41 357,38 351,43 334,44 324,41 319,37 287,37 256,34 303,33 323,22 332,19'])
+          },
           source: 'Tasación, pág. 27 · site/photos/appraisal/page-27-im24.jpg',
           floor: plane(appraisalGuest, [130, 100], '125,346 263,290 330,333 123,424', [
             '167,330 197,319 206,318 208,328 212,342 218,351 220,358 168,358',
@@ -159,6 +234,10 @@
       views: [
         {
           name: 'Umbral del despacho', image: archive + 'bedrooms/flexible-original.jpg',
+          paint: {
+            walls: plaster(portrait, ['16,84 73,96 237,113 299,99 299,106 255,118 249,273 233,274 228,265 224,261 220,262 211,275 210,277 68,287 53,128 40,125 31,126'], ['103,170 181,173 183,253 110,257']),
+            ceiling: plaster(portrait, ['0,0 332,0 320,63 299,99 237,113 73,96 16,84'], ['190,22 207,20 228,19 232,24 230,30 226,33 227,58 233,63 255,52 306,13 325,3 328,8 322,27 291,55 253,74 240,76 241,84 234,93 217,96 204,90 201,81 139,73 115,65 186,72 199,69 212,56 212,42 207,35'])
+          },
           source: 'Vídeo IMG_2965, 0:01 · site/video-stills/bedrooms/flexible-original.jpg',
           overlays: { linen: { image: media + 'lino-flexible-umbral.webp', rect: [0.26171875, 0.4802197802, 0.54296875, 0.2637362637] } },
           floor: plane(portrait, [110, 110], '74,411 215,382 254,507 63,574', [
@@ -168,6 +247,14 @@
         },
         {
           name: 'Desde el lateral de la cama', image: 'site/photos/building-survey/page-32-image152.jpg',
+          paint: {
+            walls: plaster(surveyOffice, [
+              '0,46 216,100 221,262 205,266 200,263 193,260 186,259 175,265 170,272 0,327 0,282 126,257 111,149 0,140',
+              '277,251 432,272 435,240 436,300 276,271',
+              '573,0 640,0 640,480 579,480 538,388 529,378 534,346 525,319'
+            ], ['586,163 640,123 640,207 623,298 572,266']),
+            ceiling: plaster(surveyOffice, ['0,0 573,0 568,20 465,47 266,102 256,99 243,97 236,99 227,108 216,100 0,46'], ['96,0 315,0 337,0 339,16 309,27 263,43 232,47 220,44 214,53 204,59 183,58 166,52 155,39 158,30 145,22 119,14'])
+          },
           source: 'Inspección de la vivienda, pág. 32 · site/photos/building-survey/page-32-image152.jpg',
           note: 'La alfombra propuesta junto al armario queda fuera de este encuadre.',
           wall: plane(surveyOffice, [129, 23], '278,248 433,272 432,300 276,270', ['278,248 433,272 432,300 276,270']),
@@ -178,6 +265,10 @@
         },
         {
           name: 'Paso junto al armario', image: media + 'flexible-frente-armario.jpg',
+          paint: {
+            walls: plaster(portrait, ['230,48 240,97 302,95 360,47 360,362 347,362 339,364 280,357 233,348 230,349 229,383 217,404'], ['260,125 272,124 270,147 259,149']),
+            ceiling: plaster(portrait, ['204,0 360,0 360,47 302,95 240,97 230,48'])
+          },
           source: 'Vídeo IMG_2965, 0:38 · lateral de la cama y hojas del armario',
           note: 'En este encuadre se ve la caída lateral de la colcha junto a la mesilla.',
           overlays: { linen: { image: media + 'lino-flexible-frente-armario.webp', rect: [0.802734375, 0.6252747253, 0.197265625, 0.3747252747] } },
@@ -197,6 +288,13 @@
       views: [
         {
           name: 'Desde la puerta hacia los armarios', image: media + 'vestidor-desde-puerta.jpg',
+          paint: {
+            walls: plaster(portrait, ['44,54 116,0 122,0 246,102 360,65 360,104 246,129 234,377 230,376 240,131 137,60 146,430 138,439 79,407']),
+            ceiling: plaster(portrait, [
+              '39,0 116,0 44,54',
+              '122,0 360,0 360,65 246,102'
+            ], ['270,0 346,0 340,9 328,15 312,19 294,19 279,13'])
+          },
           source: 'Vídeo IMG_2968, 0:03 · encuentro de los dos frentes de armario',
           wall: plane(portrait, [43, 35], '77,358 137,385 138,446 81,417', ['77,358 137,385 138,446 81,417']),
           floor: plane(portrait, [110, 85], '151,442 238,382 376,425 288,504', [
@@ -206,6 +304,14 @@
         },
         {
           name: 'Desde el dormitorio hacia el baño', image: media + 'vestidor-hacia-bano.jpg',
+          paint: {
+            walls: plaster(portrait, [
+              '0,116 54,154 360,91 360,184 238,196 228,484 198,476 207,194 109,201 109,392 105,385 92,377 77,374 62,376 60,378 57,177 0,154',
+              '60,402 75,392 89,392 95,394 98,420 73,424 61,431',
+              '102,401 108,411 109,425 104,422'
+            ]),
+            ceiling: plaster(portrait, ['0,0 360,0 360,91 54,154 0,116'], ['27,0 76,0 91,8 105,25 112,45 114,58 110,68 102,76 86,77 67,73 51,65 39,52 30,39 24,25 24,10'])
+          },
           source: 'Vídeo IMG_2968, 3:28 · puerta del baño y silla del vestidor',
           wall: plane(portrait, [24, 35], '202,443 228,448 227,492 200,481', ['202,443 228,448 227,492 200,481']),
           floor: plane(portrait, [115, 90], '94,464 256,505 257,652 17,578', [

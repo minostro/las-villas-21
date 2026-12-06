@@ -9,8 +9,10 @@
   <link rel="stylesheet" href="selector.css?v=panorama">
   <link rel="stylesheet" href="terra.css">
   <script defer src="formas.js"></script><script defer src="terra.js"></script>
-  <script defer src="finishes.js"></script>
-  <script defer src="selector.js?v=panorama"></script>
+  <link rel="stylesheet" href="paint.css?v=b470714092">
+  <script defer src="paint.js?v=eda56bd5f9"></script>
+  <script defer src="finishes.js?v=97057aaf1b"></script>
+  <script defer src="selector.js?v=37382b6ac7"></script>
 </head>
 <body>
   <header class="masthead">
@@ -54,6 +56,11 @@
         <p role="alert" id="error" hidden></p>
       </section>
       <aside class="materials" aria-label="Selector de materiales">
+        <section class="room-paint group"><h2>Pintura</h2>
+          <fieldset data-paint="walls" aria-describedby="ayuda-paredes"><legend>Paredes</legend></fieldset>
+          <fieldset id="techo" data-paint="ceiling"><legend>Techo</legend></fieldset>
+          <p id="ayuda-paredes">Elegir pintura sustituye el revestimiento de pared en la propuesta.</p>
+        </section>
         <section id="pared" class="group"></section>
         <section id="suelo" class="group"></section>
         <section class="group"><div class="group-heading"><h2>Muebles</h2></div>

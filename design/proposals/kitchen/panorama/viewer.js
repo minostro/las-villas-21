@@ -6,8 +6,19 @@
   const query = new URLSearchParams(location.search);
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(K.storageKey)) || {}; } catch {}
+  if (query.has("seleccion")) {
+    try {
+      const incoming=K.restored(JSON.parse(query.get("seleccion")));
+      if (incoming) {
+        saved.selection=Object.fromEntries(Object.keys(K.initial).map(key=>[key,incoming[key]]));
+        try { localStorage.setItem(K.storageKey,JSON.stringify(saved)); } catch {}
+      }
+    } catch { /* Invalid finish links fall back to the saved selection. */ }
+    const clean=new URL(location.href);
+    clean.searchParams.delete("seleccion");
+    history.replaceState(null,"",clean);
+  }
   let state = {...K.initial,...K.restored(saved.selection),
-    ceiling:saved.selection?.ceiling==="linen-white"?"linen-white":"neutral-white",
     finish:query.get("acabado")==="modelo"?"modelo":"foto"};
   let camera = query.get("camara")==="ventana"?"ventana":"central";
   let orientation=location.hash, side, mainPainter, renderer, lastImage, revision=0;
@@ -74,14 +85,10 @@
     updateLinks(moved?directions[config.defaultView]:directions[side[0]],moved?target.hash:orientation);
     refresh();
   };
-  id("restablecer").onclick=()=>change({...K.initial,ceiling:"neutral-white"});
-  for(const button of id("techo").querySelectorAll("button"))
-    button.onclick=()=>change({ceiling:button.dataset.value});
+  id("restablecer").onclick=()=>change(K.initial);
   async function refresh() {
     const ticket=++revision, snapshot=state, position=camera;
     controls(snapshot);
-    for(const button of id("techo").querySelectorAll("button"))
-      button.setAttribute("aria-pressed",String(snapshot.ceiling===button.dataset.value));
     const stem=M.sphereName(position,snapshot);
     if(original.getAttribute("src")!==stem+".jpg") original.src=stem+".jpg";
     id("error").hidden=true;id("vista").dataset.acabado="loading";

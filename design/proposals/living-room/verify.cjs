@@ -307,10 +307,21 @@ async function main() {
     const layoutReady = layout => page.waitForFunction(value =>
       document.querySelectorAll('.estudio-capas[data-acabado="ready"][data-distribucion="'+value+'"]').length === 8, layout);
     const sourceStudy = page.locator("#acceso [data-modo=estudio]");
-    const galleryWithPoufs = await screenshot(sourceStudy);
+    const studyPixels = async () => {
+      const png = await screenshot(sourceStudy.locator(".estudio-capas"));
+      return page.evaluate(async data => {
+        const image = new Image(); image.src = "data:image/png;base64,"+data; await image.decode();
+        // Compare the photograph inside the thumbnail's rounded, subpixel-aligned frame.
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width-4; canvas.height = image.height-4;
+        canvas.getContext("2d").drawImage(image,-2,-2);
+        return canvas.toDataURL();
+      },png.toString("base64"));
+    };
+    const galleryWithPoufs = await studyPixels();
     assert.deepEqual(await floorAtPoufs(),Array(7).fill(0));
     await page.locator("a[data-pufs=sin]").click(); await layoutReady("sin");
-    assert.ok(!galleryWithPoufs.equals(await screenshot(sourceStudy)));
+    assert.notEqual(galleryWithPoufs,await studyPixels());
     assert.deepEqual(await floorAtPoufs(),Array(7).fill(255),"The chosen tile must fill the newly visible floor in every camera");
     assert.equal(await page.locator("#distribuidor .fondo-sin-pufs").evaluate(el=>getComputedStyle(el).backgroundImage),"none");
     await sourceStudy.click();
@@ -319,7 +330,7 @@ async function main() {
     await page.locator("a[data-pufs=con]").click(); await layoutReady("con");
     assert.deepEqual(await floorAtPoufs(),Array(7).fill(0));
     assert.equal(await sourceStudy.locator(".fondo-sin-pufs").evaluate(el=>getComputedStyle(el).backgroundImage),"none");
-    assert.ok(galleryWithPoufs.equals(await screenshot(sourceStudy)),"Restoring the poufs must restore the exact study and finishes");
+    assert.equal(galleryWithPoufs,await studyPixels(),"Restoring the poufs must restore the exact study and finishes");
     await page.locator("a[data-pufs=sin]").click(); await layoutReady("sin");
     await page.reload(); await layoutReady("sin");
     assert.deepEqual(await floorAtPoufs(),Array(7).fill(255));

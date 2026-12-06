@@ -71,10 +71,31 @@
       { id: 'carpinteria', name: 'Carpintería en blanco cálido', default: false }],
     views: [
       { name: 'Hacia la chimenea', image: survey + 'page-31-image147.jpg',
+        paint: {
+          walls: plaster(surveyLiving, [
+            '0,117 96,132 99,136 99,152 82,152 80,148 0,141',
+            '611,97 625,91 614,180 600,247 594,303 577,365 572,364 593,241 584,240',
+            '597,91 630,68 630,80 607,101'
+          ]),
+          ceiling: plaster(surveyLiving, [
+            '0,0 630,0 630,66 596,93 416,109 412,108 412,102 176,124 175,127 98,133 0,117'
+          ],['89,37 97,35 106,40 107,47 99,47 90,43','271,0 291,0 289,6 282,8 274,7'])
+        },
         source: 'Inspección de la vivienda · site/photos/building-survey/page-31-image147.jpg. Al ocultar la mesa se reconstruye el suelo que tapaba.',
         treatments: glazedDoors, floor: occlude(hearthFloor, surveyLiving.points, lowTable),
         off: { mesa: { image: media + 'mesa-chimenea.webp', floor: hearthFloor } } },
       { name: 'Hacia el comedor', image: appraisal + 'page-33-im41.jpg',
+        paint: {
+          walls: plaster(landscape, [
+            '71,111 265,109 330,103 600,56 600,199 556,196 538,202 517,214 496,214 496,225 416,209 416,180 399,177 375,174 352,172 334,170 334,163 304,163 300,170 284,172 283,186 277,186 276,115 99,119 114,234 102,239 99,213 87,210',
+            '417,190 495,210 494,227 414,208'
+          ],['307,120 327,118 329,148 309,150','365,107 430,97 430,161 366,158',
+            '527,92 600,82 600,162 527,163','521,182 533,181 534,192 521,193','535,179 590,182 591,198 536,196']),
+          ceiling: plaster(landscape, [
+            '0,0 600,0 600,56 331,101 263,108 72,110 29,34 28,29 0,24'
+          ],['82,53 95,54 102,58 98,62 90,61','88,83 96,84 98,88 91,87',
+            '307,72 314,70 319,75 315,80 308,78','404,41 412,38 420,39 417,45 408,48'])
+        },
         source: 'Tasación · site/photos/appraisal/page-33-im41.jpg. Vista diagonal desde el lado de la librería. La zona bajo la mesa es una reconstrucción.',
         treatments: gardenWindow, floor: occlude(diningFloor, landscape.points, glassTable),
         off: { mesa: { image: media + 'mesa-comedor.webp', floor: diningFloor } } }

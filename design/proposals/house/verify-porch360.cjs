@@ -96,6 +96,23 @@ const {chromium} = require("playwright");
       assert.equal(changed(before[i],floor[i]),[0,2].includes(i),"Floor boundary at "+p);
       assert.equal(changed(floor[i],wall[i]),[3,4].includes(i),"Wainscot boundary at "+p);
     }
+    const plasterSpots=[[-2.90,5.55,1.58],[1.76,4.14,2.675],[-2.90,5.55,.39],[1.15,6.36,-.003]];
+    async function paintSamples(){
+      const pixels=[];
+      for(const point of plasterSpots)pixels.push(await sample(point));
+      return pixels;
+    }
+    const chip=(surface,tone)=>find('#paint [data-paint="'+surface+'"] [data-tone="'+tone+'"]');
+    await chip("walls","neutral-white").click();await ready();
+    await chip("ceiling","neutral-white").click();await ready();
+    const neutral=await paintSamples();
+    for(const [surface,index] of [["walls",0],["ceiling",1]]){
+      await chip(surface,"linen-white").click();await ready();
+      assert(await sphere.isVisible(),"Selecting porch paint keeps the panorama open");
+      const finish=await paintSamples();
+      for(let i=0;i<finish.length;i++)assert.equal(changed(neutral[i],finish[i]),i===index,surface+" at "+plasterSpots[i]);
+      await chip(surface,"neutral-white").click();await ready();
+    }
     await sample([-1.575,4.94,.74]);
     const shots=[];
     for(const choice of await find("#proposals button").all()){
@@ -106,6 +123,6 @@ const {chromium} = require("playwright");
     await find("#original").click();await ready();assert(await sphere.isVisible());
     assert.equal(await sphere.evaluate(c=>c.toDataURL()),shots[2],"Original comparison should preserve direction and layout");
     assert.deepEqual(problems,[]);
-    console.log("Porch panorama: threshold, both sides of rail, façade, wainscot height, three table positions, empty porch and original comparison verified.");
+    console.log("Porch panorama: threshold, both sides of rail, façade, wainscot height, independent plaster and ceiling paint, three table positions, empty porch and original comparison verified.");
   }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

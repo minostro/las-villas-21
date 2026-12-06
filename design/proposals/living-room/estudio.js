@@ -16,9 +16,12 @@
   }, defaultFloor);
   const defaultPaint = "neutral-white";
   const paintKeys = {ceiling:"pintura-techo", walls:"pintura-paredes"};
+  const modelKey="villa21.living-room.floor-model.v1";
+  let savedPaint;
+  try {savedPaint=JSON.parse(localStorage.getItem(modelKey))?.paint;} catch {}
   const paint = {};
   for (const [surface, key] of Object.entries(paintKeys)) {
-    const tone = query.get(key);
+    const tone = query.size?query.get(key):savedPaint?.[surface];
     paint[surface] = SalonFinishes.paints.has(tone) ? tone : defaultPaint;
   }
   const state = {floor, paint, get layout() { return layout; },
@@ -83,7 +86,7 @@
     if (current) link.setAttribute("aria-current","page"); else link.removeAttribute("aria-current");
   }
   function saveFloorModel() {
-    try { localStorage.setItem("villa21.living-room.floor-model.v1",JSON.stringify({
+    try { localStorage.setItem(modelKey,JSON.stringify({
       floor:state.floor,paint:state.paint,toggles:{pufs:layout==="con"}
     })); } catch {}
   }
@@ -131,15 +134,14 @@
   function bindPaint(group) {
     const surface = group.dataset.paint;
     const title = group.querySelector("legend").textContent;
-    const chips = document.createElement("div");
-    chips.className = "paint-chips";
     const reset = document.createElement("button");
     reset.type = "button";
     reset.className = "paint-reset";
     reset.textContent = "Restablecer";
     reset.setAttribute("aria-label", "Restablecer pintura de "+title.toLowerCase());
+    const markChips=RoomPaint.bind(group,select);
     function mark() {
-      for (const chip of chips.children) chip.setAttribute("aria-pressed", String(chip.value === paint[surface]));
+      markChips(paint[surface]);
       reset.hidden = paint[surface] === defaultPaint;
     }
     function select(tone) {
@@ -147,16 +149,8 @@
       mark();
       apply();
     }
-    for (const [id, tone] of SalonFinishes.paints) {
-      const chip = document.createElement("button");
-      chip.type = "button"; chip.value = id; chip.lang = "en";
-      chip.style.setProperty("--paint-color", "rgb("+tone.rgb.join(" ")+")");
-      chip.textContent = tone.name;
-      chip.onclick = () => select(id);
-      chips.append(chip);
-    }
-    reset.onclick = () => { select(defaultPaint); chips.firstElementChild.focus({preventScroll:true}); };
-    group.append(chips, reset);
+    reset.onclick = () => { select(defaultPaint); group.querySelector("[data-tone]").focus({preventScroll:true}); };
+    group.append(reset);
     mark();
   }
   for (const group of byId("pintura").querySelectorAll("[data-paint]")) bindPaint(group);

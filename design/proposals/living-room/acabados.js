@@ -4,10 +4,7 @@
 // Red and green mark only visible surfaces. Blue carries their local lighting.
 const SalonFinishes = (() => {
   // Indicative sRGB chips, independent of the TERRA ceramic catalog.
-  const paints = new Map([
-    ["neutral-white", {name:"Neutral White", rgb:[244, 244, 244]}],
-    ["linen-white",   {name:"Linen White",   rgb:[237, 225, 210]}]
-  ]);
+  const paints = RoomPaint.tones;
   // Midpoints of the two plaster colors used by scene.py for each material.
   function paintGain(paint, original) {
     return paint ? paints.get(paint).rgb.map((v, i) => v / original[i] - 1) : [0, 0, 0];

@@ -150,7 +150,7 @@ window.HouseFloor3D = (() => {
         const obj=window.HouseFurniture?.build(this.T,item,{roomId:id,state});
         if(!obj)continue;
         if(id==='terraza-entrada' && item.kind==='planter'){
-          const masonry=this.finish('patio-cool-stucco',0xe5e5e3);
+          const masonry=this.rooms.get(id).exteriorWall;
           obj.traverse(part=>{if(part.material?.name==='Villa 21 · terracotta')part.material=masonry;});
         }
         const p=to([item.x,item.y]),rotation=-(item.rotation||0)*Math.PI/180;
@@ -274,8 +274,7 @@ window.HouseFloor3D = (() => {
       return atticSide?mix(.95,2.25,(p[1]-terraceBox[1])/(terraceBox[3]-terraceBox[1])):(exteriorWall??roof.height(p));
     }
     const limit=bld.cutaway?.64:Infinity;
-    const solid=room.plaster;
-    const terr=id==='terraza-entrada'?bld.finish('patio-cool-stucco',0xe5e5e3):bld.finish('exterior-plaster',0xe9e4d7);
+    const solid=room.exteriorWall??room.plaster;
     const trim=bld.finish('skirting',0xc3ac91);
     const cap=bld.finish('stone-coping',0xc9bdab);
     const thick=record.wallThickness||.095;
@@ -317,7 +316,7 @@ window.HouseFloor3D = (() => {
       const topAt=point=>Math.min(top,height(point),cut);
       const h=[topAt(p),topAt(q)];
       if(Math.max(...h)<low+.001)return;
-      bld.strip(group,p,q,n,-thick,0,low,h,record.exterior?terr:solid);
+      bld.strip(group,p,q,n,-thick,0,low,h,solid);
       if(decorate && low<.001){
         // Skirting returns around every solid pier. Ceramic finishes cover the
         // surveyed spans and stop at jambs and sill or worktop height.
@@ -328,9 +327,9 @@ window.HouseFloor3D = (() => {
       if(atticSide && !bld.cutaway && top>=Math.max(...h)) {
         const projection=.80,fascia=.17;
         const border=[plus(p,n,-.20),plus(q,n,-.20),plus(q,n,projection),plus(p,n,projection)];
-        const concrete=bld.finish('roof-soffit',0xdfd7c6,{side:bld.T.DoubleSide});
+        const concrete=room.exteriorWall;
         const clay=bld.finish('roof-underlay',0xc6ad8c,{side:bld.T.DoubleSide});
-        bld.slab(group,border,concrete,v=>height(v)-fascia,true);
+        bld.slab(group,border,room.exteriorSoffit,v=>height(v)-fascia,true);
         bld.slab(group,border,clay,v=>height(v)+.012);
         const outer=plus(p,n,projection),end=plus(q,n,projection);
         bld.faces(group,[[atHeight(outer,h[0]-fascia),atHeight(end,h[1]-fascia),atHeight(end,h[1]+.015),atHeight(outer,h[0]+.015)]],concrete);
@@ -366,7 +365,7 @@ window.HouseFloor3D = (() => {
         for(const t of [lo,hi]) {
           const p=from(t),q=plus(p,n,-depth*.51);
           bld.faces(group,[[atHeight(p,sill),atHeight(q,sill),atHeight(q,headLevel),atHeight(p,headLevel)]],
-            bld.finish('reveal',0xe8e2d4,{side:bld.T.DoubleSide}));
+            room.exteriorWall??bld.finish('reveal',0xe8e2d4,{side:bld.T.DoubleSide}));
         }
       }
     }
@@ -488,29 +487,30 @@ window.HouseFloor3D = (() => {
     bld.faces(group,faces,bld.finish('roof-tile-'+(index%4),colors[index%4],{side:bld.T.DoubleSide}));
   }
 
-  function frontElevation(bld,record,to) {
+  function frontElevation(bld,room) {
+    const {record,to,exteriorWall:stucco,exteriorSoffit:soffit}=room;
     const group=bld.group(null),edges=record.edges.map(e=>e.segment.map(to));
-    const stucco=bld.finish('street-stucco',0xe5e5e3),oak=bld.finish('street-oak',0x9a774e);
+    const oak=bld.finish('street-oak',0x9a774e);
     const shadow=bld.finish('shutter-recess',0x63513c),corbel=bld.finish('corbel',0x70553e);
     const cap=bld.finish('street-cornice',0xd6d0c3);
     const leftToRight=(s)=>s[0][0]<s[1][0]?s:[s[1],s[0]];
-    function canopy(a,b,n,depth,h) {
+    function canopy(a,b,n,depth,h,underside=soffit) {
       const length=distance(a,b),u=direction(a,b),count=Math.max(2,Math.round(length/.154));
       const p=plus(a,n,depth),q=plus(b,n,depth);
-      bld.slab(group,[a,b,q,p],cap,v=>h-.075-((v[0]-a[0])*n[0]+(v[1]-a[1])*n[1])*.16,true);
+      bld.slab(group,[a,b,q,p],underside,v=>h-.075-((v[0]-a[0])*n[0]+(v[1]-a[1])*n[1])*.16,true);
       for(let i=0;i<count;i++){
         const origin=plus(a,u,(i+.5)*length/count),front=plus(origin,n,depth);
         roofTile(group,bld,atHeight(origin,h+.015),atHeight(front,h-depth*.16),length/count*.55,i);
       }
       bld.strip(group,a,b,n,depth-.025,depth,h-.12-depth*.16,h-.035-depth*.16,cap);
     }
-    function facade(seg,lo,hi) {
+    function facade(seg,lo,hi,finish=stucco,underside=soffit) {
       const [a,b]=leftToRight(seg),u=direction(a,b),n=[-u[1],u[0]],L=distance(a,b),p=t=>plus(a,u,t*L);
       const h=5.44,sill=3.54,head=4.83,glass=bld.finish('shutter-glazing',0x5d594e);
-      bld.strip(group,a,b,n,-.18,0,2.54,sill,stucco);
-      bld.strip(group,a,b,n,-.18,0,head,h,stucco);
-      bld.strip(group,a,p(lo),n,-.18,0,sill,head,stucco);
-      bld.strip(group,p(hi),b,n,-.18,0,sill,head,stucco);
+      bld.strip(group,a,b,n,-.18,0,2.54,sill,finish);
+      bld.strip(group,a,b,n,-.18,0,head,h,finish);
+      bld.strip(group,a,p(lo),n,-.18,0,sill,head,finish);
+      bld.strip(group,p(hi),b,n,-.18,0,sill,head,finish);
       bld.strip(group,p(lo),p(hi),n,-.08,-.035,sill,head,glass);
       bld.strip(group,p(lo),p(hi),n,.005,.033,sill,head,shadow);
       for(let y=sill+.055;y<head-.04;y+=.064)bld.strip(group,p(lo),p(hi),n,.031,.048,y,y+.036,oak,false);
@@ -518,7 +518,7 @@ window.HouseFloor3D = (() => {
         const v=p(f);bld.strip(group,plus(v,u,-.032),plus(v,u,.032),n,.031,.057,sill,head,oak);
       }
       for(const y of [sill,head-.047])bld.strip(group,p(lo),p(hi),n,.025,.059,y,y+.047,oak);
-      canopy(plus(a,u,-.025),plus(b,u,.025),n,.21,h+.03);
+      canopy(plus(a,u,-.025),plus(b,u,.025),n,.21,h+.03,underside);
     }
     for(const [index,id] of [[0,'invitados'],[2,'flexible']]) {
       const r=FloorSurvey.rooms[id],box=bounds(r.model.outline);
@@ -567,12 +567,14 @@ window.HouseFloor3D = (() => {
     bld.strip(group,gateEnd,side,[0,-1],-.13,.075,0,2.52,stucco);
     bld.strip(group,gateRight,gateOuter,[0,-1],-.13,.075,0,2.52,stucco);
     bld.strip(group,gateEnd,gateOuter,[0,-1],-.22,.39,2.52,2.69,stucco);
+    bld.slab(group,[plus(side,[0,-1],.39),plus(gateRight,[0,-1],.39),
+      plus(gateRight,[0,-1],-.22),plus(side,[0,-1],-.22)],soffit,2.519,true);
     for(const [depth,rise] of [[.33,.16],[.59,.08]])
       bld.strip(group,side,gateOuter,[0,-1],0,depth,0,rise,bld.finish('gate-step',0xb4afa3));
     // The continuous neighbouring elevation is visible past the planter. The
     // extra shutter belongs to the background, outside the surveyed kitchen.
     const start=edges[2][1],end=plus(start,[1,0],2.65);
-    facade([start,end],.10,.59);
+    facade([start,end],.10,.59,bld.finish('neighbor-facade',0xe5e5e3),cap);
     const [mainA,mainB]=edges[0],mainDir=direction(mainA,mainB);
     const [inA,inB]=record.openings[0].segment.map(to);
     const jamb=plus(inA,mainDir,-.20),jamb2=plus(inB,mainDir,.20),normal=[0,1];
@@ -582,12 +584,16 @@ window.HouseFloor3D = (() => {
     return bld.bake(group,null);
   }
 
-  function awning(bld,group,outline) {
+  function awning(bld,group,room) {
+    const {outline,exteriorSoffit}=room;
     const [left,outer,right,wall]=bounds(outline),w=right-left;
     const cloth=bld.finish('awning-canvas',0xe8dfc7,{side:bld.T.DoubleSide,roughness:.96});
     const seam=bld.finish('awning-seam',0xd4cbb4);
     const metal=bld.finish('awning-enamel',0xe2ddd1,{roughness:.6});
-    const rz=outer+.15,far=wall-.08,high=2.57,low=2.16;
+    // IMG_2968 at 02:12 shows plaster between the shuttered window and
+    // the awning cassette. The 40 cm projection is estimated from the photo.
+    const rz=outer+.15,far=wall-.40,high=2.57,low=2.16;
+    bld.slab(group,[[left,far],[right,far],[right,wall],[left,wall]],exteriorSoffit,high,true);
     bld.slab(group,[[left+.05,rz],[right-.05,rz],[right-.05,far],[left+.05,far]],cloth,p=>mix(low,high,(p[1]-rz)/(far-rz)),true);
     for(let i=1;i<6;i++) {
       const x=left+w*i/6;
@@ -611,12 +617,17 @@ window.HouseFloor3D = (() => {
     const neutral=bld.finish(record.exterior?'existing-terrace':'existing-floor',record.exterior?0xb7aa95:0xb8a78d);
     const floorChoice=id==='salon' && state.floor?.active===false?{shape:'hexagono',color:'2B',bond:'vertical',active:true}:state.floor;
     const floor=bld.tile(floorChoice,neutral);
-    const finishes=state.paint??(id==='salon'?{walls:'neutral-white',ceiling:'neutral-white'}:null);
-    const paint=HousePaint.get(finishes?.walls)?.color;
-    const topPaint=HousePaint.get(finishes?.ceiling)?.color;
+    const finishes=state.roomPaint??state.paint;
+    const paint=RoomPaint.tones.get(finishes?.walls)?.color;
+    const topPaint=RoomPaint.tones.get(finishes?.ceiling)?.color;
     const plaster=bld.finish('plaster-'+paint,paint??0xe8e2d4);
     const wallFinish=state.wall?.active && (model.wall||[]).length ? bld.tile(state.wall,null):null;
     const room={id,record,to,outline,roof,state,wallFinish,openings,floor,plaster};
+    if(record.exterior){
+      // The courtyard alone receives its photographed stucco grain.
+      room.exteriorWall=bld.finish('exterior-wall-'+id,paint??0xe5e5e3,{side:bld.T.DoubleSide});
+      room.exteriorSoffit=bld.finish('exterior-soffit-'+id,topPaint??0xf3efe4,{side:bld.T.DoubleSide});
+    }
     bld.rooms.set(id,room);
     if(!model.steps&&!record.stairwell)bld.slab(group,outline,floor);
     if(!bld.cutaway&&(!record.exterior||record.covered)&&!model.steps&&!record.stairwell){
@@ -645,7 +656,7 @@ window.HouseFloor3D = (() => {
     }
     for(const column of record.columns||[]) {
       const [x,z]=to(column.at),[w,d]=column.size,h=bld.cutaway?.64:roof.height([x,z]);
-      const plaster=bld.finish('column',0xe9e4d8),band=column.wallHeight||.1;
+      const plaster=room.plaster,band=column.wallHeight||.1;
       const columnFinish=state.wall?.active?bld.tile(state.wall,plaster):plaster;
       for(const [low,high,material] of [[0,band,columnFinish],[band,h,plaster]]) {
         if(column.shape==='round') {
@@ -657,8 +668,8 @@ window.HouseFloor3D = (() => {
         }else bld.strip(group,[x-w/2,z],[x+w/2,z],[0,1],-d/2,d/2,low,high,material);
       }
     }
-    if(id==='terraza-dormitorios'&&!bld.cutaway)awning(bld,group,outline);
-    if(id==='terraza-entrada'&&!bld.cutaway)bld.streetElevation=frontElevation(bld,record,to);
+    if(id==='terraza-dormitorios'&&!bld.cutaway)awning(bld,group,room);
+    if(id==='terraza-entrada'&&!bld.cutaway)bld.streetElevation=frontElevation(bld,room);
     bld.furnishings(group,id,model,state,to);
     bld.bake(group,id);
   }
@@ -698,7 +709,10 @@ window.HouseFloor3D = (() => {
       for(const landing of stair.landings||[])bld.slab(group,landing.outline.map(to),tread,landing.height);
       const outline=stair.outline.map(to),[l,z0,r,z1]=bounds(outline);
       const low=Math.min(0,...stair.flights.map(f=>Math.min(f.bottom,f.top)));
-      const local=bld.rooms.get(id),plaster=bld.finish('shaft-plaster',0xe7ded0);
+      const local=bld.rooms.get(id);
+      const wallColor=RoomPaint.tones.get(state.paint?.walls)?.color;
+      const ceilingColor=RoomPaint.tones.get(state.paint?.ceiling)?.color;
+      const plaster=bld.finish('shaft-plaster-'+wallColor,wallColor??0xe7ded0);
       bld.slab(group,outline,plaster,low-.19);
       if(low<-.2)bld.voids.push(outline);
       const top=level==='attic'?local.roof.height:()=>Math.max(...stair.flights.map(f=>f.top))+2.54;
@@ -708,7 +722,7 @@ window.HouseFloor3D = (() => {
         const head=[a,b].map(p=>bld.cutaway?.64:top(p));
         if(bottom<Math.min(...head))bld.strip(group,a,b,n,-.13,-.005,bottom,head,plaster);
       }
-      if(!bld.cutaway)roofSurface(bld,group,outline,{...local.roof,height:top},bld.finish('shaft-ceiling',0xeae5da,{side:bld.T.DoubleSide}));
+      if(!bld.cutaway)roofSurface(bld,group,outline,{...local.roof,height:top},bld.finish('shaft-ceiling-'+ceilingColor,ceilingColor??0xeae5da,{side:bld.T.DoubleSide}));
       bld.bake(group,id);
     }
   }
@@ -822,10 +836,8 @@ window.HouseFloor3D = (() => {
     const texture=bld.own(new bld.T.CanvasTexture(sample));
     texture.wrapS=texture.wrapT=bld.T.RepeatWrapping;texture.repeat.set(2.4,2.4);
     texture.colorSpace=bld.T.SRGBColorSpace;
-    for(const key of ['street-stucco','patio-cool-stucco']){
-      const plaster=bld.materials.get(key);
-      if(plaster){plaster.map=texture;plaster.bumpMap=texture;plaster.bumpScale=.003;plaster.needsUpdate=true;}
-    }
+    const plaster=bld.rooms.get('terraza-entrada').exteriorWall;
+    plaster.map=texture;plaster.bumpMap=texture;plaster.bumpScale=.003;plaster.needsUpdate=true;
     bld.grainApplied=true;
   }
 

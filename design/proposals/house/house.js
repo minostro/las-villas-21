@@ -19,8 +19,10 @@
       const k=KitchenFinishes, choice=k.restored(readSaved(k.storageKey)?.selection)??k.initial;
       const floor=TerraPicker.normalize(null,{shape:choice.floorShape,active:true,
         color:k.isChecker(choice)?k.firstColor(choice):k.singleColor(choice),second:k.isChecker(choice)?k.secondColor(choice):null});
-      const wall=TerraPicker.normalize(null,{shape:choice.wallShape,color:k.wallColor(choice),bond:k.wallBond(choice),active:true});
-      return {...choice,floor,wall,toggles:{}};
+      const wall=TerraPicker.normalize(null,{shape:choice.wallShape,color:k.wallColor(choice),bond:k.wallBond(choice),active:choice.wallTiled!==false});
+      return {...choice,floor,wall,toggles:{},roomPaint:{
+        walls:choice.walls??"linen-white",ceiling:choice.ceiling??"neutral-white"
+      }};
     }
     if(id==="salon"){
       const native=readSaved("villa21.living-room.floor-model.v1");
@@ -50,8 +52,9 @@
     const state={floor,wall,toggles};
     if(r.defaultPaint){
       state.paint=Object.fromEntries(Object.entries(r.defaultPaint).map(([surface,fallback])=>
-        [surface,HousePaint.has(value?.paint?.[surface])?value.paint[surface]:fallback]));
+        [surface,RoomPaint.tones.has(value?.paint?.[surface])?value.paint[surface]:fallback]));
     }
+    if(r.paintReplacesTile)state.paintedCladding=!wall.active && value?.paintedCladding===true;
     if(r.layouts){
       const initial=value==null?(r.initialLayout??r.defaultLayout):r.defaultLayout;
       state.layout=Object.hasOwn(r.layouts,value?.layout)?value.layout:initial;
@@ -65,6 +68,10 @@
     try{
       localStorage.setItem(storageKey+"."+room.id,JSON.stringify(roomState[room.id]));
       localStorage.setItem(storageKey+".current",JSON.stringify(room.id));
+      if(room.id==="salon"){
+        const key="villa21.living-room.floor-model.v1";
+        localStorage.setItem(key,JSON.stringify({...readSaved(key),paint:settings.paint}));
+      }
     }catch{}
   }
   function setRoom(id,requestedMode) {
@@ -79,6 +86,10 @@
       }
     }
     settings=normalize(room,prev?.settings);
+    if(room.id==="salon"){
+      const paint=readSaved("villa21.living-room.floor-model.v1")?.paint;
+      if(paint)settings.paint=normalize(room,{paint}).paint;
+    }
     pinned=prev?.pinned?{settings:normalize(room,prev.pinned.settings),original:!!prev.pinned.original}:null;
     original=false;showPinned=false;viewIndex=Number.isInteger(prev?.viewIndex)&&room.views[prev.viewIndex]?prev.viewIndex:room.openingView??0;
     const url=new URL(location.href), layout=url.searchParams.get("mesa");
@@ -161,6 +172,7 @@
       onChange: patch => change(() => {
         if(alternate>=0)setPhoto(alternate);
         settings[type]=TerraPicker.change(settings[type],patch);
+        if(type==="wall" && room.paintReplacesTile)settings.paintedCladding=false;
       })
     });
     cameraHint(section,alternate);
@@ -176,9 +188,9 @@
     const source=HouseRender.surfaceView(room,view,s);
     if(planeList(source,"floor").length)items.push(s.floor.active?"Suelo "+titleFor(s,"floor"):"Suelo actual");
     if(planeList(source,"wall").length&&s.wall.active)items.push((room.wallLabel??"Pared")+" "+titleFor(s,"wall"));
-    if(s.paint && view.paint){
-      if(view.paint.walls)items.push("Paredes · "+HousePaint.get(s.paint.walls).name);
-      if(view.paint.ceiling)items.push("Techo · "+HousePaint.get(s.paint.ceiling).name);
+    if(s.paint){
+      if(source.paint?.walls || (s.paintedCladding && planeList(source,"wall").length))items.push("Paredes · "+RoomPaint.tones.get(s.paint.walls).name);
+      if(source.paint?.ceiling && s.paint.ceiling)items.push("Techo · "+RoomPaint.tones.get(s.paint.ceiling).name);
     }
     if(room.layouts && s.toggles[room.furnitureToggle])items.push(room.layouts[s.layout]);
     if(view.layouts){
@@ -202,7 +214,7 @@
       if(Object.hasOwn(spec,"second"))value.preferredSecond=spec.second;
       return value;
     }
-    return normalize(room,{floor:surface("floor"),wall:surface("wall"),
+    return normalize(room,{paint:settings.paint,floor:surface("floor"),wall:surface("wall"),
       toggles:{...base.toggles,...patch.toggles}});
   }
   function setModel(mode,index) {
@@ -269,31 +281,38 @@
     return {name:camera.name,image:camera.image,originalLabel:[label,source?.name??camera.name,
       source?HouseGallery.sourceLabel(source):camera.source].filter(Boolean).join(" · ")};
   }
-  const paintGroups=$("paint").querySelectorAll("fieldset");
-  for(const group of paintGroups){
-    const surface=group.dataset.paint;
-    for(const [id,tone] of HousePaint){
-      const choice=button(tone.name,()=>change(()=>{
-        const next=alternateCamera(v=>v.paint?.[surface]);
-        if(next>=0)setPhoto(next);
-        settings.paint[surface]=id;
-      }));
-      choice.dataset.tone=id;
-      choice.style.setProperty("--paint-color",tone.color);
-      group.append(choice);
-    }
+  function paintVisible(view,surface) {
+    const source=HouseRender.surfaceView(room,view,settings);
+    return source.paint?.[surface] || (surface==="walls" && room.paintReplacesTile && planeList(source,"wall").length);
   }
+  const paintGroups=Array.from($("paint").querySelectorAll("fieldset"),group=>{
+    const surface=group.dataset.paint;
+    const mark=RoomPaint.bind(group,tone=>change(()=>{
+      settings.paint[surface]=tone;
+      if(surface==="walls" && room.paintReplacesTile){
+        settings.wall.active=false;
+        settings.paintedCladding=true;
+      }
+      const next=alternateCamera(view=>paintVisible(view,surface));
+      if(next>=0)setPhoto(next);
+      else if(!modelMode && !sphere && !paintVisible(room.views[viewIndex],surface) && survey(room.id))modelMode="room";
+    }));
+    return {group,surface,mark};
+  });
   function renderTools(view) {
     $("proposal-section").hidden=!room.proposals.length;
-    $("paint").hidden=!settings.paint;
-    if(settings.paint)for(const group of paintGroups){
-      const surface=group.dataset.paint;
-      for(const choice of group.querySelectorAll("[data-tone]")){
-        choice.setAttribute("aria-pressed",String(choice.dataset.tone===settings.paint[surface]));
-      }
+    for(const {group,surface,mark} of paintGroups){
+      const available=!!settings.paint[surface];
+      group.hidden=!available;
+      mark(settings.paint[surface]);
       group.querySelector(".camera-hint")?.remove();
-      cameraHint(group,alternateCamera(v=>v.paint?.[surface]));
+      if(available)cameraHint(group,alternateCamera(v=>paintVisible(v,surface)));
     }
+    const note=room.id==="terraza-dormitorios"?"El techo corresponde al alero de la fachada. El toldo conserva su lona.":
+      room.paintReplacesTile && settings.wall.active?"Selecciona un color de pared para ver la alternativa pintada al alicatado.":
+      ["terraza-entrada","terraza-buhardilla"].includes(room.id)?"La pintura del techo se aplica bajo los aleros.":"";
+    $("paint-note").textContent=note;
+    $("paint-note").hidden=!note;
     $("proposals").replaceChildren(...room.proposals.map(([title,patch])=>{
       const choice=preset(patch);
       return button(title,()=>change(()=>{settings=choice;}),!original&&JSON.stringify(choice)===JSON.stringify(settings));

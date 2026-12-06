@@ -242,7 +242,7 @@ window.HousePlans = (() => {
   function show(room,state,view){
     const target=document.getElementById("room-plans");if(!target)return Promise.resolve();
     const model=window.housePlanData[room.id];
-    const key=JSON.stringify([room.id,state.floor,state.wall,state.paint,state.layout,state.toggles]);
+    const key=JSON.stringify([room.id,state.floor,state.wall,state.paint,state.paintedCladding,state.layout,state.toggles]);
     if(key===lastKey&&target.childElementCount)return lastResult;
     const ticket=++version;lastKey=key;
     if(!model){target.replaceChildren();lastResult=Promise.resolve();return lastResult;}
@@ -276,8 +276,10 @@ window.HousePlans = (() => {
       if(ticket!==version)return;
       current.paint(drawing);samples.append(sample(floor?"Suelo TERRA":room.id==="porche"?"Suelo actual":"Suelo actual · sin textura en planta",state.floor,floor));
       if(wall)samples.append(sample(room.wallLabel??"Pared",state.wall,wall));
-      if(state.paint)for(const [surface,label] of [["walls","Paredes"],["ceiling","Techo"]]){
-        const tone=HousePaint.get(state.paint[surface]);
+      for(const [surface,id] of Object.entries(state.paint??{})){
+        const label=surface==="walls"?"Paredes":"Techo";
+        if(surface==="walls" && room.paintReplacesTile && !state.paintedCladding)continue;
+        const tone=RoomPaint.tones.get(id);
         const chip=el("span","room-plan-sample room-plan-paint",label+" · "+tone.name);
         chip.style.setProperty("--paint-color",tone.color);samples.append(chip);
       }

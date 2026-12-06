@@ -98,8 +98,8 @@ if args.floor_pass and not porch_study:
     parser.error("--floor-pass requiere una vista mesa-*")
 if args.neutral_light and (args.paint_mask or args.finish_mask or args.view != "pano" or args.camera == "centro"):
     parser.error("--neutral-light requiere una panorámica de estudio y su máscara de pintura")
-if args.paint_mask and (args.finish_mask or args.view != "pano" or args.camera == "centro"):
-    parser.error("--paint-mask requiere una panorámica del umbral o de la corredera")
+if args.paint_mask and (args.finish_mask or not (args.view == "mesa-pano" or (args.view == "pano" and args.camera != "centro"))):
+    parser.error("--paint-mask requiere una panorámica del porche, del umbral o de la corredera")
 if args.output is None:
     if porch_study:
         suffix = "" if args.porch_layout == "lateral" else "-" + args.porch_layout
@@ -2182,7 +2182,14 @@ if args.finish_mask or args.paint_mask:
         if obj.type == "LIGHT":
             obj.hide_render = True
         mask = black_mask
-        if args.paint_mask:
+        if args.paint_mask and args.view == "mesa-pano":
+            if obj.name.startswith(("Porche · pared lateral", "Muro jardín", "Dintel jardín", "Jardín · tapia")):
+                mask = painted_walls
+            elif obj.name.startswith("Porche · cubierta"):
+                mask = painted_ceiling
+            elif obj.active_material == glass:
+                mask = clear_glazing
+        elif args.paint_mask:
             if obj.name.startswith(("Pared longitudinal", "Muro jardín", "Dintel jardín", "Pared comedor", "Dintel interior", "Cornisa de pared")):
                 mask = painted_walls
             elif obj.name.startswith("Techo continuo"):
@@ -2205,7 +2212,9 @@ if args.finish_mask or args.paint_mask:
             mask = wall_mask
         for slot in obj.material_slots:
             slot.material = mask
-    if args.view == "mesa-pano":
+    if args.view == "mesa-pano" and args.paint_mask:
+        sky.inputs["Strength"].default_value = 0
+    if args.view == "mesa-pano" and args.finish_mask:
         mesh("Pavimento entre umbral y raíl",
              [(-2.90, 3.495, -.003), (2.90, 3.495, -.003),
               (2.90, 6.385, -.003), (-2.90, 6.385, -.003)],

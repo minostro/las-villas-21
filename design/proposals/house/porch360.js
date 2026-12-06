@@ -13,7 +13,7 @@ const HousePorch360 = (() => {
   }
   async function loadLayout(layout) {
     if (location.protocol !== "file:") {
-      return Promise.all([".jpg",".mask.webp",".light.webp"].map(ext=>image(assetDir+layout+ext)));
+      return Promise.all([".jpg",".mask.webp",".light.webp",".paint.webp"].map(ext=>image(assetDir+layout+ext)));
     }
     await new Promise((resolve,reject)=>{
       const script=document.createElement("script"); script.src=assetDir+layout+".local.js";
@@ -40,7 +40,8 @@ const HousePorch360 = (() => {
     if(!gl)return null;
     const program=RoomSurfaceGL.screenProgram(gl,`precision highp float;
       varying vec2 uv;
-      uniform sampler2D panorama,coverage,illumination,floorTile,wallTile;
+      uniform sampler2D panorama,coverage,illumination,floorTile,wallTile,paintable;
+      uniform vec3 wallsTint,ceilingTint;
       uniform vec2 projection,turn,floorRepeat,wallRepeat;
       uniform bool floorOn,wallOn;
       const float pi=3.14159265359;
@@ -53,6 +54,10 @@ const HousePorch360 = (() => {
         vec2 st=vec2(fract(.5+atan(d.x,d.y)/(2.*pi)),.5-asin(clamp(d.z,-1.,1.))/pi);
         vec3 base=texture2D(panorama,st).rgb, mask=texture2D(coverage,st).rgb;
         float luma=dot(base,vec3(.2126,.7152,.0722));
+        vec2 paint=texture2D(paintable,st).rg;
+        float light=pow(dot(base,vec3(.28,.59,.13)),.83);
+        if(wallsTint.r>0.)base=mix(base, .9*wallsTint*light+.1*base,paint.r);
+        if(ceilingTint.r>0.)base=mix(base,.9*ceilingTint*light+.1*base,paint.g);
         const vec3 eye=vec3(1.76,4.12,1.56);
         if(floorOn && mask.r>.001 && d.z<0.){
           vec2 pos=eye.xy+d.xy*(-.0035-eye.z)/d.z;
@@ -77,6 +82,7 @@ const HousePorch360 = (() => {
     const setLight=RoomSurfaceGL.sampler(gl,program,"illumination",4,false);
     const setFloor=RoomSurfaceGL.sampler(gl,program,"floorTile",2,true);
     const setWall=RoomSurfaceGL.sampler(gl,program,"wallTile",3,true);
+    const setPaint=RoomSurfaceGL.sampler(gl,program,"paintable",5,false);
     let activeLayout, prevFloor, prevWall;
     function draw() {
       if(canvas.hidden || !activeLayout)return;
@@ -113,11 +119,15 @@ const HousePorch360 = (() => {
     new ResizeObserver(draw).observe(canvas);
     return {
       draw,
-      set(layout,images,floor,wall){
-        if(layout!==activeLayout){setImage(images[0]);setMask(images[1]);setLight(images[2]);activeLayout=layout;}
+      set(layout,images,floor,wall,paint){
+        if(layout!==activeLayout){setImage(images[0]);setMask(images[1]);setLight(images[2]);setPaint(images[3]);activeLayout=layout;}
         for(const [name,texture,previous,upload] of [["floor",floor,prevFloor,setFloor],["wall",wall,prevWall,setWall]]){
           gl.uniform1i(loc(name+"On"),Number(!!texture));
           if(texture && texture!==previous){upload(texture.image);gl.uniform2fv(loc(name+"Repeat"),texture.metres);}
+        }
+        for(const surface of ["walls","ceiling"]){
+          const rgb=RoomPaint.tones.get(paint?.[surface])?.rgb;
+          gl.uniform3fv(loc(surface+"Tint"),rgb?rgb.map(v=>v/255):[0,0,0]);
         }
         prevFloor=floor;prevWall=wall;draw();
       }
@@ -132,7 +142,7 @@ const HousePorch360 = (() => {
       cache(layouts,layout,()=>loadLayout(layout),4),
       state.floor.active && tile(state.floor),state.wall.active && tile(state.wall)
     ]);
-    if(stamp===revision)renderer.set(layout,images,floor,wall);
+    if(stamp===revision)renderer.set(layout,images,floor,wall,state.paint);
     return true;
   }
   function capture(){renderer.draw();return document.getElementById("porch-sphere").toDataURL("image/jpeg",.97);}

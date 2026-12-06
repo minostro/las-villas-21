@@ -5,13 +5,15 @@
   <meta name="theme-color" content="#f7f5ef"><link rel="icon" href="data:,">
   <title>Cocina · Villa 21</title>
   <link rel="stylesheet" href="../../living-room/panorama/viewer.css">
-  <link rel="stylesheet" href="../../living-room/estudio.css"><link rel="stylesheet" href="../selector/terra.css">
-  <link rel="stylesheet" href="viewer.css">
+  <link rel="stylesheet" href="../../living-room/estudio.css?v=145da91473"><link rel="stylesheet" href="../selector/terra.css">
+  <link rel="stylesheet" href="viewer.css?v=d87f40ca81">
   <script defer src="../selector/formas.js"></script><script defer src="../selector/terra.js"></script>
-  <script defer src="../selector/finishes.js"></script><script defer src="../../house/render.js"></script>
-  <script defer src="../../house/surface-gl.js"></script><script defer src="materials.js"></script>
-  <script defer src="../../../../site/angle-index/catalog.js"></script><script defer src="gallery.js"></script>
-  <script defer src="viewer.js"></script><script defer src="../../living-room/panorama/viewer.js"></script>
+  <link rel="stylesheet" href="../selector/paint.css?v=b470714092">
+  <script defer src="../selector/paint.js?v=eda56bd5f9"></script>
+  <script defer src="../selector/finishes.js?v=97057aaf1b"></script><script defer src="../../house/render.js?v=c019157285"></script>
+  <script defer src="../../house/surface-gl.js"></script><script defer src="materials.js?v=dcc98879ad"></script>
+  <script defer src="../../../../site/angle-index/catalog.js"></script><script defer src="gallery.js?v=1baf393f9a"></script>
+  <script defer src="viewer.js?v=4a8422ad14"></script><script defer src="../../living-room/panorama/viewer.js"></script>
 </head>
 <body>
   <header><a class="marca" href="../../../../index.html#estancias"><i aria-hidden="true"></i>Villa 21</a><span class="lugar">Planta baja</span><a href="../../house/index.html?modelo=planta#vestibulo">Planta en 3D</a><a class="volver" href="../../house/index.html">← Estancias</a></header>
@@ -32,6 +34,11 @@
         <p id="ayuda" hidden>Arrastra o usa las flechas para girar. Usa la rueda o dos dedos para ajustar el zoom.</p>
       </section>
       <aside class="ajustes" aria-label="Acabados de la cocina"><div id="kitchen-controls">
+        <section class="room-paint"><h2>Pintura</h2>
+          <fieldset data-paint="walls" aria-describedby="ayuda-paredes"><legend>Paredes</legend></fieldset>
+          <fieldset id="techo" data-paint="ceiling"><legend>Techo</legend></fieldset>
+          <p id="ayuda-paredes">Elegir pintura sustituye el revestimiento de pared en la propuesta.</p>
+        </section>
         <section><h2>Muebles</h2><div id="paint" class="muestras" role="group" aria-label="Acabado de los muebles"></div></section>
         <section id="vidrios" aria-labelledby="titulo-vidrios"><h2 id="titulo-vidrios">Vidrio de las vitrinas</h2>
           <div id="glass" class="muestras" role="group" aria-labelledby="titulo-vidrios">
@@ -39,10 +46,6 @@
             <button type="button" data-value="transparente"><img src="../selector/muestras/cristal-transparente.webp" alt="">Transparente</button>
           </div></section>
         <section><h2>Carpintería</h2><div id="wood" class="muestras" role="group" aria-label="Acabado de la madera"></div></section>
-        <section><h2>Techo</h2><div id="techo" class="muestras" role="group" aria-label="Pintura del techo">
-          <button data-value="neutral-white"><i style="background:#f4f4f4"></i>Neutral White</button>
-          <button data-value="linen-white"><i style="background:#ede1d2"></i>Linen White</button>
-        </div></section>
         <section id="pared" aria-label="Pared TERRA"></section><section id="suelo" aria-label="Suelo TERRA"></section>
         <button id="restablecer" type="button">Restablecer acabados</button><p id="error" role="alert" hidden></p>
       </div></aside>

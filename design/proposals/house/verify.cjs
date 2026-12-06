@@ -8,7 +8,7 @@ const {chromium}=require("playwright");
 const dir=__dirname,root=path.resolve(dir,"../../..");
 const context=vm.createContext({window:{houseRooms:[]}});
 for(const camera of ["salon","jardin","planta"])vm.runInContext(fs.readFileSync(path.join(dir,"../garden-porch/mesa-lateral/bases/camara-"+camera+".js"),"utf8"),context);
-for(const f of ["../kitchen/selector/formas.js","rooms/ground.js","rooms/bedrooms.js","rooms/upper.js","rooms/service.js","room-guide.js"]){
+for(const f of ["../kitchen/selector/formas.js","rooms/ground.js","rooms/bedrooms.js","rooms/upper.js","rooms/service.js","rooms/exterior-paint.js","room-guide.js"]){
   vm.runInContext(fs.readFileSync(path.join(dir,f),"utf8"),context);
 }
 const rooms=context.window.houseRooms, catalog=vm.runInContext("tileFormats",context);
@@ -16,6 +16,7 @@ function checkData() {
   assert.equal(new Set(rooms.map(r=>r.id)).size,rooms.length);
   assert.equal(catalog.length,25);
   for(const r of rooms){
+    assert.equal(r.defaultPaint?.walls,r.id==="salon"?"neutral-white":"linen-white",r.name+" · pared inicial");
     assert(r.views.length>=2,r.name);
     assert(r.scale&&r.brief&&(r.toggles!==undefined||r.toggleWall),r.id);
     assert.equal(r.proposals.length,r.id==="vestibulo"?0:3,r.name);
@@ -116,6 +117,19 @@ async function checkRoomEditor(browser,url) {
     if(await selected(room)!=="T1")problems.push("A guest-room edit overwrote the principal bedroom");
     await room.selectOption("#room","invitados");await ready(room);
     if(await selected(room)!=="7A")problems.push("Changing room did not load the latest guest-room finish");
+    const choosePaint=async(page,surface,tone)=>{
+      await page.locator('#paint [data-paint="'+surface+'"] [data-tone="'+tone+'"]').click();await ready(page);
+    };
+    const paints=page=>page.locator('#paint [data-tone][aria-pressed="true"]').evaluateAll(
+      chips=>Object.fromEntries(chips.map(chip=>[chip.closest("fieldset").dataset.paint,chip.dataset.tone])));
+    await open(room,"principal");
+    await choosePaint(room,"walls","neutral-white"); await choosePaint(room,"ceiling","linen-white");
+    await open(guest,"invitados");
+    assert.deepEqual(await paints(guest),{walls:"linen-white",ceiling:"neutral-white"});
+    await guest.locator("#reset").click();await ready(guest);
+    await room.reload();await ready(room);
+    assert.deepEqual(await paints(room),{walls:"neutral-white",ceiling:"linen-white"});
+    await open(room,"invitados");assert.deepEqual(await paints(room),{walls:"linen-white",ceiling:"neutral-white"});
     assert.deepEqual(problems,[]);
   } finally {await context.close();}
 }
@@ -173,6 +187,12 @@ async function main(){
       await openPhotographs(page);
       const choices=page.locator("#proposals button");
       assert.equal(await choices.count(),r.proposals.length);
+      for(const [surface,tone] of Object.entries(r.defaultPaint)){
+        const controls=page.locator('#paint [data-paint="'+surface+'"]');
+        assert(await controls.isVisible(),r.name+" · "+surface);
+        assert.equal(await controls.locator("[data-tone]").count(),2);
+        assert.equal(await controls.locator('[aria-pressed="true"][data-tone]').getAttribute("data-tone"),tone);
+      }
       if(r.id==="vestibulo"){
         assert(await page.getByRole("heading",{name:"Propuestas",exact:true}).isHidden());
         const walls=page.getByRole("group",{name:"Paredes",exact:true});
@@ -302,7 +322,7 @@ async function main(){
       assert.equal(await page.locator("#views [aria-pressed=true]").textContent(),title);
     }
     assert.deepEqual(errors,[]);
-    console.log("Verified",rooms.length,"rooms,",angles,"sourced views, object toggles, all 25 shapes on both surfaces, editable proposals and independent vestibule paint finishes, native JPEG export, enlargement, pinned comparisons, persistence and mobile width.");
+    console.log("Verified",rooms.length,"rooms,",angles,"sourced views, object toggles, all 25 shapes on both surfaces, editable proposals and independent room paint finishes, native JPEG export, enlargement, pinned comparisons, persistence and mobile width.");
   }finally{await browser.close();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

@@ -299,6 +299,12 @@ const HouseRender = (() => {
     }
     cc.putImageData(layer,0,0);ctx.drawImage(c,x0,y0);
   }
+  function applyPhotoPaint(ctx,photo,surfaces,selection) {
+    for(const [surface,mask] of Object.entries(surfaces??{})){
+      const tone=RoomPaint.tones.get(selection?.[surface]);
+      if(tone)treat(ctx,photo,{...mask,color:tone.color,plaster:true});
+    }
+  }
   async function existingPorchFloor() {
     return cached(textures,"porche-pavimento-actual",8,async()=>{
       const img=await image(root+"design/proposals/garden-porch/mesa-lateral/fotografias/pavimento-actual.webp");
@@ -340,21 +346,25 @@ const HouseRender = (() => {
     const tile=settings.floor;
     const photographedFloor=source.photographic&&tile.active&&tile.shape==="ta005"&&tile.color==="7A"&&!tile.second&&tile.bond==="trabada";
     const ctx=output.getContext("2d"),meshes={};
-    for(const [surface,mask] of Object.entries(source.paint??{})){
-      const tone=HousePaint.get(settings.paint?.[surface]);
-      if(tone)treat(ctx,photo,{...mask,color:tone.color,plaster:true});
-    }
     if(!visitFloor&&source.floor?.exterior){
       const {image:strip,top}=source.floor.exterior;
       const edge=await image(root+strip);
       ctx.drawImage(edge,0,Math.round(output.height*top),edge.naturalWidth*finishScale,edge.naturalHeight*finishScale);
     }
+    applyPhotoPaint(ctx,photo,visitFloor?(view.visitPaint??source.paint):source.paint,settings.paint);
     for(const type of ["wall","floor"]){
-      if(type==="wall"&&!settings.wall.active)continue;
+      const paintedCladding=type==="wall" && settings.paintedCladding && !settings.wall.active;
+      if(type==="wall"&&!settings.wall.active&&!paintedCladding)continue;
       if(type==="floor"&&(photographedFloor||visitFloor))continue;
       const planes=visitFloor?(view.visitWalls??[]):planeList(source,type);
       meshes[type]=await Promise.all(planes.map(async p=>prepare(photo,p,p.coverage?await image(root+p.coverage):null,output.width,output.height)));
       const existing=source.photographic&&type==="floor"&&!tile.active;
+      if(paintedCladding){
+        const {rgb}=RoomPaint.tones.get(settings.paint.walls);
+        const flat={width:1,height:1,levels:[{width:1,height:1,data:[...rgb,255]}]};
+        for(const mesh of meshes.wall)paint(ctx,mesh,flat);
+        continue;
+      }
       if(!planes.length||(!settings[type].active&&!existing))continue;
       const m=existing?await existingPorchFloor():await material(settings[type]);
       for(const mesh of meshes[type])paint(ctx,mesh,m);
@@ -368,5 +378,5 @@ const HouseRender = (() => {
     }
     return output;
   }
-  return {render,material,dual,formats,colors,planeList,surfaceView,usesSitePhoto,originalImage};
+  return {render,applyPhotoPaint,material,dual,formats,colors,planeList,surfaceView,usesSitePhoto,originalImage};
 })();
