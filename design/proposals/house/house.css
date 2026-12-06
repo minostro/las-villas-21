@@ -14,3 +14,26 @@ header,main{max-width:1550px;margin:auto;padding-inline:clamp(16px,4vw,70px)}hea
 #fit-plan{padding:0;border:0;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:.2em}
 .layout-study img{width:84px;max-width:30%;height:auto;border-radius:4px}
 @media(max-width:680px){.evidence{grid-template-columns:minmax(0,1fr)}}
+
+.study { position:sticky; top:12px; }
+.frame { background:#e9e5db; }
+#pictures .frame { height:clamp(265px,59vw,min(68svh,740px)); }
+#pictures canvas { width:100%; height:100%; object-fit:contain; max-height:100%; }
+#pictures .frame canvas[hidden] { display:none; }
+#original { position:absolute; top:12px; left:12px; padding:8px 13px; border:1px solid var(--line); border-radius:5px; background:var(--paper); }
+#views { margin-top:5px; }
+#views button[aria-pressed=true] { background:#40503d; color:#fff; border-color:#40503d; }
+#pictures .frame #porch-sphere { max-width:none; visibility:visible; touch-action:none; cursor:grab; }
+#porch-sphere:active { cursor:grabbing; }
+#pictures.show-pinned > figure:last-child { display:none; }
+.room-section { border-top:1px solid var(--line); margin-top:clamp(24px,4vw,48px); padding-top:20px; }
+.room-section > h2 { font:500 clamp(26px,3vw,40px)/1.15 var(--serif); margin-bottom:16px; }
+.fit-note { color:var(--muted); font-size:14px; margin-top:10px; }
+@media(max-width:680px){
+  #pictures .frame { height:clamp(215px,47svh,520px); }
+  #original { top:5px; left:5px; padding:5px 7px; font-size:12px; }
+  .study { top:4px; }
+}
+
+.layout aside { max-height:80svh; overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
+@media(max-width:680px){.layout aside{max-height:68svh;scrollbar-gutter:auto;}}

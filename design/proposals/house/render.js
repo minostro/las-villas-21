@@ -171,9 +171,21 @@ const HouseRender = (() => {
     // En una foto la luz puntual y las sombras de las patas pertenecen al lugar.
     let daylight;
     if(plane.photographic){
+      // Sample only the floor when extracting illumination. Old joints and
+      // clay grain disappear in the blur. Strong sunlight boundaries keep
+      // their position even where they run close to the chair legs.
+      sc.globalCompositeOperation="destination-in";
+      sc.drawImage(mask,0,0);
+      const soft=canvas(width,height),blur=soft.getContext("2d",{willReadFrequently:true});
+      blur.filter="blur("+Math.max(2,Math.round(h/210))+"px)";
+      blur.drawImage(source,0,0);
+      const filtered=blur.getImageData(0,0,width,height).data;
       daylight=new Uint8ClampedArray(width*height);
       for(let i=0;i<daylight.length;i++){
-        const j=i*4, luminance=.26*rgb[j]+.62*rgb[j+1]+.12*rgb[j+2];
+        const j=i*4, raw=.26*rgb[j]+.62*rgb[j+1]+.12*rgb[j+2];
+        const smoothLight=.26*filtered[j]+.62*filtered[j+1]+.12*filtered[j+2];
+        const edge=Math.min(1,Math.max(0,(Math.abs(raw-smoothLight)/average-.27)*4));
+        const luminance=smoothLight+(raw-smoothLight)*edge;
         daylight[i]=Math.max(28,Math.min(255,118*Math.pow(luminance/average,.94)));
       }
     }
@@ -285,25 +297,32 @@ const HouseRender = (() => {
   function originalImage(room,view,settings) {
     return usesSitePhoto(room,view,settings)?view.image:(view.visitFrame??view.image);
   }
+  function surfaceView(room,view,settings) {
+    if(view.layouts&&!usesSitePhoto(room,view,settings)){
+      const chosen=settings.toggles[room.furnitureToggle]?settings.layout:"vacio";
+      return {...view,...view.layouts[chosen]};
+    }
+    let source=view;
+    for(const option of room.toggles??[]){
+      if(!settings.toggles[option.id]&&view.off?.[option.id])source={...source,...view.off[option.id]};
+    }
+    return source;
+  }
   async function render(room,view,settings,original=false) {
     await Promise.all([openBundle(room.id),openBundle("materiales")]);
     if(original)return bitmap(await image(root+originalImage(room,view,settings)));
-    let source={...view};
-    if(!original&&view.layouts&&!usesSitePhoto(room,view,settings)){
-      const chosen=settings.toggles[room.furnitureToggle]?settings.layout:"vacio";
-      source={...source,...view.layouts[chosen]};
-    }else if(!original)for(const option of room.toggles??[]){
-      if(!settings.toggles[option.id]&&view.off?.[option.id])source={...source,...view.off[option.id]};
-    }
-    if(source.photographic&&!settings.floor.active&&settings.layout===room.defaultLayout&&settings.toggles[room.furnitureToggle]){
+    const source=surfaceView(room,view,settings);
+    if(source.photographic&&!settings.floor.active&&!settings.wall.active&&settings.layout===room.defaultLayout&&settings.toggles[room.furnitureToggle]){
       return bitmap(await image(root+view.visitFrame));
     }
     const photo=await image(root+source.image);
     const output=bitmap(photo);
     const tile=settings.floor;
-    if(source.photographic&&tile.active&&tile.shape==="ta005"&&tile.color==="7A"&&!tile.second&&tile.bond==="trabada")return output;
+    const photographedFloor=source.photographic&&tile.active&&tile.shape==="ta005"&&tile.color==="7A"&&!tile.second&&tile.bond==="trabada";
     const ctx=output.getContext("2d"),meshes={};
     for(const type of ["wall","floor"]){
+      if(type==="wall"&&!settings.wall.active)continue;
+      if(type==="floor"&&photographedFloor)continue;
       const planes=planeList(source,type);
       meshes[type]=await Promise.all(planes.map(async p=>prepare(photo,p,p.coverage?await image(root+p.coverage):null)));
       const existing=source.photographic&&type==="floor"&&!tile.active;
@@ -320,5 +339,5 @@ const HouseRender = (() => {
     }
     return output;
   }
-  return {render,material,dual,formats,colors,planeList,usesSitePhoto,originalImage};
+  return {render,material,dual,formats,colors,planeList,surfaceView,usesSitePhoto,originalImage};
 })();

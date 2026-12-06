@@ -75,13 +75,11 @@ async function main(){
     assert.equal(await currentTable.getAttribute("aria-pressed"),"true","Keep the owner's saved alternative");
     await page.goto(url+"?mesa=lateral#porche");await ready();
     assert.equal(await sideTable.getAttribute("aria-pressed"),"true");
-    const heroURL=await page.locator("#room-study .layout-study").getAttribute("href");
-    await page.locator("#sources summary").click();
+    const heroURL=rooms.find(r=>r.id==="porche").layoutStudy.href;
     assert.match(await page.locator("#fit-note").textContent(),/11 cm/);
-    await page.locator("#fit-plan").click();await ready();
+    await page.locator("#views").getByRole("button",{name:"En planta",exact:true}).click();await ready();
     assert.match(await page.locator("#caption").textContent(),/Modelo a escala/);
     assert.equal(await sideTable.getAttribute("aria-pressed"),"true");
-    await page.locator("#sources summary").click();
     assert.equal(await page.locator("#room option").count(),rooms.length);
     let angles=0;
     for(const r of rooms){
@@ -97,21 +95,21 @@ async function main(){
         await choices.nth(i).click();await ready();
         assert.equal(await choices.nth(i).getAttribute("aria-pressed"),"true");
       }
-      // The reference and scale must remain available even for a cropped angle.
-      await page.locator("#design-reference summary").click();
-      await page.locator("#inspiration img").evaluate(im=>im.decode());
-      await page.locator("#design-reference summary").click();
+      if(r.id!=="salon"){
+        assert(await page.locator("#room-gallery + #medidas").isVisible());
+        assert.equal(await page.locator("#room-plans .room-plan-pair figure").count(),2);
+        assert.equal(await page.locator("#room-gallery .gallery-angle").count(),await page.evaluate(
+          id=>visitCatalog.rooms.find(room=>room.id===id).angles.length,r.id));
+      }
       assert.equal(await page.locator("#floor [data-shape]").count(),25);
       if(r.views.some(v=>v.wall||v.walls)&&r.wallDefault!==false)assert.equal(await page.locator("#wall [data-shape]").count(),25);
       for(const v of r.views){
         await page.locator("#views").getByRole("button",{name:v.name,exact:true}).click();
         await ready();angles++;
-        await page.locator("#sources summary").click();
-        assert.equal(await page.locator("#source-link").getAttribute("href"),"../../../"+(v.visitFrame??v.image));
-        if(!v.originalLabel)await page.locator("#source-preview").evaluate(im=>im.decode());
-        assert.equal(await page.locator("#scale").textContent(),r.scale);
-        assert.equal(await page.locator("#plan-wrap").isVisible(),!!r.planBox,r.name+" plan excerpt");
-        await page.locator("#sources summary").click();
+        if(r.id!=="salon" && !v.originalLabel){
+          const source=v.visitFrame??v.image;
+          assert.equal(await page.locator('#room-gallery [data-source="'+source+'"]').count(),1,r.name+" source "+source);
+        }
         const before=await digest();
         assert.match(await page.locator("#current").getAttribute("aria-label"),new RegExp(r.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
         const box=await page.locator("#current").evaluate(c=>[c.width,c.height]);
@@ -144,7 +142,7 @@ async function main(){
     assert.notEqual(await digest("pinned"),await digest());
     await page.getByLabel("Probar el suelo en la foto real",{exact:true}).check();await ready();
     assert.match(await page.locator("#caption").textContent(),/Base de la visita/);
-    assert.equal(await page.locator("#source-link").getAttribute("href"),"../../../site/video-stills/garden-porch/vuelta.jpg");
+    assert.equal(await page.locator("#room-gallery [data-source$='vuelta.jpg']").count(),1);
     const tiledSitePhoto=await digest();
     await page.getByRole("button",{name:"Ver foto original",exact:true}).click();await ready();
     assert.notEqual(tiledSitePhoto,await digest());
@@ -173,7 +171,7 @@ async function main(){
     }
     const last=await digest();await page.reload();await ready();
     assert.equal(await digest(),last);assert.equal(await digest("pinned"),before);
-    await page.locator("#current").locator("..").getByRole("button").click();
+    await page.getByRole("button",{name:"Ampliar la vista actual",exact:true}).click();
     assert.equal(await page.locator("#large").evaluate(c=>c.width),await page.locator("#current").evaluate(c=>c.width));
     await page.locator("#zoom-close").click();
     const jpeg=await page.evaluate(async()=>{

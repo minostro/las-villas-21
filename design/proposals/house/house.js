@@ -8,7 +8,7 @@
   const copy=value=>JSON.parse(JSON.stringify(value));
   let saved={};
   try {saved=JSON.parse(localStorage.getItem(storageKey))||{};}catch{}
-  let room,viewIndex=0,settings,pinned,original=false,version=0,blobURL,zoomTarget;
+  let room,viewIndex=0,settings,pinned,original=false,version=0,blobURL,zoomTarget,showPinned=false,sphere=false;
   const roomState=saved.rooms&&typeof saved.rooms==="object"?saved.rooms:{};
   const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
   function button(label,callback,pressed) {
@@ -33,20 +33,29 @@
     return state;
   }
   function remember() {
-    roomState[room.id]={settings,viewIndex,pinned,original};
+    roomState[room.id]={settings,viewIndex,pinned,sphere,hasWallChoice:true};
     try{localStorage.setItem(storageKey,JSON.stringify({current:room.id,rooms:roomState}));}catch{}
   }
   function setRoom(id) {
     room=objects[id]??rooms[0];if(!room)return;
-    const prev=roomState[room.id];settings=normalize(room,prev?.settings);
+    const prev=roomState[room.id];
+    // Before optional wainscots were added, older room records saved a default
+    // wall.active=true even where no wall controls or ceramic surfaces existed.
+    if(prev && !prev.hasWallChoice && room.wallDefault===false){
+      for(const choice of [prev.settings,prev.pinned?.settings]){
+        if(choice?.wall)choice.wall.active=false;
+      }
+    }
+    settings=normalize(room,prev?.settings);
     pinned=prev?.pinned?{settings:normalize(room,prev.pinned.settings),original:!!prev.pinned.original}:null;
-    original=!!prev?.original;viewIndex=Number.isInteger(prev?.viewIndex)&&room.views[prev.viewIndex]?prev.viewIndex:0;
+    original=false;showPinned=false;viewIndex=Number.isInteger(prev?.viewIndex)&&room.views[prev.viewIndex]?prev.viewIndex:room.openingView??0;
     const url=new URL(location.href), layout=url.searchParams.get("mesa");
     if(room.layouts&&Object.hasOwn(room.layouts,layout)){
       settings.layout=layout;settings.sitePhoto=false;settings.toggles[room.furnitureToggle]=true;original=false;
       if(room.views[viewIndex].originalLabel)viewIndex=0;
       url.searchParams.delete("mesa");history.replaceState(null,"",url);
     }
+    sphere=room.id==="porche" && (prev?.sphere??true) && !url.searchParams.has("vista") && !layout;
     if(url.searchParams.has("vista")){
       const target=url.searchParams.get("vista");
       const requested=room.views.findIndex(v=>(v.id??v.image.split("/").pop().replace(/\.[^.]+$/,""))===target);
@@ -59,21 +68,15 @@
     }
     for (const picker of document.querySelectorAll(".terra-surface .picker")) picker.open = false;
     $("room").value=room.id;$("level").textContent=room.level;$("title").textContent=room.name;$("brief").textContent=room.brief;
-    $("plan-wrap").hidden=!room.planBox;
-    const study=$("room-study");
-    study.replaceChildren();study.hidden=!(room.layoutStudy||room.id==="salon");
-    if(room.layoutStudy){
-      const link=node("a",room.layoutStudy.label,"layout-study");link.href=room.layoutStudy.href;
-      const thumb=node("img");thumb.src=room.layoutStudy.thumbnail;thumb.alt="";link.prepend(thumb);study.append(link);
-      if(room.layoutStudy.angles){
-        const angles=node("a","Todos los ángulos del porche");angles.href=room.layoutStudy.angles;study.append(angles);
-      }
-    }else if(room.id==="salon")study.append(sourceLink("Explorar el salón en 360° con y sin pufs ↗","../living-room/index.html"));
     $("angle-index").href="../../../site/angle-index/index.html#"+room.id;
     document.title=room.name+" · Villa 21";
-    history.replaceState(null,"","#"+encodeURIComponent(room.id));refresh();if($("sources").open)drawPlan();
+    const visit=url.searchParams.get("seccion")==="visita";
+    if(visit)url.searchParams.delete("seccion");
+    url.hash=room.id; history.replaceState(null,"",url);refresh();
+    if(visit)requestAnimationFrame(()=>$("room-gallery").scrollIntoView());
+    $("salon-link").hidden=room.id!=="salon";
   }
-  function change(action) {action();original=false;refresh();}
+  function change(action) {action();original=false;showPinned=false;refresh();}
   function renderSurface(type, visible) {
     const section = $(type);
     section.hidden = !visible;
@@ -82,7 +85,7 @@
     TerraPicker.render(section, settings[type], {
       label: floor ? "Suelo" : room.wallLabel ?? "Pared",
       toggle: floor ? "Probar suelo TERRA" : room.toggleWall && (room.wallToggleLabel ?? "Mostrar el revestimiento"),
-      note: !planeList(room.views[viewIndex],type).length && "Esta superficie se aprecia desde otro ángulo.",
+      note: !sphere && !planeList(HouseRender.surfaceView(room,room.views[viewIndex],settings),type).length && "Esta superficie se aprecia desde otro ángulo.",
       onChange: patch => change(() => { settings[type] = TerraPicker.change(settings[type],patch); })
     });
   }
@@ -93,8 +96,9 @@
   function caption(s,photo,view) {
     if(photo)return view.originalLabel??"Foto original";
     const items=[];
-    if(planeList(view,"floor").length)items.push(s.floor.active?"Suelo "+titleFor(s,"floor"):"Suelo actual");
-    if(planeList(view,"wall").length&&s.wall.active)items.push((room.wallLabel??"Pared")+" "+titleFor(s,"wall"));
+    const source=HouseRender.surfaceView(room,view,s);
+    if(planeList(source,"floor").length)items.push(s.floor.active?"Suelo "+titleFor(s,"floor"):"Suelo actual");
+    if(planeList(source,"wall").length&&s.wall.active)items.push((room.wallLabel??"Pared")+" "+titleFor(s,"wall"));
     if(room.layouts && s.toggles[room.furnitureToggle])items.push(room.layouts[s.layout]);
     if(view.layouts){
       const cover=view.layouts[s.toggles[room.furnitureToggle]?s.layout:"vacio"];
@@ -123,7 +127,13 @@
       const choice=preset(patch);
       return button(title,()=>change(()=>{settings=choice;}),!original&&JSON.stringify(choice)===JSON.stringify(settings));
     }));
-    $("views").replaceChildren(...room.views.map((v,i)=>button(v.name,()=>{viewIndex=i;refresh();},viewIndex===i)));
+    const views=room.views.map((v,i)=>button(v.name,()=>{
+      viewIndex=i;sphere=false;showPinned=false;refresh();
+    },!sphere && viewIndex===i));
+    if(room.id==="porche") views.unshift(button("Modelo 360°",()=>{
+      sphere=true;original=false;showPinned=false;refresh();
+    },sphere));
+    $("views").replaceChildren(...views);
     $("objects").replaceChildren();$("objects").hidden=!(room.toggles?.length);
     if(room.toggles?.length) {
       $("objects").append(node("h2","Elementos"));
@@ -135,57 +145,25 @@
     for(const type of ["floor","wall"])renderSurface(type,room.views.some(v=>planeList(v,type).length));
     $("pin").textContent=pinned?"Cerrar comparación":"Fijar y comparar";$("pin").setAttribute("aria-expanded",String(!!pinned));
     $("original").textContent=original?"Ver propuesta":view.originalLabel==="Plano original"?"Ver plano original":"Ver foto original";$("original").setAttribute("aria-pressed",String(original));
-    $("reference").hidden=!pinned;$("pictures").classList.toggle("compare",!!pinned);
+    $("reference").hidden=!showPinned;
+    $("pictures").classList.toggle("show-pinned",showPinned);
+    $("show-pinned").hidden=!pinned || sphere;
+    $("show-pinned").textContent=showPinned?"Volver a la selección actual":"Ver selección fijada";
+    $("show-pinned").setAttribute("aria-pressed",String(showPinned));
+    $("pin").hidden=sphere;
+    $("porch-sphere").hidden=!sphere || original;
+    $("current").hidden=sphere && !original;
+    $("current").closest(".frame").querySelector(".expand").hidden=sphere && !original;
     $("caption").textContent=(pinned?"B · ":"")+caption(settings,original,view);
+    if(sphere && !original)$("caption").textContent="Modelo a escala en 360° · Porche del jardín";
     if(pinned)$("reference").querySelector("figcaption").textContent="A · "+caption(pinned.settings,pinned.original,view);
-  }
-  function provenance(view) {
-    $("scale").textContent=room.scale;
-    const plan=view.originalLabel==="Plano original",sourceImage=HouseRender.originalImage(room,view,settings);
-    const src=root+sourceImage;
-    $("source-title").textContent=plan?"Plano de origen":"Foto de origen";
-    $("source-action").textContent=plan?"Ampliar el dibujo original ↗":"Ampliar la foto original ↗";
-    $("source-link").href=src;
-    const preview=$("source-preview");
-    preview.hidden=plan;
-    if(!plan&&preview.getAttribute("src")!==src)preview.src=src;
-    const credit=sourceImage===view.visitFrame?view.visitSource:view.source;
-    $("credit").textContent=[credit,view.note].filter(Boolean).join(" ");
-    for(const [label,path] of view.references??[])$("credit").append(" · ",sourceLink(label,root+path));
-    $("fit-study").hidden=room.id!=="salon";
-    $("fit-plan").hidden=plan||!room.views.some(v=>v.originalLabel==="Plano original");
-    const fitNote=settings.toggles[room.furnitureToggle]&&room.layoutNotes?.[settings.layout];
-    $("fit-note").hidden=!fitNote;
-    $("fit-note").textContent=fitNote||"";
-    const box=$("inspiration");if(box.dataset.room===room.id)return;
-    box.dataset.room=room.id;box.replaceChildren();
-    const pages=room.pages??[];$("design-reference").hidden=!pages.length;if(!pages.length)return;
-    const pdf=root+"design/dossiers/villa-21-current.pdf#page=";
-    const p=node("p");p.append("Inspiración del dossier · ");
-    pages.forEach((v,i)=>{if(i)p.append(" · ");p.append(sourceLink("Pág. "+v,pdf+v));});box.append(p);
-    if(room.inspiration){
-      const page=Number(room.inspiration.match(/page-(\d+)/)?.[1])||pages[0];
-      const a=sourceLink("",pdf+page),im=node("img");im.loading="lazy";im.src=root+room.inspiration;im.alt="Referencia de diseño del dossier para "+room.name;a.append(im);box.append(a);
-    }
-  }
-  function sourceLink(text,href){const a=node("a",text);a.href=href;a.target="_blank";a.rel="noreferrer";return a;}
-  async function drawPlan(){
-    const region=room.planBox,roomId=room.id;
-    if(!region)return;
-    const img=new Image();img.src=root+"plans/dimensioned-floor-plans.jpg";await img.decode();
-    if(room.id!==roomId)return;
-    const c=$("plan"),ctx=c.getContext("2d");const [left,top,right,bottom]=region;
-    // Plan boxes are measured on the 1350 × 983 reference preview.
-    const inset=50,x=Math.max(0,left-inset),y=Math.max(0,top-inset),w=Math.min(1350,right+inset)-x,h=Math.min(983,bottom+inset)-y;
-    const sx=img.width/1350,sy=img.height/983;
-    c.width=Math.floor(w*sx);c.height=Math.floor(h*sy);
-    ctx.drawImage(img,x*sx,y*sy,c.width,c.height,0,0,c.width,c.height);
-    ctx.strokeStyle="#a44d31";ctx.fillStyle="#a44d311a";ctx.lineWidth=3;
-    ctx.fillRect((left-x)*sx,(top-y)*sy,(right-left)*sx,(bottom-top)*sy);ctx.strokeRect((left-x)*sx,(top-y)*sy,(right-left)*sx,(bottom-top)*sy);
   }
   function refresh() {
     const ticket=++version,view=room.views[viewIndex];
-    renderTools(view);provenance(view);remember();
+    renderTools(view);remember();
+    const fitNote=settings.toggles[room.furnitureToggle] && room.layoutNotes?.[settings.layout];
+    $("fit-note").hidden=!fitNote;$("fit-note").textContent=fitNote||"";
+    const snapshot=copy(settings);
     $("error").hidden=true;$("pictures").setAttribute("aria-busy","true");$("download").removeAttribute("href");
     if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null;}
     for(const b of document.querySelectorAll(".expand"))b.disabled=true;
@@ -198,13 +176,26 @@
         if(ticket!==version)return;
         if(!blob)throw Error("La imagen no se pudo exportar.");
         blobURL=URL.createObjectURL(blob);$("download").href=blobURL;
-        const tags=photo?["original"]:[...["floor","wall"].filter(key=>planeList(view,key).length&&state[key].active).map(key=>titleFor(state,key).replaceAll(" / ","-").replaceAll(" ","-")+"-"+state[key].bond),
+        const tags=photo?["original"]:[...["floor","wall"].filter(key=>planeList(HouseRender.surfaceView(room,view,state),key).length&&state[key].active).map(key=>titleFor(state,key).replaceAll(" / ","-").replaceAll(" ","-")+"-"+state[key].bond),
           ...(state.layout && state.toggles[room.furnitureToggle]?[state.layout]:[]),
           ...(room.toggles??[]).map(t=>(state.toggles[t.id]?"con-":"sin-")+t.id)];
         $("download").download=["Villa21",room.id,viewIndex+1,...tags].join("-")+".jpg";
       }
     }
-    const list=[draw("current",copy(settings),original)];if(pinned)list.push(draw("pinned",copy(pinned.settings),pinned.original));
+    const list=[draw("current",snapshot,original)];
+    if(pinned && !sphere)list.push(draw("pinned",copy(pinned.settings),pinned.original));
+    if(sphere && !original)list.push(HousePorch360.show($("porch-sphere"),snapshot).then(supported=>{
+      if(!supported && ticket===version){
+        sphere=false;renderTools(view);
+        $("caption").textContent=caption(snapshot,false,view)+" · Vista fotográfica disponible en este dispositivo";
+      }
+    }));
+    if(room.id!=="salon"){
+      list.push(HouseGallery.show(room,snapshot),HousePlans.show(room,snapshot,view));
+    }else{
+      $("room-gallery").replaceChildren();$("room-plans").replaceChildren();
+    }
+    $("room-gallery").hidden=room.id==="salon";$("medidas").hidden=room.id==="salon";
     Promise.all(list).then(()=>{
       if(ticket!==version)return;
       $("pictures").removeAttribute("aria-busy");$("status").textContent=$("current").getAttribute("aria-label");
@@ -225,15 +216,20 @@
     if ($("room").value==="salon") location.assign("../living-room/index.html");
     else setRoom($("room").value);
   };
-  $("pin").onclick=()=>{pinned=pinned?null:{settings:copy(settings),original};refresh();};
-  $("original").onclick=()=>{original=!original;refresh();};
-  $("fit-plan").onclick=()=>{
-    viewIndex=room.views.findIndex(v=>v.originalLabel==="Plano original");
-    original=false;refresh();
-    $("views").querySelector('[aria-pressed="true"]').focus();
+  $("pin").onclick=()=>{pinned=pinned?null:{settings:copy(settings),original};showPinned=false;refresh();};
+  $("show-pinned").onclick=()=>{showPinned=!showPinned;renderTools(room.views[viewIndex]);};
+  $("download").onclick=event=>{
+    if(!sphere || original)return;
+    event.preventDefault();
+    const a=document.createElement("a");
+    a.download="Villa21-porche-360.jpg";a.href=HousePorch360.capture();a.click();
   };
-  $("reset").onclick=()=>{settings=normalize(room);original=false;refresh();};
-  $("sources").ontoggle=()=>{if($("sources").open)drawPlan();};
+  $("original").onclick=()=>{
+    original=!original;
+    if(sphere && original)viewIndex=HousePorch360.facesGarden()?0:1;
+    refresh();
+  };
+  $("reset").onclick=()=>change(()=>{settings=normalize(room);});
   for(const btn of document.querySelectorAll(".expand"))btn.onclick=()=>{
     zoomTarget=btn.dataset.target;const src=$(zoomTarget),dst=$("large");dst.width=src.width;dst.height=src.height;dst.getContext("2d").drawImage(src,0,0);
     $("zoom-title").textContent=room.name+" · "+room.views[viewIndex].name;$("zoom").classList.remove("natural");$("zoom-size").setAttribute("aria-pressed","false");$("zoom").showModal();

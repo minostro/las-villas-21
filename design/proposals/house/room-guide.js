@@ -46,8 +46,14 @@
     "terraza-buhardilla":["Zona de riego",["Terraza despejada",show({manguera:false})],["Barro rojizo",{...show({manguera:false}),...floor("ta002","7A")}]],
     trastero:["Objetos en el centro",["Centro despejado",show({bultos:false})],["Suelo marfil",{...show({bultos:false}),...floor("cuadrado","T2")}]]
   };
+  // Start with the camera that shows the proposal and its usable floor together.
+  const openingViews = {
+    principal:1, infantil:2, invitados:2, flexible:1, pasillo:1, trastero:1,
+    buhardilla:1, "bano-suite":1, "terraza-entrada":1
+  };
   for(const room of window.houseRooms){
     const entry=guide[room.id];if(!entry)continue;
+    room.openingView=openingViews[room.id]??0;
     const [first,...rest]=directions[room.id];room.proposals=[[first,{}],...rest];
     room.planBox??=entry[0];room.inspiration??="design/dossier-images/current/page-"+entry[1];
     if(room.level==="Planta primera") room.level="Primera planta";

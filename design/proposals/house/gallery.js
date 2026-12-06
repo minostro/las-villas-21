@@ -1,0 +1,326 @@
+"use strict";
+
+window.HouseGallery = (() => {
+  const root = "../../../";
+  const sheet = root + "plans/dimensioned-floor-plans.jpg";
+  const rooms = new Map(visitCatalog.rooms.map(room => [room.id, room]));
+  const svgNS = "http://www.w3.org/2000/svg";
+  let dialog, stage, dialogTitle, sizeButton;
+  let activeRoom, activeSettings, renderJob = Promise.resolve(), renderVersion = 0, pairs = [];
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  function button(label, click, className) {
+    const b = element("button", label, className);
+    b.type = "button";
+    b.addEventListener("click", click);
+    return b;
+  }
+  function svgNode(tag, attrs) {
+    const node = document.createElementNS(svgNS, tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    return node;
+  }
+
+  function showInDialog(media, title, sizeAvailable = true) {
+    if (!dialog) {
+      dialog = element("dialog", "", "gallery-dialog");
+      dialog.setAttribute("aria-labelledby", "gallery-zoom-title");
+      const bar = element("div", "", "zoom-tools");
+      dialogTitle = element("strong");
+      dialogTitle.id = "gallery-zoom-title";
+      sizeButton = button("Tamaño original", () => {
+        const natural = dialog.classList.toggle("gallery-natural");
+        sizeButton.setAttribute("aria-pressed", String(natural));
+      });
+      const close = button("Cerrar", () => dialog.close());
+      close.autofocus = true;
+      bar.append(dialogTitle, sizeButton, close);
+      stage = element("div", "", "gallery-zoom-area");
+      dialog.append(bar, stage);
+      document.body.append(dialog);
+      dialog.addEventListener("close", () => { if (!dialog.open) stage.replaceChildren(); });
+      dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+    }
+    dialogTitle.textContent = title;
+    sizeButton.hidden = !sizeAvailable;
+    sizeButton.setAttribute("aria-pressed", "false");
+    dialog.classList.remove("gallery-natural");
+    stage.replaceChildren(media);
+    stage.scrollTop = stage.scrollLeft = 0;
+    if (!dialog.open) dialog.showModal();
+  }
+  function photo(src, label, rotation = 0, crop) {
+    const image = element("img");
+    image.alt = label;
+    image.loading = "eager";
+    image.decoding = "async";
+    if (!rotation && !crop) {
+      image.src = src;
+      return image;
+    }
+    // Rotate the survey scan at its native pixel dimensions. Drawing locally
+    // also works in a file:// page because the pixels never leave the canvas.
+    const oriented = element("canvas");
+    oriented.setAttribute("role", "img");
+    oriented.setAttribute("aria-label", label);
+    image.addEventListener("load", () => {
+      if (crop) {
+        const [x,y,w,h] = crop;
+        oriented.width = w;
+        oriented.height = h;
+        oriented.getContext("2d").drawImage(image,x,y,w,h,0,0,w,h);
+        return;
+      }
+      oriented.width = image.naturalHeight;
+      oriented.height = image.naturalWidth;
+      const ctx = oriented.getContext("2d");
+      ctx.translate(oriented.width / 2, oriented.height / 2);
+      ctx.rotate(rotation * Math.PI / 180);
+      ctx.drawImage(image, -image.naturalWidth / 2, -image.naturalHeight / 2);
+    });
+    image.src = src;
+    return oriented;
+  }
+  function openImage(src, title, rotation = 0, crop) {
+    showInDialog(photo(src, title, rotation, crop), title);
+  }
+  function showVideo(angle) {
+    const player = element("iframe");
+    player.title = "Visita original · IMG_" + angle.video;
+    player.allowFullscreen = true;
+    player.src = root + "site/angle-index/player.html?video=" + angle.video + "&t=" + angle.time +
+      (Number.isFinite(angle.end) ? "&end=" + angle.end : "");
+    showInDialog(player, player.title + " · " + time(angle.time), false);
+  }
+  function time(seconds) {
+    const h = Math.round(seconds * 100);
+    const fraction = String(h % 100).padStart(2, "0").replace(/0+$/, "");
+    return String(Math.floor(h / 6000)).padStart(2, "0") + ":" +
+      String(Math.floor(h / 100) % 60).padStart(2, "0") + (fraction ? "," + fraction : "");
+  }
+  function sourceLabel(angle) {
+    if (angle.video) return "IMG_" + angle.video + " · " + time(angle.time);
+    const match = (angle.source || angle.image).match(/photos\/(building-survey|appraisal)\/page-(\d+)-(?:image|im)(\d+)/);
+    if (match) return (match[1] === "appraisal" ? "Tasación" : "Inspección") + " · pág. " + Number(match[2]) + " · foto " + match[3];
+    return angle.page ? "Archivo del dossier · pág. " + angle.page : "Fotografía de la visita";
+  }
+  function figure(media, title, caption, expand, className = "") {
+    const f = element("figure", "", className);
+    const imageButton = button("", expand, "gallery-image");
+    imageButton.setAttribute("aria-label", "Ampliar · " + title);
+    imageButton.append(media);
+    f.append(imageButton, element("figcaption", caption));
+    return f;
+  }
+
+  function planThumbnail(room, guide, full) {
+    // Floor-plan coordinates are normalized to the same 1350 × 983 drawing
+    // as room.planBox. Keep nearby dimensions around each camera in the crop.
+    const firstStair = room.id === "escalera" && (guide.points?.[0] > 500);
+    let box = firstStair ? [555,475,654,609] : room.planBox;
+    if (room.id === "terraza-entrada") box = [198,628,414,740];
+    if (room.id === "porche") box = [199,96,417,207];
+    const points = guide.points;
+    const x = points?.[0], y = points?.[1], tx = points?.[2], ty = points?.[3];
+    const tight = box ? [
+      Math.min(box[0], x ?? Infinity, tx ?? Infinity) - 25,
+      Math.min(box[1], y ?? Infinity, ty ?? Infinity) - 16,
+      Math.max(box[2], x ?? -Infinity, tx ?? -Infinity) + 32,
+      Math.max(box[3], y ?? -Infinity, ty ?? -Infinity) + 24
+    ] : [156,60,1175,752];
+    let extent = tight;
+    if (full && box) {
+      const col = box[0] > 850 ? [867,1179] : box[0] > 500 ? [495,837] : [153,498];
+      extent = [col[0],62,col[1],759];
+    }
+    const w = extent[2] - extent[0], h = extent[3] - extent[1];
+    const svg = svgNode("svg", {
+      viewBox: [extent[0], extent[1], w, h].join(" "),
+      width: Math.round(w * 1852 / 1350), height: Math.round(h * 1348 / 983),
+      role: "img", "aria-label": "Plano acotado · " + room.name + ". " + guide.note
+    });
+    svg.append(svgNode("image", {href: sheet, x:0, y:0, width:1350, height:983}));
+    if (box && !points && room.id !== "terraza-entrada") {
+      svg.append(svgNode("rect", {x:box[0], y:box[1], width:box[2]-box[0], height:box[3]-box[1],
+        fill:"#ae693415", stroke:"#9f5a37", "stroke-width":1.8}));
+    }
+    if (!points) return svg;
+    const length = Math.hypot(tx-x, ty-y), dx = (tx-x)/length, dy = (ty-y)/length;
+    const head = Math.min(7, length * 0.26);
+    const polygon = [[tx,ty],[tx-dx*head-dy*head*.66,ty-dy*head+dx*head*.66],
+      [tx-dx*head+dy*head*.66,ty-dy*head-dx*head*.66]].map(p=>p.join(",")).join(" ");
+    svg.append(svgNode("line", {x1:x,y1:y,x2:tx,y2:ty,stroke:"white","stroke-width":5.5}),
+      svgNode("line", {x1:x,y1:y,x2:tx,y2:ty,stroke:"#a23b25","stroke-width":2.8}),
+      svgNode("polygon", {points:polygon,fill:"#a23b25",stroke:"#fff","stroke-width":.6}));
+    if (!guide.facade && !guide.outside) svg.append(svgNode("circle", {cx:x,cy:y,r:3.2,fill:"#a23b25",stroke:"white","stroke-width":1.2}));
+    return svg;
+  }
+  function planFigure(room, guide, title) {
+    const text = room.id === "trastero" ? "La lámina acotada solo recoge las plantas sobre rasante." :
+      guide.outside ? "Sentido desde el jardín. La cámara queda fuera de la planta dibujada." :
+      guide.facade ? "Sentido respecto a la fachada. El patio queda fuera del dibujo." :
+      guide.points ? "Posición y dirección aproximadas." :
+      room.planBox ? "Estancia localizada. Orientación sin confirmar." : "La cámara queda fuera de la planta dibujada.";
+    return figure(planThumbnail(room,guide,false),"Plano · "+title,text,
+      ()=>showInDialog(planThumbnail(room,guide,true),"Plano acotado · "+title),"gallery-plan");
+  }
+
+  function archiveLinks(guides) {
+    const group = element("div","","gallery-archives");
+    for (const ref of guides) {
+      const label = "Dossier · pág. " + ref.page + " · " + ref.label;
+      const b = button("",()=>openImage(root+ref.file,label),"gallery-archive");
+      const image = photo(root+ref.file,"");
+      b.append(image,element("span",label));
+      group.append(b);
+    }
+    return group;
+  }
+  function photoStudy(room, angle, guide, title) {
+    const view = room.views.find(v=>v.image === angle.image || v.visitFrame === angle.image);
+    if (!view) {
+      if (!guide.study) return null;
+      const [path, name, crop] = guide.study;
+      return figure(photo(root+path,name,0,crop),title+" · "+name,name+" · imagen de archivo",
+        ()=>openImage(root+path,title+" · "+name,0,crop));
+    }
+    const caption = "Propuesta con tus acabados";
+    const placeholder = element("span","Preparando propuesta…","gallery-pending");
+    const f = figure(placeholder,title+" · "+caption,caption,()=>{
+      const media = f.querySelector("canvas");
+      if (media) {
+        const copy = element("canvas");
+        copy.width = media.width;
+        copy.height = media.height;
+        copy.getContext("2d").drawImage(media,0,0);
+        showInDialog(copy,title+" · "+f.querySelector("figcaption").textContent);
+      }
+    });
+    f.querySelector("button").disabled = true;
+    pairs.push({view,angle,figure:f});
+    return f;
+  }
+  function angleCard(room, angle) {
+    const token = angle.image.split("/").pop();
+    const guide = window.houseCameraGuide[room.id]?.[token] || {note:"Orientación pendiente de contraste con el plano."};
+    const article = element("article","","gallery-angle");
+    article.dataset.source = angle.image;
+    const name = room.name + " · " + angle.name;
+    const header = element("div","","gallery-angle-title");
+    header.append(element("h3",angle.name));
+    if (angle.video) header.append(button("Ver vídeo · "+sourceLabel(angle),()=>showVideo(angle),"gallery-video"));
+    article.append(header);
+    const grid = element("div","","gallery-comparison");
+    const source = angle.source || angle.image;
+    const rotation = (angle.source ? 90 : guide.rotation ?? angle.rotation) || 0;
+    grid.append(figure(photo(root+source,name,rotation),"Original · "+name, "Original · "+sourceLabel(angle),
+      ()=>openImage(root+source,"Original · "+name,rotation)));
+    const study = photoStudy(room,angle,guide,name);
+    if (study) grid.append(study);
+    else grid.classList.add("gallery-original-only");
+    grid.append(planFigure(room,guide,name));
+    article.append(grid);
+    const note = element("p",guide.note,"gallery-landmark");
+    if (!study) note.append(" Vista original sin estudio editable.");
+    article.append(note);
+    if (guide.refs?.length || guide.plan) {
+      const references = archiveLinks(guide.refs || []);
+      if (guide.plan) {
+        const [file,label] = guide.plan;
+        const showPlan = button("",()=>openImage(root+file,label),"gallery-archive");
+        showPlan.append(photo(root+file,""),element("span",label));
+        references.append(showPlan);
+      }
+      article.append(references);
+    }
+    return article;
+  }
+
+  async function renderStudies(room, settings, ticket, jobs) {
+    for (const {view,angle,figure:f} of jobs) {
+      // Yield to the room switch, material picker and primary view between
+      // photos. Never launch new work from a previous room or selection.
+      await new Promise(resolve=>setTimeout(resolve,0));
+      if (ticket !== renderVersion) return;
+      let state = settings, renderView = view, label = "Propuesta con tus acabados";
+      if (view.visitFrame) {
+        if (view.visitFrame === angle.image) {
+          state = {...settings,sitePhoto:false};
+        } else {
+          // The two alternate site cameras have calibrated photo masks for
+          // the existing set and the empty porch, but no lateral/wood edit.
+          if (settings.toggles[room.furnitureToggle] && settings.layout !== room.defaultLayout) {
+            f.hidden = true;
+            f.parentElement.classList.add("gallery-original-only");
+            const context = f.closest("article").querySelector(".gallery-landmark");
+            context.textContent = window.houseCameraGuide[room.id][angle.image.split("/").pop()].note + " ";
+            const jump = button("Ver la mesa seleccionada desde la cámara frontal", () => {
+              const nearby = document.querySelector('.gallery-angle[data-source="' + CSS.escape(view.visitFrame) + '"]');
+              if (!nearby) return;
+              nearby.scrollIntoView({block:"start"});
+              nearby.querySelector(".gallery-image").focus({preventScroll:true});
+            }, "gallery-nearby");
+            context.append(jump);
+            continue;
+          }
+          renderView = {...view,layouts:undefined,visitFrame:undefined};
+          label = "Propuesta sobre la foto de la visita";
+        }
+      }
+      f.hidden = false;
+      f.parentElement.classList.remove("gallery-original-only");
+      const guide = window.houseCameraGuide[room.id]?.[angle.image.split("/").pop()];
+      if (guide) f.closest("article").querySelector(".gallery-landmark").textContent = guide.note;
+      const b = f.querySelector("button");
+      b.disabled = true;
+      f.setAttribute("aria-busy","true");
+      try {
+        const result = await HouseRender.render(room,renderView,state);
+        if (ticket !== renderVersion) { result.width = result.height = 1; return; }
+        result.setAttribute("aria-label",label+" · "+angle.name);
+        result.setAttribute("role","img");
+        b.replaceChildren(result);
+        b.disabled = false;
+        f.querySelector("figcaption").textContent = label;
+      } catch {
+        if (ticket !== renderVersion) return;
+        b.replaceChildren(element("span","No se pudo cargar el estudio.","gallery-pending"));
+        f.querySelector("figcaption").textContent = "Propuesta no disponible";
+        activeSettings = null;
+      } finally {
+        if (ticket === renderVersion) f.removeAttribute("aria-busy");
+      }
+    }
+  }
+  function show(room, settings) {
+    const gallery = document.getElementById("room-gallery"), catalogRoom = rooms.get(room.id);
+    if (!gallery) return Promise.resolve();
+    if (room !== activeRoom || !gallery.firstElementChild) {
+      ++renderVersion;
+      activeRoom = room;
+      activeSettings = null;
+      pairs = [];
+      gallery.replaceChildren();
+      gallery.hidden = !catalogRoom || !window.houseCameraGuide[room.id];
+      if (gallery.hidden) return Promise.resolve();
+      const heading = element("div","","gallery-heading");
+      heading.append(element("h2","Ángulos documentados"),element("span",catalogRoom.angles.length+" vistas"));
+      gallery.append(heading);
+      if (catalogRoom.note) gallery.append(element("p",catalogRoom.note,"gallery-room-note"));
+      for (const angle of catalogRoom.angles) gallery.append(angleCard(room,angle));
+    }
+    if (gallery.hidden) return Promise.resolve();
+    const signature = JSON.stringify(settings);
+    if (signature === activeSettings) return renderJob;
+    activeSettings = signature;
+    const ticket = ++renderVersion;
+    renderJob = renderStudies(room,JSON.parse(signature),ticket,pairs);
+    return renderJob;
+  }
+  return {show,openImage,showVideo};
+})();

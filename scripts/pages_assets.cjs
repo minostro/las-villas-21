@@ -31,4 +31,6 @@ function collectRoomPaths(value) {
   }
 }
 context.window.houseRooms.forEach(collectRoomPaths);
+vm.runInContext(read("design/proposals/house/gallery-data.js"),context);
+collectRoomPaths(context.window.houseCameraGuide);
 process.stdout.write(JSON.stringify([...assets]));

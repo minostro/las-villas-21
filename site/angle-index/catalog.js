@@ -708,6 +708,14 @@ const visitCatalog = {
           "proposal": "design/proposals/house/index.html?vista=page-32-image151#infantil"
         },
         {
+          "name": "Armario y techo sobre la puerta del dormitorio",
+          "image": "site/photos/building-survey/page-25-image123.jpg"
+        },
+        {
+          "name": "Encuentro lateral del armario con el techo",
+          "image": "site/photos/building-survey/page-27-image130.jpg"
+        },
+        {
           "name": "Escritorio y ventana desde la cama",
           "image": "site/video-stills/index/IMG_2967-17s-escritorio.jpg",
           "video": 2967,
@@ -854,6 +862,13 @@ const visitCatalog = {
           "video": 2968,
           "time": 225.2,
           "proposal": "design/proposals/house/index.html?vista=familiar-bide#bano-familiar"
+        },
+        {
+          "name": "Frente de la bañera y toalla desde la mampara",
+          "image": "site/video-stills/index/IMG_2968-240s-banera-frontal.jpg",
+          "video": 2968,
+          "time": 240,
+          "page": 10
         },
         {
           "name": "Bañera, grifería y mampara desde el lavabo",

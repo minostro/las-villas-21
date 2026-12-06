@@ -13,7 +13,12 @@
   <script defer src="rooms/ground.js"></script><script defer src="rooms/bedrooms.js"></script>
   <script defer src="rooms/upper.js"></script><script defer src="rooms/service.js"></script>
   <script defer src="room-guide.js"></script>
-  <script defer src="render.js"></script><script defer src="house.js"></script>
+  <link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="plans.css">
+  <script defer src="../../../site/angle-index/catalog.js"></script>
+  <script defer src="render.js"></script><script defer src="surface-gl.js"></script>
+  <script defer src="gallery-data.js"></script><script defer src="gallery.js"></script>
+  <script defer src="plans-data.js"></script><script defer src="plans.js"></script>
+  <script defer src="porch360.js"></script><script defer src="house.js"></script>
 </head>
 <body>
   <header><a class="brand" href="../../../index.html#estancias"><i aria-hidden="true"></i>Villa 21</a><span class="place">Rocafort</span>
@@ -23,38 +28,33 @@
     <div class="heading"><div><p id="level"></p><h1 id="title">Estancias</h1></div>
       <label class="choose">Cambiar de estancia<select id="room"></select></label></div>
     <p id="brief"></p>
-    <p id="room-study" hidden></p>
+    <a hidden id="salon-link" href="../living-room/index.html">Propuesta en 360°, dossier y planos del salón</a>
     <div class="layout">
       <section class="study" aria-label="Vistas de la estancia">
-        <fieldset><legend>Ángulo de la cámara</legend><div id="views" class="segments"></div></fieldset>
         <div id="pictures">
           <figure id="reference" hidden><div class="frame"><canvas id="pinned" role="img"></canvas><button type="button" class="expand" data-target="pinned" aria-label="Ampliar la vista fijada">⤢</button></div><figcaption></figcaption></figure>
-          <figure><div class="frame"><canvas id="current" role="img"></canvas><button type="button" class="expand" data-target="current" aria-label="Ampliar la vista actual">⤢</button></div><figcaption id="caption"></figcaption></figure>
+          <figure><div class="frame">
+            <canvas id="current" role="img"></canvas>
+            <canvas id="porch-sphere" role="group" aria-label="Modelo del porche en 360°. Arrastra o usa las flechas para girar." tabindex="0" hidden></canvas>
+            <button type="button" id="original" aria-pressed="false">Ver foto original</button>
+            <button type="button" class="expand" data-target="current" aria-label="Ampliar la vista actual">⤢</button>
+          </div><figcaption id="caption"></figcaption></figure>
         </div>
+        <div id="views" class="segments" role="group" aria-label="Punto de vista"></div>
         <p id="error" role="alert" hidden></p>
-        <div class="actions"><button type="button" id="pin" class="primary">Fijar y comparar</button>
-          <button type="button" id="original" aria-pressed="false">Ver foto original</button>
+        <div class="actions"><button type="button" id="pin">Fijar comparación</button><button type="button" id="show-pinned" aria-pressed="false" hidden>Ver selección fijada</button>
           <a id="download" download>Guardar imagen ↓</a></div>
-        <details id="sources"><summary>Ver el origen de esta vista y comprobar medidas</summary>
-          <div class="evidence">
-            <figure><h2 id="source-title">Foto de origen</h2>
-              <a id="source-link" target="_blank" rel="noreferrer"><img id="source-preview" alt="" loading="lazy"><span id="source-action"></span></a>
-              <figcaption id="credit"></figcaption></figure>
-            <section><h2>Plano y medidas</h2><p id="scale"></p>
-              <div id="plan-wrap" hidden><canvas id="plan" role="img" aria-label="Ubicación de la estancia en el plano"></canvas></div>
-              <p id="fit-note" hidden></p>
-              <p><button id="fit-plan" type="button" hidden>Ver esta distribución en planta</button><a id="fit-study" href="../living-room/index.html#medidas" hidden>Ver la planta amueblada del salón</a></p>
-              <p><a id="plan-link" href="../../../plans/dimensioned-floor-plans.pdf" target="_blank" rel="noreferrer">Abrir plano acotado ↗</a></p>
-            </section>
-          </div>
-        </details>
-        <details id="design-reference"><summary>Ver la referencia del dossier</summary><div id="inspiration"></div></details>
       </section>
       <aside aria-label="Acabados y distribución"><section class="section"><h2>Propuestas</h2><div class="segments" id="proposals"></div></section><div id="objects" class="section"></div>
         <section id="floor" class="section"></section><section id="wall" class="section"></section>
         <button id="reset" type="button" class="reset">Restablecer esta estancia</button>
       </aside>
     </div>
+    <section id="room-gallery" class="room-section" aria-label="Fotos de la visita y dossier"></section>
+    <section class="room-section" id="medidas" aria-labelledby="measures-title"><h2 id="measures-title">Medidas y planos</h2>
+      <div id="room-plans"></div>
+      <p class="fit-note" id="fit-note" hidden></p>
+    </section>
     <p class="sr" id="status" role="status"></p>
   </main>
   <dialog id="zoom"><div class="zoom-tools"><strong id="zoom-title"></strong><button type="button" id="zoom-size" aria-pressed="false">Tamaño original</button><button type="button" id="zoom-close">Cerrar</button></div><div class="zoom-area"><canvas id="large"></canvas></div></dialog>

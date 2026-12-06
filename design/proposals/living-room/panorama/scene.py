@@ -72,6 +72,7 @@ parser.add_argument(
         "comedor",
         "planta",
         "mesa-planta",
+        "mesa-pano",
         "mesa-salon",
         "mesa-jardin",
     ),
@@ -1584,6 +1585,38 @@ for l, (u, v) in zip(
     uv.data, [(0.015, 0.716), (0.98, 0.716), (0.98, 0.931), (0.015, 0.836)]
 ):
     l.uv = (u, v)
+if args.view == "mesa-pano":
+    # A camera inside the porch sees the sides and top of this cropped plate.
+    # Feather those borders into the daylight sky using a separate UV set.
+    visible_uv = nd.new("ShaderNodeUVMap")
+    visible_uv.uv_map = uv.name
+    lk(visible_uv.outputs["UV"], t.inputs["Vector"])
+    edge_uv = plate.data.uv_layers.new(name="Límites de foto")
+    for corner, point in zip(edge_uv.data, [(0, 0), (1, 0), (1, 1), (0, 1)]):
+        corner.uv = point
+    bounds = nd.new("ShaderNodeUVMap")
+    bounds.uv_map = edge_uv.name
+    xy = nd.new("ShaderNodeSeparateXYZ")
+    lk(bounds.outputs["UV"], xy.inputs[0])
+    def edge_fade(axis, width):
+        curve = nd.new("ShaderNodeValToRGB")
+        cr = curve.color_ramp
+        cr.elements[0].color = (0, 0, 0, 1)
+        cr.elements[1].color = (0, 0, 0, 1)
+        for pos in (width, 1 - width):
+            cr.elements.new(pos).color = (1, 1, 1, 1)
+        cr.interpolation = "EASE"
+        lk(xy.outputs[axis], curve.inputs[0])
+        return curve.outputs[0]
+    opacity = nd.new("ShaderNodeMath")
+    opacity.operation = "MULTIPLY"
+    lk(edge_fade("X", .17), opacity.inputs[0])
+    lk(edge_fade("Y", .28), opacity.inputs[1])
+    mix = nd.new("ShaderNodeMixShader")
+    lk(opacity.outputs[0], mix.inputs[0])
+    lk(nd.new("ShaderNodeBsdfTransparent").outputs[0], mix.inputs[1])
+    lk(em.outputs[0], mix.inputs[2])
+    lk(mix.outputs[0], nd.get("Material Output").inputs["Surface"])
 plate.visible_diffuse = False
 plate.visible_glossy = False
 plate.visible_shadow = False
@@ -1591,7 +1624,7 @@ plate.visible_shadow = False
 # El estudio lateral reutiliza la envolvente del salón y sólo recoloca el comedor.
 if porch_study:
     # El fondo fotográfico del salón está recortado para otra cámara.
-    plate.hide_render = True
+    plate.hide_render = args.view != "mesa-pano"
     mat_rail = mat("Guía del cierre", "57574f", rough=0.45, metal=0.65)
     for offset in (-0.016, 0.016):
         box(
@@ -1966,6 +1999,17 @@ if args.neutral_light:
     sun.angle = 0.18
     back.inputs["Strength"].default_value = 0.50
     back.inputs["Color"].default_value = (1, 1, 1, 1)
+if args.view == "mesa-pano":
+    sky = world.node_tree.nodes.new("ShaderNodeBackground")
+    sky.inputs["Color"].default_value = color("dde9f1")
+    sky.inputs["Strength"].default_value = 2.4
+    visible = world.node_tree.nodes.new("ShaderNodeLightPath")
+    blend = world.node_tree.nodes.new("ShaderNodeMixShader")
+    links = world.node_tree.links
+    links.new(visible.outputs["Is Camera Ray"], blend.inputs[0])
+    links.new(back.outputs[0], blend.inputs[1])
+    links.new(sky.outputs[0], blend.inputs[2])
+    links.new(blend.outputs[0], world.node_tree.nodes.get("World Output").inputs["Surface"])
 sc.world = world
 sc.render.engine = "CYCLES"
 sc.cycles.samples = args.samples
@@ -1995,14 +2039,14 @@ sc.collection.objects.link(cam)
 sc.camera = cam
 cd.clip_start = 0.025
 cd.clip_end = 160
-if args.view == "pano":
+if args.view in ("pano", "mesa-pano"):
     cd.type = "PANO"
     cd.panorama_type = "EQUIRECTANGULAR"
     cam.location = {
         "centro": (-0.42, -0.19, 1.55),
         "umbral": (1.66, -3.235, 1.56),
         "corredera": (0.04, 3.225, 1.56),
-    }[args.camera]
+    }[args.camera] if args.view == "pano" else (1.76, 4.12, 1.56)
     cam.rotation_euler = (pi / 2, 0, 0)
     sc.render.resolution_y = args.width // 2
 elif args.view in ("planta", "mesa-planta"):
@@ -2099,6 +2143,17 @@ if args.neutral_light:
             Image.composite(neutral, base, coverage).save(args.output, quality=94, subsampling=0)
 elif not args.paint_mask:
     bpy.ops.render.render(write_still=True)
+if args.view == "mesa-pano" and args.finish_mask:
+    clean = mesh("Iluminación continua del porche",
+                 [(-2.90, 3.495, -.003), (2.90, 3.495, -.003),
+                  (2.90, 6.385, -.003), (-2.90, 6.385, -.003)],
+                 [(0, 1, 2, 3)], mat("Arcilla de referencia", "bcbcbc", rough=.87))
+    sc.render.resolution_percentage = 60
+    sc.cycles.samples = min(18, args.samples)
+    sc.render.filepath = str(args.output.with_suffix(".light.jpg").resolve())
+    bpy.ops.render.render(write_still=True)
+    bpy.data.objects.remove(clean, do_unlink=True)
+    sc.render.resolution_percentage = 100
 if args.finish_mask or args.paint_mask:
     # Rojo: pavimento. Verde: pared del comedor. El resto de la geometría
     # ocluye los acabados, incluidos muebles, molduras y huecos de puertas.
@@ -2122,6 +2177,7 @@ if args.finish_mask or args.paint_mask:
     else:
         floor_mask = emission_mask("Arcilla", (1, 0, 0))
         wall_mask = emission_mask("Pared del comedor", (0, 1, 0))
+    porch_facade = emission_mask("Fachada del porche", (0, 0, 1)) if args.view == "mesa-pano" else None
     for obj in sc.objects:
         if obj.type == "LIGHT":
             obj.hide_render = True
@@ -2135,12 +2191,25 @@ if args.finish_mask or args.paint_mask:
                 mask = painted_doors
             elif obj.active_material == glass:
                 mask = clear_glazing
+        elif args.view == "mesa-pano":
+            if obj.name.startswith("Porche · pared lateral"):
+                mask = wall_mask
+            elif obj.name.startswith("Muro jardín"):
+                mask = porch_facade
+            elif obj.active_material == glass:
+                # The table must transmit the coverage of the ground beneath it.
+                continue
         elif obj == tiles or obj.name.startswith("Base de juntas de arcilla"):
             mask = floor_mask
         elif obj.name.startswith(("Pared comedor", "Dintel interior")):
             mask = wall_mask
         for slot in obj.material_slots:
             slot.material = mask
+    if args.view == "mesa-pano":
+        mesh("Pavimento entre umbral y raíl",
+             [(-2.90, 3.495, -.003), (2.90, 3.495, -.003),
+              (2.90, 6.385, -.003), (-2.90, 6.385, -.003)],
+             [(0, 1, 2, 3)], floor_mask)
     back.inputs["Strength"].default_value = 0
     sc.view_settings.view_transform = "Raw"
     sc.view_settings.look = "None"
