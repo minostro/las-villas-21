@@ -53,6 +53,7 @@ def public_files():
         if file.suffix.lower() in WEB_TYPES:
             files.add(file)
     files.add(KITCHEN / "formas/repeticiones.json")
+    files.add(HOUSE / "floor-model/vendor/three-LICENSE.txt")
 
     # Read the same JS data as the site. Paths in the catalog are repository-relative.
     data_scripts = [file for file in Links(HOUSE / "index.html").scripts

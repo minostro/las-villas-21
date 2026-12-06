@@ -8,6 +8,7 @@ The [live Villa 21 site](https://villas-21.minostro.com/) updates after each pus
 
 | To see | Open |
 | --- | --- |
+| Open the connected 3D models | [Bedroom floor](design/proposals/house/index.html?modelo=planta#invitados) · [Ground floor](design/proposals/house/index.html?modelo=planta#vestibulo) · [Attic and roof terrace](design/proposals/house/index.html?modelo=planta#buhardilla) · [Basement storage room](design/proposals/house/index.html?modelo=planta#trastero) |
 | The dimensioned ground floor, bedroom floor and attic | [Floor plans](plans/dimensioned-floor-plans.pdf) · [image](plans/dimensioned-floor-plans.jpg) |
 | The latest 65-page design dossier | [Current dossier](design/dossiers/villa-21-current.pdf) |
 | The house as photographed | [Building survey](site/survey/building-survey.pdf) · [survey and appraisal photos](site/photos/) · [captioned appraisal and location sheets](site/appraisal/photo-and-location-annex.pdf) |
@@ -69,6 +70,8 @@ The numbered previews show all 90 full-resolution [generated studies](design/ren
 [Working studies](design/studies/) include tile-pattern diagrams, comparison panels and intermediate design images. [Original drawing scripts](design/working-sources/) preserve the earlier tile geometry and image masks. They refer to the source workspace filenames recorded in the inventory.
 
 ## Sources and storage
+
+The floor models share a plan coordinate system within each storey. Select **Planta en 3D** to see how the rooms join, enter a room and rotate its view, or use **Ver foto original** to see a nearby documented direction. The [survey](design/proposals/house/floor-model/survey.js) gives each camera’s source and records what still needs measuring. The entrance patio extents, stair rises and attic roof heights are approximations. The basement sheet is missing, so its study covers only the storage room. Its reverse view toward the garage entrance is inferred. The photographic kitchen, living-room and porch studies also have their own detailed 360° viewers.
 
 The plan sheet comes from appraisal PDF page 38. The photo and location annex comes from pages 24–37. The inventory records the appraisal's local source path. The full financial appraisal and purchase paperwork remain with the owner's originals. The plan sheet covers three above-ground levels. Site dimensions for fitted work still need a field check.
 

@@ -39,3 +39,9 @@ header,main{max-width:1550px;margin:auto;padding-inline:clamp(16px,4vw,70px)}hea
 @media(max-width:680px){.layout aside{max-height:68svh;scrollbar-gutter:auto;}}
 
 .camera-hint { display:block; font-size:.82rem; padding:2px 0; border:0; border-bottom:1px solid var(--line); background:none; color:var(--muted); }
+
+#pictures .frame #floor-model { max-width:none; visibility:visible; touch-action:none; cursor:grab; }
+#floor-model:active { cursor:grabbing; }
+#model-modes, #model-cameras { margin-top:6px; }
+#model-modes:empty, #model-cameras:empty { display:none; }
+#model-modes button[aria-pressed=true], #model-cameras button[aria-pressed=true] { background:#40503d; color:#fff; border-color:#40503d; }

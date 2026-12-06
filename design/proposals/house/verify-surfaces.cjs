@@ -171,6 +171,7 @@ async function run() {
     for (const [id, frames] of Object.entries(shots)) {
       if (filter.length && !filter.includes(id)) continue;
       await page.goto(url + "#" + id);
+      if(id!=="porche")await page.locator("#model-modes").getByRole("button",{name:"Fotografías",exact:true}).click();
       await page.locator("#views button").filter({hasNotText:"360°"}).first().click();
       await ready();
       const toggle = page.locator('#wall [data-control="active"]');

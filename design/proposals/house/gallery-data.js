@@ -63,6 +63,7 @@ window.houseCameraGuide = (() => {
       "IMG_2962-103s-contraventana.jpg": sight(null,"Detalle de la contraventana en el umbral. El encuadre cerrado no fija el sentido de cámara.")
     },
     aseo: {
+      "IMG_2963-25p25s-salida-aseo.jpg": sight([320,463,285,464],"Desde el interior del aseo se ve el paso al vestíbulo."),
       "aseo-puerta.jpg": sight([281,464,320,460],"La cámara mira al lavabo y al inodoro a través de la puerta del pasillo."),
       "aseo-lavabo.jpg": sight([299,465,321,455],"La cámara acaba de entrar desde el pasillo y encuadra el lavabo.",[bath]),
       "IMG_2963-15s-radiador.jpg": sight([311,452,335,472],"Desde el lavabo se gira a la derecha hacia el radiador. La pared se deduce del recorrido entre 00:10 y 00:16.")
@@ -90,6 +91,7 @@ window.houseCameraGuide = (() => {
       "IMG_2968-104s-umbral-terraza.jpg": sight([719,237,713,201],"La hoja abierta y la guía de la puerta sitúan el umbral exterior.")
     },
     vestidor: {
+      "IMG_2968-217p2s-salida-vestidor.jpg": sight([699,394,651,394],"El giro hacia la salida sitúa el umbral junto a los armarios."),
       "vestidor-desde-puerta.jpg": sight([660,383,728,384],"Desde el distribuidor se mira al interior del vestidor y sus frentes."),
       "vestidor-hacia-bano.jpg": sight([683,362,706,411],"La puerta del baño queda frente a la cámara que viene del dormitorio."),
       "IMG_2968-24s-armario-abierto.jpg": sight(null,"Se ve el interior del armario junto a la silla. El detalle no permite fijar su tramo.")
@@ -99,6 +101,7 @@ window.houseCameraGuide = (() => {
       "page-36-image170.jpg": sight([713,477,671,447],"La cámara gira desde el lavabo a la bañera, con la puerta del vestidor visible a su lado."),
       "page-36-image169.jpg": sight([710,450,715,488],"Vista frontal del inodoro y el mueble bajo el espejo."),
       "IMG_2968-48s-entrada-suite.jpg": {...sight([697,425,710,485],"El vídeo entra desde el vestidor y muestra el lavabo y el radiador.",[dossier(8,"08-01.jpg","Lavabo y radiador · antes y después")]),study:["design/dossier-images/current/page-08-01.jpg","Propuesta de lavabo · encuadre reinterpretado",[749,140,823,705]]},
+      "IMG_2968-53s-bide-suite.jpg": sight([711,449,745,423],"Al entrar desde el vestidor, el bidé apoya contra el tabique de la puerta. El radiador está en la pared perpendicular."),
       "IMG_2968-72s-banera-suite.jpg": sight(null,"La cámara desciende al borde de la bañera. La dirección sobre el plano es incierta.")
     },
     "terraza-dormitorios": {

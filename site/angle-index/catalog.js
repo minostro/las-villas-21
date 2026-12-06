@@ -404,6 +404,12 @@ const visitCatalog = {
       ],
       "angles": [
         {
+          "name": "Desde el lavabo hacia la salida",
+          "image": "site/video-stills/index/IMG_2963-25p25s-salida-aseo.jpg",
+          "video": 2963,
+          "time": 25.25
+        },
+        {
           "name": "Desde el pasillo",
           "image": "design/proposals/house/media/upper/aseo-puerta.jpg",
           "proposal": "design/proposals/house/index.html?vista=aseo-puerta#aseo",
@@ -564,6 +570,12 @@ const visitCatalog = {
       ],
       "angles": [
         {
+          "name": "Desde los armarios hacia la salida",
+          "image": "site/video-stills/index/IMG_2968-217p2s-salida-vestidor.jpg",
+          "video": 2968,
+          "time": 217.2
+        },
+        {
           "name": "Desde la puerta hacia los armarios",
           "image": "design/proposals/house/media/bedrooms/vestidor-desde-puerta.jpg",
           "video": 2968,
@@ -612,6 +624,12 @@ const visitCatalog = {
           "image": "site/video-stills/index/IMG_2968-48s-entrada-suite.jpg",
           "video": 2968,
           "time": 48
+        },
+        {
+          "name": "Bidé y radiador junto a la entrada",
+          "image": "site/video-stills/index/IMG_2968-53s-bide-suite.jpg",
+          "video": 2968,
+          "time": 53
         },
         {
           "name": "Bañera y borde junto al lavabo",

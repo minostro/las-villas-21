@@ -82,7 +82,13 @@
   function markCurrent(link, current) {
     if (current) link.setAttribute("aria-current","page"); else link.removeAttribute("aria-current");
   }
+  function saveFloorModel() {
+    try { localStorage.setItem("villa21.living-room.floor-model.v1",JSON.stringify({
+      floor:state.floor,paint:state.paint,toggles:{pufs:layout==="con"}
+    })); } catch {}
+  }
   function showLayout() {
+    saveFloorModel();
     for (const a of lights) markCurrent(a,a.dataset.luz===state.light);
     for (const a of cameras) markCurrent(a,a.dataset.camara===camera);
     for (const a of layouts) markCurrent(a,a.dataset.pufs===layout);
@@ -156,6 +162,7 @@
   for (const group of byId("pintura").querySelectorAll("[data-paint]")) bindPaint(group);
 
   function apply() {
+    saveFloorModel();
     references.updateStudies();
     if (!byId("visita").hidden) byId("comparar").click();
     for(const listener of listeners) listener();

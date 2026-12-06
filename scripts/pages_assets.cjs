@@ -33,4 +33,10 @@ function collectRoomPaths(value) {
 context.window.houseRooms.forEach(collectRoomPaths);
 vm.runInContext(read("design/proposals/house/gallery-data.js"),context);
 collectRoomPaths(context.window.houseCameraGuide);
+for (const name of ["plans-data.js","floor-model/survey.js"]) {
+  vm.runInContext(read("design/proposals/house/"+name),context);
+}
+for (const room of Object.values(context.window.FloorSurvey.rooms)) {
+  for (const camera of room.cameras) assets.add(camera.image);
+}
 process.stdout.write(JSON.stringify([...assets]));

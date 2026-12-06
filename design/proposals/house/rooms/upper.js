@@ -217,7 +217,7 @@
   const attic = {
     ...honey, ...skirting, wallLabel: 'Rodapié de los pilares', wallToggleLabel: 'Probar el rodapié cerámico', id: 'buhardilla', name: 'Buhardilla', level: 'Buhardilla', pages: [11, 62, 63],
     brief: 'El mismo panal arena recorre el estar y llega al escritorio bajo la cubierta. La alfombra opcional de 70 × 150 cm ocupa el paso junto al sofá, visible desde la escalera y la terraza.',
-    scale: 'La planta marca un ancho total de 6,05 m y un tramo de 8,85 m desde la terraza hasta el retranqueo. La proyección usa la retícula existente, estimada en 40 cm. Medir una losa, el paso junto al sofá y la altura bajo la pendiente.',
+    scale: 'La planta marca un ancho de 6,05 m. La cadena izquierda suma 3,15 m de terraza y 12,25 m de interior. En el otro lateral figura un total de 14,40 m. Comprobar esta discrepancia en la casa. La proyección usa la retícula existente, estimada en 40 cm. Medir una losa, el paso junto al sofá y la altura bajo la pendiente.',
     toggles: [{ id: 'rug', name: 'Alfombra junto al sofá · 70 × 150 cm', default: false }],
     views: [
       { name: 'Desde la escalera a la terraza', image: still + 'attic/estar-origen.jpg', source: 'Fotograma original site/video-stills/attic/estar-origen.jpg. Misma vista de la casa que en la página 62 del dossier.',

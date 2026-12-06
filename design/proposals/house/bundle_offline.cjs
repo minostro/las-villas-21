@@ -7,6 +7,8 @@ const base=__dirname, root=path.resolve(base,"../../.."), out=path.join(base,"of
 const context=vm.createContext({window:{houseRooms:[]}});
 for(const camera of ["salon","jardin","planta"])vm.runInContext(fs.readFileSync(path.join(base,"../garden-porch/mesa-lateral/bases/camara-"+camera+".js"),"utf8"),context);
 for(const f of ["ground","bedrooms","upper","service"])vm.runInContext(fs.readFileSync(path.join(base,"rooms",f+".js"),"utf8"),context);
+for(const f of ["plans-data.js","gallery-data.js","floor-model/survey.js"])
+  vm.runInContext(fs.readFileSync(path.join(base,f),"utf8"),context);
 fs.mkdirSync(out,{recursive:true});
 const types={".jpg":"image/jpeg",".png":"image/png",".webp":"image/webp"};
 function encode(file){return "data:"+types[path.extname(file)]+ ";base64,"+fs.readFileSync(file).toString("base64");}
@@ -23,7 +25,7 @@ const pitches=JSON.parse(fs.readFileSync(path.join(base,"../kitchen/selector/for
 save("materiales",materials,"window.housePitches="+JSON.stringify(pitches)+";\n");
 for(const room of context.window.houseRooms){
   const files={};
-  for(const {image} of room.panoramaPhotos??[])files["../../../"+image]=encode(path.join(root,image));
+  for(const {image} of [...(room.panoramaPhotos??[]),...(context.window.FloorSurvey.rooms[room.id]?.cameras??[])])files["../../../"+image]=encode(path.join(root,image));
   for(const view of room.views){
     const paths=[view.image,view.visitFrame,...Object.values(view.off??{}).map(v=>v.image),...Object.values(view.overlays??{}).map(v=>v.image)];
     for(const layout of Object.values(view.layouts??{}))paths.push(layout.image,layout.floor.coverage,layout.floor.exterior?.image);

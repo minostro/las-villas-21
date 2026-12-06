@@ -95,7 +95,9 @@ h2 { font-size: clamp(2.75rem, 4.4vw, 5rem); line-height: 1; letter-spacing: -.0
 .rooms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.75rem clamp(1.1rem, 2.4vw, 3rem); }
 .floor-section { margin-block-start: 2rem; scroll-margin-top: 1.25rem; }
 .floor-section:not([hidden]) ~ .floor-section:not([hidden]) { padding-top: 1.5rem; border-top: 1px solid var(--line); margin-block-start: 3rem; }
-.floor-section > h3 { font-size: clamp(2rem, 3vw, 3rem); line-height: 1.15; letter-spacing: -.04em; }
+.floor-heading {display:flex;align-items:baseline;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.floor-heading a {color:inherit;text-underline-offset:.2em}
+.floor-heading h3 { font-size: clamp(2rem, 3vw, 3rem); line-height: 1.15; letter-spacing: -.04em; }
 .floor-section .rooms { margin-top: 1.15rem; }
 .access-note { margin-top: .35rem; color: var(--muted); line-height: 1.5; }
 .room { min-width: 0; }

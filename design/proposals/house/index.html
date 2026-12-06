@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="house.css"><link rel="stylesheet" href="../kitchen/selector/terra.css">
   <script>window.houseRooms=[];</script>
   <script defer src="../kitchen/selector/formas.js"></script><script defer src="../kitchen/selector/terra.js"></script>
+  <script defer src="../kitchen/selector/finishes.js"></script>
   <script defer src="../garden-porch/mesa-lateral/bases/camara-salon.js"></script>
   <script defer src="../garden-porch/mesa-lateral/bases/camara-jardin.js"></script>
   <script defer src="../garden-porch/mesa-lateral/bases/camara-planta.js"></script>
@@ -18,6 +19,9 @@
   <script defer src="render.js"></script><script defer src="surface-gl.js"></script>
   <script defer src="gallery-data.js"></script><script defer src="gallery.js"></script>
   <script defer src="plans-data.js"></script><script defer src="plans.js"></script>
+  <script defer src="floor-model/vendor/three-r160.min.js"></script>
+  <script defer src="floor-model/survey.js"></script><script defer src="floor-model/furniture.js"></script>
+  <script defer src="floor-model/viewer.js"></script>
   <script defer src="porch360.js"></script><script defer src="house.js"></script>
 </head>
 <body>
@@ -35,15 +39,18 @@
           <figure id="reference" hidden><div class="frame"><canvas id="pinned" role="img"></canvas><button type="button" class="expand" data-target="pinned" aria-label="Ampliar la vista fijada">⤢</button></div><figcaption></figcaption></figure>
           <figure><div class="frame">
             <canvas id="current" role="img"></canvas>
+            <canvas id="floor-model" role="group" aria-label="Modelo en tres dimensiones. Arrastra o usa las flechas para girar." tabindex="0" hidden></canvas>
             <canvas id="porch-sphere" role="group" aria-label="Modelo del porche en 360°. Arrastra o usa las flechas para girar." tabindex="0" hidden></canvas>
             <button type="button" id="original" aria-pressed="false">Ver foto original</button>
             <button type="button" class="expand" data-target="current" aria-label="Ampliar la vista actual">⤢</button>
           </div><figcaption id="caption"></figcaption></figure>
         </div>
+        <div class="segments" id="model-modes" role="group" aria-label="Modelo y fotografías"></div>
+        <div class="segments" id="model-cameras" role="group" aria-label="Cámara del modelo"></div>
         <div id="views" class="segments" role="group" aria-label="Punto de vista"></div>
         <p id="error" role="alert" hidden></p>
         <div class="actions"><button type="button" id="pin">Fijar comparación</button><button type="button" id="show-pinned" aria-pressed="false" hidden>Ver selección fijada</button>
-          <a id="download" download>Guardar imagen ↓</a></div>
+          <button type="button" id="save-model" hidden>Guardar imagen ↓</button><a id="download" download>Guardar imagen ↓</a></div>
       </section>
       <aside aria-label="Acabados y distribución"><section class="section"><h2>Propuestas</h2><div class="segments" id="proposals"></div></section><div id="objects" class="section"></div>
         <section id="floor" class="section"></section><section id="wall" class="section"></section>

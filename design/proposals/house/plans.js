@@ -256,7 +256,7 @@ window.HousePlans = (() => {
     if(model.panorama){
       const p=model.panorama,detail=el("details","room-plan-panorama"),link=el("button","room-plan-sheet","Ver el tramo de "+p.source);
       link.type="button";link.onclick=()=>HouseGallery.showVideo({video:p.video,time:p.start,end:p.end});
-      detail.append(el("summary",null,"Medidas pendientes para el 360°"),el("p",null,p.observed),el("p",null,p.missing),link);
+      detail.append(el("summary",null,"Medidas por confirmar en la casa"),el("p",null,p.observed),el("p",null,p.missing),link);
       notes.append(detail);
     }
     const open=el("button","room-plan-sheet","Ver lámina completa");open.type="button";open.disabled=true;notes.append(open);
@@ -280,5 +280,10 @@ window.HousePlans = (() => {
     lastResult=Promise.all([originalJob,drawingJob]).finally(()=>{if(ticket===version)target.removeAttribute("aria-busy");});
     return lastResult;
   }
-  return {show};
+  async function openLevel(level) {
+    const crops={ground:[125,62,460,812],first:[495,65,834,817],attic:[842,70,1190,807]};
+    const labels={ground:"Planta baja",first:"Primera planta",attic:"Buhardilla"};
+    enlarged(labels[level]+" · Plano original acotado",cropSheet(await sheet(),crops[level]));
+  }
+  return {show,openLevel};
 })();

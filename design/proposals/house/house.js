@@ -3,7 +3,7 @@
   const {formats,planeList}=HouseRender;
   const rooms=window.houseRooms;
   const $=id=>document.getElementById(id);
-  const root="../../../",storageKey="villa21.room-studies.v1";
+  const storageKey="villa21.room-studies.v1";
   const objects=Object.fromEntries(rooms.map(r=>[r.id,r]));
   const copy=value=>JSON.parse(JSON.stringify(value));
   function readSaved(key) {
@@ -12,6 +12,26 @@
   const saved=readSaved(storageKey)??{};
   const downloads=new Map();
   let room,viewIndex=0,settings,pinned,original=false,version=0,zoomTarget,showPinned=false,sphere=false;
+  let modelMode="",modelCamera=0;
+  const survey=id=>window.FloorSurvey.rooms[id];
+  function roomSettings(id) {
+    if(id==="cocina"){
+      const k=KitchenFinishes, choice=k.restored(readSaved(k.storageKey)?.selection)??k.initial;
+      const floor=TerraPicker.normalize(null,{shape:choice.floorShape,active:true,
+        color:k.isChecker(choice)?k.firstColor(choice):k.singleColor(choice),second:k.isChecker(choice)?k.secondColor(choice):null});
+      const wall=TerraPicker.normalize(null,{shape:choice.wallShape,color:k.wallColor(choice),bond:k.wallBond(choice),active:true});
+      return {...choice,floor,wall,toggles:{}};
+    }
+    if(id==="salon"){
+      const native=readSaved("villa21.living-room.floor-model.v1");
+      return {floor:TerraPicker.normalize(native?.floor,{shape:"hexagono",color:"2B",active:true}),
+        paint:native?.paint??{ceiling:"neutral-white",walls:"neutral-white"},
+        toggles:{pufs:native?.toggles?.pufs??true}};
+    }
+    if(room?.id===id)return settings;
+    const record=readSaved(storageKey+"."+id)??roomState[id];
+    return objects[id]?normalize(objects[id],record?.settings):null;
+  }
   const roomState=saved.rooms&&typeof saved.rooms==="object"?saved.rooms:{};
   const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
   function button(label,callback,pressed) {
@@ -36,14 +56,14 @@
     return state;
   }
   function remember() {
-    roomState[room.id]={settings,viewIndex,pinned,sphere,hasWallChoice:true};
+    roomState[room.id]={settings,viewIndex,pinned,sphere,modelMode,modelCamera,hasWallChoice:true};
     // Independent keys keep a tab editing one room from overwriting another.
     try{
       localStorage.setItem(storageKey+"."+room.id,JSON.stringify(roomState[room.id]));
       localStorage.setItem(storageKey+".current",JSON.stringify(room.id));
     }catch{}
   }
-  function setRoom(id) {
+  function setRoom(id,requestedMode) {
     room=objects[id]??rooms[0];if(!room)return;
     const prev=readSaved(storageKey+"."+room.id)??roomState[room.id];
     // Before optional wainscots were added, older room records saved a default
@@ -63,6 +83,21 @@
       url.searchParams.delete("mesa");history.replaceState(null,"",url);
     }
     sphere=room.id==="porche" && (prev?.sphere??true) && !url.searchParams.has("vista") && !layout;
+    const previousMode=prev?.modelMode;
+    const defaultMode=["porche","salon"].includes(room.id)?"":"room";
+    modelMode=survey(room.id)?(previousMode??defaultMode):"";
+    if(url.searchParams.get("modelo")==="sala")modelMode="room";
+    if(url.searchParams.get("modelo")==="planta")modelMode="level";
+    if(requestedMode!==undefined)modelMode=requestedMode;
+    if(layout || url.searchParams.has("vista") || url.searchParams.has("seccion"))modelMode="";
+    if(room.id==="salon" && modelMode){
+      if(modelMode==="room"){location.assign("../living-room/index.html");return;}
+      url.searchParams.delete("modelo");history.replaceState(null,"",url);
+      setRoom("vestibulo","level");return;
+    }
+    if(modelMode)sphere=false;
+    modelCamera=survey(room.id)?.cameras[prev?.modelCamera]?prev.modelCamera:0;
+    url.searchParams.delete("modelo");
     if(url.searchParams.has("vista")){
       const target=url.searchParams.get("vista");
       const requested=room.views.findIndex(v=>(v.id??v.image.split("/").pop().replace(/\.[^.]+$/,""))===target);
@@ -85,14 +120,14 @@
   }
   function change(action) {action();original=false;showPinned=false;refresh();}
   function setPhoto(index) {
-    viewIndex=index;sphere=false;showPinned=false;
+    viewIndex=index;sphere=false;modelMode="";showPinned=false;
   }
   function objectVisible(view,id) {
     return Boolean(view.off?.[id] || view.overlays?.[id] || view.treatments?.[id] ||
       (id==="rug" && view.rug) || (id===room.furnitureToggle && view.layouts));
   }
   function alternateCamera(matches) {
-    if(sphere || matches(room.views[viewIndex])) return -1;
+    if(modelMode || sphere || matches(room.views[viewIndex])) return -1;
     return room.views.findIndex(matches);
   }
   function cameraHint(container,index) {
@@ -111,7 +146,7 @@
     TerraPicker.render(section, settings[type], {
       label: floor ? "Suelo" : room.wallLabel ?? "Pared",
       toggle: floor ? "Probar suelo TERRA" : room.toggleWall && (room.wallToggleLabel ?? "Mostrar el revestimiento"),
-      note: !sphere && !planeList(HouseRender.surfaceView(room,room.views[viewIndex],settings),type).length && "Esta superficie se aprecia desde otro ángulo.",
+      note: !modelMode && !sphere && !planeList(HouseRender.surfaceView(room,room.views[viewIndex],settings),type).length && "Esta superficie se aprecia desde otro ángulo.",
       onChange: patch => change(() => {
         if(alternate>=0)setPhoto(alternate);
         settings[type]=TerraPicker.change(settings[type],patch);
@@ -154,6 +189,32 @@
     return normalize(room,{floor:surface("floor"),wall:surface("wall"),
       toggles:{...base.toggles,...patch.toggles}});
   }
+  function setModel(mode,index=modelCamera) {
+    modelMode=mode;modelCamera=index;sphere=false;original=false;showPinned=false;refresh();
+  }
+  function modelReference() {
+    const record=survey(room.id);
+    const heading=HouseFloor3D.heading();
+    const selected=record.cameras[modelCamera];
+    const origin=FloorSurvey.position(selected.positionRoom??room.id,selected.at);
+    const catalog=visitCatalog.rooms.find(r=>r.id===room.id);
+    let best,score=-Infinity;
+    for(const camera of record.cameras){
+      if((camera.level??record.level)!==(selected.level??record.level))continue;
+      const basis=camera.positionRoom??room.id;
+      const from=FloorSurvey.position(basis,camera.at),to=FloorSurvey.position(basis,camera.to);
+      const dx=to[0]-from[0],dz=to[1]-from[1],length=Math.hypot(dx,dz)||1;
+      const pitch=(camera.pitch??0)*Math.PI/180;
+      const alignment=(heading.dx*dx+heading.dz*dz)/length*Math.cos(heading.pitch)*Math.cos(pitch)+Math.sin(heading.pitch)*Math.sin(pitch);
+      const distance=Math.hypot(from[0]-origin[0],from[1]-origin[1]);
+      const rank=alignment-.035*Math.min(distance,5);
+      if(rank>score){best={camera,alignment};score=rank;}
+    }
+    const camera=best.camera, source=catalog.angles.find(a=>a.image===camera.image);
+    const label=camera.reconstructed?"Referencia del acceso desde el garaje · Contracampo reconstruido":best.alignment>.73?"Foto de dirección aproximada":"Sin toma en esta dirección · Foto de referencia";
+    return {name:camera.name,image:camera.image,originalLabel:[label,source?.name??camera.name,
+      source?HouseGallery.sourceLabel(source):camera.source].filter(Boolean).join(" · ")};
+  }
   function renderTools(view) {
     $("proposals").replaceChildren(...room.proposals.map(([title,patch])=>{
       const choice=preset(patch);
@@ -161,10 +222,34 @@
     }));
     const views=room.views.map((v,i)=>button(v.name,()=>{
       setPhoto(i);refresh();
-    },!sphere && viewIndex===i));
+    },!modelMode && !sphere && viewIndex===i));
     if(room.id==="porche") views.unshift(button("Modelo 360°",()=>{
-      sphere=true;original=false;showPinned=false;refresh();
+      modelMode="";sphere=true;original=false;showPinned=false;refresh();
     },sphere));
+    const record=survey(room.id), modes=[];
+    if(room.id==="salon"){
+      modes.push(button("Modelo 360°",()=>location.assign("../living-room/index.html")),
+        button("Planta en 3D",()=>setRoom("vestibulo","level")),button("Fotografías",()=>setModel(""),!modelMode));
+    }else if(record){
+      if(room.id!=="porche")modes.push(button("Modelo 360°",()=>setModel("room"),modelMode==="room"));
+      modes.push(button("Planta en 3D",()=>setModel("level"),modelMode==="level"));
+      if(room.id!=="porche")modes.push(button("Fotografías",()=>setModel(""),!modelMode&&!sphere));
+    }
+    $("model-modes").replaceChildren(...modes);
+    $("model-cameras").replaceChildren(...(modelMode==="room"?record.cameras.map((camera,i)=>
+      button(camera.name,()=>setModel("room",i),i===modelCamera)):[]));
+    if(modelMode==="level"){
+      const choices=node("select");
+      choices.setAttribute("aria-label","Entrar en una estancia de esta planta");
+      const prompt=node("option","Entrar en una estancia…");prompt.value="";choices.append(prompt);
+      for(const [id,entry] of Object.entries(FloorSurvey.rooms)){
+        if(entry.level!==record.level)continue;
+        const option=node("option",objects[id]?.name??"Cocina");option.value=id;choices.append(option);
+      }
+      choices.onchange=()=>{if(choices.value)enterModeledRoom(choices.value);};
+      $("model-cameras").append(choices);
+    }
+    $("views").hidden=!!modelMode && room.id!=="porche";
     $("views").replaceChildren(...views);
     $("objects").replaceChildren();$("objects").hidden=!(room.toggles?.length);
     if(room.toggles?.length) {
@@ -186,18 +271,27 @@
     $("original").textContent=original?"Ver propuesta":!sphere&&view.originalLabel==="Plano original"?"Ver plano original":"Ver foto original";$("original").setAttribute("aria-pressed",String(original));
     $("reference").hidden=!showPinned;
     $("pictures").classList.toggle("show-pinned",showPinned);
-    $("show-pinned").hidden=!pinned || sphere;
+    $("show-pinned").hidden=!pinned || sphere || !!modelMode;
     $("show-pinned").textContent=showPinned?"Volver a la selección actual":"Ver selección fijada";
     $("show-pinned").setAttribute("aria-pressed",String(showPinned));
-    $("pin").hidden=sphere;
+    $("pin").hidden=sphere || !!modelMode;
+    $("floor-model").hidden=!modelMode || original;
+    $("save-model").hidden=$("floor-model").hidden;
+    $("download").hidden=!$("floor-model").hidden;
+    if(modelMode==="level" && record.level!=="cellar")$("original").textContent="Ver plano original";
     $("porch-sphere").hidden=!sphere || original;
-    $("current").hidden=sphere && !original;
-    $("current").closest(".frame").querySelector(".expand").hidden=sphere && !original;
+    $("current").hidden=(sphere || !!modelMode) && !original;
+    $("current").closest(".frame").querySelector(".expand").hidden=$("current").hidden;
     $("caption").textContent=(pinned?"B · ":"")+caption(settings,original,view);
     if(sphere && !original)$("caption").textContent="Modelo a escala en 360° · Porche del jardín";
+    if(modelMode && !original){
+      const modeLabel=modelMode==="level"?(FloorSurvey.levels[record.level].name??room.level):record.cameras[modelCamera].name;
+      $("caption").textContent=modeLabel+" · "+record.note;
+    }
     if(pinned)$("reference").querySelector("figcaption").textContent="A · "+caption(pinned.settings,pinned.original,view);
   }
   function currentView(){
+    if(modelMode && original)return modelReference();
     return sphere&&original?HousePorch360.originalView(room):room.views[viewIndex];
   }
   function selectDownload() {
@@ -225,13 +319,21 @@
       const tags=photo?["original"]:[...["floor","wall"].filter(key=>planeList(HouseRender.surfaceView(room,view,state),key).length&&state[key].active).map(key=>titleFor(state,key).replaceAll(" / ","-").replaceAll(" ","-")+"-"+state[key].bond),
         ...(state.layout && state.toggles[room.furnitureToggle]?[state.layout]:[]),
         ...(room.toggles??[]).map(t=>(state.toggles[t.id]?"con-":"sin-")+t.id)];
-      const camera=sphere && photo?view.image.split("/").pop().replace(/\.[^.]+$/,""):viewIndex+1;
+      const camera=(sphere || modelMode) && photo?view.image.split("/").pop().replace(/\.[^.]+$/,""):viewIndex+1;
       const name=["Villa21",room.id,camera,...tags].join("-")+".jpg";
       downloads.set(id,{url:URL.createObjectURL(blob),name});
       selectDownload();
     }
     const list=[draw("current",snapshot,original)];
-    if(pinned && !sphere)list.push(draw("pinned",copy(pinned.settings),pinned.original));
+    $("save-model").disabled=true;
+    if(modelMode && !original){
+      list.push(HouseFloor3D.show($("floor-model"),room.id,snapshot,modelCamera,modelMode==="level",roomSettings).then(ok=>{
+        if(ticket!==version)return;
+        if(ok){$("save-model").disabled=false;return;}
+        modelMode="";renderTools(view);$("caption").textContent=caption(snapshot,false,view)+" · Vista fotográfica disponible en este dispositivo";
+      }));
+    }else HouseFloor3D.hide();
+    if(pinned && !sphere && !modelMode)list.push(draw("pinned",copy(pinned.settings),pinned.original));
     if(sphere && !original)list.push(HousePorch360.show($("porch-sphere"),snapshot).then(supported=>{
       if(!supported && ticket===version){
         sphere=false;renderTools(view);
@@ -268,7 +370,21 @@
     const a=document.createElement("a");
     a.download="Villa21-porche-360.jpg";a.href=HousePorch360.capture();a.click();
   };
+  $("save-model").onclick=()=>{
+    const a=document.createElement("a");
+    a.download=["Villa21",room.id,modelMode==="level"?"planta-3D":"360-"+(modelCamera+1)].join("-")+".jpg";
+    a.href=HouseFloor3D.capture();a.click();
+  };
+  function enterModeledRoom(id){
+    if(!survey(id))return;
+    if(id==="cocina"){location.assign("../kitchen/panorama/index.html");return;}
+    if(id==="salon"){location.assign("../living-room/index.html");return;}
+    if(id==="porche"){setRoom(id,"");sphere=true;refresh();return;}
+    setRoom(id,"room");
+  }
+  $("floor-model").addEventListener("floor-room-select",event=>enterModeledRoom(event.detail.roomId));
   $("original").onclick=()=>{
+    if(modelMode==="level" && survey(room.id).level!=="cellar"){HousePlans.openLevel(survey(room.id).level);return;}
     original=!original;
     refresh();
   };

@@ -74,3 +74,99 @@ test("the suite radiator and its tiled wall sit to the left when entering", () =
   assert.ok(suite.wall.some(([a, b]) => Math.abs(a[0]-right) <= 2 && a[0] === b[0] &&
     Math.min(a[1], b[1]) < radiator.y && Math.max(a[1], b[1]) > radiator.y));
 });
+
+test("the suite bidet taps back onto the entry partition beside the radiator wall", () => {
+  const suite=plans["bano-suite"],bidet=suite.things.find(o=>o.kind==="bidet");
+  const radiator=suite.things.find(o=>o.kind==="radiator");
+  assert.ok(bidet,"IMG_2968 at 00:53 shows the bidet");
+  const entryY=suite.doors[0][0][1], rightWall=Math.max(...suite.outline.map(p=>p[0]));
+  assert.equal(bidet.rotation??0,0,"tap side points to the dressing-room partition");
+  assert.ok(Math.abs((bidet.y-entryY)*suite.sy-bidet.d/2)<2,"back flush with entry partition");
+  assert.ok((rightWall-bidet.x)*suite.sx<45,"in the entry corner alongside the radiator wall");
+  assert.ok(bidet.x>Math.max(...suite.doors[0].map(p=>p[0])),"outside the open door's sweep");
+  assert.ok((radiator.y-bidet.y)*suite.sy>bidet.d/2,"radiator lies beyond the bowl on the adjoining wall");
+});
+
+require("./floor-model/survey.js");
+const survey=window.FloorSurvey;
+const close=(actual,expected)=>assert.ok(Math.abs(actual-expected)<.001,actual+" vs "+expected);
+const distance=(room,a,b)=>{
+  const p=survey.position(room,a),q=survey.position(room,b);
+  return Math.hypot(p[0]-q[0],p[1]-q[1]);
+};
+
+test("connected rooms use one metric frame per floor and retain the printed spans",()=>{
+  for(const [a,b] of [["cocina","porche"],["vestidor","invitados"],["buhardilla","terraza-buhardilla"]]){
+    for(const p of [[600,201],[620,534],[645,697]])assert.deepEqual(survey.position(a,p),survey.position(b,p));
+  }
+  close(distance("salon",[197,207],[418,207]),6.05);
+  close(distance("salon",[197,207],[197,435]),7);
+  close(distance("cocina",[299,435],[299,612]),5.30);
+  close(distance("terraza-entrada",[299,612],[299,705]),3.10);
+  close(distance("invitados",[557,612],[557,713]),3.40);
+  close(distance("terraza-buhardilla",[916,210],[916,325]),3.15);
+  close(distance("buhardilla",[916,325],[916,711]),12.25);
+  assert.equal(survey.rooms["terraza-entrada"].model,plans["terraza-entrada"],"one courtyard outline for both plans");
+});
+
+test("kitchen sink, drainer and dishwasher retain the documented corner handedness",()=>{
+  const units=survey.rooms.cocina.model.things, pick=kind=>units.find(o=>o.kind===kind);
+  const p=o=>survey.position("cocina",[o.x,o.y]);
+  const [sinkX,sinkZ]=p(pick("sink")), [drainX,drainZ]=p(pick("drainer"));
+  const [hobX,hobZ]=p(pick("hob")), [machineX,machineZ]=p(pick("dishwasher"));
+  assert.ok(Math.abs(sinkX-hobX)<.04 && sinkZ>hobZ,"bowl sits on the hob run");
+  assert.ok(drainZ>sinkZ && Math.abs(machineZ-drainZ)<.04,"drainer follows the under-window run");
+  assert.ok(machineX<drainX && drainX<sinkX,"drainer points from bowl towards dishwasher");
+  const counter=units.find(o=>o.cutout),[cx,cz]=p(counter);
+  close(cx+counter.cutout.x/100,sinkX);close(cz+counter.cutout.z/100,sinkZ);
+  assert.ok(!units.some(o=>o.kind==="chair"||o.kind==="dining-table"),"approved breakfast ledge and chairs removed");
+});
+
+test("each room has distinct positions, identifiable source images and unobstructed camera centres",()=>{
+  const fs=require("node:fs"),path=require("node:path"),root=path.resolve(__dirname,"../../..");
+  function inside([x,z],outline){
+    let inward=false;
+    for(let i=0,j=outline.length-1;i<outline.length;j=i++){
+      const [x0,z0]=outline[j],[x1,z1]=outline[i];
+      if((z0>z)!==(z1>z)&&x<(x1-x0)*(z-z0)/(z1-z0)+x0)inward=!inward;
+    }
+    return inward;
+  }
+  const overhead=new Set(["rug","art","mirror","shelf","fan","curtain","mini-split","hood","upper","vitrine"]);
+  for(const [id,room] of Object.entries(survey.rooms)){
+    assert.ok(new Set(room.cameras.map(c=>c.at.join(","))).size>=2,id+" has distinct camera stations");
+    for(const c of room.cameras){
+      const owner=c.positionRoom??id,model=survey.rooms[owner].model;
+      const at=survey.position(owner,c.at),toward=survey.position(owner,c.to);
+      const label=id+" / "+c.name;
+      assert.ok(inside(at,model.outline.map(p=>survey.position(owner,p))),label+" lies within its recorded space");
+      assert.ok(Math.hypot(at[0]-toward[0],at[1]-toward[1])>.10,label+" has a horizontal sightline");
+      assert.ok(c.source&&fs.existsSync(path.join(root,c.image)),label+" identifies a real local source");
+      if(c.reconstructed)assert.ok(c.note,label+" explains the reverse source");
+      for(const o of model.things){
+        if(overhead.has(o.kind)||o.base>=100)continue;
+        const [cx,cz]=survey.position(owner,[o.x,o.y]),a=(o.rotation??0)*Math.PI/180;
+        const dx=(at[0]-cx)*100,dz=(at[1]-cz)*100;
+        const localX=dx*Math.cos(a)+dz*Math.sin(a),localZ=-dx*Math.sin(a)+dz*Math.cos(a);
+        assert.ok(Math.abs(localX)>=o.w/2||Math.abs(localZ)>=o.d/2,label+" inside "+o.label);
+      }
+    }
+  }
+});
+
+test("dressing-room tile bands stay on the wardrobe return and the bathroom door pier",()=>{
+  const plan=plans.vestidor, [wardrobeEnd,doorPier]=plan.wall;
+  for(const band of plan.wall){
+    assert.ok(plan.outline.some(([x,z],i)=>{
+      const [x2,z2]=plan.outline[(i+1)%plan.outline.length];
+      return band.every(([px,pz])=> Math.abs((x2-x)*(pz-z)-(z2-z)*(px-x))<.001 &&
+        px>=Math.min(x,x2)&&px<=Math.max(x,x2)&&pz>=Math.min(z,z2)&&pz<=Math.max(z,z2));
+    }),"the applied band lies on the drawn wall face");
+  }
+  assert.equal(wardrobeEnd[0][0],wardrobeEnd[1][0]);
+  assert.ok(Math.abs(distance("vestidor",...wardrobeEnd)-.46)<.015,"46 cm exposed side beside the walk-through");
+  assert.equal(doorPier[0][1],doorPier[1][1]);
+  assert.ok(doorPier[1][0]<plan.doors[1][0][0],"keep the finish off the wood door jamb");
+  assert.ok(Math.abs(distance("vestidor",...doorPier)-.24)<.012,"24 cm between doorways");
+  assert.deepEqual(plans.vestidor.gaps,plans.principal.gaps,"uninterrupted walk-through between bedroom and dressing room");
+});

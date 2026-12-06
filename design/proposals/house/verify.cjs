@@ -48,13 +48,21 @@ function checkData() {
   }
 }
 
+async function openPhotographs(page) {
+  const button=page.locator("#model-modes").getByRole("button",{name:"Fotografías",exact:true});
+  if(await button.count() && await button.getAttribute("aria-pressed")!=="true"){
+    await button.click();
+    await page.waitForFunction(()=>!document.querySelector("#pictures").hasAttribute("aria-busy"));
+  }
+}
+
 async function checkRoomEditor(browser,url) {
   const context=await browser.newContext({viewport:{width:1250,height:850}});
   try {
     const room=await context.newPage(), guest=await context.newPage();
     const ready=page=>page.waitForFunction(()=>document.querySelector("#pictures")?.getAttribute("aria-busy")===null &&
       document.querySelector("#download").href.startsWith("blob:"));
-    const open=async(page,id)=>{await page.goto(url+"#"+id);await ready(page);};
+    const open=async(page,id)=>{await page.goto(url+"#"+id);await ready(page);await openPhotographs(page);};
     const choose=async(page,color)=>{
       await page.locator('#floor [data-slot="color"] [data-color="'+color+'"]').click();await ready(page);
     };
@@ -77,7 +85,7 @@ async function checkRoomEditor(browser,url) {
         }
       }));
     });
-    await room.goto(url);await ready(room);
+    await room.goto(url);await ready(room);await openPhotographs(room);
     assert.equal(await room.locator("#room").inputValue(),"principal","Restore the old last room");
     assert.equal(await selected(room),"7A","Restore the old bedroom selection");
     await open(guest,"invitados");
@@ -132,7 +140,7 @@ async function main(){
       let h=2166136261;for(let i=0;i<data.length;i+=20)h=Math.imul(h^data[i],16777619);
       return h;
     });
-    await page.goto(url+"#terraza-entrada");await ready();
+    await page.goto(url+"#terraza-entrada");await ready();await openPhotographs(page);
     await page.locator("#views").getByRole("button",{name:"Hacia la cancela",exact:true}).click();
     await ready();
     await page.getByLabel("Canasta portátil",{exact:true}).uncheck();await ready();
@@ -162,6 +170,7 @@ async function main(){
         await page.goto(url+"#salon"); // The original photo-finishes workspace stays addressable.
       }
       await ready();
+      await openPhotographs(page);
       const choices=page.locator("#proposals button");
       assert.equal(await choices.count(),3);
       for(const i of [1,2,0]){
