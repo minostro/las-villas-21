@@ -14,7 +14,7 @@ En la [terraza de entrada](index.html?modelo=sala#terraza-entrada), cuatro posic
 | Terraza de entrada, porche y dos terrazas superiores | [Comparar las tres mesas del porche](../garden-porch/mesa-lateral/index.html) con el TA005 en 7A de la página 56. El selector conserva el suelo al cambiar de mesa. Se pueden ocultar el comedor, la canasta, el tendedero o el soporte de manguera en su estancia. |
 | Trastero | Ver las estanterías desde la puerta y desde dentro, con los objetos sueltos o con el centro despejado. El aparcamiento de acceso es comunitario. |
 
-Cada estancia ofrece tres propuestas editables. Puedes partir de una de ellas y cambiar un elemento, un formato o un color sin perder la posibilidad de comparar.
+En el vestíbulo puedes elegir Neutral White o Linen White para las paredes y el techo por separado. Las demás estancias ofrecen tres propuestas editables.
 
 La página abre en la propuesta de la estancia. En el porche puedes girar el modelo 360° con el ratón, las flechas o el dedo. **Ver foto original** muestra la referencia documentada más cercana a la dirección de la cámara e identifica su procedencia. El pie de foto indica si falta una toma en esa dirección. Las fotos y los planos se amplían en la misma página. Si fijas una selección, **Ver selección fijada** alterna entre las dos. **Guardar imagen** exporta la que está en pantalla.
 

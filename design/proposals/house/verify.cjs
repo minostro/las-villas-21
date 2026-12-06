@@ -18,7 +18,7 @@ function checkData() {
   for(const r of rooms){
     assert(r.views.length>=2,r.name);
     assert(r.scale&&r.brief&&(r.toggles!==undefined||r.toggleWall),r.id);
-    assert.equal(r.proposals.length,3);
+    assert.equal(r.proposals.length,r.id==="vestibulo"?0:3,r.name);
     for(const [,patch] of r.proposals){
       for(const [key,value] of Object.entries(patch.toggles??{}))assert(r.toggles.some(t=>t.id===key)&&typeof value==="boolean");
       for(const key of ["floor","wall"]){const pref=patch[key];if(pref?.shape)assert(catalog.find(f=>f.id===pref.shape)?.colors.includes(pref.color));}
@@ -172,8 +172,24 @@ async function main(){
       await ready();
       await openPhotographs(page);
       const choices=page.locator("#proposals button");
-      assert.equal(await choices.count(),3);
-      for(const i of [1,2,0]){
+      assert.equal(await choices.count(),r.proposals.length);
+      if(r.id==="vestibulo"){
+        assert(await page.getByRole("heading",{name:"Propuestas",exact:true}).isHidden());
+        const walls=page.getByRole("group",{name:"Paredes",exact:true});
+        const ceiling=page.getByRole("group",{name:"Techo",exact:true});
+        for(const group of [walls,ceiling])assert.deepEqual(await group.getByRole("button").allTextContents(),["Neutral White","Linen White"]);
+        const before=await digest();
+        await walls.getByRole("button",{name:"Neutral White"}).click();await ready();
+        const whiteWalls=await digest();assert.notEqual(whiteWalls,before);
+        await ceiling.getByRole("button",{name:"Linen White"}).click();await ready();
+        assert.notEqual(await digest(),whiteWalls);
+        assert.equal(await walls.getByRole("button",{name:"Neutral White"}).getAttribute("aria-pressed"),"true");
+        await page.reload();await ready();
+        assert.equal(await ceiling.getByRole("button",{name:"Linen White"}).getAttribute("aria-pressed"),"true");
+        await page.locator("#reset").click();await ready();
+        assert.equal(await digest(),before);
+      }
+      for(const i of r.proposals.length?[1,2,0]:[]){
         await choices.nth(i).click();await ready();
         assert.equal(await choices.nth(i).getAttribute("aria-pressed"),"true");
       }
@@ -286,7 +302,7 @@ async function main(){
       assert.equal(await page.locator("#views [aria-pressed=true]").textContent(),title);
     }
     assert.deepEqual(errors,[]);
-    console.log("Verified",rooms.length,"rooms,",angles,"sourced views, object toggles, all 25 shapes on both surfaces, three editable proposals per room, native JPEG export, enlargement, pinned comparisons, persistence and mobile width.");
+    console.log("Verified",rooms.length,"rooms,",angles,"sourced views, object toggles, all 25 shapes on both surfaces, editable proposals and independent vestibule paint finishes, native JPEG export, enlargement, pinned comparisons, persistence and mobile width.");
   }finally{await browser.close();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

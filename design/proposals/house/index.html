@@ -56,7 +56,13 @@
         <div class="actions"><button type="button" id="pin">Fijar comparación</button><button type="button" id="show-pinned" aria-pressed="false" hidden>Ver selección fijada</button>
           <button type="button" id="save-model" hidden>Guardar imagen ↓</button><a id="download" download>Guardar imagen ↓</a></div>
       </section>
-      <aside aria-label="Acabados y distribución"><section class="section"><h2>Propuestas</h2><div class="segments" id="proposals"></div></section><div id="objects" class="section"></div>
+      <aside aria-label="Acabados y distribución">
+        <section id="proposal-section" class="section"><h2>Propuestas</h2><div class="segments" id="proposals"></div></section>
+        <section id="paint" class="section" hidden><h2>Pintura</h2>
+          <fieldset data-paint="walls"><legend>Paredes</legend></fieldset>
+          <fieldset data-paint="ceiling"><legend>Techo</legend></fieldset>
+        </section>
+        <div id="objects" class="section"></div>
         <section id="floor" class="section"></section><section id="wall" class="section"></section>
         <button id="reset" type="button" class="reset">Restablecer esta estancia</button>
       </aside>

@@ -1,4 +1,9 @@
 "use strict";
+const HousePaint = new Map([
+  ["neutral-white", {name:"Neutral White", color:"#f4f4f4"}],
+  ["linen-white", {name:"Linen White", color:"#ede1d2"}]
+]);
+
 // Bounds on the dimensioned drawing, measured on a proportional 1350 × 983 copy.
 // They locate the studied room. Written dimensions on the sheet govern scale.
 (() => {
@@ -22,7 +27,7 @@
     buhardilla:[[919,327,1112,704],"62-01.jpg"],
     trastero:[null,"12-01.jpg"]
   };
-  // Each room has a starting study and two deliberate, editable comparisons.
+  // Preset studies for rooms that offer alternative proposals.
   const floor=(shape,color)=>({floor:{shape,color,second:null}});
   const wall=(shape,color)=>({wall:{shape,color,active:true}});
   const show=(toggles)=>({toggles});
@@ -30,7 +35,6 @@
     salon:["Panal rosado",["Madera pintada",show({carpinteria:true})],["Paso libre",show({mesa:false,carpinteria:true})]],
     "terraza-entrada":["Carrete bicolor",["Patio despejado",show({canasta:false})],["Barro unicolor",{...show({canasta:false}),...floor("ta021","7A")}]],
     porche:["Mesa en su posición actual",["Mesa junto a la pared",{layout:"lateral"}],["Mesa de madera del dossier",{layout:"madera"}]],
-    vestibulo:["Zócalo marfil",["Pared actual",{wall:{active:false}}],["Con pasillera",show({rug:true})]],
     principal:["Panal arena",["Lino crudo",show({linen:true})],["Lino y lana",show({linen:true,rug:true})]],
     infantil:["Alfombra amarilla",["Panal descubierto",show({rug:false})],["Colcha de lino",show({rug:false,linen:true})]],
     invitados:["Panal continuo",["Pasillera estrecha",show({rug:true})],["Cuadrado arena",floor("cuadrado","1A")]],
@@ -54,7 +58,7 @@
   for(const room of window.houseRooms){
     const entry=guide[room.id];if(!entry)continue;
     room.openingView=openingViews[room.id]??0;
-    const [first,...rest]=directions[room.id];room.proposals=[[first,{}],...rest];
+    room.proposals=(directions[room.id]??[]).map(choice=>typeof choice==="string"?[choice,{}]:choice);
     room.planBox??=entry[0];room.inspiration??="design/dossier-images/current/page-"+entry[1];
     if(room.level==="Planta primera") room.level="Primera planta";
     if(room.id==="vestibulo"&&!room.pages.includes(9))room.pages=[9,...room.pages];

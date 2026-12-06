@@ -289,15 +289,37 @@
 
   const hallDoor = camera(382, 518);
   const hallStairs = camera(378, 496);
+  function plaster(camera, outlines, holes = []) {
+    return { mask: outlines.map(camera.points), holes: holes.map(camera.points) };
+  }
   const hall = {
     id: 'vestibulo', name: 'Vestíbulo y pasillo', level: 'Planta baja', pages: [9, 55],
     defaultShape: 'hexagono', defaultColor: '2B', defaultWallShape: 'ta006', defaultWallColor: 'T2',
-    toggleWall: true, wallLabel: 'Zócalo del pasillo', wallToggleLabel: 'Mostrar el zócalo cerámico',
-    brief: 'La escalera de madera y los cuadros conservan el protagonismo de la página 9. El panal rosado prolonga el salón hasta la entrada. En el pasillo se puede probar una alfombra de 70 × 180 cm y un zócalo cerámico bajo los cuadros.',
+    defaultPaint: { walls: 'linen-white', ceiling: 'neutral-white' },
+    wallDefault: false, toggleWall: true, wallLabel: 'Zócalo del pasillo', wallToggleLabel: 'Mostrar el zócalo cerámico',
+    brief: 'Elige la pintura de las paredes y del techo junto a la escalera de madera. El suelo de panal rosado continúa hasta el salón.',
     scale: 'El plano acota 3,10 m de vestíbulo y 5,30 m hasta el salón. Ancho de vestíbulo de 2,65 m en planta y paso de unos 1,35 m por proporción. Confirmar ancho libre, giro de las puertas y altura del zócalo de prueba, de 85 cm.',
     toggles: [{ id: 'rug', name: 'Alfombra de corredor · 70 × 180 cm', default: false }],
     views: [
       { name: 'Desde el vestíbulo', image: appraisal + 'page-30-im34.jpg',
+        paint: {
+          walls: plaster(landscape, [
+            '0,0 123,0 130,5 184,0 267,0 271,81 265,82 264,88 260,87 260,95 254,97 254,104 250,105 248,117 242,119 241,127 235,130 234,142 229,144 229,158 220,162 220,176 214,179 214,197 202,204 201,222 188,231 187,248 171,262 170,289 148,312 148,336 0,336',
+            '269,0 317,0 326,306 328,315 326,326 318,331 314,331 314,316 310,311 307,284 307,275 310,272 310,268 307,264 305,238 305,202 307,198 306,181 302,176 303,168 299,166 304,163 305,155 302,151 296,147 290,150 287,155 289,161 293,166 290,173 291,179 288,185 287,200 291,205 292,264 290,269 291,276 290,305 285,304 280,296',
+            '369,101 454,0 546,0 532,235 512,233 505,239 501,256 477,257 478,306 465,327 380,195 374,196',
+            '328,103 368,101 367,176 363,179 364,111 337,111 337,180 330,201'
+          ], [
+            '0,1 88,30 109,197 0,228',
+            '395,99 406,96 407,147 395,145',
+            '411,94 427,87 427,149 411,146',
+            '456,176 476,183 475,198 456,191'
+          ]),
+          ceiling: plaster(landscape, [
+            '319,0 453,0 369,98 329,101 328,76 321,74'
+          ], [
+            '357,41 363,40 368,45 364,48 357,45'
+          ])
+        },
         source: 'Tasación · site/photos/appraisal/page-30-im34.jpg. La escalera queda a la izquierda y el pasillo conduce al salón.',
         floor: landscape.plane([135, 530], '342,193 377,197 464,336 327,336',
           '329,336 328,322 329,299 329,253 336,253 339,244 340,221 343,205 341,201 344,196 343,191 350,188 371,187 374,194 380,196 463,336'),
@@ -306,6 +328,31 @@
           ['463,320 473,301 477,298 476,303 473,304 464,325']),
         rug: { quad: landscape.points('352,208 375,210 389,241 354,238'), cm: [70,180], color: '#b7a08a' } },
       { name: 'Desde el aseo', image: media + 'pasillo-desde-aseo.jpg',
+        paint: {
+          walls: plaster(portrait, [
+            '0,129 118,261 136,299 148,473 24,738 0,646',
+            '128,292 225,291 227,418 220,415 218,311 173,312 164,316 165,426 159,427 161,409 153,408 157,397 152,383 155,360 136,361',
+            '217,252 229,247 250,245 253,412 241,427 231,407 226,412',
+            '239,161 245,152 263,147 291,142 352,0 416,0 347,122 337,680 304,597 282,599 262,592'
+          ], [
+            '46,271 82,295 88,383 61,390',
+            '86,295 110,300 116,372 96,381',
+            '131,387 141,385 142,399 131,400',
+            '292,321 308,307 315,314 314,366 307,369 312,381 307,389 299,388 296,379 300,367 291,363',
+            '318,411 335,412 336,440 320,436',
+            '15,638 33,631 33,648 16,658',
+            '138,317 165,316 167,349 139,351'
+          ]),
+          ceiling: plaster(portrait, [
+            '0,0 353,0 291,143 263,147 247,153 239,163 249,174 250,246 230,248 216,252 223,263 224,291 131,295 119,264 0,128'
+          ], [
+            '169,225 177,221 186,224 185,230 172,232',
+            '121,263 134,261 138,266 126,269',
+            '135,276 146,275 148,280 137,280',
+            '141,284 152,282 153,287 142,288',
+            '148,293 158,290 161,295 150,296'
+          ])
+        },
         source: 'Recorrido de la planta baja · site/walkthroughs/IMG_2963.mp4, 00:42,8. Contracampo hacia la puerta de entrada.',
         floor: portrait.plane([135, 530], '146,479 251,480 337,704 23,749',
           '0,792 15,776 29,748 145,481 152,478 160,454 158,440 166,437 218,436 221,451 229,455 233,493 244,495 246,486 251,488 256,493 258,587 264,600 276,605 297,608 337,696 338,710 409,910 0,910'),
@@ -313,18 +360,57 @@
           '0,497 140,416 144,437 146,477 32,738 23,750 9,699 0,677'),
         rug: { quad: portrait.points('164,518 235,517 247,582 147,587'), cm: [70,180], color: '#b7a08a' } },
       { id: 'puerta', name: 'De frente a la puerta', image: media + 'puerta-frontal.webp',
+        paint: {
+          walls: plaster(hallDoor, [
+            '0,0 382,0 382,223 371,229 363,240 357,258 351,314 350,325 338,319 333,337 321,437 285,436 309,24 0,51',
+            '0,345 14,402 17,414 0,413'
+          ])
+        },
         source: 'Dossier, pág. 9, foto «Antes» de la fila Entrada. La hoja de madera y el fijo acristalado a su izquierda también se ven en la inspección, pág. 19, imagen 95.',
         references: [['Comparar con la puerta blanca del dossier', 'design/dossiers/villa-21-current.pdf#page=9'], ['Foto de inspección', survey+'page-19-image95.jpg']],
         note: 'La anchura de la hoja se estima en 90 cm para proyectar el suelo. La pasillera queda fuera de este encuadre.',
         floor: hallDoor.plane([90,45], '132,435 267,446 278,501 105,486',
           '0,422 124,432 133,435 267,446 285,447 321,452 324,469 339,518 0,518') },
       { id: 'escalera', name: 'Al pie de la escalera', image: media + 'pie-de-escalera.webp',
+        paint: {
+          walls: plaster(hallStairs, [
+            '0,0 281,0 269,96 253,99 234,105 217,108 214,117 208,120 206,132 202,133 199,146 192,148 189,161 185,163 182,180 178,181 176,198 169,201 167,219 160,222 158,243 150,249 147,268 138,277 135,300 128,309 126,330 117,345 116,368 10,496 0,496',
+            '284,0 355,0 316,252 310,286 300,370 294,381 288,382 285,375 284,367 283,359 285,332 286,328 287,321 289,296 294,255 299,242 299,224 304,220 302,211 299,206 306,201 308,194 306,188 297,185 288,188 284,193 284,199 290,205 287,211 287,217 282,221 280,238 282,253 278,281 269,326 264,353 259,359 250,356 246,347',
+            '349,148 378,131 378,309 346,260'
+          ], [
+            '0,0 32,0 63,21 84,226 0,250'
+          ]),
+          ceiling: plaster(hallStairs, [
+            '356,0 378,0 378,131 349,148 339,161'
+          ], [
+            '368,55 378,51 378,63 365,64 364,60'
+          ])
+        },
         source: 'Dossier, pág. 9, foto «Antes» de la fila Escalera. El primer peldaño y el arranque de la barandilla se reconocen también en IMG_2963 a 01:07.',
         references: [['Ver la escalera propuesta en el dossier', 'design/dossiers/villa-21-current.pdf#page=9'], ['Ver el tramo en el vídeo', 'site/walkthroughs/IMG_2963.mp4#t=67']],
         note: 'El revestimiento se prueba en el suelo del vestíbulo. Los peldaños conservan la madera.',
         floor: hallStairs.plane([95,60], '115,375 289,400 277,483 50,437',
           '12,496 117,374 285,403 299,391 299,369 312,363 314,300 320,297 318,287 319,280 325,279 329,263 337,263 346,276 378,318 378,496') },
       { id: 'eje', name: 'Desde el salón hacia la entrada', image: media + 'eje-desde-salon.jpg',
+        paint: {
+          walls: plaster(portrait, [
+            '113,276 132,295 141,395 144,419 132,440',
+            '137,300 195,300 196,312 169,312 169,399 162,399 161,386 154,385 154,348 142,349',
+            '195,259 209,249 209,196 279,195 280,533 226,536 222,460 204,464'
+          ], [
+            '207,335 215,333 216,361 208,361',
+            '209,368 216,365 217,377 210,378',
+            '142,317 163,316 165,341 143,343'
+          ]),
+          ceiling: plaster(portrait, [
+            '108,175 278,182 278,193 209,191 207,246 193,247 186,251 194,260 195,297 137,297 114,273'
+          ], [
+            '160,270 167,267 170,271 166,277 161,277',
+            '132,282 139,281 142,284 137,288',
+            '140,289 147,287 149,291 142,293',
+            '149,295 155,292 159,296 153,299'
+          ])
+        },
         source: 'Vídeo de la visita, IMG_2963 · 00:00,60. Las dos hojas acristaladas del salón enmarcan el pasillo hasta la puerta de entrada.',
         note: 'El encuentro entre el suelo del salón y el del pasillo se sitúa aproximadamente a la altura del pie de la hoja acristalada izquierda y su encuentro con la hoja derecha.',
         floor: portrait.plane([135,530], '153,405 198,405 279,541 126,550',

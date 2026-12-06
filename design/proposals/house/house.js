@@ -48,6 +48,10 @@
     const wall=TerraPicker.normalize(value?.wall,{shape:validShape(r.defaultWallShape,"ta030"),color:r.defaultWallColor??"1A",active:r.wallDefault??true,bond:r.defaultWallBond??"vertical"});
     const toggles=Object.fromEntries((r.toggles??[]).map(t=>[t.id,typeof value?.toggles?.[t.id]==="boolean"?value.toggles[t.id]:t.default]));
     const state={floor,wall,toggles};
+    if(r.defaultPaint){
+      state.paint=Object.fromEntries(Object.entries(r.defaultPaint).map(([surface,fallback])=>
+        [surface,HousePaint.has(value?.paint?.[surface])?value.paint[surface]:fallback]));
+    }
     if(r.layouts){
       const initial=value==null?(r.initialLayout??r.defaultLayout):r.defaultLayout;
       state.layout=Object.hasOwn(r.layouts,value?.layout)?value.layout:initial;
@@ -172,6 +176,10 @@
     const source=HouseRender.surfaceView(room,view,s);
     if(planeList(source,"floor").length)items.push(s.floor.active?"Suelo "+titleFor(s,"floor"):"Suelo actual");
     if(planeList(source,"wall").length&&s.wall.active)items.push((room.wallLabel??"Pared")+" "+titleFor(s,"wall"));
+    if(s.paint && view.paint){
+      if(view.paint.walls)items.push("Paredes · "+HousePaint.get(s.paint.walls).name);
+      if(view.paint.ceiling)items.push("Techo · "+HousePaint.get(s.paint.ceiling).name);
+    }
     if(room.layouts && s.toggles[room.furnitureToggle])items.push(room.layouts[s.layout]);
     if(view.layouts){
       const cover=view.layouts[s.toggles[room.furnitureToggle]?s.layout:"vacio"];
@@ -261,7 +269,31 @@
     return {name:camera.name,image:camera.image,originalLabel:[label,source?.name??camera.name,
       source?HouseGallery.sourceLabel(source):camera.source].filter(Boolean).join(" · ")};
   }
+  const paintGroups=$("paint").querySelectorAll("fieldset");
+  for(const group of paintGroups){
+    const surface=group.dataset.paint;
+    for(const [id,tone] of HousePaint){
+      const choice=button(tone.name,()=>change(()=>{
+        const next=alternateCamera(v=>v.paint?.[surface]);
+        if(next>=0)setPhoto(next);
+        settings.paint[surface]=id;
+      }));
+      choice.dataset.tone=id;
+      choice.style.setProperty("--paint-color",tone.color);
+      group.append(choice);
+    }
+  }
   function renderTools(view) {
+    $("proposal-section").hidden=!room.proposals.length;
+    $("paint").hidden=!settings.paint;
+    if(settings.paint)for(const group of paintGroups){
+      const surface=group.dataset.paint;
+      for(const choice of group.querySelectorAll("[data-tone]")){
+        choice.setAttribute("aria-pressed",String(choice.dataset.tone===settings.paint[surface]));
+      }
+      group.querySelector(".camera-hint")?.remove();
+      cameraHint(group,alternateCamera(v=>v.paint?.[surface]));
+    }
     $("proposals").replaceChildren(...room.proposals.map(([title,patch])=>{
       const choice=preset(patch);
       return button(title,()=>change(()=>{settings=choice;}),!original&&JSON.stringify(choice)===JSON.stringify(settings));
@@ -390,6 +422,7 @@
       if(ticket!==version)return;
       if(!blob)throw Error("La imagen no se pudo exportar.");
       const tags=photo?["original"]:[...["floor","wall"].filter(key=>planeList(HouseRender.surfaceView(room,view,state),key).length&&state[key].active).map(key=>titleFor(state,key).replaceAll(" / ","-").replaceAll(" ","-")+"-"+state[key].bond),
+        ...Object.entries(state.paint??{}).map(([surface,tone])=>surface+"-"+tone),
         ...(state.layout && state.toggles[room.furnitureToggle]?[state.layout]:[]),
         ...(room.toggles??[]).map(t=>(state.toggles[t.id]?"con-":"sin-")+t.id)];
       const camera=(sphere || modelMode) && photo?view.image.split("/").pop().replace(/\.[^.]+$/,""):viewIndex+1;

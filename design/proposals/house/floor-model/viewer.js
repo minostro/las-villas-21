@@ -15,7 +15,6 @@ window.HouseFloor3D = (() => {
   },0)/2;
   const atHeight = (p,y) => [p[0],y,p[1]];
   const tileImages = new Map();
-  const livingPaint={'neutral-white':0xf4f4f4,'linen-white':0xede1d2};
   const kitchenJoinery={miel:0xad6828,claro:0xc5a27e,nogal:0x73513a,blanca:0xf4f4f4};
   let renderer, surface, observer, stage, planKey, cameraKey, run=0, frame=0, active=false;
   let camera, orbit, target, yaw=0, pitch=0, verticalFov=64;
@@ -612,8 +611,9 @@ window.HouseFloor3D = (() => {
     const neutral=bld.finish(record.exterior?'existing-terrace':'existing-floor',record.exterior?0xb7aa95:0xb8a78d);
     const floorChoice=id==='salon' && state.floor?.active===false?{shape:'hexagono',color:'2B',bond:'vertical',active:true}:state.floor;
     const floor=bld.tile(floorChoice,neutral);
-    const paint=id==='salon'?livingPaint[state.paint?.walls||'neutral-white']:null;
-    const topPaint=id==='salon'?livingPaint[state.paint?.ceiling||'neutral-white']:null;
+    const finishes=state.paint??(id==='salon'?{walls:'neutral-white',ceiling:'neutral-white'}:null);
+    const paint=HousePaint.get(finishes?.walls)?.color;
+    const topPaint=HousePaint.get(finishes?.ceiling)?.color;
     const plaster=bld.finish('plaster-'+paint,paint??0xe8e2d4);
     const wallFinish=state.wall?.active && (model.wall||[]).length ? bld.tile(state.wall,null):null;
     const room={id,record,to,outline,roof,state,wallFinish,openings,floor,plaster};
@@ -790,6 +790,7 @@ window.HouseFloor3D = (() => {
   function defaults(id) {
     const r=window.houseRooms?.find(r=>r.id===id)||{};
     return {
+      paint:r.defaultPaint,
       floor:{shape:r.defaultShape||'cuadrado',color:r.defaultColor||'1A',second:r.defaultSecond,bond:r.defaultBond||'vertical',active:true},
       wall:{shape:r.defaultWallShape||'ta030',color:r.defaultWallColor||'1A',bond:r.defaultWallBond||'vertical',active:r.wallDefault??true},
       toggles:Object.fromEntries((r.toggles||[]).map(t=>[t.id,t.default])),layout:r.initialLayout||r.defaultLayout

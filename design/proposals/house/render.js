@@ -252,29 +252,50 @@ const HouseRender = (() => {
   }
   function treat(ctx,photo,spec) {
     const {width:w,height:h}=ctx.canvas,points=spec.mask.flat();
-    const x0=Math.max(0,Math.floor(Math.min(...points.map(p=>p[0]))*w)-1);
-    const y0=Math.max(0,Math.floor(Math.min(...points.map(p=>p[1]))*h)-1);
-    const ww=Math.min(w,Math.ceil(Math.max(...points.map(p=>p[0]))*w)+1)-x0;
-    const hh=Math.min(h,Math.ceil(Math.max(...points.map(p=>p[1]))*h)+1)-y0;
+    const feather=spec.plaster?Math.max(.7,h/300):0;
+    const margin=Math.ceil(feather*3)+1;
+    const x0=Math.max(0,Math.floor(Math.min(...points.map(p=>p[0]))*w)-margin);
+    const y0=Math.max(0,Math.floor(Math.min(...points.map(p=>p[1]))*h)-margin);
+    const ww=Math.min(w,Math.ceil(Math.max(...points.map(p=>p[0]))*w)+margin)-x0;
+    const hh=Math.min(h,Math.ceil(Math.max(...points.map(p=>p[1]))*h)+margin)-y0;
     if(ww<=0||hh<=0)return;
     const c=canvas(ww,hh),cc=c.getContext("2d",{willReadFrequently:true});
     for(const poly of spec.mask){trace(cc,poly,w,h,x0,y0);cc.fill();}
     cc.globalCompositeOperation="destination-out";
     for(const poly of spec.holes??[]){trace(cc,poly,w,h,x0,y0);cc.fill();}
+    if(feather){
+      const mask=bitmap(c,ww,hh);
+      cc.globalCompositeOperation="copy";
+      cc.filter="blur("+feather+"px)";
+      cc.drawImage(mask,0,0);
+      cc.filter="none";
+    }
     const layer=cc.getImageData(0,0,ww,hh);
-    cc.globalCompositeOperation="copy";cc.filter="blur("+Math.max(1.1,Math.max(w,h)/320)+"px)";
-    cc.drawImage(photo,-x0,-y0,w,h);cc.filter="none";const soft=cc.getImageData(0,0,ww,hh).data;
-    cc.drawImage(photo,-x0,-y0,w,h);const detail=cc.getImageData(0,0,ww,hh).data;
+    cc.globalCompositeOperation="copy";
+    cc.drawImage(photo,-x0,-y0,w,h);
+    const detail=cc.getImageData(0,0,ww,hh).data;
     const lumen=(data,i)=>.28*data[i]+.59*data[i+1]+.13*data[i+2];
-    let sum=0,count=0;
-    for(let i=0;i<layer.data.length;i+=4)if(layer.data[i+3]>125){sum+=lumen(soft,i);count++;}
-    const average=Math.max(32,sum/Math.max(1,count));
     const tone=[1,3,5].map(i=>parseInt(spec.color.slice(i,i+2),16));
-    for(let i=0;i<layer.data.length;i+=4){
-      if(!layer.data[i+3])continue;
-      const blurred=lumen(soft,i),sharp=lumen(detail,i);
-      const shadow=.57+.38*Math.pow(sharp/average,.77);
-      for(let k=0;k<3;k++)layer.data[i+k]=tone[k]*Math.min(1.18,shadow)+(sharp-blurred)*.08;
+    if(spec.plaster){
+      // Keep the photographed exposure and a little reflected light from the wood.
+      for(let i=0;i<layer.data.length;i+=4){
+        if(!layer.data[i+3])continue;
+        const light=Math.pow(lumen(detail,i)/255,.83);
+        for(let k=0;k<3;k++)layer.data[i+k]=.90*tone[k]*light+.10*detail[i+k];
+      }
+    }else{
+      cc.filter="blur("+Math.max(1.1,Math.max(w,h)/320)+"px)";
+      cc.drawImage(photo,-x0,-y0,w,h);
+      const soft=cc.getImageData(0,0,ww,hh).data;
+      let sum=0,count=0;
+      for(let i=0;i<layer.data.length;i+=4)if(layer.data[i+3]>125){sum+=lumen(soft,i);count++;}
+      const average=Math.max(32,sum/Math.max(1,count));
+      for(let i=0;i<layer.data.length;i+=4){
+        if(!layer.data[i+3])continue;
+        const blurred=lumen(soft,i),sharp=lumen(detail,i);
+        const shadow=.57+.38*Math.pow(sharp/average,.77);
+        for(let k=0;k<3;k++)layer.data[i+k]=tone[k]*Math.min(1.18,shadow)+(sharp-blurred)*.08;
+      }
     }
     cc.putImageData(layer,0,0);ctx.drawImage(c,x0,y0);
   }
@@ -319,6 +340,10 @@ const HouseRender = (() => {
     const tile=settings.floor;
     const photographedFloor=source.photographic&&tile.active&&tile.shape==="ta005"&&tile.color==="7A"&&!tile.second&&tile.bond==="trabada";
     const ctx=output.getContext("2d"),meshes={};
+    for(const [surface,mask] of Object.entries(source.paint??{})){
+      const tone=HousePaint.get(settings.paint?.[surface]);
+      if(tone)treat(ctx,photo,{...mask,color:tone.color,plaster:true});
+    }
     if(!visitFloor&&source.floor?.exterior){
       const {image:strip,top}=source.floor.exterior;
       const edge=await image(root+strip);
