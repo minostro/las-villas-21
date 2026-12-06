@@ -22,15 +22,18 @@ window.houseCameraGuide = (() => {
   const gardenBack = dossier(56, "56-02.jpg", "Contracampo desde el césped");
   const gallery = {
     "terraza-entrada": {
-      "page-33-im40.jpg": exterior("Desde el patio se reconoce la puerta de la casa.", true),
-      "page-12-image67.jpg": exterior("La cancela se ve desde la casa.", false),
-      "page-01-image14.jpg": {...exterior("La puerta y el balcón sitúan la fachada desde el lateral del patio.", true), rotation: 90},
-      "page-13-image70.jpg": exterior("El encuadre reúne la puerta y el balcón por encima.", true),
-      "page-43-image197.jpg": sight(null,"Se reconoce la cancela. Su posición y la cámara quedan fuera del plano acotado."),
-      "page-29-im31.jpg": sight(null,"La fotografía se tomó desde la calle. La hoja termina en la fachada de la casa."),
-      "terrace-source-0.jpg": {...exterior("Desde la cancela se mira hacia la entrada. El dossier identifica IMG_2958 en 00:15.", true, [
-        dossier(42,"42-04.jpg","Estudio del carrete A en la fachada; encuadre reinterpretado")
-      ]), study:["design/dossier-images/current/page-24-02.jpg","Estudio del patio · dossier, pág. 24"]}
+      "page-33-im40.jpg": exterior("Desde el patio se reconoce la puerta de la casa y el retranqueo hacia la cocina.",true),
+      "page-12-image67.jpg": exterior("Desde la casa se ven la cara interior de la cancela, los dos escalones y el cuarto técnico. La inspección repite el detalle de la cancela en la pág. 43, imagen 197.",false),
+      "patio-fachada-inspeccion.jpg": exterior("Desde el lateral se ven la puerta principal, el paso hacia la cocina y la jardinera. La pág. 13, imagen 70, reproduce esta misma fotografía de la pág. 1 a menor tamaño.",true),
+      "terrace-source-0.jpg": exterior("Desde la cancela se mira al desagüe y la entrada. El dossier identifica IMG_2958 a 00:15.",true,[
+        dossier(24,"24-02.jpg","Estudio del patio en el dossier"),
+        dossier(42,"42-04.jpg","Estudio del carrete A en la fachada · encuadre reinterpretado")
+      ]),
+      "page-14-image75.jpg": sight(null,"Vista vertical del sumidero de la terraza delantera; la inspección identifica la estancia. El detalle no fija el sentido de cámara en planta."),
+      "page-18-image91.jpg": exterior("Se reconocen las contraventanas de la cocina. El encuadre cerrado muestra la carpintería exterior.",true),
+      "page-29-im31.jpg": sight(null,"Desde el paso común se ven el número 21 y la cara exterior de la cancela."),
+      "page-43-image198.jpg": {...sight(null,"La cubierta de teja y sus pilares se ven desde fuera de la propiedad."),rotation:90},
+      "page-45-image208.jpg": {...sight(null,"Toma desde el paso común bajo la cubierta. Más allá de la hoja cerrada se reconoce el tablero de la canasta."),rotation:90}
     },
     vestibulo: {
       "page-30-im34.jpg": sight([258,652,261,570],"El primer tramo queda a la izquierda y el pasillo conduce a las dobles puertas del salón."),

@@ -91,11 +91,34 @@
   const entranceFloor = landscape.plane([120, 120], '291,283 360,284 373,316 282,315',
     '0,324 159,275 186,275 187,274 228,274 231,271 250,271 259,280 294,287 319,255 353,255 355,253 401,255 402,271 461,336 0,336');
   const entranceReverse = camera(682, 512);
+  // The same square paving is visible on the two façades and around the drain.
+  // Two joints span about 1.20 m against the 2.65 m entrance bay. The square
+  // is estimated at 60 cm until an original slab or the courtyard is measured.
+  const entranceInspection = camera(581, 774);
+  const inspectionFloor = entranceInspection.plane([120,60], '254,644 387,664 385,712 227,677',
+    '0,629 117,578 143,567 161,567 158,571 200,578 217,569 231,572 257,576 258,587 272,590 272,598 317,606 323,607 350,540 357,540 396,543 403,543 460,552 472,553 474,566 485,572 489,580 581,692 581,774 0,774');
+  const inspectionHoop = [
+    '138,580 153,576 170,577 182,581 199,579 222,583 229,589 230,594 220,606 213,610 190,607 184,605 172,605 164,603 151,601 138,598',
+    '135,566 145,564 140,609 139,631 131,633 130,626',
+    '136,606 138,611 113,624 131,625 131,631 106,628 106,623',
+    '137,627 160,631 184,607 193,605 168,634 162,637 137,632'
+  ];
+  const entranceWalk = camera(512, 910);
+  const walkDrain = '420,584 435,582 450,582 461,595 457,600 443,603 431,602 422,595';
+  const walkthroughFloor = entranceWalk.plane([120,60], '146,618 331,612 355,678 115,685',
+    '0,540 56,506 67,502 68,499 84,489 104,489 104,486 159,486 168,482 175,482 212,482 215,482 216,490 234,490 235,496 279,496 281,449 316,445 376,447 377,450 388,453 392,453 394,461 408,469 512,525 512,910 0,910',[walkDrain]);
+  const walkHoop = [
+    '106,491 120,489 142,493 162,494 165,489 187,488 194,495 190,507 170,510 162,508 140,507 131,506 112,509 99,512 99,504',
+    '117,478 126,478 133,518 135,529 129,533 124,530',
+    '117,508 124,508 105,527 124,526 125,531 99,532 98,527',
+    '134,526 157,525 165,509 171,507 163,528 159,531 134,531'
+  ];
+  const drainDetail = camera(682,512);
   const entrance = {
-    ...outdoorWall, id: 'terraza-entrada', name: 'Terraza de entrada', level: 'Planta baja', pages: [41, 42, 25],
+    ...outdoorWall, photographicTour: true, id: 'terraza-entrada', name: 'Terraza de entrada', level: 'Planta baja', pages: [41, 42, 25],
     defaultShape: 'ta021', defaultColor: '7A', defaultSecond: '10B',
-    brief: 'Carretes rojizos y arena de la pareja A del dossier. La madera de las puertas y la jardinera siguen dando carácter al patio. La canasta portátil puede retirarse en la vista hacia la casa para apreciar el espacio libre.',
-    scale: 'El frente de la parcela mide 6,05 m. La cocina ocupa una banda de 3,45 m junto al vestíbulo de 2,65 m según las cotas del plano. El fondo exterior y el ancho útil entre las jardineras están pendientes de medición.',
+    brief: 'Carretes rojizos y arena de la pareja A del dossier. La madera de las puertas y la jardinera siguen dando carácter al patio. Compara la fachada y la cancela desde las fotos de la visita, o mira cómo llega la baldosa hasta el desagüe. La canasta portátil puede retirarse en las vistas de la fachada.',
+    scale: 'El frente de la parcela mide 6,05 m. La cocina ocupa una banda de 3,45 m junto al vestíbulo de 2,65 m según las cotas del plano. Las juntas de las fotos dan una losa existente estimada en 60 cm. Comprobar una losa, el fondo del patio y el ancho útil junto a la jardinera.',
     toggles: [{ id: 'canasta', name: 'Canasta portátil', default: true }],
     views: [
       { name: 'Hacia la casa', image: appraisal + 'page-33-im40.jpg',
@@ -114,7 +137,24 @@
         floor: entranceReverse.plane([100, 100], '309,353 400,365 365,426 244,405',
           '0,363 102,335 190,315 333,301 351,296 420,304 427,304 428,311 449,312 478,317 483,318 485,344 492,351 493,361 505,366 510,354 598,512 0,512', [
             '448,323 464,313 471,316 470,342 463,350 450,348', '66,393 71,388 83,384 95,383 93,388 82,394 70,397'
-          ]) }
+          ]) },
+      { name: 'Fachada desde el lateral', image: media + 'patio-fachada-inspeccion.jpg',
+        source: 'Inspección, pág. 1, imagen 14. La misma toma aparece a menor resolución en la pág. 13. El JPEG original conserva todos sus píxeles, orientado en vertical. Al quitar la canasta se reconstruye únicamente lo que tapaba.',
+        floor: occlude(inspectionFloor, entranceInspection.points, inspectionHoop),
+        wall: entranceInspection.plane([165,10], '0,617 117,568 117,578 0,629', '0,617 117,568 117,578 0,629'),
+        off: {canasta: {image:media+'patio-inspeccion-sin-canasta.webp', floor:inspectionFloor}} },
+      { name: 'Desde la cancela hacia el desagüe y la entrada', image: 'design/studies/pdfs/terrace-source-0.jpg',
+        source: 'Fotograma original de IMG_2958 a 00:15, conservado en el dossier, pág. 24. Las juntas originales sitúan el desagüe entre la cancela y los dos accesos. La zona que ocupaba la canasta se reconstruye al ocultarla.',
+        floor: occlude(walkthroughFloor, entranceWalk.points, walkHoop),
+        wall: entranceWalk.plane([90,10], '0,528 56,495 56,505 0,540', '0,528 56,495 56,505 0,540'),
+        off: {canasta: {image:media+'patio-visita-sin-canasta.webp',floor:walkthroughFloor}} },
+      { name:'Detalle del desagüe', image:survey+'page-14-image75.jpg',
+        source:'Inspección, pág. 14, imagen 75. Vista cenital del sumidero de la terraza delantera con la rejilla retirada. Se conserva el cuerpo del desagüe y se estima la escala a partir de las juntas de la losa.',
+        floor:drainDetail.plane([60,60], '185,54 497,60 522,387 137,374', '0,0 682,0 682,512 0,512',[
+          '317,187 429,188 432,299 310,297',
+          '184,54 186,54 319,188 317,190','496,60 499,60 429,190 426,190',
+          '310,296 313,297 139,375 136,374','428,298 431,297 524,387 521,388'
+        ]) }
     ]
   };
 

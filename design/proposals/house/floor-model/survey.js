@@ -106,10 +106,21 @@
   // its two *documented* facade faces, retaining their 3.10 m setback. The
   // provisional gate line is 4.10 m beyond the hall. It is not a survey mark.
   room("terraza-entrada","ground",[
-    camera("Desde la cancela hacia la fachada",[259,814],[269,690],appraisal(33,40),{pitch:5,fov:76}),
-    camera("Desde la casa hacia la cancela",[291,713],[253,828],inspection(12,67))
-  ],"El plano fija las fachadas escalonadas de cocina y vestíbulo. Las fotos sitúan la canasta junto a la puerta principal, la ventana junto a la salida de cocina, la jardinera lateral y la cancela. Esquema exterior: se adopta provisionalmente un fondo de 4,10 m desde el vestíbulo hasta la cancela. La ventana de invitados queda sobre el cuerpo del vestíbulo y la del despacho sobre la cocina. Las alturas de fachada y el vuelo de los tejaroces se estiman a partir de la tasación, pág. 33. Medir fondo, retranqueos laterales y luz de cancela.",{
-    exterior:true,height:1.75,parapetHeight:1.75,
+    // Optical poses fitted to both door headers, the front corner and kitchen
+    // shutter. Photo FOV covers the complete native frame; fov is the opening
+    // viewport crop, independent of screen size and each source aspect ratio.
+    camera("Desde la entrada hacia la fachada",[320.5,825.6],[308.7,766.4],appraisal(33,40),
+      {eye:1.33,pitch:10.4,fov:75,photoFov:76.7}),
+    camera("Desde la casa hacia la cancela",[304.8,623],[298.9,682.8],inspection(12,67),
+      {eye:1.32,pitch:-4.3,fov:59,photoFov:61}),
+    camera("Fachada desde el lateral",[327.8,825.6],[305.7,768.4],
+      {image:modelMedia+"ground/patio-fachada-inspeccion.jpg",source:"Inspección · pág. 1, imagen 14"},
+      {eye:1.43,pitch:15.9,openingPitch:5,fov:69,photoFov:106.4}),
+    camera("Desde la cancela hacia el desagüe y la entrada",[283.4,825.6],[285.3,765.6],
+      {image:"design/studies/pdfs/terrace-source-0.jpg",source:"Dossier · pág. 24, IMG_2958 · 00:15"},
+      {eye:1.40,pitch:-12.8,fov:57,photoFov:111.8})
+  ],"El plano fija las fachadas escalonadas de cocina y vestíbulo. Las fotos sitúan la canasta junto a la puerta principal, la ventana junto a la salida de cocina, la jardinera lateral y la cancela. Esquema exterior: se adopta provisionalmente un fondo de 4,10 m desde el vestíbulo hasta la cancela. La ventana de invitados queda sobre el cuerpo del vestíbulo y la del despacho sobre la cocina. La inspección muestra la medianera alta, la celosía sobre el murete de la jardinera y la entrada cubierta de la cancela. Las posiciones de cámara, alturas de fachada y vuelos de tejaroces son aproximados. Medir fondo, retranqueos laterales y luz de cancela.",{
+    exterior:true,height:1.75,parapetHeight:.97,
     edges:[edge(line(198,705,299,705),2.65),edge(line(299,705,299,612),2.65),edge(line(299,612,417,612),2.60)],
     openings:[{...opening("door",line(234,705,263,705),0,2.06),closed:true,sidelight:"right"},
       {...opening("door",line(309,612,335,612),0,2.10),closed:true},

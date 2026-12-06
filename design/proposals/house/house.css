@@ -45,3 +45,29 @@ header,main{max-width:1550px;margin:auto;padding-inline:clamp(16px,4vw,70px)}hea
 #model-modes, #model-cameras { margin-top:6px; }
 #model-modes:empty, #model-cameras:empty { display:none; }
 #model-modes button[aria-pressed=true], #model-cameras button[aria-pressed=true] { background:#40503d; color:#fff; border-color:#40503d; }
+
+.study .photo-angles:not([hidden]) {
+  display:flex;
+  gap:.5rem;
+  flex-wrap:nowrap;
+  overflow-x:auto;
+  padding:.2rem;
+  scroll-padding-inline:.2rem;
+}
+.study .photo-angles button {
+  flex:0 0 7rem;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:.3rem;
+  padding:.25rem;
+  text-align:left;
+  font-size:.78rem;
+  line-height:1.2;
+}
+.photo-angles button img {
+  width:100%;
+  height:3.75rem;
+  object-fit:cover;
+  border-radius:3px;
+}

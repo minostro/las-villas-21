@@ -12,6 +12,8 @@ When starting another room, use [Designing the next room](README.md#designing-th
 
 Use the living room and the [kitchen](design/proposals/kitchen/panorama/index.html) as examples. Open on the proposal in 360° when a scaled panorama exists. Keep a one-click original for the current direction and place finish controls beside the main image. Show all recorded angles before the measurements. Pair each original with its matching study and a direction arrow on the dimensioned plan. Label nearby reconstructed viewpoints and show the source and arrow for angles without an authored proposal. Open evidence at full resolution on the same page. Apply the same finish and furniture decisions in the panorama, editable photos and furnished plan. Keep archival dossier sheets with their corresponding angle.
 
+Prefer the owner's visit photos and video frames for each viewpoint. Match the camera to the plan and project the actual photograph where its direction is documented. Keep distinct photos from different positions as separate views, label the modeled directions as the viewer turns, and preserve shadows and fixed features when previewing finishes.
+
 The approved kitchen proposal removes the projecting breakfast tabletop, its supports and both kitchen chairs. Keep the fitted counter and corner sink in place. The original inspection photos retain the existing furnishings for comparison.
 
 ## Keep existing fixtures in place

@@ -22,28 +22,43 @@ const visitCatalog = {
           "proposal": "design/proposals/house/index.html?vista=page-12-image67#terraza-entrada"
         },
         {
-          "name": "Fachada desde un lateral del patio",
-          "image": "site/photos/building-survey/page-01-image14.jpg"
+          "name": "Fachada desde el lateral",
+          "image": "design/proposals/house/media/ground/patio-fachada-inspeccion.jpg",
+          "source": "site/photos/building-survey/page-01-image14.jpg",
+          "proposal": "design/proposals/house/index.html?vista=patio-fachada-inspeccion#terraza-entrada"
         },
         {
-          "name": "Fachada, puerta y balcón superior",
-          "image": "site/photos/building-survey/page-13-image70.jpg"
+          "name": "Desde la cancela hacia el desagüe y la entrada",
+          "image": "design/studies/pdfs/terrace-source-0.jpg",
+          "page": 24,
+          "proposal": "design/proposals/house/index.html?vista=terrace-source-0#terraza-entrada"
         },
         {
-          "name": "Cancela de acceso desde fuera",
-          "image": "site/photos/building-survey/page-43-image197.jpg"
+          "name": "Detalle del desagüe",
+          "image": "site/photos/building-survey/page-14-image75.jpg",
+          "proposal": "design/proposals/house/index.html?vista=page-14-image75#terraza-entrada"
         },
         {
-          "name": "Cancela desde el acceso exterior",
+          "name": "Ventana de la cocina desde el patio",
+          "image": "site/photos/building-survey/page-18-image91.jpg",
+          "published": "design/proposals/kitchen/panorama/index.html#foto-patio"
+        },
+        {
+          "name": "La cancela y el número 21 desde la calle",
           "image": "site/photos/appraisal/page-29-im31.jpg"
         },
         {
-          "name": "Desde la cancela hacia la fachada y la canasta",
-          "image": "design/studies/pdfs/terrace-source-0.jpg",
-          "page": 24
+          "name": "Desde el paso común hacia el tejaroz de la cancela",
+          "image": "site/photos/building-survey/page-43-image198.jpg",
+          "rotation": 90
+        },
+        {
+          "name": "Buzón, hoja y umbral exterior de la cancela",
+          "image": "site/photos/building-survey/page-45-image208.jpg",
+          "rotation": 90
         }
       ],
-      "note": "La pág. 24 identifica la toma de la fachada como IMG_2958, 00:15. El repositorio conserva el fotograma y el dossier. El archivo de vídeo no figura entre los siete originales disponibles."
+      "note": "La pág. 24 identifica el fotograma de la fachada como IMG_2958, 00:15. El archivo completo no figura entre los siete vídeos disponibles. La pág. 13 de la inspección repite la vista lateral de la pág. 1. La imagen 197 de la pág. 43 es un detalle de la vista interior hacia la cancela."
     },
     {
       "id": "vestibulo",

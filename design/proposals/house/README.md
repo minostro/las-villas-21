@@ -1,6 +1,8 @@
 # Estancias de Villa 21
 
-Abre el [selector de estancias](index.html) desde el disco o desde un servidor local. En **Cambiar de estancia** puedes elegir entre 18 espacios. Hay 45 vistas en el selector. La [cocina](../kitchen/panorama/index.html) reúne dos cámaras en 360°, tres estudios fotográficos editables y los planos.
+Abre el [selector de estancias](index.html) desde el disco o desde un servidor local. En **Cambiar de estancia** puedes elegir entre 18 espacios. El selector reúne 48 vistas fotográficas y de diseño. La [cocina](../kitchen/panorama/index.html) reúne dos cámaras en 360°, tres estudios fotográficos editables y los planos.
+
+En la [terraza de entrada](index.html?modelo=sala#terraza-entrada), cuatro posiciones del 360° muestran el encuadre de una fotografía real con los acabados elegidos. Al girar hacia el exterior del encuadre aparece la reconstrucción y cambia el pie de imagen. **Fotografías** abre la toma completa y añade una quinta vista para probar las juntas junto al desagüe. El rodapié, la jardinera y el desagüe se distinguen en los originales. Al ocultar la canasta se recompone el pequeño tramo de fachada y pavimento que tapaba. El fondo de 4,10 m sigue pendiente de medición.
 
 | Espacios | Qué se puede explorar |
 | --- | --- |
@@ -16,7 +18,7 @@ Cada estancia ofrece tres propuestas editables. Puedes partir de una de ellas y 
 
 La página abre en la propuesta de la estancia. En el porche puedes girar el modelo 360° con el ratón, las flechas o el dedo. **Ver foto original** muestra la referencia documentada más cercana a la dirección de la cámara e identifica su procedencia. El pie de foto indica si falta una toma en esa dirección. Las fotos y los planos se amplían en la misma página. Si fijas una selección, **Ver selección fijada** alterna entre las dos. **Guardar imagen** exporta la que está en pantalla.
 
-Los controles a la derecha actualizan la vista principal, los estudios fotográficos compatibles y la planta. Si el elemento queda fuera de cámara, el control indica en qué toma se puede ver y cambia a ese encuadre al probar la opción. Las fotos de la visita se muestran por ángulo con la dirección aproximada de la cámara sobre el plano y el fotograma o vídeo de origen. Cuando una toma sólo documenta un detalle, la fila enlaza la evidencia disponible. Las medidas y la planta de distribución aparecen después de la galería. El patio de entrada y el trastero tienen esquemas sin escala porque la lámina original no delimita su perímetro.
+Los controles a la derecha actualizan la vista principal, los estudios fotográficos compatibles y la planta. Si el elemento queda fuera de cámara, el control indica en qué toma se puede ver y cambia a ese encuadre al probar la opción. Las fotos de la visita se muestran por ángulo con la dirección aproximada de la cámara sobre el plano y el fotograma o vídeo de origen. Cuando una toma sólo documenta un detalle, la fila enlaza la evidencia disponible. Las medidas y la planta de distribución aparecen después de la galería. El plano fija la posición de las fachadas de la terraza de entrada. La profundidad del patio es estimada. El esquema del trastero sigue sin escala.
 
 
 ## Fuentes, escala y acabados

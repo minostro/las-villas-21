@@ -150,6 +150,10 @@ window.HouseFloor3D = (() => {
         if(item.layouts && !item.layouts.includes(state.layout))continue;
         const obj=window.HouseFurniture?.build(this.T,item,{roomId:id,state});
         if(!obj)continue;
+        if(id==='terraza-entrada' && item.kind==='planter'){
+          const masonry=this.finish('patio-cool-stucco',0xe5e5e3);
+          obj.traverse(part=>{if(part.material?.name==='Villa 21 · terracotta')part.material=masonry;});
+        }
         const p=to([item.x,item.y]),rotation=-(item.rotation||0)*Math.PI/180;
         obj.scale.multiplyScalar(.01);obj.position.x+=p[0];obj.position.z+=p[1];obj.rotation.y+=rotation;
         group.add(obj);
@@ -262,10 +266,17 @@ window.HouseFloor3D = (() => {
     const exteriorWall=option?.height??(record.exterior?(facade?(record.facadeHeight||2.62):(record.parapetHeight||record.height||1.02)):null);
     const atticSide=id==='terraza-buhardilla' && Math.abs(u[1])>.98;
     const terraceBox=atticSide?bounds(room.outline):null;
-    const height=p=>atticSide?mix(.95,2.25,(p[1]-terraceBox[1])/(terraceBox[3]-terraceBox[1])):(exteriorWall??roof.height(p));
+    const patioSide=id==='terraza-entrada' && Math.abs(u[1])>.98 && Math.abs(a[0]-room.outline[0][0])<.025;
+    function height(p) {
+      if(patioSide) {
+        const front=room.outline[0][1],gate=room.outline.at(-1)[1];
+        return mix(5.85,2.80,clamp((p[1]-front)/(gate-front),0,1));
+      }
+      return atticSide?mix(.95,2.25,(p[1]-terraceBox[1])/(terraceBox[3]-terraceBox[1])):(exteriorWall??roof.height(p));
+    }
     const limit=bld.cutaway?.64:Infinity;
     const solid=room.plaster;
-    const terr=bld.finish('exterior-plaster',0xe9e4d7);
+    const terr=id==='terraza-entrada'?bld.finish('patio-cool-stucco',0xe5e5e3):bld.finish('exterior-plaster',0xe9e4d7);
     const trim=bld.finish('skirting',0xc3ac91);
     const cap=bld.finish('stone-coping',0xc9bdab);
     const thick=record.wallThickness||.095;
@@ -480,7 +491,7 @@ window.HouseFloor3D = (() => {
 
   function frontElevation(bld,record,to) {
     const group=bld.group(null),edges=record.edges.map(e=>e.segment.map(to));
-    const stucco=bld.finish('street-stucco',0xe8e5db),oak=bld.finish('street-oak',0x9a774e);
+    const stucco=bld.finish('street-stucco',0xe5e5e3),oak=bld.finish('street-oak',0x9a774e);
     const shadow=bld.finish('shutter-recess',0x63513c),corbel=bld.finish('corbel',0x70553e);
     const cap=bld.finish('street-cornice',0xd6d0c3);
     const leftToRight=(s)=>s[0][0]<s[1][0]?s:[s[1],s[0]];
@@ -524,6 +535,51 @@ window.HouseFloor3D = (() => {
       canopy(p,q,normal,depth,h);
       for(const t of [.09,.91]){const v=along(p,q,t);bld.strip(group,v,plus(v,dir,.057),normal,.015,depth-.065,h-.18,h-.10,corbel);}
     }
+    // The survey views towards the gate and the entry show a raised bed
+    // and pierced white lattice continuing around the far corner.
+    const wall=record.model.outline.map(to),near=wall[3],far=wall[4],gateEnd=wall[5];
+    const gate=record.openings.find(o=>o.type==='gate').segment.map(to);
+    const lattice=bld.finish('painted-lattice',0xefefed,{side:bld.T.DoubleSide});
+    function trellis(a,b) {
+      const length=distance(a,b),u=direction(a,b),point=(x,y)=>atHeight(plus(a,u,x),y);
+      const base=.97,top=1.89,width=.011,spacing=.107;
+      const faces=[];
+      for(const slope of [-1,1]) {
+        for(let x=-1.05;x<length+1.05;x+=spacing) {
+          const start=clamp(slope>0?-x:x-length,0,top-base);
+          const end=clamp(slope>0?length-x:x,0,top-base);
+          if(end-start<.002)continue;
+          const lo=x+slope*start,hi=x+slope*end;
+          faces.push([point(lo-width,base+start),point(lo+width,base+start),
+            point(hi+width,base+end),point(hi-width,base+end)]);
+        }
+      }
+      bld.faces(group,faces,lattice,false);
+      bld.strip(group,a,b,[-u[1],u[0]],-.018,.018,top-.026,top+.018,lattice);
+    }
+    const gateLeft=gate[0],gateRight=gate[1];
+    const endOfReturn=along(near,far,.56),east=direction(near,far),inside=[-east[1],east[0]];
+    // In the reverse inspection the neighbour's rendered return ends before
+    // the white mesh starts. Its lean-to eave is visible above the planter.
+    bld.strip(group,near,endOfReturn,inside,-.11,0,.965,[2.97,2.52],stucco);
+    bld.strip(group,near,endOfReturn,inside,-.15,.095,2.47,[3.02,2.57],stucco);
+    trellis(endOfReturn,far);trellis(far,plus(gateRight,[1,0],.17));
+    const gateOuter=plus(gateRight,[1,0],.22),side=plus(gateLeft,[-1,0],.12);
+    bld.strip(group,gateEnd,side,[0,-1],-.13,.075,0,2.52,stucco);
+    bld.strip(group,gateRight,gateOuter,[0,-1],-.13,.075,0,2.52,stucco);
+    bld.strip(group,gateEnd,gateOuter,[0,-1],-.22,.39,2.52,2.69,stucco);
+    for(const [depth,rise] of [[.33,.16],[.59,.08]])
+      bld.strip(group,side,gateOuter,[0,-1],0,depth,0,rise,bld.finish('gate-step',0xb4afa3));
+    // The continuous neighbouring elevation is visible past the planter. The
+    // extra shutter belongs to the background, outside the surveyed kitchen.
+    const start=edges[2][1],end=plus(start,[1,0],2.65);
+    facade([start,end],.10,.59);
+    const [mainA,mainB]=edges[0],mainDir=direction(mainA,mainB);
+    const [inA,inB]=record.openings[0].segment.map(to);
+    const jamb=plus(inA,mainDir,-.20),jamb2=plus(inB,mainDir,.20),normal=[0,1];
+    for(const v of [jamb,jamb2])
+      bld.strip(group,plus(v,mainDir,-.08),plus(v,mainDir,.08),normal,.016,.32,0,2.55,stucco);
+    bld.strip(group,plus(jamb,mainDir,-.08),plus(jamb2,mainDir,.08),normal,.016,.32,2.19,2.53,stucco);
     return bld.bake(group,null);
   }
 
@@ -680,9 +736,10 @@ window.HouseFloor3D = (() => {
     }else{
       // Distant colour and silhouettes give glazing a horizon. The landscape
       // is contextual and does not participate in building dimensions.
-      const skymat=bld.own(new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{},
+      const skymat=bld.own(new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{courtyard:{value:0}},
         vertexShader:'varying vec3 sight; void main(){sight=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
         fragmentShader:`varying vec3 sight;
+          uniform float courtyard;
           float h(float n){return fract(sin(n*37.97)*9758.214);}
           float noise1(float x){float t=fract(x);return mix(h(floor(x)),h(floor(x)+1.),t*t*(3.-2.*t));}
           float moss(vec2 x){vec2 t=fract(x); t=t*t*(3.-2.*t);vec2 i=floor(x);float s=dot(i,vec2(1.,67.));
@@ -700,11 +757,16 @@ window.HouseFloor3D = (() => {
             float leaves=.53*moss(canopy)+.31*moss(canopy*2.7)+.16*moss(canopy*6.4);
             col=mix(mix(vec3(.39,.46,.36),vec3(.55,.61,.49),leaves),col,smoothstep(trees-.004,trees+.004,d.y));
             col=mix(vec3(.55,.58,.48),col,smoothstep(-.30,-.10,d.y));
-            gl_FragColor=vec4(col,1.);
+            vec3 overcast=mix(vec3(.84,.87,.90),vec3(.69,.75,.80),smoothstep(.0,.8,d.y));
+            vec3 hedge=mix(vec3(.16,.21,.15),vec3(.30,.36,.25),leaves);
+            vec3 streetSky=mix(hedge,overcast,smoothstep(.058,.073,d.y-.028*noise1(a*23.)));
+            gl_FragColor=vec4(mix(col,streetSky,courtyard),1.);
           }`}));
+      bld.skyMaterial=skymat;
       const sky=new T.Mesh(bld.own(new T.SphereGeometry(80,40,22)),skymat);sky.position.set(cx,1,cz);scene.add(sky);
     }
-    scene.add(new T.HemisphereLight(0xfffaf0,0xd7c8b7,bld.cutaway?1.56:1.75));
+    const skyLight=new T.HemisphereLight(0xfffaf0,0xd7c8b7,bld.cutaway?1.56:1.75);
+    scene.add(skyLight);
     const fill=new T.DirectionalLight(0xe2edff,bld.cutaway?.68:.5);
     fill.position.set(cx+5,7,cz+3);fill.target.position.set(cx,0,cz);scene.add(fill,fill.target);
     const sun=new T.DirectionalLight(0xffecc8,bld.cutaway?2.45:2.22);
@@ -715,6 +777,7 @@ window.HouseFloor3D = (() => {
     sun.shadow.camera.near=.1;sun.shadow.camera.far=span*4+10;
     sun.shadow.bias=-.00022;sun.shadow.normalBias=.018;
     scene.add(sun,sun.target);bld.resources.add(sun.shadow);
+    bld.exteriorLights={skyLight,sun,fill};
     if(!bld.cutaway) {
       // Local diffuse light from an aperture plus a weaker bounce from the
       // room supplies the falloff that uniform environment lighting lacks.
@@ -731,6 +794,118 @@ window.HouseFloor3D = (() => {
       wall:{shape:r.defaultWallShape||'ta030',color:r.defaultWallColor||'1A',bond:r.defaultWallBond||'vertical',active:r.wallDefault??true},
       toggles:Object.fromEntries((r.toggles||[]).map(t=>[t.id,t.default])),layout:r.initialLayout||r.defaultLayout
     };
+  }
+
+  let patioPlasterGrain;
+  async function applyPatioGrain(bld,room,state) {
+    if(bld.grainApplied)return;
+    const source=room.views.find(v=>v.image.endsWith('page-12-image67.jpg'));
+    if(!source)return;
+    if(!patioPlasterGrain)patioPlasterGrain=HouseRender.render(room,source,state,true).then(photo=>{
+      // The unbroken white return to the right of the gate gives a native
+      // stucco sample. Remove the lighting bias; the 3D lights supply shade.
+      const canvas=document.createElement('canvas');canvas.width=canvas.height=192;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      ctx.drawImage(photo,556,157,96,96,0,0,96,96);
+      const data=ctx.getImageData(0,0,96,96).data,out=ctx.createImageData(192,192);
+      let mean=0;for(let i=0;i<data.length;i+=4)mean+=data[i+1]/(96*96);
+      for(let y=0;y<192;y++)for(let x=0;x<192;x++){
+        const source=4*(Math.min(y,191-y)*96+Math.min(x,191-x));
+        const grain=clamp(235+2.6*(data[source+1]-mean),180,255);
+        out.data.set([grain,grain,grain,255],4*(192*y+x));
+      }
+      ctx.putImageData(out,0,0);return canvas;
+    }).catch(error=>{patioPlasterGrain=null;throw error;});
+    const sample=await patioPlasterGrain;
+    if(bld.disposed||bld.grainApplied)return;
+    const texture=bld.own(new bld.T.CanvasTexture(sample));
+    texture.wrapS=texture.wrapT=bld.T.RepeatWrapping;texture.repeat.set(2.4,2.4);
+    texture.colorSpace=bld.T.SRGBColorSpace;
+    for(const key of ['street-stucco','patio-cool-stucco']){
+      const plaster=bld.materials.get(key);
+      if(plaster){plaster.map=texture;plaster.bumpMap=texture;plaster.bumpScale=.003;plaster.needsUpdate=true;}
+    }
+    bld.grainApplied=true;
+  }
+
+  // Photographs have different centres of projection. Use only a photo taken
+  // at this station. Fix its rectilinear rays in world space so turning or
+  // zooming never stretches it across an angle the original camera did not see.
+  async function preparePhotoSector(bld,roomId,cameraIndex,state) {
+    const record=FloorSurvey.rooms[roomId],anchor=record.cameras[cameraIndex];
+    const room=window.houseRooms.find(r=>r.id===roomId);
+    const view=anchor?.photoFov && !bld.cutaway && room?.views.find(v=>v.image===anchor.image);
+    for(const sector of bld.photoSectors?.values()||[])sector.mesh.visible=false;
+    bld.activePhoto=null;
+    if(!view)return;
+    bld.photoSectors??=new Map();
+    let sector=bld.photoSectors.get(anchor.image);
+    if(!sector){
+      const [photo]=await Promise.all([HouseRender.render(room,view,state),applyPatioGrain(bld,room,state)]);
+      if(bld.disposed)return;
+      // The room can change while an offline photo bundle is loading.
+      if(bld.photoSectors.has(anchor.image))sector=bld.photoSectors.get(anchor.image);
+      else {
+        const T=bld.T, image=bld.own(new T.CanvasTexture(photo));
+        image.colorSpace=T.SRGBColorSpace;
+        const material=bld.own(new T.MeshBasicMaterial({map:image,transparent:true,depthTest:false,
+          depthWrite:false,toneMapped:false,side:T.FrontSide}));
+        material.onBeforeCompile=shader=>{
+          shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+            #include <map_fragment>
+            vec2 boundary=min(vMapUv,1.0-vMapUv);
+            diffuseColor.a*=smoothstep(0.0,0.018,min(boundary.x,boundary.y));`);
+        };
+        const aspect=photo.width/photo.height,half=Math.tan(anchor.photoFov*Math.PI/360);
+        const size=bld.own(new T.PlaneGeometry(2*half*aspect,2*half));
+        const mesh=new T.Mesh(size,material);
+        const [x,z]=FloorSurvey.position(roomId,anchor.at), [tx,tz]=FloorSurvey.position(roomId,anchor.to);
+        const y=anchor.eye??1.55,az=Math.atan2(tx-x,tz-z),el=anchor.pitch*Math.PI/180;
+        const forward=new T.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
+        const eye=new T.Vector3(x,y,z);
+        mesh.position.copy(eye).add(forward);mesh.lookAt(eye);
+        mesh.renderOrder=100;mesh.visible=false;bld.scene.add(mesh);mesh.updateMatrixWorld(true);
+        sector={mesh,eye,forward,aspect,half,image:anchor.image};
+        bld.photoSectors.set(anchor.image,sector);
+      }
+    }
+    if(!bld.disposed&&active&&stage===bld&&currentId===roomId&&currentIndex===cameraIndex){
+      sector.mesh.visible=true;bld.activePhoto=sector;
+    }
+  }
+
+  function photoCoverage() {
+    const photo=stage?.activePhoto;
+    if(!active||!photo?.mesh.visible||stage.cutaway)return null;
+    const T=stage.T,dir=new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+    const depth=dir.dot(photo.forward);
+    if(depth>0){
+      const hit=photo.eye.clone().addScaledVector(dir,1/depth);
+      photo.mesh.worldToLocal(hit);
+      if(Math.abs(hit.x)<photo.aspect*photo.half && Math.abs(hit.y)<photo.half)return {image:photo.image,atCenter:true};
+    }
+    // A turn can leave just the edge of a source visible. Test the actual
+    // corners against the viewing frustum, rather than a sphere around it.
+    const corners=photo.mesh.geometry.attributes.position;
+    const invView=new T.Matrix4().lookAt(photo.eye,photo.eye.clone().add(dir),camera.up).setPosition(photo.eye).invert();
+    const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,invView));
+    const world=Array.from({length:corners.count},(_,i)=>new T.Vector3().fromBufferAttribute(corners,i).applyMatrix4(photo.mesh.matrixWorld));
+    return frustum.planes.every(pl=>world.some(v=>pl.distanceToPoint(v)>=0))?{image:photo.image,atCenter:false}:null;
+  }
+
+  function photographicFov(photo, aspect) {
+    const station=FloorSurvey.rooms[currentId].cameras[currentIndex];
+    const rad=Math.PI/180;
+    const tilt=Math.abs((station.openingPitch??station.pitch)-station.pitch)*rad;
+    // Keep every corner of the opening viewport inside the recorded lens,
+    // including the lower corners when a portrait photo opens looking down.
+    const height=photo.half*.95, width=height*photo.aspect;
+    const horizontalLimit=width*Math.cos(tilt)/(aspect+width*Math.sin(tilt));
+    const verticalLimit=Math.tan(Math.atan(height)-tilt);
+    const requested=Math.tan(station.fov*rad/2);
+    const opening=Math.min(requested, horizontalLimit, verticalLimit);
+    const zoom=Math.tan(verticalFov*rad/2)/requested;
+    return 2*Math.atan(opening*zoom)/rad;
   }
 
   function draw() {
@@ -753,7 +928,7 @@ window.HouseFloor3D = (() => {
       camera.position.set(target.x+Math.sin(yaw)*flat,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*flat);
       camera.lookAt(target);
     }else{
-      camera.fov=verticalFov;camera.aspect=aspect;
+      camera.fov=stage.activePhoto?photographicFov(stage.activePhoto,aspect):verticalFov;camera.aspect=aspect;
       const flat=Math.cos(pitch);
       camera.lookAt(camera.position.x+Math.sin(yaw)*flat,camera.position.y+Math.sin(pitch),camera.position.z+Math.cos(yaw)*flat);
     }
@@ -761,11 +936,11 @@ window.HouseFloor3D = (() => {
   }
   function invalidate() {if(active&&!frame)frame=requestAnimationFrame(draw);}
   function heading() {
-    return {dx:Math.sin(yaw)*(stage?.cutaway?-1:1),dz:Math.cos(yaw)*(stage?.cutaway?-1:1),pitch};
+    return {dx:Math.sin(yaw)*(stage?.cutaway?-1:1),dz:Math.cos(yaw)*(stage?.cutaway?-1:1),pitch,verticalFov:camera?.fov};
   }
   function changed() {
     invalidate();
-    surface.dispatchEvent(new CustomEvent('floor-view-change',{detail:heading()}));
+    surface.dispatchEvent(new CustomEvent('floor-view-change',{detail:{...heading(),photo:photoCoverage()}}));
   }
   function zoom(factor) {
     if(stage.cutaway)orbit.zoom=clamp(orbit.zoom*factor,.36,2.4);
@@ -833,7 +1008,7 @@ window.HouseFloor3D = (() => {
         case 'ArrowDown':rotate(0,-step);break;
         case '+':case '=':zoom(.9);break;
         case '-':case '_':zoom(1.11);break;
-        case 'Home':resetPose();invalidate();break;
+        case 'Home':resetPose();changed();break;
         default:return;
       }
       e.preventDefault();
@@ -864,6 +1039,15 @@ window.HouseFloor3D = (() => {
     const T=window.THREE,record=FloorSurvey.rooms[currentId];
     if(stage.streetElevation){
       const visible=currentId==='terraza-entrada';
+      const {skyLight,sun,fill}=stage.exteriorLights;
+      // The visit shows both doors, the paving and the side walls in patio
+      // shade, with soft sky bounce. The rest of the floor uses its indoor rig.
+      skyLight.color.setHex(visible?0xd4e1f4:0xfffaf0);
+      skyLight.groundColor.setHex(visible?0xb8c1cc:0xd7c8b7);
+      skyLight.intensity=visible?1.40:1.75;
+      sun.color.setHex(visible?0xe8ecf1:0xffecc8);sun.intensity=visible?.88:2.22;
+      fill.intensity=visible?.31:.50;
+      if(stage.skyMaterial)stage.skyMaterial.uniforms.courtyard.value=visible?1:0;
       if(stage.streetElevation[0]?.visible!==visible)renderer.shadowMap.needsUpdate=true;
       for(const mesh of stage.streetElevation)mesh.visible=visible;
     }
@@ -878,7 +1062,7 @@ window.HouseFloor3D = (() => {
       const roomForPosition=c?.positionRoom||currentId;
       const at=c?FloorSurvey.position(roomForPosition,c.at):[(stage.extent[0]+stage.extent[2])/2,(stage.extent[1]+stage.extent[3])/2];
       const to=c?FloorSurvey.position(roomForPosition,c.to):[at[0],at[1]+1];
-      yaw=Math.atan2(to[0]-at[0],to[1]-at[1]);pitch=(c?.pitch??-5)*Math.PI/180;
+      yaw=Math.atan2(to[0]-at[0],to[1]-at[1]);pitch=(c?.openingPitch??c?.pitch??-5)*Math.PI/180;
       verticalFov=c?.fov??64;camera=new T.PerspectiveCamera(verticalFov,1,.028,160);
       camera.position.set(at[0],(c?.eye??record.eye??1.55)+(c?.heightOffset||0),at[1]);
       const local=stage.rooms.get(currentId)||stage.rooms.get(roomForPosition);
@@ -933,7 +1117,7 @@ window.HouseFloor3D = (() => {
     if(stage.bounce)stage.bounce.userData.placed=true;
     const current=stage;
     try {
-      await Promise.all(current.tileJobs);
+      await Promise.all([...current.tileJobs,preparePhotoSector(current,roomId,cameraIndex,state)]);
       if(run!==ticket||stage!==current)return true;
       draw();return true;
     } catch(error) {
@@ -949,5 +1133,5 @@ window.HouseFloor3D = (() => {
     draw();return surface.toDataURL('image/jpeg',.94);
   }
 
-  return {show,hide,stop:hide,capture,heading};
+  return {show,hide,stop:hide,capture,heading,photoCoverage};
 })();
