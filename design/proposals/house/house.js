@@ -6,9 +6,12 @@
   const root="../../../",storageKey="villa21.room-studies.v1";
   const objects=Object.fromEntries(rooms.map(r=>[r.id,r]));
   const copy=value=>JSON.parse(JSON.stringify(value));
-  let saved={};
-  try {saved=JSON.parse(localStorage.getItem(storageKey))||{};}catch{}
-  let room,viewIndex=0,settings,pinned,original=false,version=0,blobURL,zoomTarget,showPinned=false,sphere=false;
+  function readSaved(key) {
+    try {return JSON.parse(localStorage.getItem(key));}catch{return null;}
+  }
+  const saved=readSaved(storageKey)??{};
+  const downloads=new Map();
+  let room,viewIndex=0,settings,pinned,original=false,version=0,zoomTarget,showPinned=false,sphere=false;
   const roomState=saved.rooms&&typeof saved.rooms==="object"?saved.rooms:{};
   const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
   function button(label,callback,pressed) {
@@ -34,11 +37,15 @@
   }
   function remember() {
     roomState[room.id]={settings,viewIndex,pinned,sphere,hasWallChoice:true};
-    try{localStorage.setItem(storageKey,JSON.stringify({current:room.id,rooms:roomState}));}catch{}
+    // Independent keys keep a tab editing one room from overwriting another.
+    try{
+      localStorage.setItem(storageKey+"."+room.id,JSON.stringify(roomState[room.id]));
+      localStorage.setItem(storageKey+".current",JSON.stringify(room.id));
+    }catch{}
   }
   function setRoom(id) {
     room=objects[id]??rooms[0];if(!room)return;
-    const prev=roomState[room.id];
+    const prev=readSaved(storageKey+"."+room.id)??roomState[room.id];
     // Before optional wainscots were added, older room records saved a default
     // wall.active=true even where no wall controls or ceramic surfaces existed.
     if(prev && !prev.hasWallChoice && room.wallDefault===false){
@@ -176,7 +183,7 @@
     }
     for(const type of ["floor","wall"])renderSurface(type,room.views.some(v=>planeList(v,type).length));
     $("pin").textContent=pinned?"Cerrar comparación":"Fijar y comparar";$("pin").setAttribute("aria-expanded",String(!!pinned));
-    $("original").textContent=original?"Ver propuesta":view.originalLabel==="Plano original"?"Ver plano original":"Ver foto original";$("original").setAttribute("aria-pressed",String(original));
+    $("original").textContent=original?"Ver propuesta":!sphere&&view.originalLabel==="Plano original"?"Ver plano original":"Ver foto original";$("original").setAttribute("aria-pressed",String(original));
     $("reference").hidden=!showPinned;
     $("pictures").classList.toggle("show-pinned",showPinned);
     $("show-pinned").hidden=!pinned || sphere;
@@ -190,29 +197,38 @@
     if(sphere && !original)$("caption").textContent="Modelo a escala en 360° · Porche del jardín";
     if(pinned)$("reference").querySelector("figcaption").textContent="A · "+caption(pinned.settings,pinned.original,view);
   }
+  function currentView(){
+    return sphere&&original?HousePorch360.originalView(room):room.views[viewIndex];
+  }
+  function selectDownload() {
+    const link=$("download"), file=downloads.get(showPinned?"pinned":"current");
+    if(file){link.href=file.url;link.download=file.name;}
+    else {link.removeAttribute("href");link.removeAttribute("download");}
+  }
   function refresh() {
-    const ticket=++version,view=room.views[viewIndex];
+    const ticket=++version,view=currentView();
     renderTools(view);remember();
     const fitNote=settings.toggles[room.furnitureToggle] && room.layoutNotes?.[settings.layout];
     $("fit-note").hidden=!fitNote;$("fit-note").textContent=fitNote||"";
     const snapshot=copy(settings);
     $("error").hidden=true;$("pictures").setAttribute("aria-busy","true");$("download").removeAttribute("href");
-    if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null;}
+    for(const file of downloads.values())URL.revokeObjectURL(file.url);
+    downloads.clear();
     for(const b of document.querySelectorAll(".expand"))b.disabled=true;
     async function draw(id,state,photo) {
       const out=await HouseRender.render(room,view,state,photo);if(ticket!==version)return;
       const c=$(id);c.width=out.width;c.height=out.height;c.style.maxWidth=out.width+"px";c.getContext("2d").drawImage(out,0,0);
       c.setAttribute("aria-label",room.name+" · "+view.name+" · "+caption(state,photo,view));out.width=out.height=1;
-      if(id==="current"){
-        const blob=await new Promise(resolve=>c.toBlob(resolve,"image/jpeg",.98));
-        if(ticket!==version)return;
-        if(!blob)throw Error("La imagen no se pudo exportar.");
-        blobURL=URL.createObjectURL(blob);$("download").href=blobURL;
-        const tags=photo?["original"]:[...["floor","wall"].filter(key=>planeList(HouseRender.surfaceView(room,view,state),key).length&&state[key].active).map(key=>titleFor(state,key).replaceAll(" / ","-").replaceAll(" ","-")+"-"+state[key].bond),
-          ...(state.layout && state.toggles[room.furnitureToggle]?[state.layout]:[]),
-          ...(room.toggles??[]).map(t=>(state.toggles[t.id]?"con-":"sin-")+t.id)];
-        $("download").download=["Villa21",room.id,viewIndex+1,...tags].join("-")+".jpg";
-      }
+      const blob=await new Promise(resolve=>c.toBlob(resolve,"image/jpeg",.98));
+      if(ticket!==version)return;
+      if(!blob)throw Error("La imagen no se pudo exportar.");
+      const tags=photo?["original"]:[...["floor","wall"].filter(key=>planeList(HouseRender.surfaceView(room,view,state),key).length&&state[key].active).map(key=>titleFor(state,key).replaceAll(" / ","-").replaceAll(" ","-")+"-"+state[key].bond),
+        ...(state.layout && state.toggles[room.furnitureToggle]?[state.layout]:[]),
+        ...(room.toggles??[]).map(t=>(state.toggles[t.id]?"con-":"sin-")+t.id)];
+      const camera=sphere && photo?view.image.split("/").pop().replace(/\.[^.]+$/,""):viewIndex+1;
+      const name=["Villa21",room.id,camera,...tags].join("-")+".jpg";
+      downloads.set(id,{url:URL.createObjectURL(blob),name});
+      selectDownload();
     }
     const list=[draw("current",snapshot,original)];
     if(pinned && !sphere)list.push(draw("pinned",copy(pinned.settings),pinned.original));
@@ -245,7 +261,7 @@
     else setRoom($("room").value);
   };
   $("pin").onclick=()=>{pinned=pinned?null:{settings:copy(settings),original};showPinned=false;refresh();};
-  $("show-pinned").onclick=()=>{showPinned=!showPinned;renderTools(room.views[viewIndex]);};
+  $("show-pinned").onclick=()=>{showPinned=!showPinned;renderTools(room.views[viewIndex]);selectDownload();};
   $("download").onclick=event=>{
     if(!sphere || original)return;
     event.preventDefault();
@@ -254,16 +270,15 @@
   };
   $("original").onclick=()=>{
     original=!original;
-    if(sphere && original)viewIndex=HousePorch360.facesGarden()?0:1;
     refresh();
   };
   $("reset").onclick=()=>change(()=>{settings=normalize(room);});
   for(const btn of document.querySelectorAll(".expand"))btn.onclick=()=>{
     zoomTarget=btn.dataset.target;const src=$(zoomTarget),dst=$("large");dst.width=src.width;dst.height=src.height;dst.getContext("2d").drawImage(src,0,0);
-    $("zoom-title").textContent=room.name+" · "+room.views[viewIndex].name;$("zoom").classList.remove("natural");$("zoom-size").setAttribute("aria-pressed","false");$("zoom").showModal();
+    $("zoom-title").textContent=room.name+" · "+currentView().name;$("zoom").classList.remove("natural");$("zoom-size").setAttribute("aria-pressed","false");$("zoom").showModal();
   };
   $("zoom-size").onclick=()=>{const v=$("zoom").classList.toggle("natural");$("zoom-size").setAttribute("aria-pressed",String(v));};
   $("zoom-close").onclick=()=>$("zoom").close();$("zoom").onclose=()=>{$("large").width=$("large").height=1;};
   window.addEventListener("hashchange",()=>{if(objects[location.hash.slice(1)])setRoom(location.hash.slice(1));});
-  if(rooms.length)setRoom(objects[location.hash.slice(1)]?location.hash.slice(1):saved.current);
+  if(rooms.length)setRoom(objects[location.hash.slice(1)]?location.hash.slice(1):readSaved(storageKey+".current")??saved.current);
 })();

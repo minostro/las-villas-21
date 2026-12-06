@@ -119,7 +119,7 @@
   };
 
   const porchToGarden = landscape.plane([255, 130], '0,248 202,201 304,251 48,330',
-    '0,254 48,239 195,202 207,203 210,196 233,190 600,322 600,336 0,336', [
+    '0,254 48,239 195,202 204,205 300,255 340,273 460,335 460,336 0,336', [
       '0,190 42,182 48,194 55,197 78,193 76,199 66,202 59,214 77,235 78,239 73,239 57,226 51,223 42,232 54,245 55,250 49,251 35,238 25,243 9,245 4,259 0,281',
       '203,202 209,202 472,336 464,336', '0,258 5,266 5,279 0,300'
     ]);
@@ -132,7 +132,7 @@
     '199,285 208,279 227,299 225,304 210,292 206,301 200,304', '306,275 312,271 317,299 315,306 307,301'
   ];
   const porchToLiving = portrait.plane([205, 115], '305,620 222,846 389,896 389,632',
-    '0,591 50,595 78,601 80,598 295,620 295,624 326,627 329,624 441,641 512,652 512,910 0,910', [
+    '0,591 50,595 78,601 80,598 295,620 295,624 326,627 329,624 441,641 512,652 512,910 114,910 0,864', [
       '0,862 114,904 132,910 87,910 0,879',
       '426,608 445,606 468,546 510,546 512,550 512,659 493,695 488,694 494,676 437,650 435,664 430,663 440,640 450,618',
     ]);
@@ -170,6 +170,13 @@
     madera: ['0,658 122,667 121,702 101,702 49,725 0,745', emptyFacade[1]]
   };
   const studyWall = (outlines) => porchPhoto.plane([600,85],facadeQuad,outlines);
+  // IMG_2962 at 01:35.87 has the original floor. Its shutter, chair arms and
+  // skirting sit a few pixels below the corresponding page 56 photograph.
+  const visitFacade = porchPhoto.plane([600,85], '0,665 630,715 630,832 0,762', [
+    '64,670 121,674 120,701 93,711 92,684 64,682',
+    '0,668 18,675 19,681 0,676',
+    '446,701 613,714 611,748 599,749 582,746 573,748 572,753 588,758 585,781 575,781 566,786 571,792 581,802 586,809 582,821 444,800'
+  ]);
   const gardenSideQuad = '0,150 189,136 195,202 0,238';
   const gardenSideEmpty = landscape.plane([290,85], gardenSideQuad,
     ['0,150 189,136 195,202 80,225 73,218 81,210 72,209 65,210 59,205 70,199 70,196 43,199 34,180 25,179 0,186',
@@ -191,6 +198,7 @@
         const floor=porchPhoto.plane([40,40],groutQuad[viewName], '0,497 630,497 630,1122 0,1122');
         floor.coverage=photoDir+stem+'-mask.png';
         floor.photographic=true;
+        floor.exterior={image:photoDir+stem+'-exterior.webp',top:(viewName==='salon'?345:680)/748};
         return [layout,{image:photo,floor,photographic:true, walls:viewName==='jardin'?[studyWall(porchFacade[layout])]:[]}];
       }
       const file=porchFiles+layout+'-'+viewName;
@@ -202,6 +210,18 @@
     ...outdoorWall, wallLabel: 'Zócalo del porche', wallToggleLabel: 'Probar el zócalo cerámico de 85 cm', id: 'porche', name: 'Porche del jardín', level: 'Planta baja', pages: [56, 13],
     defaultShape: 'ta005', defaultColor: '7A', defaultBond: 'trabada',
     layouts: porchLayouts, defaultLayout: 'actual', initialLayout: 'lateral', furnitureToggle: 'comedor',
+    // Wide views with recognizable porch landmarks. Bearings come from their
+    // plan arrows; these approximate pitches distinguish eye-level and low shots.
+    panoramaPhotos: [
+      {image: survey+'page-23-image115.jpg', pitch: -12},
+      {image: survey+'page-16-image82.jpg', pitch: -10},
+      {image: 'site/video-stills/garden-porch/comedor-desde-salon.jpg', pitch: -11},
+      {image: 'site/video-stills/garden-porch/comedor-desde-jardin.jpg', pitch: -8},
+      {image: appraisal+'page-24-im12.jpg', pitch: -18},
+      {image: survey+'page-20-image99.jpg', pitch: -12},
+      {image: survey+'page-45-image207.jpg', pitch: -16},
+      {image: 'site/video-stills/garden-porch/cesped.jpg', pitch: -34}
+    ],
     layoutStudy: { label: 'Ver las seis sillas desde el lateral', href: '../garden-porch/mesa-lateral/index.html#seis-plazas',
       thumbnail: '../garden-porch/mesa-lateral/fotografias/seis-plazas.webp',
       angles: '../garden-porch/mesa-lateral/index.html#angulos' },
@@ -216,6 +236,7 @@
         wall: gardenSideFurnished, floor: occlude(porchToGarden, landscape.points, porchFurnitureA),
         off: { comedor: { image: media + 'porche-desde-salon.webp', floor: porchToGarden, wall: gardenSideEmpty } } },
       { name: 'Hacia el salón', visitFrame: 'site/video-stills/garden-porch/comedor-desde-jardin.jpg', layouts: porchLayoutViews('jardin'), image: 'site/video-stills/garden-porch/vuelta.jpg',
+        visitWalls: [visitFacade],
         visitSource: 'Vídeo de la visita, IMG_2962 · 01:35,87. La cámara mira desde el jardín hacia el salón. La página 56 propone el suelo de barro en este encuadre.',
         source: 'Vídeo de la visita · 01:37. La corredera del salón y el raíl sitúan la cámara en el jardín.',
         wall: siteFacade, floor: occlude(porchToLiving, portrait.points, porchFurnitureB),

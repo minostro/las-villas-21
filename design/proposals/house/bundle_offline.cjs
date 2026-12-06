@@ -23,9 +23,10 @@ const pitches=JSON.parse(fs.readFileSync(path.join(base,"../kitchen/selector/for
 save("materiales",materials,"window.housePitches="+JSON.stringify(pitches)+";\n");
 for(const room of context.window.houseRooms){
   const files={};
+  for(const {image} of room.panoramaPhotos??[])files["../../../"+image]=encode(path.join(root,image));
   for(const view of room.views){
     const paths=[view.image,view.visitFrame,...Object.values(view.off??{}).map(v=>v.image),...Object.values(view.overlays??{}).map(v=>v.image)];
-    for(const layout of Object.values(view.layouts??{}))paths.push(layout.image,layout.floor.coverage);
+    for(const layout of Object.values(view.layouts??{}))paths.push(layout.image,layout.floor.coverage,layout.floor.exterior?.image);
     if(view.visitFrame)paths.push("design/proposals/garden-porch/mesa-lateral/fotografias/pavimento-actual.webp");
     for(const src of paths.filter(Boolean))files["../../../"+src]??=encode(path.join(root,src));
   }

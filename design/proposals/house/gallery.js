@@ -322,5 +322,5 @@ window.HouseGallery = (() => {
     renderJob = renderStudies(room,JSON.parse(signature),ticket,pairs);
     return renderJob;
   }
-  return {show,openImage,showVideo};
+  return {show,openImage,showVideo,sourceLabel};
 })();

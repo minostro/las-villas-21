@@ -48,11 +48,76 @@ function checkData() {
   }
 }
 
+async function checkRoomEditor(browser,url) {
+  const context=await browser.newContext({viewport:{width:1250,height:850}});
+  try {
+    const room=await context.newPage(), guest=await context.newPage();
+    const ready=page=>page.waitForFunction(()=>document.querySelector("#pictures")?.getAttribute("aria-busy")===null &&
+      document.querySelector("#download").href.startsWith("blob:"));
+    const open=async(page,id)=>{await page.goto(url+"#"+id);await ready(page);};
+    const choose=async(page,color)=>{
+      await page.locator('#floor [data-slot="color"] [data-color="'+color+'"]').click();await ready(page);
+    };
+    const selected=page=>page.locator('#floor [data-slot="color"] [aria-pressed="true"]').getAttribute("data-color");
+    const problems=[];
+    async function checkFrame(id) {
+      const fits=await room.locator("#"+id).evaluate(c=>{
+        const f=c.closest(".frame").getBoundingClientRect(), r=c.getBoundingClientRect();
+        return r.height>0 && r.width>0 && r.top>=f.top-1 && r.left>=f.left-1 &&
+          r.bottom<=f.bottom+1 && r.right<=f.right+1;
+      });
+      if(!fits)problems.push(id+" photograph is clipped at "+room.viewportSize().width+"px");
+    }
+    await context.addInitScript(()=>{
+      const oldKey="villa21.room-studies.v1";
+      if(!localStorage.getItem(oldKey))localStorage.setItem(oldKey,JSON.stringify({
+        current:"principal",rooms:{
+          principal:{settings:{floor:{color:"7A"}}},
+          invitados:{settings:{floor:{color:"6B"}}}
+        }
+      }));
+    });
+    await room.goto(url);await ready(room);
+    assert.equal(await room.locator("#room").inputValue(),"principal","Restore the old last room");
+    assert.equal(await selected(room),"7A","Restore the old bedroom selection");
+    await open(guest,"invitados");
+    assert.equal(await selected(guest),"6B","Keep the old selection in the other room");
+    await choose(room,"1A");
+    await room.locator("#pin").click();await ready(room);
+    await choose(room,"T1");
+    await checkFrame("current");
+    await room.locator("#original").click();await ready(room);await checkFrame("current");
+    await room.locator("#original").click();await ready(room);
+    for(const size of [{width:1250,height:850},{width:390,height:844}]) {
+      await room.setViewportSize(size);
+      for(const [id,color] of [["pinned","1A"],["current","T1"]]) {
+        await room.locator("#show-pinned").click();
+        await checkFrame(id);
+        const downloadPromise=room.waitForEvent("download");
+        await room.locator("#download").click();
+        const download=await downloadPromise;
+        const expected=await room.locator("#"+id).evaluate(canvas=>canvas.toDataURL("image/jpeg",.98).split(",")[1]);
+        const bytes=fs.readFileSync(await download.path());
+        if(!bytes.equals(Buffer.from(expected,"base64")) || !download.suggestedFilename().includes("-"+color+"-"))
+          problems.push("Wrong "+id+" JPEG or finish in filename at "+size.width+"px");
+      }
+    }
+    // Both tabs were already open when the first finish changed.
+    await choose(guest,"7A");
+    await room.reload();await ready(room);
+    if(await selected(room)!=="T1")problems.push("A guest-room edit overwrote the principal bedroom");
+    await room.selectOption("#room","invitados");await ready(room);
+    if(await selected(room)!=="7A")problems.push("Changing room did not load the latest guest-room finish");
+    assert.deepEqual(problems,[]);
+  } finally {await context.close();}
+}
+
 async function main(){
   checkData();
   const url=process.argv[2]??pathToFileURL(path.join(dir,"index.html")).href;
   const browser=await chromium.launch({channel:"chrome"});
   try{
+    await checkRoomEditor(browser,url);
     const page=await browser.newPage({viewport:{width:1280,height:940}});
     const errors=[];
     page.on("pageerror",e=>errors.push(e.message));

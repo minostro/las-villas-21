@@ -80,6 +80,13 @@ window.HousePlans = (() => {
         rect(ctx,l,t,w,d*.23,"#f4f2e7",3);break;
       case "bath":
         rect(ctx,l,t,w,d,"#efeee0",3);rect(ctx,l+5,t+6,w-10,d-12,"#d1dcd7",12,"#9ba89e");break;
+      case "radiator":
+        rect(ctx,l,t,w,d,"#e8e5da",1,ink,1);
+        for(let y=t+5;y<t+d-2;y+=5)line(ctx,[[l+1,y],[l+w-1,y]],"#aaa89b",1);
+        break;
+      case "shelf":
+        // The contour shows the overhang while keeping the radiator below visible.
+        ctx.strokeStyle="#795e43";ctx.lineWidth=2;ctx.strokeRect(l,t,w,d);break;
       case "ac": case "rack":
         rect(ctx,l,t,w,d,kind==="ac"?"#e2dfd2":"#f2ede0",2);
         for(let x=l+5;x<l+w-3;x+=7)line(ctx,[[x,t+3],[x,t+d-3]],"#938d7f",1.4);
@@ -140,17 +147,17 @@ window.HousePlans = (() => {
       ctx.restore();ctx.strokeStyle="#8e897b";ctx.lineWidth=1.8/scale;ctx.stroke();
       line(ctx,[hinge,opened],"#716c5f",2.5/scale);
     }
-    // Clip movable objects at the clear wall faces. Their footprints and printed
+    for(const segment of model.wall??[])if(wall) {
+      line(ctx,segment.map(orient),"#645742",7/scale);
+      line(ctx,segment.map(orient),wall,4.5/scale);
+    }
+    // Clip furnishings at the clear wall faces. Their footprints and printed
     // floor texture use the same local centimetres as the scale bar.
     ctx.save();path(ctx,outline,true);ctx.clip();
     for(const o of visible){
       ctx.save();ctx.translate(...orient([o.x,o.y]));ctx.rotate((o.rotation??0)*Math.PI/180);layer(ctx,o,state.toggles);ctx.restore();
     }
     ctx.restore();
-    for(const segment of model.wall??[])if(wall) {
-      line(ctx,segment.map(orient),"#645742",7/scale);
-      line(ctx,segment.map(orient),wall,4.5/scale);
-    }
     for(const [x,y,text] of model.edges??[]){
       const p=orient([x,y]);ctx.font=(16/scale)+"px sans-serif";ctx.textAlign="center";ctx.fillStyle=ink;ctx.fillText(text,...p);
     }

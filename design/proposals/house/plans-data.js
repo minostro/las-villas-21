@@ -12,35 +12,43 @@
   const fitted = (x,y,w,d,label="Armario") => item("cabinet",x,y,w,d,label);
   const door = (hx,hy,cx,cy,ox,oy) => [[hx,hy],[cx,cy],[ox,oy]];
   const first = {sx:605/209, sy:445/149};
+  const hallScale = {sx:265/100, sy:530/178};
+  // Rotate a leaf in centimetres, then return to the two paper scales.
+  function hallLeaf(hx,hy,cx,cy,turn) {
+    const dx=(cx-hx)*hallScale.sx,dy=(cy-hy)*hallScale.sy;
+    return door(hx,hy,cx,cy,hx-turn*dy/hallScale.sx,hy+turn*dx/hallScale.sy);
+  }
   const towardGarden = [[685,218],[739,218]];
   const rooms = {
     "terraza-entrada": {
-      schematic:true, sx:1,sy:1, outline:box(0,0,410,330), crop:[134,570,465,781],
+      schematic:true, sx:1,sy:1, crop:[134,570,465,781],
+      outline:[[0,210],[181,210],[181,0],[410,0],[410,440],[0,440]],
       // Undimensioned patio: symbols convey relative sides, never a metric footprint.
-      wall:[[[2,7],[2,323]]],
-      windows:[[[248,0],[322,0]]], gaps:[[[72,0],[130,0]],[[68,330],[124,330]]],
+      wall:[[[2,215],[2,433]]],
+      doors:[door(67,210,121,210,67,156),door(207,0,254,0,207,-47)],
+      windows:[[[276,0],[370,0]]], gaps:[[[68,440],[124,440]]],
       things:[
-        item("planter",367,154,42,203,"Jardinera lateral"),
-        item("hoop",136,52,44,57,"Canasta portátil",{when:"canasta"})
+        item("planter",387,256,42,286,"Jardinera lateral"),
+        item("hoop",60,264,44,57,"Canasta portátil",{when:"canasta"})
       ],
-      edges:[[208,12,"Fachada"],[209,314,"Cancela"]],
+      edges:[[95,145,"Vestíbulo"],[288,-16,"Cocina"],[102,419,"Cancela"]],
       title:"Disposición del patio · sin escala",
       original:"Final de la planta baja",
-      note:"La lámina termina en la fachada. Las bandas de 2,65 y 3,45 m sitúan el vestíbulo y la cocina. Las fotos de tasación (pág. 33) e inspección (pág. 12) sitúan la canasta y la jardinera. Faltan el fondo del patio, la luz de la cancela y los límites de las jardineras."
+      note:"La cota de 3,10 m abarca el tramo entre el frente del vestíbulo y la fachada retranqueada de la cocina. El plano dibuja una puerta exterior en cada frente y la ventana junto a la puerta de la cocina. La tasación (pág. 33, imagen 40) muestra ambos accesos y la canasta. La inspección (pág. 12, imagen 67) muestra la cancela y la jardinera. El fondo del patio, la luz de la cancela y los límites de la jardinera quedan por medir."
     },
     porche:{
       crop:[162,76,448,227], original:"Porche en la planta baja", title:"Planta amueblada del modelo",
       note:"El plano acota 6,05 m entre los extremos de la fachada. El fondo cubierto se estima en 3,00 m. La mesa de 1,70 × 0,85 m y las sillas se contrastan con IMG_2962 (00:57 y 01:36) y la inspección (pág. 23). Confirmar la mesa, los respaldos y la distancia al raíl."
     },
     vestibulo:{
-      sx:265/100,sy:530/178, crop:[145,422,355,750],
+      ...hallScale,crop:[145,397,355,750],
       outline:[[241,435],[292,435],[292,695],[207,695],[207,612],[241,612]],
       context:[{shape:box(207,479,240,610),label:"Escalera"}],
-      doors:[door(234,695,263,695,234,667),door(292,510,292,485,316,485),door(292,473,292,449,315,473)],
-      gaps:[[[243,435],[289,435]],[[241,482],[241,508]]],
+      doors:[hallLeaf(234,695,263,695,-1),hallLeaf(292,487,292,510,-1),hallLeaf(292,473,292,449,1),
+        hallLeaf(243,435,266,435,-1),hallLeaf(289,435,266,435,1),hallLeaf(241,482,241,507,-1)],
       wall:[[[290,515],[290,600]]],things:[rug(266,540,70,180,"Pasillera · 70 × 180 cm","#c3af93")],
       edges:[[266,449,"Salón"],[247,655,"Entrada"]],
-      note:"La cota de 3,10 m abarca el tramo del vestíbulo y la de 5,30 m alcanza el salón. El paso junto a la escalera mide unos 1,35 m por proporción del dibujo. IMG_2963 (00:01, 00:43 y 01:07) sitúa los umbrales, el armario y el arranque de la escalera. Medir el paso entre rodapiés."
+      note:"La cota de 3,10 m abarca el tramo del vestíbulo y la de 5,30 m alcanza el salón. El plano sitúa la bisagra de la puerta de la cocina en la jamba próxima al aseo. Las dos hojas acristaladas abren hacia el salón y se ven juntas en IMG_2963 (00:01). El paso junto a la escalera mide unos 1,35 m por proporción del dibujo. Medir el paso entre rodapiés y la luz de las puertas."
     },
     escalera:{
       sx:90/33,sy:425/140, crop:[151,433,344,639],outline:[[207,478],[240,478],[240,611],[207,611]],
@@ -51,7 +59,7 @@
       sx:2.9,sy:3, crop:[232,415,395,512], outline:box(294,437,342,475),
       doors:[door(294,475,294,450,318,475)],
       things:[item("basin",310,444,55,38,"Lavabo"),item("wc",332,451,37,61,"Inodoro")],
-      wall:[[[296,438],[339,438]]],
+      wall:[[[296,438],[340,438]],[[340,438],[340,473]]],
       note:"El aseo está entre cocina, salón y pasillo. El interior de unos 1,4 × 1,2 m se obtiene por proporción. El lavabo y el inodoro se leen juntos desde la puerta en IMG_2963 (00:10). La separación y las distancias a los tabiques son aproximadas. El radiador se ve a 00:15."
     },
     principal:{
@@ -95,9 +103,11 @@
       things:[
         rug(643,659,55,140,"Pasillera · 55 × 140 cm","#bca77e"),
         bed(596,650,80,190,-90,"Cama junto al armario"),bed(596,680,80,190,-90,"Cama junto a la ventana"),
-        fitted(590,619,147,44,"Armario")
+        fitted(590,619,147,44,"Armario"),
+        item("radiator",653-6/first.sx,670,12,85,"Radiador"),
+        item("shelf",653-9/first.sx,670,18,120,"Repisa sobre el radiador")
       ],
-      note:"La banda de 2,90 m y el tramo de 3,40 m corresponden al dormitorio 3 y sus cerramientos. La tasación (pág. 27, imagen 24) y el recorrido IMG_2964 (00:04, 00:13 y 00:57) muestran las dos camas paralelas, el armario y la ventana. Se han dibujado dos huellas orientativas de 80 × 190 cm. Medir el paso a sus pies y el barrido de la puerta."
+      note:"La banda de 2,90 m y el tramo de 3,40 m incluyen los cerramientos. La tasación (pág. 27, imagen 24) y el recorrido IMG_2964 (00:04 y 00:21) sitúan las dos camas frente al radiador y su repisa. Con camas estimadas de 80 × 190 cm quedan unos 70 cm hasta la pared a ras de suelo. Se estiman vuelos de 12 cm para el radiador y 18 cm para la repisa, que dejarían unos 52 cm de paso a esa altura. La pasillera de 55 cm cabe en el suelo y entra bajo la repisa. Medir ambos vuelos, el paso a los pies de cama y el giro de la puerta."
     },
     flexible:{
       panorama:{
@@ -131,9 +141,10 @@
         item("rug",689,471,48,70,"Alfombrilla junto a la bañera",{when:"alfombrilla",color:"#c8b797"}),
         item("bath",669,469,69,166,"Bañera"),
         item("basin",709,493,91,47,"Mueble y lavabo"),
-        item("wc",741,489,39,65,"Inodoro",{rotation:180})
-      ],wall:[[[658,418],[658,498]],[[659,500],[758,500]]],
-      note:"Los 3,15 × 2,60 m impresos se refieren a la crujía y al tramo entre tabiques. La foto desde el vestidor (tasación, pág. 25) sitúa el lavabo enfrente, el inodoro a su lado y la bañera a la derecha al entrar. La inspección (pág. 36) confirma el encuentro bañera–lavabo. El informe de inspección también enumera un bidé. Su posición queda por contrastar. Medir las huellas, la alfombrilla y el ancho libre de acceso."
+        item("wc",741,489,39,65,"Inodoro",{rotation:180}),
+        item("radiator",761-6/first.sx,447,12,58,"Radiador")
+      ],wall:[[[658,418],[658,500]],[[658,500],[759,500]],[[759,500],[759,418]]],
+      note:"Los 3,15 × 2,60 m impresos se refieren a la crujía y al tramo entre tabiques. Desde el vestidor, la tasación (pág. 25, imagen 20) muestra el lavabo enfrente, el inodoro a su lado, la bañera a la derecha y el radiador en la pared alicatada a la izquierda. Se estiman 58 cm de ancho y 12 cm de vuelo para el radiador. La inspección (pág. 36) confirma el encuentro bañera–lavabo. El informe también enumera un bidé cuya posición queda por contrastar. Medir el radiador, las huellas de los sanitarios y el ancho libre de acceso."
     },
     "bano-familiar":{
       ...first,sy:335/113,crop:[504,332,656,496],outline:box(563,359,618,464),

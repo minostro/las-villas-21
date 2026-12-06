@@ -7,6 +7,79 @@ from PIL import Image, ImageDraw, ImageFilter
 
 HERE = Path(__file__).resolve().parent
 DOSSIER = HERE.parents[3] / "dossier-images/current"
+ROOT = HERE.parents[4]
+# Heights at the left/right image edges, on the 420 × 748 reference. Facing
+# the lawn, the dossier moves the dark line up to the grass. Register the
+# actual rail from IMG_2962 (00:57.20) to each edit using the lawn edge.
+# Facing the house, the upper edge of the photographed rail can be traced
+# directly at x=0 and x=120. Its far edge is about nine reference pixels lower.
+LAWN = {  # grass edge, then the porch-side edge of the rail (x=0, x=420)
+    "actual": ((352, 366), (369, 403)),
+    "lateral": ((351, 366), (368, 403)),
+    "madera": ((351, 366), (368, 403)),
+    "vacio": ((355, 366), (372, 403)),
+}
+REVERSE = {"actual": (685, 732), "lateral": (685, 732),
+           "madera": (686, 732), "vacio": (685, 732)}
+
+def project_strip(photo, source_size, source_points, target_points, w, h, top, bottom):
+    """Sample the original exterior paving in the edited camera's coordinates."""
+    matrix, target = [], []
+    for (x, y), (u, v) in zip(target_points, source_points):
+        x, y = x*w/420, y*h/748-top
+        u, v = u*photo.width/source_size[0], v*photo.height/source_size[1]
+        matrix.extend(((x,y,1,0,0,0,-u*x,-u*y), (0,0,0,x,y,1,-v*x,-v*y)))
+        target.extend((u,v))
+    mapping = np.linalg.solve(matrix, target)
+    return photo.transform((w,bottom-top), Image.Transform.PERSPECTIVE, mapping,
+                           resample=Image.Resampling.BICUBIC)
+
+def boundary(view, layout, rgb, coverage):
+    h,w=coverage.shape
+    x=(np.arange(w)+.5)*420/w
+    y=(np.arange(h)[:,None]+.5)*748/h
+    if view=="salon":
+        grass, rail=LAWN[layout]
+        grass_y=np.interp(x,(0,420),grass)
+        rail_y=np.interp(x,(0,420),rail)
+        top,bottom=round(345*h/748),round(405*h/748)
+        inside=np.clip((y-rail_y)*h/748+.5,0,1)
+        outside=np.clip((y-grass_y)*h/748+.5,0,1)*(1-inside)
+        # The cleared diagonal site photograph contains a continuous strip
+        # of the original stone and rail, even where the edited chairs move.
+        with Image.open(ROOT/"design/proposals/house/media/ground/porche-desde-salon.webp") as donor:
+            patch=project_strip(donor,(600,336),[(260,202),(420,259),(420,315),(260,236)],
+                                [(0,grass[0]),(420,grass[1]),(420,rail[1]),(0,rail[0])],
+                                w,h,top,bottom)
+        shade=rgb[top:bottom] @ [.26,.62,.12]
+        weight=coverage[top:bottom]
+        # Preserve the furniture shadows without duplicating red-tile joints
+        # on the old stone. Mask before blurring to exclude chairs and glass.
+        blur=ImageFilter.GaussianBlur(radius=3*w/420)
+        numerator=np.asarray(Image.fromarray(np.uint8(shade*weight/255)).filter(blur), dtype=float)
+        denominator=np.asarray(Image.fromarray(weight).filter(blur),dtype=float)
+        shade=np.divide(numerator*255,denominator,out=shade,where=denominator>0)
+        exposed=weight>245
+        light=np.percentile(shade[exposed],85) if exposed.any() else 120
+        shading=np.clip(shade/light,.30,1.05)
+        patch=Image.fromarray(np.uint8(np.clip(np.asarray(patch)*shading[:,:,None],0,255)))
+        alpha=np.uint8(np.rint(coverage[top:bottom]*outside[top:bottom]))
+    else:
+        left,right=REVERSE[layout]
+        rail_y=left+x*(right-left)/120
+        top,bottom=round(680*h/748),h
+        inside=np.clip((rail_y-y)*h/748+.5,0,1)
+        # In this direction the return is unobstructed. Register the original
+        # IMG_2962 (01:35.87) to the rail on the authored image.
+        with Image.open(ROOT/"site/video-stills/garden-porch/comedor-desde-jardin.jpg") as donor:
+            patch=project_strip(donor,(420,748),[(0,675),(120,724),(120,784),(0,735)],
+                                [(0,left),(120,right),(120,right+60),(0,left+60)],
+                                w,h,top,bottom)
+        alpha=np.uint8(np.rint(255*np.clip((y[top:bottom]-rail_y-6)*h/748+.5,0,1)))
+    patch.putalpha(Image.fromarray(alpha))
+    patch.save(HERE/f"{layout}-{view}-exterior.webp",lossless=True,method=5)
+    return np.uint8(np.rint(coverage*inside))
+
 # El aluminio y la madera reciben luz reflejada del barro. Estas siluetas
 # protegen también los travesaños finos y las patas por delante del suelo.
 EXCLUDE = {
@@ -90,6 +163,7 @@ for view,number in (("salon","01"),("jardin","02")):
         for points in EXCLUDE.get((layout,view),[]):
             draw.polygon(px([tuple(map(float, pair.split(","))) for pair in points.split()]),fill=0)
         val=np.rint(alpha*np.asarray(domain)).astype('uint8')
-        coverage=Image.fromarray(val).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))
+        clean=Image.fromarray(val).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))
+        coverage=Image.fromarray(boundary(view,layout,rgb,np.asarray(clean)))
         mask=Image.frombytes("P",coverage.size,coverage.tobytes());mask.putpalette([255]*768)
         mask.save(HERE/f"{layout}-{view}-mask.png",transparency=bytes(range(256)),optimize=True)

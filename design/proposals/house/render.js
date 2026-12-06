@@ -312,18 +312,20 @@ const HouseRender = (() => {
     await Promise.all([openBundle(room.id),openBundle("materiales")]);
     if(original)return bitmap(await image(root+originalImage(room,view,settings)));
     const source=surfaceView(room,view,settings);
-    if(source.photographic&&!settings.floor.active&&!settings.wall.active&&settings.layout===room.defaultLayout&&settings.toggles[room.furnitureToggle]){
-      return bitmap(await image(root+view.visitFrame));
-    }
-    const photo=await image(root+source.image);
+    const visitFloor=source.photographic&&!settings.floor.active&&settings.layout===room.defaultLayout&&settings.toggles[room.furnitureToggle];
+    const photo=await image(root+(visitFloor?view.visitFrame:source.image));
     const output=bitmap(photo);
     const tile=settings.floor;
     const photographedFloor=source.photographic&&tile.active&&tile.shape==="ta005"&&tile.color==="7A"&&!tile.second&&tile.bond==="trabada";
     const ctx=output.getContext("2d"),meshes={};
+    if(!visitFloor&&source.floor?.exterior){
+      const {image:strip,top}=source.floor.exterior;
+      ctx.drawImage(await image(root+strip),0,Math.round(output.height*top));
+    }
     for(const type of ["wall","floor"]){
       if(type==="wall"&&!settings.wall.active)continue;
-      if(type==="floor"&&photographedFloor)continue;
-      const planes=planeList(source,type);
+      if(type==="floor"&&(photographedFloor||visitFloor))continue;
+      const planes=visitFloor?(view.visitWalls??[]):planeList(source,type);
       meshes[type]=await Promise.all(planes.map(async p=>prepare(photo,p,p.coverage?await image(root+p.coverage):null)));
       const existing=source.photographic&&type==="floor"&&!tile.active;
       if(!planes.length||(!settings[type].active&&!existing))continue;

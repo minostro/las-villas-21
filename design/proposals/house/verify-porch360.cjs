@@ -19,6 +19,46 @@ const {chromium} = require("playwright");
     }
     await page.goto(entry+"#porche");await ready();
     assert(await sphere.isVisible());
+    async function checkReference(source,caption){
+      const direction=await sphere.evaluate(c=>c.toDataURL());
+      await find("#original").click();await ready();
+      assert.match(await find("#caption").innerText(),caption);
+      if(source){
+        assert.equal(await find("#download").getAttribute("download"),"Villa21-porche-"+path.parse(source).name+"-original.jpg");
+        const data="data:image/jpeg;base64,"+require("node:fs").readFileSync(path.resolve(__dirname,"../../..",source)).toString("base64");
+        const correct=await find("#current").evaluate(async(canvas,data)=>{
+          const im=new Image();im.src=data;await im.decode();
+          const expected=document.createElement("canvas");expected.width=im.width;expected.height=im.height;
+          if(canvas.width!==im.width||canvas.height!==im.height)return false;
+          const ctx=expected.getContext("2d",{willReadFrequently:true});ctx.drawImage(im,0,0);
+          const actual=canvas.getContext("2d").getImageData(0,0,im.width,im.height).data;
+          const reference=ctx.getImageData(0,0,im.width,im.height).data;
+          if(!actual.every((value,i)=>Math.abs(value-reference[i])<=1))return false;
+          const saved=await (await fetch(document.getElementById("download").href)).arrayBuffer();
+          const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.98));
+          const bytes=new Uint8Array(await jpeg.arrayBuffer()),download=new Uint8Array(saved);
+          return bytes.length===download.length&&bytes.every((value,i)=>value===download[i]);
+        },data);
+        assert(correct,"Displayed and exported original: "+source);
+      }
+      await find("#original").click();await ready();
+      assert.equal(await sphere.evaluate(c=>c.toDataURL()),direction,"Preserve direction, layout and zoom");
+    }
+    async function turn(key,count){
+      await sphere.focus();
+      for(let i=0;i<count;i++)await page.keyboard.press(key);
+    }
+    await turn("+",1);
+    await checkReference("site/photos/building-survey/page-23-image115.jpg",/Inspección · pág. 23 · foto 115/);
+    await turn("ArrowRight",13);
+    await checkReference("site/video-stills/garden-porch/comedor-desde-salon.jpg",/IMG_2962/);
+    await turn("ArrowRight",16);
+    await checkReference("site/photos/building-survey/page-16-image82.jpg",/Inspección · pág. 16 · foto 82/);
+    await turn("ArrowRight",15);
+    await checkReference("site/video-stills/garden-porch/comedor-desde-jardin.jpg",/Hacia el salón · IMG_2962/);
+    await turn("ArrowUp",16);
+    await checkReference(null,/Sin foto documentada en esta dirección/);
+    await turn("ArrowDown",16);await turn("ArrowLeft",44);await turn("-",1);
     let yaw=-1.28, pitch=-.17;
     const eye=[1.76,4.12,1.56];
     async function sample(point){

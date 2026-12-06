@@ -252,6 +252,47 @@ async function run() {
           if (distance(before[0][0],after[0][0])<5 || distance(before[0][1],after[0][1])!==0 ||
               distance(before[0][2],after[0][2])!==0) failures.push("Zócalo del porche · "+layout);
         }
+        await page.locator("#reset").click(); await ready();
+        const layouts=page.locator("#proposals button"), furniture=page.locator("#objects input").first();
+        for(const layout of ["actual","lateral","madera","vacio"]){
+          if(layout==="vacio") await furniture.uncheck();
+          else await layouts.nth(["actual","lateral","madera"].indexOf(layout)).click();
+          await ready();
+          for(const [view, outside, inside] of [[0,[400,378],[395,500]],[1,[20,735],[355,685]]]){
+            await angle(view); await color("floor","7A");
+            const [red]=await sample([420,748],[[outside,inside]]);
+            await color("floor","T1");
+            const [grey]=await sample([420,748],[[outside,inside]]);
+            if(distance(red[0],grey[0])!==0 || distance(red[1],grey[1])<5 || red[0][0]-red[0][2]>45)
+              failures.push("Límite del raíl · "+layout+" · cámara "+(view+1));
+          }
+        }
+        await layouts.first().click(); await ready(); await angle(0);
+        await page.locator('#floor [data-control="active"]').uncheck(); await ready();
+        const snapshot=()=>page.locator("#current").evaluate(c=>c.toDataURL());
+        const garden=await snapshot();
+        await angle(1);
+        const visitPoints=[[220,360],[170,825],[250,1040],[487,751]];
+        const [visitBefore]=await sample([630,1122],[visitPoints]);
+        await page.locator('#wall [data-control="active"]').check(); await ready(); await angle(0);
+        if(await snapshot()!==garden) failures.push("La pared fuera de campo cambia la foto hacia el jardín");
+        await angle(1);
+        const [visitAfter]=await sample([630,1122],[visitPoints]);
+        if(visitBefore.slice(0,3).some((value,i)=>distance(value,visitAfter[i])!==0) ||
+            distance(visitBefore[3],visitAfter[3])<5)
+          failures.push("El zócalo de la visita debe conservar cielo, silla y suelo actual");
+
+        await page.locator("#reset").click(); await ready(); await layouts.first().click(); await ready();
+        await angle(0); await page.getByLabel("Probar el suelo en la foto real").check(); await ready();
+        for(const chairs of [true,false]){
+          await furniture.setChecked(chairs); await ready();
+          for(const [view,size,outer,inner] of [[0,[600,336],[430,295],[440,328]],[1,[512,910],[26,898],[350,843]]]){
+            await angle(view); await color("floor","7A"); const [before]=await sample(size,[[outer,inner]]);
+            await color("floor","T1"); const [after]=await sample(size,[[outer,inner]]);
+            if(distance(before[0],after[0])!==0 || distance(before[1],after[1])<5)
+              failures.push("Raíl de la foto real · cámara "+(view+1)+" · sillas "+chairs);
+          }
+        }
       }
       rooms++; cameras += frames.length;
     }

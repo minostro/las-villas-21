@@ -136,5 +136,23 @@ const HousePorch360 = (() => {
     return true;
   }
   function capture(){renderer.draw();return document.getElementById("porch-sphere").toDataURL("image/jpeg",.97);}
-  return {show,capture,facesGarden:()=>Math.cos(yaw)>=0};
+  function originalView(room){
+    const angles=visitCatalog.rooms.find(r=>r.id===room.id).angles;
+    let best, bestDot=-Infinity;
+    for(const photo of room.panoramaPhotos){
+      const guide=window.houseCameraGuide[room.id][photo.image.split("/").pop()];
+      const [x,y,tx,ty]=guide.points;
+      // Positive model Y points toward the garden, up the dimensioned drawing.
+      const heading=Math.atan2(tx-x,y-ty), tilt=photo.pitch*Math.PI/180;
+      const dot=Math.cos(pitch)*Math.cos(tilt)*Math.cos(yaw-heading)+Math.sin(pitch)*Math.sin(tilt);
+      if(dot>bestDot){best=photo;bestDot=dot;}
+    }
+    const angle=angles.find(a=>a.image===best.image);
+    // Beyond half the standard 74° field of view, the reference no longer
+    // covers the model's central sightline.
+    const relation=bestDot>=Math.cos(37*Math.PI/180)?"Foto de dirección aproximada":
+      "Sin foto documentada en esta dirección. Referencia más cercana";
+    return {image:angle.image,name:angle.name,originalLabel:relation+" · "+angle.name+" · "+HouseGallery.sourceLabel(angle)};
+  }
+  return {show,capture,originalView};
 })();
