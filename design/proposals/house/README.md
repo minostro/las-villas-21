@@ -16,7 +16,7 @@ Cada estancia ofrece tres propuestas editables. Puedes partir de una de ellas y 
 
 La página abre en la propuesta de la estancia. En el porche puedes girar el modelo 360° con el ratón, las flechas o el dedo. **Ver foto original** compara la propuesta con la visita. Las fotos y los planos se amplían en la misma página. Si fijas una selección, **Ver selección fijada** alterna entre las dos, manteniendo el ancho de la imagen.
 
-Los controles a la derecha actualizan la vista principal, los estudios fotográficos compatibles y la planta. Las fotos de la visita se muestran por ángulo con la dirección aproximada de la cámara sobre el plano y el fotograma o vídeo de origen. Cuando una toma sólo documenta un detalle, la fila enlaza la evidencia disponible. Las medidas y la planta de distribución aparecen después de la galería. El patio de entrada y el trastero tienen esquemas sin escala porque la lámina original no delimita su perímetro.
+Los controles a la derecha actualizan la vista principal, los estudios fotográficos compatibles y la planta. Si el elemento queda fuera de cámara, el control indica en qué toma se puede ver y cambia a ese encuadre al probar la opción. Las fotos de la visita se muestran por ángulo con la dirección aproximada de la cámara sobre el plano y el fotograma o vídeo de origen. Cuando una toma sólo documenta un detalle, la fila enlaza la evidencia disponible. Las medidas y la planta de distribución aparecen después de la galería. El patio de entrada y el trastero tienen esquemas sin escala porque la lámina original no delimita su perímetro.
 
 
 ## Fuentes, escala y acabados

@@ -67,6 +67,14 @@ async function main(){
       let h=2166136261;for(let i=0;i<data.length;i+=20)h=Math.imul(h^data[i],16777619);
       return h;
     });
+    await page.goto(url+"#terraza-entrada");await ready();
+    await page.locator("#views").getByRole("button",{name:"Hacia la cancela",exact:true}).click();
+    await ready();
+    await page.getByLabel("Canasta portátil",{exact:true}).uncheck();await ready();
+    assert.equal(await page.locator("#views [aria-pressed=true]").innerText(),"Hacia la casa","Compare the hoop in the camera showing it");
+    const withoutHoop=await digest();
+    await page.getByLabel("Canasta portátil",{exact:true}).check();await ready();
+    assert.notEqual(await digest(),withoutHoop);
     await page.goto(url+"#porche");await ready();
     const sideTable=page.getByRole("button",{name:"Mesa junto a la pared",exact:true});
     const currentTable=page.getByRole("button",{name:"Mesa en su posición actual",exact:true});

@@ -77,17 +77,40 @@
     $("salon-link").hidden=room.id!=="salon";
   }
   function change(action) {action();original=false;showPinned=false;refresh();}
+  function setPhoto(index) {
+    viewIndex=index;sphere=false;showPinned=false;
+  }
+  function objectVisible(view,id) {
+    return Boolean(view.off?.[id] || view.overlays?.[id] || view.treatments?.[id] ||
+      (id==="rug" && view.rug) || (id===room.furnitureToggle && view.layouts));
+  }
+  function alternateCamera(matches) {
+    if(sphere || matches(room.views[viewIndex])) return -1;
+    return room.views.findIndex(matches);
+  }
+  function cameraHint(container,index) {
+    if(index<0)return;
+    const hint=button("Ver en «"+room.views[index].name+"»",()=>{
+      setPhoto(index);original=false;refresh();
+    });
+    hint.className="camera-hint";container.append(hint);
+  }
   function renderSurface(type, visible) {
     const section = $(type);
     section.hidden = !visible;
     if (!visible) { section.replaceChildren(); return; }
     const floor = type === "floor";
+    const alternate=alternateCamera(v=>planeList(HouseRender.surfaceView(room,v,settings),type).length>0);
     TerraPicker.render(section, settings[type], {
       label: floor ? "Suelo" : room.wallLabel ?? "Pared",
       toggle: floor ? "Probar suelo TERRA" : room.toggleWall && (room.wallToggleLabel ?? "Mostrar el revestimiento"),
       note: !sphere && !planeList(HouseRender.surfaceView(room,room.views[viewIndex],settings),type).length && "Esta superficie se aprecia desde otro ángulo.",
-      onChange: patch => change(() => { settings[type] = TerraPicker.change(settings[type],patch); })
+      onChange: patch => change(() => {
+        if(alternate>=0)setPhoto(alternate);
+        settings[type]=TerraPicker.change(settings[type],patch);
+      })
     });
+    cameraHint(section,alternate);
   }
   function titleFor(s,type){
     const material=s[type],form=formats.get(material.shape);
@@ -104,7 +127,9 @@
       const cover=view.layouts[s.toggles[room.furnitureToggle]?s.layout:"vacio"];
       items.push(HouseRender.usesSitePhoto(room,view,s)?"Base de la visita":cover.photographic?"Estudio fotográfico":"Modelo a escala");
     }else items.push("Propuesta sobre la foto de origen");
-    for(const t of room.toggles??[])if(t.id!==room.furnitureToggle||!s.toggles[t.id])items.push(t.name+" "+(s.toggles[t.id]?"✓":"—"));
+    for(const t of room.toggles??[]){
+      if(objectVisible(view,t.id) && (t.id!==room.furnitureToggle||!s.toggles[t.id]))items.push(t.name+" "+(s.toggles[t.id]?"✓":"—"));
+    }
     return items.join(" · ");
   }
   function preset(patch) {
@@ -128,7 +153,7 @@
       return button(title,()=>change(()=>{settings=choice;}),!original&&JSON.stringify(choice)===JSON.stringify(settings));
     }));
     const views=room.views.map((v,i)=>button(v.name,()=>{
-      viewIndex=i;sphere=false;showPinned=false;refresh();
+      setPhoto(i);refresh();
     },!sphere && viewIndex===i));
     if(room.id==="porche") views.unshift(button("Modelo 360°",()=>{
       sphere=true;original=false;showPinned=false;refresh();
@@ -137,9 +162,16 @@
     $("objects").replaceChildren();$("objects").hidden=!(room.toggles?.length);
     if(room.toggles?.length) {
       $("objects").append(node("h2","Elementos"));
-      for(const t of room.toggles)$("objects").append(checkbox(t.name,settings.toggles[t.id],v=>change(()=>settings.toggles[t.id]=v)));
+      for(const t of room.toggles){
+        const index=alternateCamera(v=>objectVisible(v,t.id));
+        $("objects").append(checkbox(t.name,settings.toggles[t.id],v=>change(()=>{
+          if(index>=0)setPhoto(index);
+          settings.toggles[t.id]=v;
+        })));
+        cameraHint($("objects"),index);
+      }
       if(view.layouts&&view.off?.[room.furnitureToggle]&&(settings.layout===room.defaultLayout||!settings.toggles[room.furnitureToggle])){
-        $("objects").append(checkbox("Probar el suelo en la foto real",settings.sitePhoto,v=>change(()=>settings.sitePhoto=v)));
+        $("objects").append(checkbox("Probar el suelo en la foto real",settings.sitePhoto,v=>change(()=>{sphere=false;settings.sitePhoto=v;})));
       }
     }
     for(const type of ["floor","wall"])renderSurface(type,room.views.some(v=>planeList(v,type).length));
@@ -190,12 +222,8 @@
         $("caption").textContent=caption(snapshot,false,view)+" · Vista fotográfica disponible en este dispositivo";
       }
     }));
-    if(room.id!=="salon"){
-      list.push(HouseGallery.show(room,snapshot),HousePlans.show(room,snapshot,view));
-    }else{
-      $("room-gallery").replaceChildren();$("room-plans").replaceChildren();
-    }
-    $("room-gallery").hidden=room.id==="salon";$("medidas").hidden=room.id==="salon";
+    list.push(HouseGallery.show(room,snapshot),HousePlans.show(room,snapshot,view));
+    $("medidas").hidden=room.id==="salon";
     Promise.all(list).then(()=>{
       if(ticket!==version)return;
       $("pictures").removeAttribute("aria-busy");$("status").textContent=$("current").getAttribute("aria-label");

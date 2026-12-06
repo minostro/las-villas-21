@@ -37,3 +37,5 @@ header,main{max-width:1550px;margin:auto;padding-inline:clamp(16px,4vw,70px)}hea
 
 .layout aside { max-height:80svh; overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
 @media(max-width:680px){.layout aside{max-height:68svh;scrollbar-gutter:auto;}}
+
+.camera-hint { display:block; font-size:.82rem; padding:2px 0; border:0; border-bottom:1px solid var(--line); background:none; color:var(--muted); }
