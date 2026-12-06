@@ -26,12 +26,15 @@
   }
   function card(a,room,showRoom){
     const c=el("article",null,"card"),links=el("div",null,"links");
-    c.append(frame(a,root+a.image,"Ampliar · "+a.name),el("h3",a.name),el("p",sourceName(a),"meta"));
+    const token=encodeURIComponent(a.image.split("/").pop().replace(/\.[^.]+$/,""));
+    const editor=room.id==="cocina"?"kitchen/panorama":room.id==="salon"?"living-room":"house";
+    const href=root+"design/proposals/"+editor+"/index.html?foto="+token+"#"+room.id;
+    c.append(frame(a,href,"Abrir foto en la estancia · "+a.name),el("h3",a.name),el("p",sourceName(a),"meta"));
+    links.append(link("Foto original",root+a.image));
     if(showRoom)links.append(link(room.name,"#"+room.id));
     if(a.video)links.append(link("Vídeo "+timestamp(a.time),fileTime(byVideo.get("IMG_"+a.video),a.time)));
     if(a.source)links.append(link("Foto de origen",root+a.source));
     if(a.proposal)links.append(link(a.proposalLabel??"Ver propuesta",root+a.proposal));
-    else c.append(el("span","Sin propuesta web vinculada","state"));
     if(a.published)links.append(link("Vista publicada",root+a.published));
     if(a.page)links.append(link("Dossier · pág. "+a.page,dossier(a.page)));
     c.append(links);return c;
@@ -56,7 +59,7 @@
     const visible=room.angles.filter(a=>selected==="all"||(selected==="design")===Boolean(a.proposal));
     $("section-title").textContent=room.name;
     const count=room.angles.filter(a=>a.proposal).length;
-    $("context").textContent=room.level+" · "+room.angles.length+" vistas · "+count+" con propuesta web · "+(room.angles.length-count)+" sin propuesta web.";
+    $("context").textContent=room.level+" · "+room.angles.length+" vistas · "+count+" con propuesta de reforma · "+(room.angles.length-count)+" sin propuesta de reforma.";
     const links=$("detail-links");
     for(const pg of room.pages)links.append(link("Pág. "+pg,dossier(pg)));
     if(room.note)$("content").append(el("p",room.note,"meta"));
@@ -97,7 +100,7 @@
     if(filmMode){for(const video of videos)grid.append(summaryCard(video.name,"IMG_"+video.number+" · "+timestamp(Math.floor(video.duration))+" · "+video.chapters.length+" tramos",inVideo(video)[0].angle,"IMG_"+video.number));}
     else for(const r of rooms){
       const missing=r.angles.filter(a=>!a.proposal).length;
-      grid.append(summaryCard(r.name,r.level+" · "+r.angles.length+" vistas · "+missing+" sin propuesta web",r.angles[0],r.id));
+      grid.append(summaryCard(r.name,r.level+" · "+r.angles.length+" vistas · "+missing+" sin propuesta de reforma",r.angles[0],r.id));
     }
     $("content").append(grid);
   }

@@ -335,6 +335,19 @@ async function main() {
     await page.reload(); await layoutReady("sin");
     assert.deepEqual(await floorAtPoufs(),Array(7).fill(255));
     assert.deepEqual(errors,[]);
+    await page.goto(entry+"?foto=IMG_2962-36s-rincon-ventanal"); await ready();
+    const exactPhoto=page.locator("#lamina");
+    await exactPhoto.locator('[data-paint=walls] [data-tone=neutral-white]').click();
+    const photo=exactPhoto.locator('canvas[data-tono-pared=neutral-white]'); await photo.waitFor();
+    const read=(canvas,x,y)=>canvas.evaluate((c,[x,y])=>Array.from(c.getContext("2d").getImageData(c.width*x,c.height*y,1,1).data),[x,y]);
+    const wallBefore=await read(photo,.85,.35), artBefore=await read(photo,.45,.23);
+    await exactPhoto.locator('[data-paint=walls] [data-tone=linen-white]').click();
+    const warmer=exactPhoto.locator('canvas[data-tono-pared=linen-white]'); await warmer.waitFor();
+    assert.notDeepEqual(await read(warmer,.85,.35),wallBefore);
+    assert.deepEqual(await read(warmer,.45,.23),artBefore);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator('#pintura [data-paint=walls] [data-tone=linen-white]').getAttribute("aria-pressed"),"true");
+    assert.equal(await page.locator('#fotos-inspeccion [data-foto-catalogo]').count(),11);
     console.log("Verified entrance and reverse views, originals, camera pose, poufs, floor TERRA catalog, wall and ceiling paints, furnished plan, eight eager gallery triptychs with oriented blueprints, dossier, video, photo finishes, full blueprint, mobile width and legacy bookmarks.");
   } finally { await browser.close(); }
 }

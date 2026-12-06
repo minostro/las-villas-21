@@ -21,12 +21,18 @@
   try {savedPaint=JSON.parse(localStorage.getItem(modelKey))?.paint;} catch {}
   const paint = {};
   for (const [surface, key] of Object.entries(paintKeys)) {
-    const tone = query.size?query.get(key):savedPaint?.[surface];
+    const tone = query.size && !query.has("foto") ? query.get(key) : query.get(key) ?? savedPaint?.[surface];
     paint[surface] = SalonFinishes.paints.has(tone) ? tone : defaultPaint;
   }
   const state = {floor, paint, get layout() { return layout; },
     light:query.get("luz") === "calida" ? "calida" : "neutra"};
-  const references = livingRoomReferences(state);
+  const paintMarks = {};
+  function selectPaint(surface,tone) {
+    paint[surface] = tone;
+    paintMarks[surface]();
+    apply();
+  }
+  const references = livingRoomReferences(state,selectPaint);
   const cameras = [...document.querySelectorAll("[data-camara]")], layouts = [...document.querySelectorAll("[data-pufs]")];
   const lights = [...document.querySelectorAll("[data-luz]")];
   const listeners = new Set();
@@ -41,6 +47,8 @@
   let pose = /^#vista=-?[\d.]+,-?[\d.]+,[\d.]+$/.test(location.hash) ? location.hash : "";
   function url(nextCamera, nextLayout, hash, light = state.light) {
     const search = new URLSearchParams({camara:nextCamera, pufs:nextLayout});
+    const photo = new URLSearchParams(location.search).get("foto");
+    if (photo) search.set("foto",photo);
     if (light === "calida") search.set("luz", light);
     const floor = state.floor;
     if (floor.shape !== defaultFloor.shape || floor.color !== defaultFloor.color) {
@@ -139,17 +147,13 @@
     reset.className = "paint-reset";
     reset.textContent = "Restablecer";
     reset.setAttribute("aria-label", "Restablecer pintura de "+title.toLowerCase());
-    const markChips=RoomPaint.bind(group,select);
+    const markChips=RoomPaint.bind(group,tone=>selectPaint(surface,tone));
     function mark() {
       markChips(paint[surface]);
       reset.hidden = paint[surface] === defaultPaint;
     }
-    function select(tone) {
-      paint[surface] = tone;
-      mark();
-      apply();
-    }
-    reset.onclick = () => { select(defaultPaint); group.querySelector("[data-tone]").focus({preventScroll:true}); };
+    paintMarks[surface] = mark;
+    reset.onclick = () => { selectPaint(surface,defaultPaint); group.querySelector("[data-tone]").focus({preventScroll:true}); };
     group.append(reset);
     mark();
   }

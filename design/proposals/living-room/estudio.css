@@ -85,3 +85,18 @@ figcaption { text-align: center; }
   .ajustes .terra-surface .picker summary img { width: 20px; }
   .planos-comparados h3, .planos-comparados figcaption, #ampliar-plano { font-size: 12px; }
 }
+
+#lamina-contenido > .foto-pintura { display:grid; grid-template-columns:minmax(0,1fr) minmax(9rem,18rem); gap:1rem; height:auto; align-items:start; }
+.foto-pintura-imagen > :is(img,canvas) { width:100%; height:72svh; object-fit:contain; display:block; }
+.foto-pintura-opciones > button { margin:1rem 0 0; }
+.foto-pintura-opciones p { font-size:.875rem; }
+.fotos-inspeccion { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap:1rem; }
+.fotos-inspeccion figure { margin:0; }
+.fotos-inspeccion figcaption { padding:.35rem 0; }
+.foto-acabada { display:block; width:100%; height:100%; min-height:0; object-fit:contain; }
+.foto-fuente { border:0; padding:0 .25em; background:transparent; color:inherit; font:inherit; text-decoration:underline; }
+@media(max-width:640px) {
+  #lamina-contenido > .foto-pintura { grid-template-columns:minmax(0,1fr); gap:.5rem; }
+  .foto-pintura-imagen > :is(img,canvas) { height:48svh; }
+  .foto-pintura-opciones .photo-paint { display:flex; flex-wrap:wrap; gap:.3rem 1rem; }
+}

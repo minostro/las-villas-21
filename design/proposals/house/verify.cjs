@@ -315,7 +315,17 @@ async function main(){
     assert.equal(await gallery.count(),10);
     for(const frame of await gallery.all()){
       await frame.scrollIntoViewIfNeeded();
-      assert.equal(await frame.locator("img").evaluate(async im=>{await im.decode();return im.currentSrc;}),await frame.evaluate(a=>a.href));
+      const image=await frame.locator("img").evaluate(async im=>{await im.decode();return im.currentSrc;});
+      const original=frame.locator("..").locator("figcaption a",{hasText:/^Original$/});
+      if(await original.count()){
+        assert.equal(await original.evaluate(a=>a.href),image);
+        const editor=new URL(await frame.evaluate(a=>a.href));
+        assert.equal(editor.hash,"#porche");
+        assert.equal(editor.searchParams.get("foto"),path.parse(new URL(image).pathname).name);
+      }else{
+        assert.match(image,/2962-001-umbral\.jpg$/);
+        assert.equal(await frame.evaluate(a=>a.href),image);
+      }
     }
     for(const [id,title] of [["puerta","De frente a la puerta"],["escalera","Al pie de la escalera"],["eje","Desde el salón hacia la entrada"]]){
       await page.goto(url+"?vista="+id+"#vestibulo");await ready();

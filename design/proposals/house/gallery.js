@@ -5,7 +5,7 @@ window.HouseGallery = (() => {
   const sheet = root + "plans/dimensioned-floor-plans.jpg";
   const rooms = new Map(visitCatalog.rooms.map(room => [room.id, room]));
   const svgNS = "http://www.w3.org/2000/svg";
-  let dialog, stage, dialogTitle, sizeButton;
+  let dialog, stage, dialogTitle, sizeButton, editor, selectPaint, roomPaint;
   let activeRoom, activeSettings, renderJob = Promise.resolve(), renderVersion = 0, pairs = [];
 
   function element(tag, text, className) {
@@ -27,6 +27,7 @@ window.HouseGallery = (() => {
   }
 
   function showInDialog(media, title, sizeAvailable = true) {
+    closeEditor();
     if (!dialog) {
       dialog = element("dialog", "", "gallery-dialog");
       dialog.setAttribute("aria-labelledby", "gallery-zoom-title");
@@ -43,7 +44,11 @@ window.HouseGallery = (() => {
       stage = element("div", "", "gallery-zoom-area");
       dialog.append(bar, stage);
       document.body.append(dialog);
-      dialog.addEventListener("close", () => { if (!dialog.open) stage.replaceChildren(); });
+      dialog.addEventListener("close", () => { if (!dialog.open) {
+        closeEditor(); stage.replaceChildren();
+        const url=new URL(location.href);
+        if(url.searchParams.has("foto")){url.searchParams.delete("foto");history.replaceState(null,"",url);}
+      } });
       dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
     }
     dialogTitle.textContent = title;
@@ -182,28 +187,63 @@ window.HouseGallery = (() => {
     }
     return group;
   }
-  function photoStudy(room, angle, guide, title) {
-    const view = room.views.find(v=>v.image === angle.image || v.visitFrame === angle.image);
-    if (!view) {
-      if (!guide.study) return null;
-      const [path, name, crop] = guide.study;
-      return figure(photo(root+path,name,0,crop),title+" · "+name,name+" · imagen de archivo",
-        ()=>openImage(root+path,title+" · "+name,0,crop));
+  function closeEditor() {
+    editor?.panel.element.remove();
+    editor?.toggle.remove();
+    editor=null;
+  }
+  function originalPhoto(pair) {
+    const {angle,guide,title}=pair;
+    return photo(root+(angle.source || angle.image),title,angle.source ? 90 : guide.rotation ?? angle.rotation ?? 0);
+  }
+  function showEditorImage() {
+    if(!editor || !dialog.open)return;
+    const {pair,original,toggle}=editor;
+    toggle.textContent=original?(pair.surfaces.walls||pair.surfaces.ceiling?"Ver pintura":"Ver propuesta"):"Ver foto original";
+    dialogTitle.textContent=pair.title+" · "+(original?"Original":pair.figure.querySelector("figcaption").textContent);
+    if(original){
+      stage.replaceChildren(originalPhoto(pair));
+      return;
     }
-    const caption = "Propuesta con tus acabados";
-    const placeholder = element("span","Preparando propuesta…","gallery-pending");
-    const f = figure(placeholder,title+" · "+caption,caption,()=>{
-      const media = f.querySelector("canvas");
-      if (media) {
-        const copy = element("canvas");
-        copy.width = media.width;
-        copy.height = media.height;
-        copy.getContext("2d").drawImage(media,0,0);
-        showInDialog(copy,title+" · "+f.querySelector("figcaption").textContent);
-      }
+    const canvas=pair.figure.querySelector("canvas");
+    if(!canvas){
+      stage.replaceChildren(element("span",pair.figure.querySelector("button").textContent,"gallery-pending"));
+      return;
+    }
+    const copy=element("canvas");copy.width=canvas.width;copy.height=canvas.height;
+    copy.getContext("2d").drawImage(canvas,0,0);
+    copy.setAttribute("role","img");copy.setAttribute("aria-label",dialogTitle.textContent);
+    stage.replaceChildren(copy);
+  }
+  function openAngle(angle,original=false) {
+    const pair=pairs.find(job=>job.angle.image===angle.image);
+    if(!pair){
+      const guide=window.houseCameraGuide[activeRoom.id]?.[angle.image.split("/").pop()] || {};
+      openImage(root+(angle.source || angle.image),angle.name+" · "+sourceLabel(angle),angle.source?90:guide.rotation??angle.rotation??0);
+      return;
+    }
+    showInDialog(element("span"),pair.title);
+    const panel=RoomPaint.panel((surface,tone)=>{
+      editor.original=false;
+      selectPaint(surface,tone);
     });
-    f.querySelector("button").disabled = true;
-    pairs.push({view,angle,figure:f});
+    const toggle=button("",()=>{editor.original=!editor.original;showEditorImage();});
+    dialog.querySelector(".zoom-tools").insertBefore(toggle,sizeButton);
+    stage.after(panel.element);
+    editor={pair,panel,toggle,original};
+    panel.update(roomPaint,pair.surfaces);
+    showEditorImage();
+  }
+  function photoStudy(room, angle, guide, title) {
+    const view=room.views.find(v=>v.image===angle.image || v.visitFrame===angle.image);
+    const masks=view?null:window.houseGalleryPaint?.[room.id]?.[angle.image];
+    if(!view && !Object.keys(masks||{}).length)return null;
+    const caption=view?"Propuesta con tus acabados":"Pintura en esta foto";
+    const placeholder=element("span","Preparando propuesta…","gallery-pending");
+    const f=figure(placeholder,title+" · "+caption,caption,()=>openAngle(angle),"gallery-study");
+    f.querySelector("button").disabled=true;
+    const surfaces=view?{walls:true,ceiling:true}:{walls:!!(masks.walls||masks.cladding),ceiling:!!masks.ceiling};
+    pairs.push({view,masks,angle,guide,title,figure:f,surfaces});
     return f;
   }
   function angleCard(room, angle) {
@@ -220,17 +260,23 @@ window.HouseGallery = (() => {
     const source = angle.source || angle.image;
     const rotation = (angle.source ? 90 : guide.rotation ?? angle.rotation) || 0;
     grid.append(figure(photo(root+source,name,rotation),"Original · "+name, "Original · "+sourceLabel(angle),
-      ()=>openImage(root+source,"Original · "+name,rotation)));
+      ()=>openAngle(angle,true)));
     const study = photoStudy(room,angle,guide,name);
     if (study) grid.append(study);
     else grid.classList.add("gallery-original-only");
     grid.append(planFigure(room,guide,name));
     article.append(grid);
     const note = element("p",guide.note,"gallery-landmark");
-    if (!study) note.append(" Vista original sin estudio editable.");
+    if (!study) note.append(" En este encuadre no se ve una superficie de la estancia que se pueda pintar.");
     article.append(note);
-    if (guide.refs?.length || guide.plan) {
+    if (guide.refs?.length || guide.plan || guide.study) {
       const references = archiveLinks(guide.refs || []);
+      if (guide.study) {
+        const [file,label,crop]=guide.study;
+        const archive=button("",()=>openImage(root+file,label,0,crop),"gallery-archive");
+        archive.append(photo(root+file,"",0,crop),element("span",label+" · archivo"));
+        references.append(archive);
+      }
       if (guide.plan) {
         const [file,label] = guide.plan;
         const showPlan = button("",()=>openImage(root+file,label),"gallery-archive");
@@ -243,49 +289,64 @@ window.HouseGallery = (() => {
   }
 
   async function renderStudies(room, settings, ticket, jobs) {
-    for (const {view,angle,figure:f} of jobs) {
-      // Yield to the room switch, material picker and primary view between
-      // photos. Never launch new work from a previous room or selection.
+    for (const pair of jobs) {
       await new Promise(resolve=>setTimeout(resolve,0));
       if (ticket !== renderVersion) return;
-      let state = settings, renderView = view, label = "Propuesta con tus acabados";
-      if (view.visitFrame) {
-        if (view.visitFrame === angle.image) {
-          state = {...settings,sitePhoto:false};
-        } else {
-          // The two alternate site cameras have calibrated photo masks for
-          // the existing set and the empty porch, but no lateral/wood edit.
-          if (settings.toggles[room.furnitureToggle] && settings.layout !== room.defaultLayout) {
-            f.hidden = true;
-            f.parentElement.classList.add("gallery-original-only");
-            const context = f.closest("article").querySelector(".gallery-landmark");
-            context.textContent = window.houseCameraGuide[room.id][angle.image.split("/").pop()].note + " ";
-            const jump = button("Ver la mesa seleccionada desde la cámara frontal", () => {
-              const nearby = document.querySelector('.gallery-angle[data-source="' + CSS.escape(view.visitFrame) + '"]');
-              if (!nearby) return;
-              nearby.scrollIntoView({block:"start"});
-              nearby.querySelector(".gallery-image").focus({preventScroll:true});
-            }, "gallery-nearby");
-            context.append(jump);
-            continue;
-          }
-          renderView = {...view,layouts:undefined,visitFrame:undefined};
-          label = "Propuesta sobre la foto de la visita";
+      const {view,angle,figure:f}=pair;
+      let state=settings,renderView=view,masks=pair.masks;
+      let label=view?"Propuesta con tus acabados":"Pintura en esta foto";
+      if(view?.visitFrame){
+        if(view.visitFrame===angle.image)state={...settings,sitePhoto:false};
+        else {
+          renderView={...view,layouts:undefined,visitFrame:undefined};
+          if(settings.toggles[room.furnitureToggle] && settings.layout!==room.defaultLayout){
+            masks=view.paint;
+            label="Pintura en esta foto · mesa de la visita";
+          } else label="Propuesta sobre la foto de la visita";
         }
       }
-      f.hidden = false;
-      f.parentElement.classList.remove("gallery-original-only");
-      const guide = window.houseCameraGuide[room.id]?.[angle.image.split("/").pop()];
-      if (guide) f.closest("article").querySelector(".gallery-landmark").textContent = guide.note;
+      if(renderView && !masks){
+        const source=HouseRender.surfaceView(room,renderView,state);
+        const paint=source.paint || {};
+        pair.surfaces={walls:!!paint.walls || (room.paintReplacesTile && HouseRender.planeList(source,"wall").length>0),ceiling:!!paint.ceiling};
+      }
+      const note=f.closest("article").querySelector(".gallery-landmark");
+      if(view?.visitFrame && view.image===angle.image){
+        note.textContent=pair.guide.note;
+        if(masks){
+          const jump=button("Ver la mesa seleccionada desde la cámara frontal",()=>{
+            const nearby=pairs.find(p=>p.angle.image===view.visitFrame);
+            nearby?.figure.querySelector("button").focus();
+          },"gallery-nearby");
+          note.append(" ",jump);
+        }
+      }
+      const paintKey=masks?JSON.stringify([settings.paint,!!(settings.paintedCladding && !settings.wall.active)]):null;
+      if(paintKey && pair.paintKey===paintKey && pair.label===label){
+        if(editor?.pair===pair && !editor.original)showEditorImage();
+        continue;
+      }
       const b = f.querySelector("button");
       b.disabled = true;
       f.setAttribute("aria-busy","true");
       try {
-        const result = await HouseRender.render(room,renderView,state,false,room.photographicTour?2:1);
+        let result;
+        if(masks){
+          result=await HouseRender.paintGalleryPhoto(room.id,angle.image,masks,state.paint,state.paintedCladding && !state.wall.active);
+          // angle.image may already be the oriented copy of a sideways angle.source.
+          const rotation=pair.guide.rotation??angle.rotation;
+          if(rotation && !angle.source){
+            const oriented=element("canvas");oriented.width=result.height;oriented.height=result.width;
+            const ctx=oriented.getContext("2d");
+            ctx.translate(oriented.width/2,oriented.height/2);ctx.rotate(rotation*Math.PI/180);
+            ctx.drawImage(result,-result.width/2,-result.height/2);result=oriented;
+          }
+        }else result=await HouseRender.render(room,renderView,state,false,room.photographicTour?2:1);
         if (ticket !== renderVersion) { result.width = result.height = 1; return; }
         result.setAttribute("aria-label",label+" · "+angle.name);
         result.setAttribute("role","img");
         b.replaceChildren(result);
+        pair.paintKey=paintKey;pair.label=label;
         b.disabled = false;
         f.querySelector("figcaption").textContent = label;
       } catch {
@@ -294,20 +355,28 @@ window.HouseGallery = (() => {
         f.querySelector("figcaption").textContent = "Propuesta no disponible";
         activeSettings = null;
       } finally {
-        if (ticket === renderVersion) f.removeAttribute("aria-busy");
+        if (ticket === renderVersion){
+          f.removeAttribute("aria-busy");
+          if(editor?.pair===pair){
+            editor.panel.update(settings.paint,pair.surfaces);
+            if(!editor.original)showEditorImage();
+          }
+        }
       }
     }
   }
-  function show(room, settings) {
+  function show(room, settings, changePaint) {
+    selectPaint=changePaint; roomPaint=settings.paint;
     const gallery = document.getElementById("room-gallery"), catalogRoom = rooms.get(room.id);
     if (!gallery) return Promise.resolve();
     if (room !== activeRoom || !gallery.firstElementChild) {
+      if(editor){dialog.close();closeEditor();}
       ++renderVersion;
       activeRoom = room;
       activeSettings = null;
       pairs = [];
       gallery.replaceChildren();
-      gallery.hidden = !catalogRoom || !window.houseCameraGuide[room.id];
+      gallery.hidden = !catalogRoom;
       if (gallery.hidden) return Promise.resolve();
       const heading = element("div","","gallery-heading");
       heading.append(element("h2","Ángulos documentados"),element("span",catalogRoom.angles.length+" vistas"));
@@ -317,11 +386,19 @@ window.HouseGallery = (() => {
     }
     if (gallery.hidden) return Promise.resolve();
     const signature = JSON.stringify(settings);
-    if (signature === activeSettings) return renderJob;
+    if(editor)editor.panel.update(settings.paint,editor.pair.surfaces);
+    if (signature === activeSettings) {
+      if(editor)showEditorImage();
+      return renderJob;
+    }
     activeSettings = signature;
     const ticket = ++renderVersion;
-    renderJob = renderStudies(room,JSON.parse(signature),ticket,pairs);
+    const first=editor?.pair;
+    renderJob = renderStudies(room,JSON.parse(signature),ticket,first?[first,...pairs.filter(p=>p!==first)]:pairs);
     return renderJob;
   }
-  return {show,openImage,showVideo,sourceLabel};
+  function thumbnail(image) {
+    return pairs.find(p=>p.angle.image===image)?.figure.querySelector("canvas");
+  }
+  return {show,openAngle,openImage,showVideo,sourceLabel,thumbnail};
 })();

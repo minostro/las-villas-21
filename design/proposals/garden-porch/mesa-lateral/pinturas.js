@@ -14,12 +14,54 @@ const PorchStudyPaint=(()=>{
     if(direction==="jardin")return ExteriorPaint.towardHouse(layout);
     return null;
   }
-  function tones(){
-    let paint;
-    try{paint=JSON.parse(localStorage.getItem("villa21.room-studies.v1.porche"))?.settings?.paint;}catch{}
-    return {walls:RoomPaint.tones.get(paint?.walls)??RoomPaint.tones.get("linen-white"),
-      ceiling:RoomPaint.tones.get(paint?.ceiling)??RoomPaint.tones.get("neutral-white")};
+  const storageKey="villa21.room-studies.v1.porche";
+  const displayed=new Map();
+  const detail=document.getElementById("paint-detail");
+  let record={},lastRead,large;
+  function readSaved(){
+    try{
+      // Older versions kept every room in one record. Migrate just this room
+      // when a paint choice is first saved from the side study.
+      const raw=localStorage.getItem(storageKey)??JSON.stringify(
+        JSON.parse(localStorage.getItem("villa21.room-studies.v1"))?.rooms?.porche??{});
+      if(raw!==lastRead){
+        const saved=JSON.parse(raw);
+        record=saved && typeof saved==="object"?saved:{};
+        lastRead=raw;
+      }
+    }catch{}
   }
+  function selected(){
+    const paint=record.settings?.paint;
+    return {walls:RoomPaint.tones.has(paint?.walls)?paint.walls:"linen-white",
+      ceiling:RoomPaint.tones.has(paint?.ceiling)?paint.ceiling:"neutral-white"};
+  }
+  function redraw(){
+    for(const [img,surfaces] of displayed)show(img,surfaces);
+    if(large)panel.update(selected(),displayed.get(large));
+  }
+  const panel=RoomPaint.panel((surface,tone)=>{
+    readSaved();
+    const paint={...record.settings?.paint,...selected(),[surface]:tone};
+    // A first visit opens on the lateral arrangement in the house selector.
+    const settings=record.settings??{layout:"lateral",sitePhoto:false};
+    record={...record,settings:{...settings,paint}};
+    try{
+      const raw=JSON.stringify(record);
+      localStorage.setItem(storageKey,raw);
+      lastRead=raw;
+    }catch{}
+    redraw();
+  });
+  detail.querySelector("aside").append(panel.element);
+  detail.addEventListener("close",()=>{
+    displayed.delete(large);large=null;
+    detail.querySelector(".paint-detail-photo").replaceChildren();
+  });
+  const restore=()=>{readSaved();redraw();};
+  addEventListener("pageshow",restore);
+  addEventListener("storage",e=>{if(e.key===storageKey || e.key===null)restore();});
+  readSaved();
   function show(img,surfaces){
     let frame=img.parentElement;
     if(!frame.classList.contains("paint-frame")){
@@ -28,10 +70,11 @@ const PorchStudyPaint=(()=>{
     frame.querySelector("svg")?.remove();
     const link=frame.closest("a");
     if(link)link.onclick=null;
-    if(!surfaces)return;
+    if(!surfaces){displayed.delete(img);return;}
+    displayed.set(img,surfaces);
     const overlay=svg("svg",{viewBox:"0 0 1 1",preserveAspectRatio:"none","aria-hidden":"true"});
     const defs=svg("defs");overlay.append(defs);
-    const palette=tones(),id="study-paint-"+(++serial);
+    const paint=selected(),id="study-paint-"+(++serial);
     for(const [key,surface] of Object.entries(surfaces)){
       const mask=svg("mask",{id:id+key,maskUnits:"userSpaceOnUse",x:0,y:0,width:1,height:1});
       for(const [polys,fill] of [[surface.mask,"white"],[surface.holes,"black"]])
@@ -39,7 +82,7 @@ const PorchStudyPaint=(()=>{
       const filter=svg("filter",{id:id+key+"-tone","color-interpolation-filters":"sRGB",x:0,y:0,width:"100%",height:"100%"});
       filter.append(svg("feColorMatrix",{type:"matrix",values:".28 .59 .13 0 0  .28 .59 .13 0 0  .28 .59 .13 0 0  0 0 0 1 0"}));
       const transfer=svg("feComponentTransfer",{result:"tinted"});
-      palette[key].rgb.forEach((value,i)=>transfer.append(svg("feFunc"+"RGB"[i],{type:"gamma",exponent:.83,amplitude:value/255})));
+      RoomPaint.tones.get(paint[key]).rgb.forEach((value,i)=>transfer.append(svg("feFunc"+"RGB"[i],{type:"gamma",exponent:.83,amplitude:value/255})));
       filter.append(transfer,svg("feComposite",{in:"tinted",in2:"SourceGraphic",operator:"arithmetic",k2:".90",k3:".10"}));
       defs.append(mask,filter);
       overlay.append(svg("image",{href:img.src,x:0,y:0,width:1,height:1,preserveAspectRatio:"none",mask:"url(#"+id+key+")",filter:"url(#"+id+key+"-tone)"}));
@@ -48,9 +91,9 @@ const PorchStudyPaint=(()=>{
     if(link)link.onclick=e=>{
       if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
       e.preventDefault();
-      const detail=document.getElementById("paint-detail"),large=new Image();
-      large.src=img.src;large.alt=img.alt;
-      detail.querySelector("div").replaceChildren(large);show(large,surfaces);detail.showModal();
+      large=new Image();large.src=img.src;large.alt=img.alt;
+      detail.querySelector(".paint-detail-photo").replaceChildren(large);
+      show(large,surfaces);panel.update(selected(),surfaces);detail.showModal();
     };
   }
   return {angle,show};

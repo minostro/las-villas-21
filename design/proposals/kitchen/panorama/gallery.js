@@ -1,6 +1,6 @@
 "use strict";
 
-function kitchenGallery() {
+function kitchenGallery(getSelection, select) {
   const root = "../../../../";
   const byId = id => document.getElementById(id);
   const views = visitCatalog.rooms.find(room => room.id === "cocina").angles;
@@ -25,16 +25,18 @@ function kitchenGallery() {
     content.replaceChildren(node);
     dialog.showModal();
   }
+  const photoEditor = galleryPhotoEditor({roomId:"cocina",root,angles:views,show,getSelection,select});
   byId("cerrar-lamina").onclick=()=>dialog.close();
   dialog.addEventListener("close",()=>content.replaceChildren());
   byId("ampliar-plano").onclick=()=>show("Plano original acotado",image(root+"plans/dimensioned-floor-plans.jpg","Lámina completa"));
-  function figure(label,node,title) {
+  function figure(label,node,title,sourcePath) {
     const fig=document.createElement("figure"), caption=document.createElement("figcaption"), button=document.createElement("button");
     caption.textContent=label;
     button.type="button"; button.className="miniatura";
     button.setAttribute("aria-label","Ampliar "+label+" · "+title);
     button.append(node); fig.append(caption,button);
     button.onclick=()=>{
+      if(sourcePath) return photoEditor.open(sourcePath,true);
       let copy=node.cloneNode(true);
       if (node instanceof HTMLCanvasElement) copy.getContext("2d").drawImage(node,0,0);
       show(title+" · "+label,copy);
@@ -61,7 +63,9 @@ function kitchenGallery() {
     const article=document.createElement("article");article.id="foto-"+info.id;
     const heading=document.createElement("h3"); heading.textContent=title;
     const row=document.createElement("div"); row.className="vistas-comparadas";
-    row.append(figure("Foto original",image(root+view.image,title+" · foto original"),title));
+    const source = figure("Foto original",image(root+view.image,title+" · foto original"),title,view.image);
+    photoEditor.attach(source,view.image);
+    row.append(source);
     if(info.photo || info.pose) {
       const canvas=document.createElement("canvas");
       canvas.setAttribute("role","img");canvas.setAttribute("aria-label",title+" · propuesta sin mesa ni sillas");
@@ -94,10 +98,11 @@ function kitchenGallery() {
     if(info.id==="entrada") sourceAction(actions,"Lámina histórica · propuesta de la pág. 31",()=>show("Dossier · pág. 31",image(root+view.dossierImage,"Propuesta de acabados del dossier")));
     article.append(heading,row,actions);byId("vistas-dossier").append(article);
   }
+  photoEditor.openBookmark();
   let ticket=0;
   return async s=>{
     const current=++ticket;
-    await Promise.all([...projections.map(({render,camera})=>render(s,camera)),...photos.map(async ({canvas,id})=>{
+    await Promise.all([photoEditor.refresh(),...projections.map(({render,camera})=>render(s,camera)),...photos.map(async ({canvas,id})=>{
       const result=await KitchenFinishes.picture(s,id);
       if(current===ticket) {
         canvas.width=result.width;canvas.height=result.height;

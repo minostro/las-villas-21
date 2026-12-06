@@ -1,5 +1,5 @@
 "use strict";
-function livingRoomReferences(state) {
+function livingRoomReferences(state,selectPaint) {
   const root = "../../../";
   const still = root + "site/video-stills/living-room/";
   const survey = root + "site/photos/building-survey/";
@@ -56,6 +56,9 @@ function livingRoomReferences(state) {
     content.replaceChildren(node);
     dialog.showModal();
   }
+  const catalog = visitCatalog.rooms.find(room => room.id==="salon").angles;
+  const photoEditor = galleryPhotoEditor({roomId:"salon",root,angles:catalog,show:showMedia,
+    getSelection:()=>({paint:state.paint}),select:selectPaint});
   byId("cerrar-lamina").onclick = () => dialog.close();
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
@@ -65,7 +68,7 @@ function livingRoomReferences(state) {
   byId("ampliar-plano").onclick = () => showMedia("Plano original acotado",
     image(byId("plano-original").querySelector("image").getAttribute("href"), "Lámina completa con las cotas de las tres plantas"));
 
-  function photoFigure(label, node, viewName, mode) {
+  function photoFigure(label, node, viewName, mode, sourcePath) {
     const figure = document.createElement("figure");
     const caption = document.createElement("figcaption");
     caption.textContent = label;
@@ -75,9 +78,10 @@ function livingRoomReferences(state) {
     button.dataset.modo = mode;
     const title = label + " · " + viewName;
     button.setAttribute("aria-label", "Ampliar " + title);
-    button.onclick = () => showMedia(title, studies.enlarge(node));
+    button.onclick = sourcePath ? () => photoEditor.open(sourcePath,true) : () => showMedia(title, studies.enlarge(node));
     button.append(node);
     figure.append(caption, button);
+    if (sourcePath) photoEditor.attach(figure,sourcePath);
     return figure;
   }
 
@@ -134,7 +138,7 @@ function livingRoomReferences(state) {
     const study = view.id === "comedor" ? "Estudio sobre la pág. 65" : "Estudio de diseño";
     const photo = studies.frame(view.id, image(view.proposed ?? "images/" + view.id + ".webp", view.name + " · " + study));
     row.append(
-      photoFigure("Foto original", image(view.image, view.name + " · " + view.source[0]), view.name, "original"),
+      photoFigure("Foto original", image(view.image, view.name + " · " + view.source[0]), view.name, "original",view.image.slice(root.length)),
       photoFigure(study, photo, view.name, "estudio"),
       photoFigure("Plano original acotado", orientedPlan(view), view.name, "plano")
     );
@@ -167,9 +171,25 @@ function livingRoomReferences(state) {
     gallery.append(article);
   }
 
+  const shown = new Set(views.map(view=>view.image.slice(root.length)));
+  for (const angle of catalog.filter(angle=>!shown.has(angle.image))) {
+    const figure = document.createElement("figure");
+    const button = document.createElement("button");
+    button.type = "button"; button.className = "miniatura";
+    button.dataset.fotoCatalogo = angle.image;
+    button.setAttribute("aria-label",(photoEditor.hasSurface(angle.image)?"Probar pintura":"Ver foto")+" · "+angle.name);
+    button.append(image(root+angle.image,angle.name));
+    button.onclick = () => photoEditor.open(angle.image);
+    const caption = document.createElement("figcaption"); caption.textContent = angle.name;
+    figure.append(button,caption);
+    photoEditor.attach(figure,angle.image,angle.name);
+    byId("fotos-inspeccion").append(figure);
+  }
+  photoEditor.openBookmark();
+
   function openSource(info) {
     if (!info.view) {
-      showMedia(info.caption, image(info.image, info.caption));
+      photoEditor.open(info.image.slice(root.length),true);
       return;
     }
     const target = byId(info.view);
@@ -185,5 +205,6 @@ function livingRoomReferences(state) {
   openBookmark();
   window.addEventListener("hashchange",openBookmark);
   studies.update();
-  return {openSource, updateFloor, updateStudies:studies.update};
+  photoEditor.refresh();
+  return {openSource, updateFloor, updateStudies(){photoEditor.refresh();studies.update();}};
 }

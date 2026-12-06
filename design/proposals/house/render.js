@@ -305,6 +305,15 @@ const HouseRender = (() => {
       if(tone)treat(ctx,photo,{...mask,color:tone.color,plaster:true});
     }
   }
+  async function paintGalleryPhoto(roomId,path,masks,selection,paintedCladding=false) {
+    if(offline)await openBundle("gallery-"+roomId);
+    const key=root+path;
+    const source=await image(offline?key:new URL(key,houseBase).href);
+    const result=bitmap(source),ctx=result.getContext("2d");
+    applyPhotoPaint(ctx,source,masks,selection);
+    if(paintedCladding && masks.cladding)applyPhotoPaint(ctx,source,{walls:masks.cladding},selection);
+    return result;
+  }
   async function existingPorchFloor() {
     return cached(textures,"porche-pavimento-actual",8,async()=>{
       const img=await image(root+"design/proposals/garden-porch/mesa-lateral/fotografias/pavimento-actual.webp");
@@ -378,5 +387,5 @@ const HouseRender = (() => {
     }
     return output;
   }
-  return {render,applyPhotoPaint,material,dual,formats,colors,planeList,surfaceView,usesSitePhoto,originalImage};
+  return {render,applyPhotoPaint,paintGalleryPhoto,material,dual,formats,colors,planeList,surfaceView,usesSitePhoto,originalImage};
 })();

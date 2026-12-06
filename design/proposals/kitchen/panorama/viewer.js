@@ -29,7 +29,10 @@
   ];
   const original=id("original"), overlay=id("foto-original"), toggle=id("alternar-original");
   const controls=K.mountControls(patch=>change(patch));
-  const gallery=kitchenGallery(), plan=id("planta-actual");
+  const gallery=kitchenGallery(
+    () => ({paint:{walls:state.walls,ceiling:state.ceiling},paintedCladding:!state.wallTiled}),
+    (surface,tone) => change(surface==="walls"?{walls:tone,wallTiled:false}:{ceiling:tone})
+  ), plan=id("planta-actual");
   plan.width=1150;plan.height=1587;
   const renderPlan=M.fixedView(plan);
   let galleryState="", galleryTask=Promise.resolve(), planState="", planTask=Promise.resolve();

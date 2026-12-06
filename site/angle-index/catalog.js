@@ -512,7 +512,8 @@ const visitCatalog = {
         },
         {
           "name": "Hueco de la escalera entre plantas",
-          "image": "site/photos/building-survey/page-34-image163.jpg"
+          "image": "site/photos/building-survey/page-34-image163.jpg",
+          "rotation": 90
         },
         {
           "name": "Giro junto al pie de la barandilla",

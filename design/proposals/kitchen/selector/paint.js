@@ -24,5 +24,23 @@ const RoomPaint = (() => {
       for(const button of choices)button.setAttribute("aria-pressed",String(button.value===value));
     };
   }
-  return {tones,bind};
+  function panel(select) {
+    const element=document.createElement("div");
+    element.className="room-paint photo-paint";
+    const groups=[];
+    for(const [surface,label] of [["walls","Paredes"],["ceiling","Techo"]]){
+      const group=document.createElement("fieldset"),legend=document.createElement("legend");
+      legend.textContent=label; group.dataset.paint=surface; group.append(legend);
+      groups.push({surface,group,mark:bind(group,tone=>select(surface,tone))});
+      element.append(group);
+    }
+    function update(paint,visible) {
+      element.hidden=!visible.walls && !visible.ceiling;
+      for(const {surface,group,mark} of groups){
+        group.hidden=!visible[surface]; mark(paint[surface]);
+      }
+    }
+    return {element,update};
+  }
+  return {tones,bind,panel};
 })();

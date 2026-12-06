@@ -12,6 +12,7 @@
   const saved=readSaved(storageKey)??{};
   const downloads=new Map();
   let room,viewIndex=0,settings,pinned,original=false,version=0,zoomTarget,showPinned=false,sphere=false;
+  let zoomPaint;
   let modelMode="",modelCamera=0,comparisonView=null,expandVisit=false;
   const survey=id=>window.FloorSurvey.rooms[id];
   function roomSettings(id) {
@@ -128,7 +129,7 @@
     const details=visitCatalog.rooms.find(r=>r.id===room.id)?.angles.filter(a=>a.detailLabel)??[];
     $("visit-details").replaceChildren(...details.map(angle=>{
       const control=node("button",angle.detailLabel);control.type="button";
-      control.onclick=()=>HouseGallery.openImage("../../../"+angle.image,angle.name+" · "+HouseGallery.sourceLabel(angle));
+      control.onclick=()=>HouseGallery.openAngle(angle,true);
       return control;
     }));
     $("room").value=room.id;$("level").textContent=room.level;$("title").textContent=room.name;$("brief").textContent=room.brief;
@@ -137,6 +138,11 @@
     const visit=url.searchParams.get("seccion")==="visita";
     if(visit)url.searchParams.delete("seccion");
     url.hash=room.id; history.replaceState(null,"",url);refresh();
+    const token=url.searchParams.get("foto");
+    if(token){
+      const angle=visitCatalog.rooms.find(r=>r.id===room.id)?.angles.find(a=>a.image.split("/").pop().replace(/\.[^.]+$/,"")===token);
+      if(angle)HouseGallery.openAngle(angle);
+    }
     if(visit)requestAnimationFrame(()=>$("room-gallery").scrollIntoView());
     $("salon-link").hidden=room.id!=="salon";
   }
@@ -249,7 +255,7 @@
     if(room.photographicTour){
       const miniature=node("img");
       miniature.alt="";miniature.src="../../../"+view.image;
-      control.prepend(miniature);
+      control.dataset.photo=view.image;control.prepend(miniature);
     }
     return control;
   }
@@ -288,19 +294,18 @@
     const source=HouseRender.surfaceView(room,view,settings);
     return source.paint?.[surface] || (surface==="walls" && room.paintReplacesTile && planeList(source,"wall").length);
   }
-  const paintGroups=Array.from($("paint").querySelectorAll("fieldset"),group=>{
-    const surface=group.dataset.paint;
-    const mark=RoomPaint.bind(group,tone=>change(()=>{
+  function changePaint(surface,tone) {
+    change(()=>{
       settings.paint[surface]=tone;
       if(surface==="walls" && room.paintReplacesTile){
         settings.wall.active=false;
         settings.paintedCladding=true;
       }
-      const next=alternateCamera(view=>paintVisible(view,surface));
-      if(next>=0)setPhoto(next);
-      else if(!modelMode && !sphere && !paintVisible(room.views[viewIndex],surface) && survey(room.id))modelMode="room";
-    }));
-    return {group,surface,mark};
+    });
+  }
+  const paintGroups=Array.from($("paint").querySelectorAll("fieldset"),group=>{
+    const surface=group.dataset.paint;
+    return {group,surface,mark:RoomPaint.bind(group,tone=>changePaint(surface,tone))};
   });
   function renderTools(view) {
     $("proposal-section").hidden=!room.proposals.length;
@@ -308,8 +313,14 @@
       const available=!!settings.paint[surface];
       group.hidden=!available;
       mark(settings.paint[surface]);
-      group.querySelector(".camera-hint")?.remove();
-      if(available)cameraHint(group,alternateCamera(v=>paintVisible(v,surface)));
+      group.querySelector(".photo-visibility")?.remove();
+      if(available && !modelMode && !sphere && !paintVisible(view,surface)){
+        const note=node("p",surface==="ceiling"?"El techo queda fuera de este encuadre. ":"En este encuadre no se ve pared para pintar. ","tip photo-visibility");
+        const other=alternateCamera(v=>paintVisible(v,surface));
+        if(other>=0)cameraHint(note,other);
+        else if(survey(room.id))note.append(button("Ver en 360°",()=>setModel("room")));
+        group.append(note);
+      }
     }
     const note=room.id==="terraza-dormitorios"?"El techo corresponde al alero de la fachada. El toldo conserva su lona.":
       room.paintReplacesTile && settings.wall.active?"Selecciona un color de pared para ver la alternativa pintada al alicatado.":
@@ -439,6 +450,10 @@
         c.dataset.sourceWidth=String(out.width/density);
         frame.style.setProperty("--photo-aspect",out.width/out.height);
       }
+      if(id==="current" && zoomTarget==="current" && $("zoom").open){
+        const big=$("large");big.width=c.width;big.height=c.height;big.getContext("2d").drawImage(c,0,0);
+        zoomPaint?.update(settings.paint,{walls:paintVisible(view,"walls"),ceiling:paintVisible(view,"ceiling")});
+      }
       c.setAttribute("aria-label",room.name+" · "+view.name+" · "+caption(state,photo,view));out.width=out.height=1;
       const blob=await new Promise(resolve=>c.toBlob(resolve,"image/jpeg",.98));
       if(ticket!==version)return;
@@ -468,7 +483,17 @@
         $("caption").textContent=caption(snapshot,false,view)+" · Vista fotográfica disponible en este dispositivo";
       }
     }));
-    list.push(HouseGallery.show(room,snapshot),HousePlans.show(room,snapshot,view));
+    list.push(HouseGallery.show(room,snapshot,changePaint).then(()=>{
+      if(ticket!==version || !room.photographicTour || original)return;
+      for(const button of document.querySelectorAll(".photo-angles button[data-photo]")){
+        const preview=HouseGallery.thumbnail(button.dataset.photo);
+        if(!preview)continue;
+        const thumb=node("canvas");thumb.setAttribute("aria-hidden","true");
+        thumb.width=192;thumb.height=Math.round(192*preview.height/preview.width);
+        thumb.getContext("2d").drawImage(preview,0,0,thumb.width,thumb.height);
+        button.querySelector("img").hidden=true;button.prepend(thumb);
+      }
+    }),HousePlans.show(room,snapshot,view));
     $("medidas").hidden=room.id==="salon";
     Promise.all(list).then(()=>{
       if(ticket!==version)return;
@@ -521,10 +546,15 @@
   $("reset").onclick=()=>change(()=>{settings=normalize(room);});
   for(const btn of document.querySelectorAll(".expand"))btn.onclick=()=>{
     zoomTarget=btn.dataset.target;const src=$(zoomTarget),dst=$("large");dst.width=src.width;dst.height=src.height;dst.getContext("2d").drawImage(src,0,0);
+    if(zoomTarget==="current" && !modelMode && !sphere){
+      zoomPaint=RoomPaint.panel(changePaint);
+      zoomPaint.update(settings.paint,{walls:paintVisible(currentView(),"walls"),ceiling:paintVisible(currentView(),"ceiling")});
+      $("zoom").append(zoomPaint.element);
+    }
     $("zoom-title").textContent=room.name+" · "+currentView().name;$("zoom").classList.remove("natural");$("zoom-size").setAttribute("aria-pressed","false");$("zoom").showModal();
   };
   $("zoom-size").onclick=()=>{const v=$("zoom").classList.toggle("natural");$("zoom-size").setAttribute("aria-pressed",String(v));};
-  $("zoom-close").onclick=()=>$("zoom").close();$("zoom").onclose=()=>{$("large").width=$("large").height=1;};
+  $("zoom-close").onclick=()=>$("zoom").close();$("zoom").onclose=()=>{zoomPaint?.element.remove();zoomPaint=null;zoomTarget=null;$("large").width=$("large").height=1;};
   window.addEventListener("hashchange",()=>{if(objects[location.hash.slice(1)])setRoom(location.hash.slice(1));});
   if(rooms.length)setRoom(objects[location.hash.slice(1)]?location.hash.slice(1):readSaved(storageKey+".current")??saved.current);
 })();

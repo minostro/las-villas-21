@@ -29,3 +29,17 @@
 .gallery-zoom-area iframe{width:100%;height:78dvh;display:block;border:0}
 @media(max-width:850px){.gallery-comparison{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-comparison:not(.gallery-original-only) .gallery-plan{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,35%) auto;gap:.6rem;align-items:center}.gallery-comparison:not(.gallery-original-only) .gallery-plan .gallery-image{aspect-ratio:1.6}}
 @media(max-width:540px){.gallery-dialog .zoom-tools{flex-wrap:wrap}.gallery-dialog .zoom-tools strong{width:100%}.gallery-angle{margin-top:1rem}.gallery-image{aspect-ratio:3/4}}
+
+.gallery-archives canvas{width:38px;height:36px;object-fit:contain}
+
+@media(min-width:761px){
+  dialog[open]:has(.photo-paint:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(12rem,17rem);column-gap:1.2rem}
+  dialog:has(.photo-paint) .zoom-tools{grid-column:1/-1}
+  dialog:has(.photo-paint) .photo-paint{align-self:start;display:grid;gap:.45rem}
+  dialog:has(.photo-paint) .photo-paint[hidden]{display:none}
+}
+@media(max-width:760px){
+  dialog:has(.photo-paint:not([hidden])) :is(.gallery-zoom-area,.zoom-area){max-height:58dvh}
+  dialog:has(.photo-paint:not([hidden])) :is(.gallery-zoom-area,.zoom-area) :is(canvas,img){max-height:56dvh}
+  dialog:is(.gallery-natural,.natural):has(.photo-paint) :is(.gallery-zoom-area,.zoom-area) :is(canvas,img){max-height:none}
+}

@@ -6,7 +6,7 @@ const vm=require("node:vm");
 const base=__dirname, root=path.resolve(base,"../../.."), out=path.join(base,"offline");
 const context=vm.createContext({window:{houseRooms:[]}});
 for(const camera of ["salon","jardin","planta"])vm.runInContext(fs.readFileSync(path.join(base,"../garden-porch/mesa-lateral/bases/camara-"+camera+".js"),"utf8"),context);
-for(const f of ["ground","bedrooms","upper","service"])vm.runInContext(fs.readFileSync(path.join(base,"rooms",f+".js"),"utf8"),context);
+for(const f of ["ground","bedrooms","upper","service","exterior-paint"])vm.runInContext(fs.readFileSync(path.join(base,"rooms",f+".js"),"utf8"),context);
 for(const f of ["plans-data.js","gallery-data.js","floor-model/survey.js","floor-model/patio-gate.js","floor-model/patio-facade.js"])
   vm.runInContext(fs.readFileSync(path.join(base,f),"utf8"),context);
 fs.mkdirSync(out,{recursive:true});
@@ -36,5 +36,16 @@ for(const room of context.window.houseRooms){
     for(const src of paths.filter(Boolean))files["../../../"+src]??=encode(path.join(root,src));
   }
   save(room.id,files);
+}
+// Keep each extra camera in its own room's offline gallery bundle.
+for(const script of ["rooms/gallery-paint-ground.js","rooms/gallery-paint-interior.js","rooms/gallery-paint-exterior.js",
+  "rooms/gallery-paint-salon.js","../kitchen/panorama/gallery-paint.js"])
+  vm.runInContext(fs.readFileSync(path.join(base,script),"utf8"),context);
+for(const [id,angles] of Object.entries(context.window.houseGalleryPaint)){
+  const paths=Object.keys(angles).filter(p=>Object.keys(angles[p]).length);
+  // A furniture alternative from a different camera still has a paint-only study of the real porch.
+  const room=context.window.houseRooms.find(r=>r.id===id);
+  for(const view of room?.views??[])if(view.visitFrame && view.paint)paths.push(view.image);
+  if(paths.length)save("gallery-"+id,Object.fromEntries([...new Set(paths)].map(p=>["../../../"+p,encode(path.join(root,p))])));
 }
 console.log("Packed verified local sources for",context.window.houseRooms.length,"rooms.");

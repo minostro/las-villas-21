@@ -5,3 +5,7 @@
 .room-paint button[data-tone][aria-pressed="true"] { border-color:var(--clay,#874e39); box-shadow:inset 0 0 0 1px var(--clay,#874e39); }
 .room-paint button[data-tone]::before { content:""; flex:none; width:1.2em; height:1.2em; border-radius:50%; border:1px solid #0003; background:var(--paint-color); }
 @media(max-width:680px) { .room-paint button[data-tone] { padding:.3rem .4rem; gap:.35rem; } }
+
+.photo-paint { display:flex; flex-wrap:wrap; gap:.45rem 1.4rem; align-items:start; }
+.photo-paint fieldset[data-paint] { margin:.4rem 0 0; }
+.photo-paint[hidden],.photo-paint fieldset[hidden] { display:none; }

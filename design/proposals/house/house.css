@@ -65,7 +65,7 @@ header,main{max-width:1550px;margin:auto;padding-inline:clamp(16px,4vw,70px)}hea
   font-size:.78rem;
   line-height:1.2;
 }
-.photo-angles button img {
+.photo-angles button :is(img,canvas) {
   width:100%;
   height:3.75rem;
   object-fit:cover;
