@@ -79,6 +79,20 @@ h1 em { display: block; font-weight: 400; color: var(--clay); }
 .cover a:focus-visible { outline-color: white; }
 
 .directory { margin: auto; max-width: 111rem; padding: clamp(2.6rem, 4.5vw, 5.5rem) var(--gutter) clamp(4rem, 6vw, 7rem); }
+.model-directory { padding-bottom: 0; }
+.model-tiles {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.85rem, 2vw, 2rem);
+  margin-top: 1.65rem; padding-bottom: clamp(2rem, 3.5vw, 4rem); border-bottom: 1px solid var(--line);
+}
+.model-tile { display: block; }
+.model-tile img { display: block; width: 100%; height: auto; background: var(--sand); }
+.model-tile h3 {
+  display: flex; align-items: baseline; justify-content: space-between; gap: .3rem;
+  margin-top: .65rem; font-size: clamp(1.35rem, 2vw, 2.2rem); letter-spacing: -.04em; line-height: 1.15;
+}
+.model-tile h3 span { color: var(--clay); font: 1rem/1 var(--sans); }
+.model-tile p { margin-top: .35rem; font-size: .92rem; color: var(--muted); line-height: 1.45; }
+.model-tile:hover h3, .model-tile:focus-visible h3 { text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: 1px; }
 .directory-title { display: flex; justify-content: space-between; align-items: baseline; gap: .7rem; }
 h2 { font-size: clamp(2.75rem, 4.4vw, 5rem); line-height: 1; letter-spacing: -.055em; }
 #count { color: var(--muted); font-size: .94rem; white-space: nowrap; }
@@ -130,11 +144,12 @@ footer p { color: var(--muted); font-size: .9rem; }
 }
 
 @media (max-width: 46rem) {
-  .masthead { min-height: 4rem; gap: 1rem; }
+  .masthead { min-height: 4rem; gap: .25rem 1rem; flex-wrap: wrap; padding-block: .4rem; }
   .brand { font-size: 1.55rem; gap: .45rem; }
   .brand-avatar { width: 2.75rem; height: 2.75rem; }
   .masthead nav { gap: .9rem; }
   .masthead nav a { font-size: .88rem; }
+  .model-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.5rem; }
   .hero { grid-template-columns: 1fr; }
   .intro { padding: 2.45rem var(--gutter) 2.05rem; }
   h1 { font-size: clamp(3.2rem, 10.1vw, 5rem); margin-block: .85rem; line-height: 1; }

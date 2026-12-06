@@ -9,7 +9,7 @@
   <link rel="icon" href="data:,">
   <script>
     // The old home forwarded bookmarks to a room, a camera or a porch layout.
-    const landingAnchors = ["", "#inicio", "#estancias",
+    const landingAnchors = ["", "#inicio", "#plantas-3d", "#estancias",
       "#tour-baja", "#tour-escalera", "#tour-primera", "#tour-buhardilla", "#tour-sotano"];
     if (!landingAnchors.includes(location.hash) ||
         ["vista", "mesa", "base"].some(key => new URLSearchParams(location.search).has(key))) {
@@ -24,6 +24,7 @@
   <header class="masthead">
     <a class="brand" href="#inicio"><img class="brand-avatar" src="site/room-tour/villa-21-avatar.jpg" width="192" height="192" alt="">Villa 21</a>
     <nav aria-label="Navegación principal">
+      <a href="#plantas-3d">Plantas en 3D</a>
       <a href="#estancias">Estancias</a>
       <a href="plans/dimensioned-floor-plans.pdf">Planos</a>
       <a href="design/dossiers/villa-21-current.pdf">Dossier</a>
@@ -41,6 +42,31 @@
         <img src="site/room-tour/portada.webp" width="1536" height="1024" fetchpriority="high" alt="Propuesta del salón con dos pufs verdes frente al jardín y el sofá junto al ventanal.">
         <figcaption><a href="design/proposals/living-room/index.html"><span>Salón y comedor</span><small>Propuesta de diseño</small></a></figcaption>
       </figure>
+    </section>
+    <section id="plantas-3d" class="directory model-directory" aria-labelledby="model-title">
+      <h2 id="model-title">Plantas en 3D</h2>
+      <div class="model-tiles">
+        <a class="model-tile" href="design/proposals/house/index.html?modelo=planta#vestibulo">
+          <img src="site/room-tour/planta-baja.webp" width="864" height="641" loading="lazy" decoding="async" alt="">
+          <h3>Planta baja <span aria-hidden="true">→</span></h3>
+          <p>Del patio de entrada al porche</p>
+        </a>
+        <a class="model-tile" href="design/proposals/house/index.html?modelo=planta#invitados">
+          <img src="site/room-tour/planta-primera.webp" width="864" height="641" loading="lazy" decoding="async" alt="">
+          <h3>Primera planta <span aria-hidden="true">→</span></h3>
+          <p>Dormitorios, baños y terraza</p>
+        </a>
+        <a class="model-tile" href="design/proposals/house/index.html?modelo=planta#buhardilla">
+          <img src="site/room-tour/planta-buhardilla.webp" width="864" height="641" loading="lazy" decoding="async" alt="">
+          <h3>Buhardilla <span aria-hidden="true">→</span></h3>
+          <p>Estar y terraza superior</p>
+        </a>
+        <a class="model-tile" href="design/proposals/house/index.html?modelo=planta#trastero">
+          <img src="site/room-tour/planta-sotano.webp" width="864" height="641" loading="lazy" decoding="async" alt="">
+          <h3>Sótano <span aria-hidden="true">→</span></h3>
+          <p>Trastero · medidas estimadas</p>
+        </a>
+      </div>
     </section>
     <section id="estancias" class="directory" aria-labelledby="directory-title">
       <div class="directory-title"><h2 id="directory-title">Las estancias</h2><p id="count" aria-live="polite">19 espacios</p></div>
