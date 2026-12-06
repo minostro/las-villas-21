@@ -12,7 +12,7 @@
   const saved=readSaved(storageKey)??{};
   const downloads=new Map();
   let room,viewIndex=0,settings,pinned,original=false,version=0,zoomTarget,showPinned=false,sphere=false;
-  let modelMode="",modelCamera=0,comparisonView=null;
+  let modelMode="",modelCamera=0,comparisonView=null,expandVisit=false;
   const survey=id=>window.FloorSurvey.rooms[id];
   function roomSettings(id) {
     if(id==="cocina"){
@@ -65,6 +65,7 @@
   }
   function setRoom(id,requestedMode) {
     room=objects[id]??rooms[0];if(!room)return;
+    expandVisit=false;
     const prev=readSaved(storageKey+"."+room.id)??roomState[room.id];
     // Before optional wainscots were added, older room records saved a default
     // wall.active=true even where no wall controls or ceramic surfaces existed.
@@ -109,6 +110,12 @@
       url.searchParams.delete("vista");history.replaceState(null,"",url);
     }
     for (const picker of document.querySelectorAll(".terra-surface .picker")) picker.open = false;
+    const details=visitCatalog.rooms.find(r=>r.id===room.id)?.angles.filter(a=>a.detailLabel)??[];
+    $("visit-details").replaceChildren(...details.map(angle=>{
+      const control=node("button",angle.detailLabel);control.type="button";
+      control.onclick=()=>HouseGallery.openImage("../../../"+angle.image,angle.name+" · "+HouseGallery.sourceLabel(angle));
+      return control;
+    }));
     $("room").value=room.id;$("level").textContent=room.level;$("title").textContent=room.name;$("brief").textContent=room.brief;
     $("angle-index").href="../../../site/angle-index/index.html#"+room.id;
     document.title=room.name+" · Villa 21";
@@ -333,6 +340,10 @@
   }
   function currentView(){
     if(modelMode && original)return comparisonView??modelReference();
+    if(room.photographicTour && modelMode==="room"){
+      const image=survey(room.id).cameras[modelCamera].image;
+      return room.views.find(v=>v.image===image)??room.views[viewIndex];
+    }
     return sphere&&original?HousePorch360.originalView(room):room.views[viewIndex];
   }
   function selectDownload() {
@@ -340,9 +351,23 @@
     if(file){link.href=file.url;link.download=file.name;}
     else {link.removeAttribute("href");link.removeAttribute("download");}
   }
+  function updateVisitSize(){
+    $("pictures").style.setProperty("--pixel-density",window.devicePixelRatio||1);
+    $("pictures").classList.toggle("enlarged-visit",expandVisit);
+    $("photo-size").setAttribute("aria-pressed",String(expandVisit));
+    $("photo-size").textContent=expandVisit?"Volver al tamaño nativo":"Ampliar al espacio disponible";
+  }
+  $("photo-size").onclick=()=>{expandVisit=!expandVisit;updateVisitSize();};
+  window.addEventListener("resize",updateVisitSize);
   function refresh() {
     const ticket=++version,view=currentView();
     renderTools(view);remember();
+    const photographic=room.photographicTour && modelMode!=="level";
+    $("pictures").classList.toggle("native-visit",!!photographic);
+    const originalHome=photographic?$("visit-tools"):$("current").closest(".frame");
+    if($("original").parentElement!==originalHome)originalHome.prepend($("original"));
+    $("visit-tools").hidden=!photographic;
+    updateVisitSize();
     const fitNote=settings.toggles[room.furnitureToggle] && room.layoutNotes?.[settings.layout];
     $("fit-note").hidden=!fitNote;$("fit-note").textContent=fitNote||"";
     const snapshot=copy(settings);
@@ -351,8 +376,15 @@
     downloads.clear();
     for(const b of document.querySelectorAll(".expand"))b.disabled=true;
     async function draw(id,state,photo) {
-      const out=await HouseRender.render(room,view,state,photo);if(ticket!==version)return;
+      const density=room.photographicTour && !photo?2:1;
+      const out=await HouseRender.render(room,view,state,photo,density);if(ticket!==version)return;
       const c=$(id);c.width=out.width;c.height=out.height;c.style.maxWidth=out.width+"px";c.getContext("2d").drawImage(out,0,0);
+      if(room.photographicTour && modelMode!=="level"){
+        const frame=c.closest(".frame");
+        frame.style.setProperty("--photo-width",out.width/density+"px");
+        c.dataset.sourceWidth=String(out.width/density);
+        frame.style.setProperty("--photo-aspect",out.width/out.height);
+      }
       c.setAttribute("aria-label",room.name+" · "+view.name+" · "+caption(state,photo,view));out.width=out.height=1;
       const blob=await new Promise(resolve=>c.toBlob(resolve,"image/jpeg",.98));
       if(ticket!==version)return;

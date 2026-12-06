@@ -23,9 +23,11 @@ window.houseCameraGuide = (() => {
   const gallery = {
     "terraza-entrada": {
       "page-33-im40.jpg": exterior("Desde el patio se reconoce la puerta de la casa y el retranqueo hacia la cocina.",true),
+      "patio-IMG_2957.jpg": sight(null,"Vista desde la calle hacia la cancela y la fachada. La posición de la cámara queda fuera de la lámina acotada."),
+      "patio-IMG_2959.jpg": exterior("Desde el patio, mirando hacia arriba, se ven la hoja de madera abierta, los canes del tejaroz, las contraventanas y la canasta.",true),
       "page-12-image67.jpg": exterior("Desde la casa se ven la cara interior de la cancela, los dos escalones y el cuarto técnico. La inspección repite el detalle de la cancela en la pág. 43, imagen 197.",false),
       "patio-fachada-inspeccion.jpg": exterior("Desde el lateral se ven la puerta principal, el paso hacia la cocina y la jardinera. La pág. 13, imagen 70, reproduce esta misma fotografía de la pág. 1 a menor tamaño.",true),
-      "terrace-source-0.jpg": exterior("Desde la cancela se mira al desagüe y la entrada. El dossier identifica IMG_2958 a 00:15.",true,[
+      "patio-IMG_2958-15s.webp": exterior("Desde la cancela se mira al desagüe y la entrada. Fotograma extraído del vídeo de la visita a 00:15.",true,[
         dossier(24,"24-02.jpg","Estudio del patio en el dossier"),
         dossier(42,"42-04.jpg","Estudio del carrete A en la fachada · encuadre reinterpretado")
       ]),

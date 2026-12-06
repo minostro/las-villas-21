@@ -14,6 +14,8 @@ Use the living room and the [kitchen](design/proposals/kitchen/panorama/index.ht
 
 Prefer the owner's visit photos and video frames for each viewpoint. Match the camera to the plan and project the actual photograph where its direction is documented. Keep distinct photos from different positions as separate views, label the modeled directions as the viewer turns, and preserve shadows and fixed features when previewing finishes.
 
+For a photographic 360° opening, preserve the complete native frame and cap the displayed size using the actual screen pixel density. Render editable tile joints separately at delivery density. Verify the ratio of projected source pixels to physical screen pixels on desktop and a high-density phone, including every camera and the exported landing preview. Make enlargement an explicit viewer choice and offer original detail photographs where the wide shot lacks resolution.
+
 The approved kitchen proposal removes the projecting breakfast tabletop, its supports and both kitchen chairs. Keep the fitted counter and corner sink in place. The original inspection photos retain the existing furnishings for comparison.
 
 ## Keep existing fixtures in place

@@ -128,10 +128,9 @@ const HouseRender = (() => {
   }
   function planeList(s,key) {return s[key+"s"]??(s[key]?[s[key]]:[]);}
   const geometry=new Map();
-  function prepare(photo,plane,coverage) {
-    const key=photoKeys.get(photo)+"|"+JSON.stringify(plane);
+  function prepare(photo,plane,coverage,w,h) {
+    const key=[photoKeys.get(photo),w,h,JSON.stringify(plane)].join("|");
     if(geometry.has(key))return geometry.get(key);
-    const w=photo.naturalWidth,h=photo.naturalHeight;
     const points=plane.mask.flat(), xs=points.map(p=>p[0]*w),ys=points.map(p=>p[1]*h);
     const x0=Math.max(0,Math.floor(Math.min(...xs))-1),y0=Math.max(0,Math.floor(Math.min(...ys))-1);
     const width=Math.min(w,Math.ceil(Math.max(...xs))+1)-x0,height=Math.min(h,Math.ceil(Math.max(...ys))+1)-y0;
@@ -140,18 +139,18 @@ const HouseRender = (() => {
     ctx.globalCompositeOperation="destination-out";
     for(const poly of plane.holes??[]){trace(ctx,poly,w,h,x0,y0);ctx.fill();}
     if(coverage){
-      if(coverage.naturalWidth!==w||coverage.naturalHeight!==h)throw Error("La máscara de suelo no coincide con la vista.");
+      if(coverage.naturalWidth!==photo.naturalWidth||coverage.naturalHeight!==photo.naturalHeight)throw Error("La máscara de suelo no coincide con la vista.");
       ctx.globalCompositeOperation="copy";
-      ctx.drawImage(coverage,-x0,-y0);
-
+      ctx.drawImage(coverage,-x0,-y0,w,h);
     }
     const alpha=ctx.getImageData(0,0,width,height).data;
     // Normalized low-frequency light retains contact shadows without baking in
     // old grout. Mask before filtering to exclude walls, beds and other objects.
     const source=canvas(width,height),sc=source.getContext("2d",{willReadFrequently:true});
-    sc.drawImage(photo,x0,y0,width,height,0,0,width,height);
+    sc.drawImage(photo,-x0,-y0,w,h);
     const rgb=sc.getImageData(0,0,width,height).data;
-    const step=Math.max(5,Math.round(Math.max(w,h)/145)),gw=Math.ceil(width/step),gh=Math.ceil(height/step);
+    const nativeStep=Math.max(5,Math.round(Math.max(photo.naturalWidth,photo.naturalHeight)/145));
+    const step=Math.max(1,Math.round(nativeStep*w/photo.naturalWidth)),gw=Math.ceil(width/step),gh=Math.ceil(height/step);
     const light=new Float32Array(gw*gh),weight=new Float32Array(gw*gh);
     let sum=0,support=0;
     for(let y=0;y<height;y+=2)for(let x=0;x<width;x+=2){
@@ -235,7 +234,7 @@ const HouseRender = (() => {
     const rw=Math.min(w,Math.ceil(Math.max(...q.map(p=>p[0]))*w))-x0,rh=Math.min(h,Math.ceil(Math.max(...q.map(p=>p[1]))*h))-y0;
     if(rw<=0||rh<=0)return;
     const pixels=fc.getImageData(x0,y0,rw,rh);
-    const pc=canvas(rw,rh),bc=pc.getContext("2d");bc.drawImage(photo,x0,y0,rw,rh,0,0,rw,rh);
+    const pc=canvas(rw,rh),bc=pc.getContext("2d");bc.drawImage(photo,-x0,-y0,w,h);
     const base=bc.getImageData(0,0,rw,rh).data;
     for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){
       const i=4*(y*rw+x);if(!pixels.data[i+3])continue;
@@ -252,7 +251,7 @@ const HouseRender = (() => {
     ctx.drawImage(fabric,0,0);
   }
   function treat(ctx,photo,spec) {
-    const w=photo.naturalWidth,h=photo.naturalHeight,points=spec.mask.flat();
+    const {width:w,height:h}=ctx.canvas,points=spec.mask.flat();
     const x0=Math.max(0,Math.floor(Math.min(...points.map(p=>p[0]))*w)-1);
     const y0=Math.max(0,Math.floor(Math.min(...points.map(p=>p[1]))*h)-1);
     const ww=Math.min(w,Math.ceil(Math.max(...points.map(p=>p[0]))*w)+1)-x0;
@@ -264,8 +263,8 @@ const HouseRender = (() => {
     for(const poly of spec.holes??[]){trace(cc,poly,w,h,x0,y0);cc.fill();}
     const layer=cc.getImageData(0,0,ww,hh);
     cc.globalCompositeOperation="copy";cc.filter="blur("+Math.max(1.1,Math.max(w,h)/320)+"px)";
-    cc.drawImage(photo,-x0,-y0);cc.filter="none";const soft=cc.getImageData(0,0,ww,hh).data;
-    cc.drawImage(photo,-x0,-y0);const detail=cc.getImageData(0,0,ww,hh).data;
+    cc.drawImage(photo,-x0,-y0,w,h);cc.filter="none";const soft=cc.getImageData(0,0,ww,hh).data;
+    cc.drawImage(photo,-x0,-y0,w,h);const detail=cc.getImageData(0,0,ww,hh).data;
     const lumen=(data,i)=>.28*data[i]+.59*data[i+1]+.13*data[i+2];
     let sum=0,count=0;
     for(let i=0;i<layer.data.length;i+=4)if(layer.data[i+3]>125){sum+=lumen(soft,i);count++;}
@@ -308,25 +307,28 @@ const HouseRender = (() => {
     }
     return source;
   }
-  async function render(room,view,settings,original=false) {
+  async function render(room,view,settings,original=false,finishScale=1) {
     await Promise.all([openBundle(room.id),openBundle("materiales")]);
     if(original)return bitmap(await image(root+originalImage(room,view,settings)));
     const source=surfaceView(room,view,settings);
     const visitFloor=source.photographic&&!settings.floor.active&&settings.layout===room.defaultLayout&&settings.toggles[room.furnitureToggle];
     const photo=await image(root+(visitFloor?view.visitFrame:source.image));
-    const output=bitmap(photo);
+    // Sample the tile lattice at delivery density. The original, clean plate and
+    // lighting all use the same normalized frame as the traced boundaries.
+    const output=bitmap(photo,Math.round(photo.naturalWidth*finishScale),Math.round(photo.naturalHeight*finishScale));
     const tile=settings.floor;
     const photographedFloor=source.photographic&&tile.active&&tile.shape==="ta005"&&tile.color==="7A"&&!tile.second&&tile.bond==="trabada";
     const ctx=output.getContext("2d"),meshes={};
     if(!visitFloor&&source.floor?.exterior){
       const {image:strip,top}=source.floor.exterior;
-      ctx.drawImage(await image(root+strip),0,Math.round(output.height*top));
+      const edge=await image(root+strip);
+      ctx.drawImage(edge,0,Math.round(output.height*top),edge.naturalWidth*finishScale,edge.naturalHeight*finishScale);
     }
     for(const type of ["wall","floor"]){
       if(type==="wall"&&!settings.wall.active)continue;
       if(type==="floor"&&(photographedFloor||visitFloor))continue;
       const planes=visitFloor?(view.visitWalls??[]):planeList(source,type);
-      meshes[type]=await Promise.all(planes.map(async p=>prepare(photo,p,p.coverage?await image(root+p.coverage):null)));
+      meshes[type]=await Promise.all(planes.map(async p=>prepare(photo,p,p.coverage?await image(root+p.coverage):null,output.width,output.height)));
       const existing=source.photographic&&type==="floor"&&!tile.active;
       if(!planes.length||(!settings[type].active&&!existing))continue;
       const m=existing?await existingPorchFloor():await material(settings[type]);

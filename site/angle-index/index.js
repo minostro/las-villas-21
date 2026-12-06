@@ -18,6 +18,7 @@
     a.append(img);return a;
   };
   function sourceName(a){
+    if(a.captureLabel)return a.captureLabel;
     if(a.video)return "IMG_"+a.video+" · "+timestamp(a.time);
     const photo=(a.source??a.image).match(/photos\/(building-survey|appraisal)\/page-(\d+)-(?:image|im)(\d+)/);
     if(photo)return (photo[1]==="appraisal"?"Tasación":"Inspección")+" · pág. "+Number(photo[2])+" · foto "+photo[3];

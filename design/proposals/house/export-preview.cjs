@@ -19,15 +19,21 @@ const {chromium}=require("playwright");
       const sphere=document.querySelector("#porch-sphere");
       const model=document.querySelector("#floor-model");
       let source=sphere.hidden?document.querySelector("#current"):sphere;
-      if(!model.hidden){
+      const current=document.querySelector("#current");
+      const photographic=document.querySelector("#pictures").classList.contains("native-visit");
+      // The hidden editor canvas contains the same finish and original framing
+      // as the opening terrace camera, before any WebGL or JPEG resampling.
+      if(photographic)source=current;
+      else if(!model.hidden){
         source=new Image();source.src=HouseFloor3D.capture();await source.decode();
       }
-      const scale=Math.min(1,1140/Math.max(source.width,source.height));
+      const nativeScale=photographic?Number(current.dataset.sourceWidth)/current.width:1;
+      const scale=Math.min(nativeScale,1140/Math.max(source.width,source.height));
       const cover=document.createElement("canvas");
       cover.width=Math.round(source.width*scale);cover.height=Math.round(source.height*scale);
       const ctx=cover.getContext("2d");ctx.imageSmoothingQuality="high";
       ctx.drawImage(source,0,0,cover.width,cover.height);
-      return cover.toDataURL("image/webp",.93).split(",")[1];
+      return cover.toDataURL("image/webp",photographic?1:.93).split(",")[1];
     });
     await fs.writeFile(output,Buffer.from(pixels,"base64"));
     console.log(room,await page.locator("#model-modes button[aria-pressed=true], #views button[aria-pressed=true]").allTextContents());

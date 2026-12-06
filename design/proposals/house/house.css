@@ -71,3 +71,25 @@ header,main{max-width:1550px;margin:auto;padding-inline:clamp(16px,4vw,70px)}hea
   object-fit:cover;
   border-radius:3px;
 }
+
+/* Frame the whole visit photo at its optical aspect. The source pixel budget
+   applies to the actual display, including Retina and browser zoom. */
+#pictures.native-visit .frame {
+  --available-height: min(68svh, 740px);
+  width: min(100%, calc(var(--photo-width) / var(--pixel-density)), calc(var(--available-height) * var(--photo-aspect)));
+  height: auto;
+  min-height: 0;
+  aspect-ratio: var(--photo-aspect);
+  margin-inline: auto;
+}
+#pictures.native-visit.enlarged-visit .frame {
+  width: min(100%, calc(var(--available-height) * var(--photo-aspect)));
+}
+#pictures.native-visit.enlarged-visit .frame #current,
+#pictures.native-visit.enlarged-visit .frame #pinned { max-width: 100% !important; }
+.visit-tools:not([hidden]), #visit-details { display:flex; flex-wrap:wrap; gap:.3rem 1rem; align-items:baseline; }
+.visit-tools #original { position:static; padding:.25rem .55rem; font-size:.82rem; text-decoration:none; }
+.visit-tools button { padding: .2rem 0; border: 0; background: none; font: inherit; font-size: .82rem; text-decoration: underline; text-underline-offset: .17em; }
+@media (max-width:680px) {
+  #pictures.native-visit .frame { --available-height: 57svh; }
+}

@@ -47,7 +47,23 @@ const {chromium}=require("playwright");
       assert.deepEqual(sizes.slice(0,2),sizes.slice(2),image+" full original");
       await page.locator("#original").click();await ready();
     }
+    const details=page.locator("#visit-details button");
+    assert.equal(await details.count(),2);
+    for(const detail of await details.all()){
+      await detail.click();
+      const image=page.locator(".gallery-dialog[open] img");
+      await image.evaluate(photo=>photo.decode());
+      assert.deepEqual(await image.evaluate(photo=>[photo.naturalWidth,photo.naturalHeight]),[1152,1536]);
+      await page.locator(".gallery-dialog").getByRole("button",{name:"Cerrar"}).click();
+    }
     await thumbs.first().click();await ready();
+    const frame=page.locator("#floor-model");
+    const width=async()=>frame.evaluate(canvas=>canvas.getBoundingClientRect().width);
+    const nativeWidth=await width();
+    await page.locator("#photo-size").click();
+    assert(await width()>nativeWidth,"Enlarging is an explicit choice");
+    await page.locator("#photo-size").click();
+    assert(Math.abs(await width()-nativeWidth)<1,"Restore the native photo framing");
     const hoop=page.getByRole("checkbox",{name:"Canasta portátil",exact:true});
     await hoop.check();await ready();const hoopOn=await pixels();
     await hoop.uncheck();await ready();assert.notEqual(await pixels(),hoopOn,"hoop control must change the 360 photo");

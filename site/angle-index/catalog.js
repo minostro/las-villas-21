@@ -17,6 +17,18 @@ const visitCatalog = {
           "proposal": "design/proposals/house/index.html?vista=page-33-im40#terraza-entrada"
         },
         {
+          "name": "La entrada desde la calle",
+          "image": "design/proposals/house/media/ground/patio-IMG_2957.jpg",
+          "captureLabel": "Foto de la visita · IMG_2957.jpeg",
+          "detailLabel": "Cancela desde la calle"
+        },
+        {
+          "name": "Detalle de la puerta, el tejaroz y las contraventanas",
+          "image": "design/proposals/house/media/ground/patio-IMG_2959.jpg",
+          "captureLabel": "Foto de la visita · IMG_2959.jpeg",
+          "detailLabel": "Detalle de la fachada"
+        },
+        {
           "name": "Hacia la cancela",
           "image": "site/photos/building-survey/page-12-image67.jpg",
           "proposal": "design/proposals/house/index.html?vista=page-12-image67#terraza-entrada"
@@ -29,7 +41,8 @@ const visitCatalog = {
         },
         {
           "name": "Desde la cancela hacia el desagüe y la entrada",
-          "image": "design/studies/pdfs/terrace-source-0.jpg",
+          "image": "design/proposals/house/media/ground/patio-IMG_2958-15s.webp",
+          "captureLabel": "IMG_2958 · 00:15",
           "page": 24,
           "proposal": "design/proposals/house/index.html?vista=terrace-source-0#terraza-entrada"
         },
@@ -58,7 +71,7 @@ const visitCatalog = {
           "rotation": 90
         }
       ],
-      "note": "La pág. 24 identifica el fotograma de la fachada como IMG_2958, 00:15. El archivo completo no figura entre los siete vídeos disponibles. La pág. 13 de la inspección repite la vista lateral de la pág. 1. La imagen 197 de la pág. 43 es un detalle de la vista interior hacia la cancela."
+      "note": "El fotograma de la fachada se extrajo del vídeo IMG_2958 a 00:15. La pág. 24 del dossier reproduce ese encuadre. La pág. 13 de la inspección repite la vista lateral de la pág. 1. La imagen 197 de la pág. 43 es un detalle de la vista interior hacia la cancela."
     },
     {
       "id": "vestibulo",

@@ -104,6 +104,7 @@ window.HouseGallery = (() => {
       String(Math.floor(h / 100) % 60).padStart(2, "0") + (fraction ? "," + fraction : "");
   }
   function sourceLabel(angle) {
+    if (angle.captureLabel) return angle.captureLabel;
     if (angle.video) return "IMG_" + angle.video + " · " + time(angle.time);
     const match = (angle.source || angle.image).match(/photos\/(building-survey|appraisal)\/page-(\d+)-(?:image|im)(\d+)/);
     if (match) return (match[1] === "appraisal" ? "Tasación" : "Inspección") + " · pág. " + Number(match[2]) + " · foto " + match[3];
@@ -280,7 +281,7 @@ window.HouseGallery = (() => {
       b.disabled = true;
       f.setAttribute("aria-busy","true");
       try {
-        const result = await HouseRender.render(room,renderView,state);
+        const result = await HouseRender.render(room,renderView,state,false,room.photographicTour?2:1);
         if (ticket !== renderVersion) { result.width = result.height = 1; return; }
         result.setAttribute("aria-label",label+" · "+angle.name);
         result.setAttribute("role","img");

@@ -841,20 +841,22 @@ window.HouseFloor3D = (() => {
     bld.photoSectors??=new Map();
     let sector=bld.photoSectors.get(anchor.image);
     if(!sector){
-      const [photo]=await Promise.all([HouseRender.render(room,view,state),applyPatioGrain(bld,room,state)]);
+      const [photo]=await Promise.all([HouseRender.render(room,view,state,false,2),applyPatioGrain(bld,room,state)]);
       if(bld.disposed)return;
       // The room can change while an offline photo bundle is loading.
       if(bld.photoSectors.has(anchor.image))sector=bld.photoSectors.get(anchor.image);
       else {
         const T=bld.T, image=bld.own(new T.CanvasTexture(photo));
         image.colorSpace=T.SRGBColorSpace;
+        const seam={value:0};
         const material=bld.own(new T.MeshBasicMaterial({map:image,transparent:true,depthTest:false,
           depthWrite:false,toneMapped:false,side:T.FrontSide}));
         material.onBeforeCompile=shader=>{
-          shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+          shader.uniforms.seam=seam;
+          shader.fragmentShader='uniform float seam;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
             #include <map_fragment>
             vec2 boundary=min(vMapUv,1.0-vMapUv);
-            diffuseColor.a*=smoothstep(0.0,0.018,min(boundary.x,boundary.y));`);
+            diffuseColor.a*=mix(1.0,smoothstep(0.0,0.018,min(boundary.x,boundary.y)),seam);`);
         };
         const aspect=photo.width/photo.height,half=Math.tan(anchor.photoFov*Math.PI/360);
         const size=bld.own(new T.PlaneGeometry(2*half*aspect,2*half));
@@ -865,7 +867,7 @@ window.HouseFloor3D = (() => {
         const eye=new T.Vector3(x,y,z);
         mesh.position.copy(eye).add(forward);mesh.lookAt(eye);
         mesh.renderOrder=100;mesh.visible=false;bld.scene.add(mesh);mesh.updateMatrixWorld(true);
-        sector={mesh,eye,forward,aspect,half,image:anchor.image};
+        sector={mesh,eye,forward,aspect,half,seam,image:anchor.image};
         bld.photoSectors.set(anchor.image,sector);
       }
     }
@@ -893,26 +895,14 @@ window.HouseFloor3D = (() => {
     return frustum.planes.every(pl=>world.some(v=>pl.distanceToPoint(v)>=0))?{image:photo.image,atCenter:false}:null;
   }
 
-  function photographicFov(photo, aspect) {
-    const station=FloorSurvey.rooms[currentId].cameras[currentIndex];
-    const rad=Math.PI/180;
-    const tilt=Math.abs((station.openingPitch??station.pitch)-station.pitch)*rad;
-    // Keep every corner of the opening viewport inside the recorded lens,
-    // including the lower corners when a portrait photo opens looking down.
-    const height=photo.half*.95, width=height*photo.aspect;
-    const horizontalLimit=width*Math.cos(tilt)/(aspect+width*Math.sin(tilt));
-    const verticalLimit=Math.tan(Math.atan(height)-tilt);
-    const requested=Math.tan(station.fov*rad/2);
-    const opening=Math.min(requested, horizontalLimit, verticalLimit);
-    const zoom=Math.tan(verticalFov*rad/2)/requested;
-    return 2*Math.atan(opening*zoom)/rad;
-  }
-
   function draw() {
     frame=0;if(!active||!stage||!camera)return;
     const rect=surface.getBoundingClientRect();
     const w=Math.round(rect.width||surface.parentElement?.clientWidth||800);
     const h=Math.round(rect.height||surface.parentElement?.clientHeight||480);
+    const displayDensity=window.devicePixelRatio||1;
+    const density=stage.activePhoto?displayDensity:Math.min(displayDensity,2);
+    if(renderer.getPixelRatio()!==density)renderer.setPixelRatio(density);
     if(w!==renderWidth||h!==renderHeight) {
       renderer.setSize(w,h,false);renderWidth=w;renderHeight=h;
     }
@@ -928,7 +918,12 @@ window.HouseFloor3D = (() => {
       camera.position.set(target.x+Math.sin(yaw)*flat,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*flat);
       camera.lookAt(target);
     }else{
-      camera.fov=stage.activePhoto?photographicFov(stage.activePhoto,aspect):verticalFov;camera.aspect=aspect;
+      camera.fov=verticalFov;camera.aspect=aspect;
+      const photo=stage.activePhoto;
+      if(photo){
+        const alignment=photo.forward.x*Math.sin(yaw)*Math.cos(pitch)+photo.forward.y*Math.sin(pitch)+photo.forward.z*Math.cos(yaw)*Math.cos(pitch);
+        photo.seam.value=clamp((1-alignment)*160 + Math.max(0,Math.tan(verticalFov*Math.PI/360)/photo.half-1)*8,0,1);
+      }
       const flat=Math.cos(pitch);
       camera.lookAt(camera.position.x+Math.sin(yaw)*flat,camera.position.y+Math.sin(pitch),camera.position.z+Math.cos(yaw)*flat);
     }
@@ -944,7 +939,7 @@ window.HouseFloor3D = (() => {
   }
   function zoom(factor) {
     if(stage.cutaway)orbit.zoom=clamp(orbit.zoom*factor,.36,2.4);
-    else verticalFov=clamp(verticalFov*factor,35,90);
+    else verticalFov=clamp(verticalFov*factor,35,stage.activePhoto?Math.max(90,2*Math.atan(stage.activePhoto.half)*180/Math.PI+12):90);
     changed();
   }
   function rotate(dx,dy) {
@@ -1062,8 +1057,8 @@ window.HouseFloor3D = (() => {
       const roomForPosition=c?.positionRoom||currentId;
       const at=c?FloorSurvey.position(roomForPosition,c.at):[(stage.extent[0]+stage.extent[2])/2,(stage.extent[1]+stage.extent[3])/2];
       const to=c?FloorSurvey.position(roomForPosition,c.to):[at[0],at[1]+1];
-      yaw=Math.atan2(to[0]-at[0],to[1]-at[1]);pitch=(c?.openingPitch??c?.pitch??-5)*Math.PI/180;
-      verticalFov=c?.fov??64;camera=new T.PerspectiveCamera(verticalFov,1,.028,160);
+      yaw=Math.atan2(to[0]-at[0],to[1]-at[1]);pitch=(c?.pitch??-5)*Math.PI/180;
+      verticalFov=c?.photoFov??c?.fov??64;camera=new T.PerspectiveCamera(verticalFov,1,.028,160);
       camera.position.set(at[0],(c?.eye??record.eye??1.55)+(c?.heightOffset||0),at[1]);
       const local=stage.rooms.get(currentId)||stage.rooms.get(roomForPosition);
       if(local) {
@@ -1130,7 +1125,7 @@ window.HouseFloor3D = (() => {
   function hide() {active=false;++run;if(frame)cancelAnimationFrame(frame);frame=0;}
   function capture() {
     if(!stage||!surface||!active)return null;
-    draw();return surface.toDataURL('image/jpeg',.94);
+    draw();return surface.toDataURL('image/jpeg',.98);
   }
 
   return {show,hide,stop:hide,capture,heading,photoCoverage};

@@ -36,7 +36,7 @@ async function registration(page,index){
       if(depth<=0)continue;
       const u=.5+.5*ray.dot(native.right)/(depth*recorded*source.width/source.height);
       const v=.5-.5*ray.dot(native.up)/(depth*recorded);
-      if(u<.018||u>.982||v<.018||v>.982)outsidePhoto++;
+      if(u<-.002||u>1.002||v<-.002||v>1.002)outsidePhoto++;
       if(u<.085||u>.915||v<.085||v>.915)continue;
       const sx=u*source.width-.5,sy=v*source.height-.5,px=Math.floor(sx),py=Math.floor(sy);
       const at=4*(py*source.width+px),offset=4*(y*out.width+x),tx=sx-px,ty=sy-py;
@@ -80,6 +80,34 @@ async function main(){
       await canvas.press("Home");
       assert(await page.evaluate(()=>HouseFloor3D.photoCoverage()?.atCenter));
     }
+    // A renderer can reproduce the right colours while stretching a small crop
+    // across thousands of display pixels. Measure the actual optical footprint.
+    const retina=await browser.newPage({viewport:{width:1512,height:982},deviceScaleFactor:2});
+    await retina.goto(url+"?modelo=sala#terraza-entrada");
+    for(let i=0;i<4;i++){
+      await retina.locator("#model-cameras button").nth(i).click();
+      await retina.waitForFunction(()=>!document.querySelector("#pictures").hasAttribute("aria-busy") && !document.querySelector("#save-model").disabled);
+      const measured=await retina.evaluate(async i=>{
+        const station=FloorSurvey.rooms["terraza-entrada"].cameras[i], original=new Image();
+        original.src="../../../"+station.image;await original.decode();
+        const canvas=document.querySelector("#floor-model"),rect=canvas.getBoundingClientRect();
+        const displayed=canvas.height*Math.tan(station.photoFov*Math.PI/360)/Math.tan(HouseFloor3D.heading().verticalFov*Math.PI/360);
+        return {image:station.image, ratio:displayed/original.naturalHeight,
+          scaleX:rect.width*devicePixelRatio/original.naturalWidth, scaleY:rect.height*devicePixelRatio/original.naturalHeight,
+          pitch:HouseFloor3D.heading().pitch*180/Math.PI, expectedPitch:station.pitch};
+      },i);
+      assert(measured.ratio<=1.015 && measured.scaleX<=1.015 && measured.scaleY<=1.015,
+        "An opening photo is being digitally enlarged on Retina: "+JSON.stringify(measured));
+      assert(Math.abs(measured.pitch-measured.expectedPitch)<.01,"Open on the complete native frame");
+    }
+    const phone=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3});
+    await phone.goto(url+"?modelo=sala#terraza-entrada");
+    await phone.waitForFunction(()=>!document.querySelector("#pictures").hasAttribute("aria-busy") && !document.querySelector("#save-model").disabled);
+    const phonePhoto=await phone.locator("#floor-model").evaluate(c=>[c.width,Math.round(c.getBoundingClientRect().width*devicePixelRatio)]);
+    assert(Math.abs(phonePhoto[0]-phonePhoto[1])<=2,"Render at the phone's physical pixel density");
+    assert(phonePhoto[1]<=601,"Never enlarge the 600 px gate photograph on opening");
+    await phone.close();
+    await retina.close();
     await cameras.first().click();await ready();
     const before=await page.evaluate(()=>HouseFloor3D.capture());
     await page.getByLabel("Canasta portátil",{exact:true}).uncheck();await ready();
