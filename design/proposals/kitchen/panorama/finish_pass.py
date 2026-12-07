@@ -33,13 +33,13 @@ def prepare(scene, kind):
         if obj.hide_render or obj.type not in {"MESH", "CURVE"}:
             continue
         name = obj.name
-        # The underlying slabs cover grout as well as tile faces. Removing the
-        # original bevelled pieces avoids baking a second pattern into the light.
-        if name.startswith(("TERRA TA003", "Revestimiento TA030")):
+        # Lighting needs a continuous wall. Coverage includes the actual tile
+        # face as well as its backing so silhouettes register with the base image.
+        if not flat and name.startswith(("TERRA TA003", "Revestimiento TA030")):
             obj.hide_render = True
             continue
-        floor = name.startswith("Placa bajo cerámica")
-        wall = name.startswith(("Pared de obra", "Dintel de obra"))
+        floor = name.startswith(("Placa bajo cerámica","TERRA TA003"))
+        wall = name.startswith(("Pared de obra", "Dintel de obra", "Revestimiento TA030"))
         ceiling = name.startswith("Techo continuo")
         wood = name.startswith(JOINERY)
         cabinet = name.startswith(CABINET)
@@ -47,6 +47,8 @@ def prepare(scene, kind):
         if flat:
             if kind == "surfaces":
                 rgb = (float(floor), float(wall), float(ceiling))
+            elif kind == "backsplash":
+                rgb = (float(name.startswith("Salpicadero ·")),) * 3
             else:
                 rgb = ((1 if obj.matrix_world.translation.z < 1.15 else 0.5) if cabinet else 0,
                        float(wood), float(glass))
@@ -63,6 +65,10 @@ def prepare(scene, kind):
             slot.material = target
 
     if flat:
+        # These renders encode pixel coverage. Two samples produce only
+        # 0%, 50%, or 100% at a silhouette, visible as speckles when zoomed.
+        scene.cycles.samples = max(128, scene.cycles.samples)
+        scene.cycles.use_adaptive_sampling = False
         scene.world.color = (0, 0, 0)
         if scene.world.use_nodes:
             scene.world.node_tree.nodes.get("Background").inputs["Strength"].default_value = 0

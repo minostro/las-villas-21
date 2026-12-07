@@ -34,3 +34,5 @@ El origen del modelo es el centro de la envolvente interior. El eje +Y mira haci
 Entre los frentes fijos quedan unos 1,99 m en la sección que ocupaba la mesa, según el modelo. Falta medir el paso entre encimeras en la casa.
 
 Para reproducir el visor, genera las panorámicas con `scene.py --camera central` y `--camera ventana`, en acabado de modelo y con `--fotografico`. Ejecuta `bundle_local.py` para regenerar los JPEG incrustados. Cada cámara y la planta tienen pases `--finish-pass surfaces`, `joinery` y `light`. El último renderiza las superficies lisas y el cristal transparente. [El empaquetador](pack_finishes.py) prepara los mapas de acabados para HTTP y disco. El selector aplica las tramas TERRA en metros sobre las superficies visibles del modelo.
+
+En las dos cámaras, genera las máscaras `surfaces`, `joinery` y `backsplash` a 5120 × 2560 píxeles. La escena usa al menos 128 muestras por píxel para conservar el contorno del estor, las carpinterías y los estantes. Bajo la ventana, el salpicadero llega a la cara inferior del alféizar y acaba a ras del extremo del copete de granito.

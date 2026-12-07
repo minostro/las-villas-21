@@ -1,6 +1,7 @@
 """Pack the scene's surfaces, joinery and light passes for the website and file://.
 
 Pass files use {pano,ventana,planta}-sin-{surfaces.png,joinery.png,light.jpg}.
+Both panoramas also supply {pano,ventana}-sin-backsplash.png.
 For the second camera use scene.py --camera ventana. For the plans use --view planta.
 """
 import base64
@@ -22,7 +23,10 @@ def data(file, mime):
 for camera in ("pano", "ventana", "planta"):
     stem = f"{camera}-sin"
     record = {}
-    for layer in ("surfaces", "joinery", "light"):
+    layers = ["surfaces", "joinery", "light"]
+    if camera != "planta":
+        layers.append("backsplash")
+    for layer in layers:
         flat = layer != "light"
         file = target / f"{stem}-{layer}.webp"
         with Image.open(source / f"{stem}-{layer}.{'png' if flat else 'jpg'}") as img:

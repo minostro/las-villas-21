@@ -109,7 +109,7 @@ const {chromium} = require("playwright");
       await find('#backsplash [data-value="wall"]').click(); await ready();
       assert.deepEqual(await glassImage(),wallImage,"Restoring the wall finish from "+camera);
 
-      const floorCoverage = await page.evaluate(async camera => {
+      const {floorCoverage,wallEdgeLevels,returnCoverage} = await page.evaluate(async camera => {
         const stem = camera==="central" ? "pano-sin" : "ventana-sin";
         const img = new Image();
         img.src = location.protocol==="file:" ? window.kitchenMaps[stem].surfaces : "acabados/"+stem+"-surfaces.webp";
@@ -118,13 +118,31 @@ const {chromium} = require("playwright");
         canvas.width=img.width; canvas.height=img.height;
         const ctx=canvas.getContext("2d"); ctx.drawImage(img,0,0);
         const [cx,cy] = camera==="central" ? [-.04,-.74] : [.44,2.02];
-        return [-2.433, -2.448, -2.53].map(y => {
+        const floorCoverage = [-2.433, -2.448, -2.53].map(y => {
           const dx=-.3-cx, dy=y-cy;
           const u=.5+Math.atan2(dx,dy)/(2*Math.PI);
           const v=.5-Math.atan2(.0028-1.55,Math.hypot(dx,dy))/Math.PI;
           return ctx.getImageData(Math.floor(u*img.width),Math.floor(v*img.height),1,1).data[0];
         });
+        // Read at native resolution: browser interpolation can hide a two-sample
+        // mask while leaving the projected blind and door frames visibly jagged.
+        const pixels=ctx.getImageData(img.width/4,img.height/3,img.width/2,img.height/3).data;
+        const levels=new Set();
+        for(let i=1;i<pixels.length;i+=4) if(pixels[i]>0 && pixels[i]<255) levels.add(pixels[i]);
+        const band = new Image();
+        band.src = location.protocol==="file:" ? window.kitchenMaps[stem].backsplash : "acabados/"+stem+"-backsplash.webp";
+        await band.decode();
+        canvas.width=band.width; canvas.height=band.height; ctx.drawImage(band,0,0);
+        const returnCoverage = [[.24,1.04],[.33,1.04],[.26,1.13],[.26,1.10]].map(([x,z]) => {
+          const dx=x-cx, dy=2.465-.0029-cy;
+          const u=.5+Math.atan2(dx,dy)/(2*Math.PI);
+          const v=.5-Math.atan2(z-1.55,Math.hypot(dx,dy))/Math.PI;
+          return ctx.getImageData(Math.floor(u*band.width),Math.floor(v*band.height),1,1).data[0];
+        });
+        return {floorCoverage,wallEdgeLevels:levels.size,returnCoverage};
       }, camera);
+      assert.ok(wallEdgeLevels>=32,"Subpixel wall coverage from "+camera+" (got "+wallEdgeLevels+" levels)");
+      assert.deepEqual(returnCoverage,[255,0,0,255],"Backsplash ends at the upstand and underside of the sill from "+camera);
       assert.deepEqual(floorCoverage,[255,255,0],"Kitchen threshold coverage from "+camera);
     }
     await page.setViewportSize({width:390,height:844});await ready();

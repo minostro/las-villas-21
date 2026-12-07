@@ -78,7 +78,7 @@ parser.add_argument(
     action="store_true",
     help="Comprueba los elementos fijos de la cocina sin generar imágenes",
 )
-parser.add_argument("--finish-pass", choices=("surfaces", "joinery", "light"))
+parser.add_argument("--finish-pass", choices=("surfaces", "joinery", "backsplash", "light"))
 parser.add_argument("--cpu", action="store_true")
 parser.add_argument("--output", type=Path)
 args = parser.parse_args(
@@ -1797,11 +1797,12 @@ with frame(-X, Y):
     )
 
 # Lavavajillas y testero entre el fregadero de esquina y la puerta exterior.
+upstand_center, upstand_width = -0.645, 1.90
 with frame(0, Y):
     box(
         "Copete bajo ventana",
-        (-0.645, -0.016, 0.945),
-        (1.90, 0.03, 0.075),
+        (upstand_center, -0.016, 0.945),
+        (upstand_width, 0.03, 0.075),
         stone,
         0.003,
     )
@@ -2254,6 +2255,17 @@ sc.render.image_settings.file_format = "JPEG"
 sc.render.image_settings.quality = 94
 if args.finish_pass:
     from finish_pass import prepare
+    if args.finish_pass == "backsplash":
+        # Mask on the finished wall face. Actual fixtures occlude it in both cameras.
+        face = TILE_FACE_OFFSET + .0001
+        cook = [(-.518,.9145),(Y,.9145),(Y,1.48),(.805,1.48),
+                (.805,1.739),(.20,1.739),(.20,1.48),(-.518,1.48)]
+        mesh("Salpicadero · cocción", [(-X+face,y,z) for y,z in cook],
+             [tuple(range(len(cook)))], grout)
+        end = upstand_center + upstand_width/2
+        sill_bottom = 1.145 - .064/2
+        window = [(-X,.9145),(end,.9145),(end,sill_bottom),(-X,sill_bottom)]
+        mesh("Salpicadero · ventana", [(x,Y-face,z) for x,z in window], [(0,1,2,3)], grout)
     prepare(sc, args.finish_pass)
 args.output.parent.mkdir(exist_ok=True, parents=True)
 sc.render.filepath = str(args.output.resolve())
