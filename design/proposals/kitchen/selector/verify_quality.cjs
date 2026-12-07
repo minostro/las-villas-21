@@ -41,6 +41,30 @@ async function main() {
 
     await page.goto(pathToFileURL(path.join(__dirname,"index.html")).href);
     await ready();
+    assert.equal(await page.locator('#backsplash [data-value="wall"][aria-pressed="true"]').count(),1);
+    assert.equal(await page.getByRole("button",{name:"Zellige 1122 · 5 × 15 cm"}).count(),1);
+    for (const [view,strip,other] of [
+      ["coccion",[345,375],[905,195]], ["entrada",[321,270],[580,143]],
+      ["frente-opuesto",null,[530,331]]
+    ]) {
+      await pick("camera",view); await ready();
+      const sample = point => page.locator("#current-image").evaluate((c,[x,y]) =>
+        Array.from(c.getContext("2d").getImageData(x*c.width/960,y*c.width/960,5,5).data),point);
+      const before = strip && await sample(strip), outside = await sample(other);
+      await pick("backsplash","w3s"); await ready();
+      assert.deepEqual(await sample(other),outside,view+" outside backsplash");
+      if (strip) assert.notDeepEqual(await sample(strip),before,view+" visible backsplash");
+      assert.match(await page.locator("#download").getAttribute("download"),/w3s/);
+      const terrazzo = strip && await sample(strip);
+      await pick("backsplash","zellige-1122"); await ready();
+      assert.deepEqual(await sample(other),outside,view+" outside zellige");
+      if (strip) assert.notDeepEqual(await sample(strip),terrazzo,view+" zellige replaces terrazzo");
+      assert.match(await page.locator("#download").getAttribute("download"),/salpicadero-zellige-1122/);
+      await page.reload(); await ready();
+      assert.equal(await page.locator('#backsplash [data-value="zellige-1122"]').getAttribute("aria-pressed"),"true");
+      await pick("backsplash","wall"); await ready();
+      if (strip) assert.deepEqual(await sample(strip),before,view+" restored wall");
+    }
     assert.equal(await page.locator(".room-paint fieldset[data-paint] button[data-tone]").count(),4);
     const paint = (surface,tone) => page.locator('[data-paint="'+surface+'"] [data-tone="'+tone+'"]').click();
     for(const [view,wallPoint] of [["coccion",[345,375]],["entrada",[685,145]],["frente-opuesto",[825,250]]]) {

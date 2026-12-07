@@ -97,6 +97,17 @@ const {chromium} = require("playwright");
       const frosted = await glassImage();
       await find("#glass [data-value=transparente]").click(); await ready();
       assert.ok(!frosted.equals(await glassImage()),"Changing the cabinet glass should change the "+camera+" panorama");
+      const wallImage = await glassImage();
+      await find('#backsplash [data-value="w3s"]').click(); await ready();
+      const terrazzo = await glassImage();
+      assert.ok(!wallImage.equals(terrazzo),"Visible W3S backsplash from "+camera);
+      await find('#backsplash [data-value="zellige-1122"]').click(); await ready();
+      const zellige = await glassImage();
+      assert.ok(!zellige.equals(terrazzo) && !zellige.equals(wallImage),"Visible zellige from "+camera);
+      await find('#backsplash [data-value="w3s"]').click(); await ready();
+      assert.deepEqual(await glassImage(),terrazzo,"Restoring terrazzo from "+camera);
+      await find('#backsplash [data-value="wall"]').click(); await ready();
+      assert.deepEqual(await glassImage(),wallImage,"Restoring the wall finish from "+camera);
 
       const floorCoverage = await page.evaluate(async camera => {
         const stem = camera==="central" ? "pano-sin" : "ventana-sin";

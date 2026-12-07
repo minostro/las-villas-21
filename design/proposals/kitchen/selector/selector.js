@@ -39,6 +39,7 @@ async function showImage(image, state, download) {
   const view = camera;
   const prefix = view === "coccion" ? [] : [view];
   const filename = [...prefix,...pattern,wallColor(state),...floor,state.paint,state.wood,...glassSuffix(state),
+    ...(state.backsplash !== "wall" ? ["salpicadero-" + state.backsplash] : []),
     ...(!state.wallTiled ? ["paredes",state.walls] : []),
     ...(state.ceiling !== initial.ceiling ? ["techo",state.ceiling] : []), "sin-mesa"].join("-");
   if (image.dataset.request === filename) return;

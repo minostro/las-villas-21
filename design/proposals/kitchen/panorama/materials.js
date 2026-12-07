@@ -60,10 +60,10 @@ const KitchenMaterials = (() => {
   }
 
   const shader = tileLight + `
-    uniform sampler2D surfaces, joinery, lightPass, floorTile, wallTile;
+    uniform sampler2D surfaces, joinery, lightPass, floorTile, wallTile, backsplashTile;
     uniform vec3 eye, wallPaint, ceilingPaint;
     uniform vec2 floorRepeat, wallRepeat;
-    uniform bool planView, customFloor, customWall, paintedWall, clearGlass;
+    uniform bool planView, customFloor, customWall, paintedWall, clearGlass, customBacksplash;
     uniform int cabinet, wood;
     // Intersect a ray with the six segments of the blueprint's L-shaped interior.
     void wallHit(float pos, vec2 bounds, bool xPlane, vec3 ray, inout float nearest, inout vec2 wallUV) {
@@ -87,7 +87,7 @@ const KitchenMaterials = (() => {
                               : eye.xy + ray.xy*((.0028-eye.z)/min(ray.z,-.00001));
         base = mix(base,litClay(texture2D(floorTile,point/floorRepeat).rgb,luma),m.r);
       }
-      if (customWall && m.g>.001 && !planView) {
+      if ((customWall || customBacksplash || paintedWall) && m.g>.001 && !planView) {
         float nearest=1000.; vec2 p=vec2(0.);
         wallHit(-1.61,vec2(-2.465,2.465),true,ray,nearest,p);
         wallHit(1.61,vec2(-1.165,2.465),true,ray,nearest,p);
@@ -95,12 +95,21 @@ const KitchenMaterials = (() => {
         wallHit(-2.465,vec2(-1.61,.21),false,ray,nearest,p);
         wallHit(-1.165,vec2(.21,1.61),false,ray,nearest,p);
         wallHit(2.465,vec2(-1.61,1.61),false,ray,nearest,p);
-        base = mix(base,litClay(texture2D(wallTile,p/wallRepeat).rgb,luma),m.g);
-      }
-      if (paintedWall && m.g>.001 && !planView) {
-        // The clay light pass uses a 50% diffuse wall. Raise its reflectance for plaster.
-        vec3 plaster = min(1.,luma*1.16)*wallPaint;
-        base = mix(base,plaster,m.g);
+        vec3 hit = eye + nearest*ray;
+        // Model metres from scene.py: hob run, taller hood recess and return below the sill.
+        bool hob = abs(hit.x+1.61)<.003 && hit.y>=-.518 &&
+          hit.z <= ((hit.y>=.20 && hit.y<=.805) ? 1.739 : 1.48);
+        bool sill = abs(hit.y-2.465)<.003 && hit.x<=.363 && hit.z<=1.145;
+        if (customBacksplash && (hob || sill) && hit.z>=.9145) {
+          float along = hob ? hit.y-2.465 : hit.x+1.61;
+          vec2 coords = vec2(along,1.48-hit.z)/.60;
+          base = mix(base,litClay(texture2D(backsplashTile,coords).rgb,luma),m.g);
+        } else if (paintedWall) {
+          // The clay light pass uses a 50% diffuse wall. Raise its reflectance for plaster.
+          base = mix(base,min(1.,luma*1.16)*wallPaint,m.g);
+        } else if (customWall) {
+          base = mix(base,litClay(texture2D(wallTile,p/wallRepeat).rgb,luma),m.g);
+        }
       }
       if (m.b>.001) base=mix(base,luma*ceilingPaint,m.b);
       if (cabinet==1) base*=mix(vec3(1.),vec3(1.018,.957,.892),min(1.,j.r*2.));
@@ -120,32 +129,35 @@ const KitchenMaterials = (() => {
     const loc = name => gl.getUniformLocation(program,name);
     const setSurface=sampler(gl,program,"surfaces",1,false), setJoinery=sampler(gl,program,"joinery",2,false);
     const setLight=sampler(gl,program,"lightPass",3,false), setFloor=sampler(gl,program,"floorTile",4,true);
-    const setWall=sampler(gl,program,"wallTile",5,true);
-    let version = 0, uploaded = "", lastFloor, lastWall;
+    const setWall=sampler(gl,program,"wallTile",5,true), setBacksplash=sampler(gl,program,"backsplashTile",6,true);
+    let version = 0, uploaded = "", lastFloor, lastWall, lastBacksplash;
     return async (s, camera, setBase) => {
       const ticket = ++version, stem = (plan ? "planta" : camera === "ventana" ? "ventana" : "pano") + "-sin";
       const checker=isChecker(s), first=checker?firstColor(s):singleColor(s), second=checker?secondColor(s):null;
       const wall=wallColor(s);
       const replaceFloor=s.floorShape!=="cuadrado" || first!=="T2" || second!=="1A";
       const replaceWall=!plan && s.wallTiled && (s.wallShape!=="ta030" || wall!=="1A" || s.wallPattern!=="vertical");
-      const [m,j,l,f,w,b] = await Promise.all([
+      const customBacksplash=!plan && s.backsplash!=="wall";
+      const [m,j,l,f,w,b,backsplash] = await Promise.all([
         ...["surfaces","joinery","light"].map(k=>map(stem,k,s)),
         replaceFloor && material(s.floorShape,first,second,"vertical"),
         replaceWall && material(s.wallShape,wall,null,s.wallPattern),
-        plan ? map(stem,"base",s) : sphere(camera,s)
+        plan ? map(stem,"base",s) : sphere(camera,s),
+        customBacksplash && cached(tiles,"salpicadero/"+s.backsplash,()=>KitchenFinishes.backsplashTexture(s.backsplash))
       ]);
       if (ticket!==version) return false;
       setBase(b);
       if (uploaded!==stem) {setSurface(m); setJoinery(j); setLight(l); uploaded=stem;}
       if (f && f!==lastFloor) {setFloor(f.image); gl.uniform2fv(loc("floorRepeat"),f.metres); lastFloor=f;}
       if (w && w!==lastWall) {setWall(w.image); gl.uniform2fv(loc("wallRepeat"),w.metres); lastWall=w;}
+      if (backsplash && backsplash!==lastBacksplash) {setBacksplash(backsplash); lastBacksplash=backsplash;}
       gl.uniform3fv(loc("eye"),camera==="ventana"?[.44,2.02,1.55]:[-.04,-.74,1.55]);
       for (const [uniform,tone] of [["ceilingPaint",s.ceiling],["wallPaint",s.walls]]) {
         const {rgb}=RoomPaint.tones.get(tone);
         gl.uniform3fv(loc(uniform),rgb.map(channel=>channel/rgb[0]));
       }
       for (const [key,value] of Object.entries({planView:plan, customFloor:replaceFloor,customWall:replaceWall,
-        paintedWall:!s.wallTiled,
+        paintedWall:!s.wallTiled,customBacksplash,
         clearGlass:s.glass==="transparente",
         cabinet:["blanco","calido","bicolor"].indexOf(s.paint),wood:["miel","claro","nogal","blanca"].indexOf(s.wood)}))
         gl.uniform1i(loc(key),Number(value));

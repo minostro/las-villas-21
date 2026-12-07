@@ -8,7 +8,7 @@ from render_angles import layer, outline
 from render_table import SCENES
 
 
-def bake(view, scene):
+def wall_lighting(view, scene):
     photo = Image.open(scene["original"]).convert("RGB")
     repair = Image.open(HERE/"angulos/sin-mesa"/(view+".webp"))
     photo.paste(repair, (0, photo.height-repair.height))
@@ -36,7 +36,12 @@ def bake(view, scene):
     field = np.asarray(weighted, dtype="float32")*255/np.maximum(weight,1)
     # 1A under each photographed exposure provides the plaster shading.
     shade = np.clip(field / np.median(gray[coverage>.95])*.88, .22, 1)
-    values = np.broadcast_to(shade[:,:,None]*255, rgb.shape)
+    return coverage, shade
+
+
+def bake(view, scene):
+    coverage, shade = wall_lighting(view, scene)
+    values = np.broadcast_to(shade[:,:,None]*255, (*shade.shape,3))
     save_bundle("paredes/"+view+"-pintura", {"luz":layer(values, coverage)})
 
 

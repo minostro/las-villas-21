@@ -18,6 +18,10 @@ Las paletas y enlaces de producto corresponden a las combinaciones publicadas pa
 
 El selector **Vidrio de las vitrinas** permite elegir el acabado de los paños de las vitrinas. **Esmerilado** difumina la vajilla. **Transparente** deja ver los platos y vasos en las baldas. Las combinaciones guardadas antes de añadir este control se abren con cristal esmerilado.
 
+En **Salpicadero**, **Igual que la pared** sigue la pintura o cerámica elegida. **Terrazo W3S** reviste el frente de cocción y la franja bajo la ventana hasta el extremo de la encimera. La textura toma como referencia la [muestra de 60 × 60 cm de Mosaic Factory](https://terrazzomosaic.com/terrazzo-wild.php). Para regenerar las capas de las fotos y la textura del panorama, ejecuta `python3 render_backsplash.py`.
+
+**Zellige 1122** cubre la misma zona con piezas de 5 × 15 cm colocadas en vertical y con juntas alineadas. Las caras esmaltadas y los bordes se tomaron de la [fotografía de la referencia S048, color 1122](https://cdn.mosaic-interior.com/zellige/home/colour-details/S048/1122.webp).
+
 En **Madera**, **Blanco liso** aplica un acabado opaco al marco de la ventana, las contraventanas y la carpintería de la puerta.
 
 **Ejemplos de acabados** muestra la [pared vertical 1A y el damero T2/1A](comparacion/actual.jpg), la [pared horizontal con el mismo suelo](comparacion/horizontal.jpg) y la [pared vertical con hexágonos T2](comparacion/hexagonos.jpg).

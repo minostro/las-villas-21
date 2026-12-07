@@ -13,7 +13,11 @@ const KitchenFinishes = (() => {
     { id: "nogal", name: "Nogal", sample: "#73513a" },
     { id: "blanca", name: "Blanco liso", sample: "#f4f4f4" },
   ];
-  const menus = {paint: paints, wood: woods};
+  const menus = {paint: paints, wood: woods, backsplash: [
+    {id:"wall", name:"Igual que la pared", sample:"transparent"},
+    {id:"w3s", name:"Terrazo W3S", sample:`url("${new URL("muestras/w3s.webp",assetRoot)}") center / cover`},
+    {id:"zellige-1122", name:"Zellige 1122 · 5 × 15 cm", sample:`url("${new URL("muestras/zellige-1122.webp",assetRoot)}") left center / 340% auto`},
+  ]};
   const formatsById = Object.fromEntries(tileFormats.map(format => [format.id, format]));
   const buttonGroups = {
     glass: { esmerilado: "Esmerilado", transparente: "Transparente" },
@@ -23,7 +27,7 @@ const KitchenFinishes = (() => {
     squarePattern: { damero: "Damero", unicolor: "Unicolor" },
   };
   const initial = { wall: "1A", first: "T2", second: "1A", paint: "blanco", wood: "miel", glass: "esmerilado",
-    walls:"linen-white", ceiling:"neutral-white", wallTiled:true,
+    walls:"linen-white", ceiling:"neutral-white", wallTiled:true, backsplash:"wall",
     wallPattern: "vertical", wallShape: "ta030", floorShape: "cuadrado", squarePattern: "damero", single: null };
   const storageKey = "villa21.kitchen-selector.v1";
   function restored(candidate) {
@@ -34,6 +38,7 @@ const KitchenFinishes = (() => {
       if (!RoomPaint.tones.has(state[surface])) state[surface] = initial[surface];
     }
     if (typeof state.wallTiled !== "boolean") state.wallTiled = initial.wallTiled;
+    if (!menus.backsplash.some(option => option.id === state.backsplash)) state.backsplash = initial.backsplash;
     const supported = Object.entries(menus).every(([key, options]) =>
       options.some(option => option.id === state[key])
     ) && Object.entries(buttonGroups).every(([key, options]) => Object.hasOwn(options,state[key]));
@@ -79,7 +84,8 @@ const KitchenFinishes = (() => {
     if (pending.has(key)) return pending.get(key);
     const request = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = new URL("catalogo/" + key + ".js?v=native1", assetRoot).href;
+      const version = key.startsWith("salpicadero/") ? "zellige1122" : "native1";
+      script.src = new URL("catalogo/" + key + ".js?v=" + version, assetRoot).href;
       function done() {
         script.remove();
         pending.delete(key);
@@ -222,6 +228,10 @@ const KitchenFinishes = (() => {
     const context = native.getContext("2d");
     for (const {image,x,y} of layers) context.drawImage(image,x,y);
     if (!state.wallTiled) await paintWall(context,view,state.walls);
+    if (state.backsplash !== "wall" && view !== "frente-opuesto") {
+      const {image,x,y} = await decodeLayer(["salpicadero/"+view,state.backsplash]);
+      context.drawImage(image,x,y);
+    }
     paintCeiling(native,view,state.ceiling);
 
     // The window and clear glass have registered close-up photographs. Scale
@@ -255,7 +265,8 @@ const KitchenFinishes = (() => {
   function glassCaption(state) { return "Cristal " + state.glass; }
 
   function caption(state) {
-    return ["Pared " + wallCaption(state), "Techo " + RoomPaint.tones.get(state.ceiling).name, floorCaption(state),
+    return ["Pared " + wallCaption(state), ...(state.backsplash !== "wall" ? ["Salpicadero " + name("backsplash",state.backsplash)] : []),
+      "Techo " + RoomPaint.tones.get(state.ceiling).name, floorCaption(state),
       name("paint", state.paint), glassCaption(state), name("wood", state.wood)].join(" · ");
   }
 
@@ -318,12 +329,13 @@ const KitchenFinishes = (() => {
     return selection => {
       walls(selection.walls);
       ceiling(selection.ceiling);
-      for (const key of ["paint","wood","glass"]) {
+      for (const key of ["paint","wood","glass","backsplash"]) {
         for (const button of el(key).querySelectorAll("button"))
           button.setAttribute("aria-pressed", String(selection[key] === button.dataset.value));
       }
       renderSurfaces(selection, onChange);
     };
   }
-  return {usesFloorLayer, wallBond, glassSuffix, initial, storageKey, restored, buttonGroups, cameras, mountControls, picture, caption, wallCaption, floorCaption, name, glassCaption, wallColor, isChecker, firstColor, secondColor, singleColor};
+  const backsplashTexture = id => decodeLayer(["salpicadero/textura",id]).then(layer => layer.image);
+  return {usesFloorLayer, wallBond, glassSuffix, initial, storageKey, restored, buttonGroups, cameras, mountControls, picture, caption, wallCaption, floorCaption, name, glassCaption, wallColor, isChecker, firstColor, secondColor, singleColor, backsplashTexture};
 })();
