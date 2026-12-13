@@ -95,3 +95,5 @@ header,main{max-width:1550px;margin:auto;padding-inline:clamp(16px,4vw,70px)}hea
 }
 
 .room-plan-paint::before { content:""; width:1.2em; height:1.2em; border-radius:50%; border:1px solid #0003; background:var(--paint-color); }
+#riser-finish-title { margin-top:1rem; }
+#riser-choices button[data-white]::before { content:""; display:inline-block; width:.85em; height:.85em; margin-inline-end:.35em; vertical-align:-.05em; border:1px solid #aaa; border-radius:50%; background:#fff; }

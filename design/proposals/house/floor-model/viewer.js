@@ -112,7 +112,7 @@ window.HouseFloor3D = (() => {
       });
       return this.faces(group,faces,mat);
     }
-    strip(group,a,b,n,back,front,bottom,top,mat,shadow=true) {
+    strip(group,a,b,n,back,front,bottom,top,mat,shadow=true,startMaterial) {
       const hA=Array.isArray(top)?top[0]:top,hB=Array.isArray(top)?top[1]:top;
       const lowA=Array.isArray(bottom)?bottom[0]:bottom,lowB=Array.isArray(bottom)?bottom[1]:bottom;
       if(Math.max(hA-lowA,hB-lowB)<=.0001||distance(a,b)<.001||Math.abs(front-back)<.0001)return;
@@ -123,6 +123,7 @@ window.HouseFloor3D = (() => {
         const j=(i+1)%4;return [low[i],high[i],high[j],low[j]];
       })];
       if(signedArea(corner)<0)faces.forEach(f=>f.reverse());
+      if(startMaterial)this.faces(group,[faces.pop()],startMaterial,shadow);
       return this.faces(group,faces,mat,shadow);
     }
     contact(group,p,w,d,rotation) {
@@ -692,6 +693,14 @@ window.HouseFloor3D = (() => {
         m.position.set(...start).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new bld.T.Vector3(0,1,0),d.normalize());
       };
       const riser=wood?bld.finish('stair-white',0xf5f2eb):state.wall?.active?bld.tile(state.wall,stone):stone;
+      const pureWhite=HouseRender.whiteRisers(state)?bld.finish('riser-pure-white',0xffffff):null;
+      if(pureWhite){
+        // Keep neutral paint neutral under the warm scene lights while retaining their shadows.
+        pureWhite.onBeforeCompile=shader=>{
+          shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
+            'outgoingLight = vec3(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)));\n#include <opaque_fragment>');
+        };
+      }
       for(const flight of stair.flights||[]) {
         const a=to(flight.from),b=to(flight.to),u=direction(a,b),n=[-u[1],u[0]],half=flight.width/2;
         const railAt=t=>plus(along(a,b,t),n,half-.053);
@@ -703,12 +712,12 @@ window.HouseFloor3D = (() => {
           const points=[plus(start,n,half),plus(end,n,half),plus(end,n,-half),plus(start,n,-half)];
           if(wood){
             // La huella y la tabica comparten la misma cara frontal, sin vuelo.
-            bld.strip(group,start,end,n,-half,half,bottom-.13,top-.022,riser);
+            bld.strip(group,start,end,n,-half,half,bottom-.13,top-.022,riser,true,pureWhite);
             bld.strip(group,start,end,n,-half,half,top-.022,top,tread);
             bld.strip(group,start,end,n,-half,-half+.018,top,top+.065,riser);
           }else{
             bld.slab(group,points,tread,top);
-            bld.strip(group,start,end,n,-half,half,Math.min(bottom,top)-.13,Math.max(bottom,top)-.004,riser);
+            bld.strip(group,start,end,n,-half,half,Math.min(bottom,top)-.13,Math.max(bottom,top)-.004,riser,true,pureWhite);
           }
           const railPosition=railAt((i+.32)/flight.steps);
           const post=i===0||i===flight.steps-1,postW=post?.035:.024;

@@ -245,6 +245,23 @@
     views: [
       { name: 'Tramo desde el vestíbulo', image: media + 'escalera-tramo.jpg', source: 'Inspección, foto site/photos/building-survey/page-34-image162.jpg, girada a vertical. Primer tramo desde el vestíbulo con canto y pasamanos de madera.',
         woodImages: { roble: stairStudy + 'tramo-roble.webp', haya: stairStudy + 'tramo-haya.webp' },
+        // Caras frontales del estudio de madera, recortadas en el arranque alrededor de la barrera.
+        woodRisers: [
+          '116,453 295,468 294,493 117,476',
+          '94,395 248.5,404 248,426.5 94.5,415.5',
+          '107.5,353 249.5,359 249.5,379 108,372',
+          '119,318 251,322 250.5,340.5 119,335.5',
+          '129.5,286.5 251,288.5 251.5,307 130,303.5',
+          '139.5,258.5 251.5,259.5 251.5,277.5 140,275',
+          '148,234 251,234 251.5,251.5 148,250',
+          '156,212 250.5,212 250.5,227.5 156,229',
+          '162.5,192.5 250,191.5 250,207 162.5,207.5',
+          '169,175.5 250,174 250,188.5 169,189',
+          '174.5,159.5 250,157.5 250,170.5 174.5,171.5',
+          '180,145 250.5,143 250.5,154.5 180,155.5',
+          '185.5,133.5 250.5,130 250.5,140.5 185.5,141',
+          '195,129 251,116.5 251,127.5'
+        ].map(woodEntrance.points),
         woodPaint: {
           walls: woodEntrance.plaster([
             '0,0 54,0 79,22 259,17 252,110 248,113 247,117 196,127 186,127 185,122 182,122 182,135 177,135 177,146 172,146 172,162 166,162 166,179 159,179 159,199 152,199 152,219 145,219 145,242 136,246 136,272 126,278 126,301 115,307 115,329 102,340 102,365 88,381 87,410 71,435 71,450 54,481 39,512 0,512',
@@ -271,6 +288,12 @@
         walls: frontRisers.map((outline, index) => stairs1.plane(outline, index === 0 ? '78,442 292,466 292,486 78,462' : outline, [90, 17])) },
       { name: 'Arranque desde el rellano', image: still + 'stairs/rellano.jpg', source: 'Fotograma original site/video-stills/stairs/rellano.jpg. En el rellano de la primera planta, junto a la consola, mirando el arranque del tramo superior.',
         woodImages: { roble: stairStudy + 'rellano-roble.webp', haya: stairStudy + 'rellano-haya.webp' },
+        woodRisers: [
+          '126.5,234 179.5,319 179,341 126.5,249.5',
+          '150.5,219.5 217,289.5 217,313.5 150.5,233.5',
+          '179.5,205 235,242 235,262.5 179.5,220',
+          '219,189 235,197 235,213.5 219,204'
+        ].map(woodLanding.points),
         woodPaint: {
           walls: woodLanding.plaster([
             '13,2 165,7 172,0 235,0 235,181 214,181 213,196 176,197 175,210 145,212 144,225 126,228 126,43 38,41 43,183 33,182 28,176 22,48',
@@ -293,8 +316,8 @@
           stairs2.plane('190,254 218,247 281,287 281,317 267,320', '218,247 300,298 267,320 190,254', [90, 28]),
           stairs2.plane('226,242 263,233 281,246 281,278', '263,233 344,274 305,293 226,242', [90, 28]) ],
         walls: [
-          stairs2.plane('228,359 266,349 281,344 281,359 227,372', '228,359 281,344 281,359 227,372', [28, 17]),
-          stairs2.plane('266,326 281,321 281,340 267,344', '266,326 281,321 281,340 267,344', [17, 17]),
+          { ...stairs2.plane('228,359 266,349 281,344 281,359 227,372', '228,359 281,344 281,359 227,372', [28, 17]), sideReturn: true },
+          { ...stairs2.plane('266,326 281,321 281,340 267,344', '266,326 281,321 281,340 267,344', [17, 17]), sideReturn: true },
           stairs2.plane('170,284 224,357 226,368 169,293', '170,284 224,357 226,368 169,293', [90, 17]),
           stairs2.plane('190,261 264,325 265,340 189,271', '190,261 264,325 265,340 189,271', [90, 17]),
           stairs2.plane('223,251 281,284 281,301 223,263', '223,251 303,297 303,315 223,263', [90, 17]) ] }
