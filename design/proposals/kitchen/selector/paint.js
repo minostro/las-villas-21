@@ -6,13 +6,18 @@ const RoomPaint = (() => {
     ["linen-white", "Linen White", "#ede1d2"]
   ].map(([id,name,color])=>[id,{id,name,color,rgb:color.slice(1).match(/../g).map(channel=>parseInt(channel,16))}]));
 
-  function bind(fieldset, select) {
+  const balusterTones = new Map([
+    ["matte-black",{id:"matte-black",name:"Negro mate",color:"#202020",lang:"es"}],
+    ...tones
+  ]);
+
+  function bind(fieldset, select, palette=tones) {
     const chips=document.createElement("div");
     chips.className="paint-chips";
     const choices=[];
-    for(const [id,tone] of tones){
+    for(const [id,tone] of palette){
       const button=document.createElement("button");
-      button.type="button"; button.value=id; button.lang="en";
+      button.type="button"; button.value=id; button.lang=tone.lang??"en";
       button.dataset.tone=id; button.dataset.value=id;
       button.style.setProperty("--paint-color",tone.color);
       button.textContent=tone.name;
@@ -43,5 +48,5 @@ const RoomPaint = (() => {
     }
     return {element,update};
   }
-  return {tones,bind,panel};
+  return {tones,balusterTones,bind,panel};
 })();

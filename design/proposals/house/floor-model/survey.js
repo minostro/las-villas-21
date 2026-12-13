@@ -141,7 +141,9 @@
   ],"IMG_2963 sigue el giro completo: el lavabo y el inodoro comparten el lateral que da al salón, el radiador ocupa la pared hacia la cocina y la salida vuelve al pasillo frente al armario. Confirmar las tres proyecciones en este recinto estrecho.",{height:2.55});
   room("escalera","ground",[
     camera("Al pie, mirando hacia la subida",[224,621],[224,555],still("stairs/subida.jpg",2963,"01:10"),{positionRoom:"vestibulo",note:"La cámara está en el vestíbulo, ante el primer peldaño.",pitch:7}),
-    camera("Desde el rellano de dormitorios hacia la bajada",[632,535],[599,484],still("index/IMG_2966-4s-rellano.jpg",2966,"00:04"),{positionRoom:"pasillo",level:"first",note:"Cámara en el rellano de la primera planta, mirando el giro y el tramo inferior.",pitch:-13})
+    camera("Desde el rellano de dormitorios hacia la bajada",[632,535],[599,484],still("index/IMG_2966-4s-rellano.jpg",2966,"00:04"),{positionRoom:"pasillo",level:"first",note:"Cámara en el rellano de la primera planta, mirando el giro y el tramo inferior.",pitch:-13}),
+    camera("Detalle de la barandilla",[289,599],[239,580],still("index/IMG_2963-55p55s-balaustrada.jpg",2963,"00:55,55"),{
+      id:"barandilla",positionRoom:"vestibulo",eye:1.24,pitch:-4,fov:58,note:"Vista lateral reconstruida desde el vestíbulo. Las dimensiones de los balaustres son aproximadas."})
   ],"El plano dibuja un tramo longitudinal y giros en la caja. El vídeo de la planta baja muestra los peldaños de madera y la barandilla a mano derecha al subir. En la primera planta se ven juntos subida y bajada. El desnivel adoptado de 2,86 m por planta, las tabicas, los giros y las cotas del rellano son aproximados. Comprobarlos antes de decidir un revestimiento.",{height:2.86,stairwell:true,
     openings:[opening("open",line(208,611,239,611),0,2.86,false)],
     edges:[edge(line(240,478,240,611),0)]});

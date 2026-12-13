@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#f5f2eb"><link rel="icon" href="data:,">
   <title>Villa 21 · Estancias y acabados</title>
   <link rel="stylesheet" href="house.css?v=e830458a11"><link rel="stylesheet" href="../kitchen/selector/terra.css">
-  <link rel="stylesheet" href="../kitchen/selector/paint.css?v=2fad432768"><script defer src="../kitchen/selector/paint.js?v=e7d6672d61"></script>
+  <link rel="stylesheet" href="../kitchen/selector/paint.css?v=2fad432768"><script defer src="../kitchen/selector/paint.js?v=56fcd0050a"></script>
   <script>window.houseRooms=[];</script>
   <script defer src="../kitchen/selector/formas.js"></script><script defer src="../kitchen/selector/terra.js"></script>
   <script defer src="../kitchen/selector/finishes.js?v=8e4cc3c22e"></script>
@@ -24,13 +24,13 @@
   <script defer src="../../../site/angle-index/catalog.js?v=44f481deee"></script>
   <script defer src="render.js?v=ad945bc5d8"></script><script defer src="surface-gl.js"></script>
   <script defer src="gallery-data.js?v=47f5213e7d"></script><script defer src="gallery.js?v=7040aa96a7"></script>
-  <script defer src="plans-data.js?v=06328fce88"></script><script defer src="plans.js?v=e3ddf79a7f"></script>
+  <script defer src="plans-data.js?v=06328fce88"></script><script defer src="plans.js?v=23083ff9bf"></script>
   <script defer src="floor-model/vendor/three-r160.min.js"></script>
-  <script defer src="floor-model/survey.js?v=deadaa4911"></script><script defer src="floor-model/furniture.js"></script>
+  <script defer src="floor-model/survey.js?v=d377d8c620"></script><script defer src="floor-model/furniture.js"></script>
   <script defer src="floor-model/patio-gate.js?v=21affc5c60"></script><script defer src="floor-model/patio-facade.js?v=5e96a4bd26"></script>
   <script defer src="floor-model/patio-photos.js?v=2f3fd90fff"></script>
-  <script defer src="floor-model/viewer.js?v=78c79e220b"></script>
-  <script defer src="porch360.js?v=9855977f0c"></script><script defer src="house.js?v=f355b1a462"></script>
+  <script defer src="floor-model/viewer.js?v=8d8297a556"></script>
+  <script defer src="porch360.js?v=9855977f0c"></script><script defer src="house.js?v=d02f57ebda"></script>
 </head>
 <body>
   <header><a class="brand" href="../../../index.html#estancias"><i aria-hidden="true"></i>Villa 21</a><span class="place">Rocafort</span>
@@ -66,9 +66,11 @@
       </section>
       <aside aria-label="Acabados y distribución">
         <section id="stair-finishes" class="section room-paint" aria-labelledby="stair-finish-title" hidden>
-          <h2 id="stair-finish-title">Huellas de la escalera</h2>
-          <div id="stair-choices" class="segments" role="group" aria-labelledby="stair-finish-title"></div>
+          <h2 id="stair-finish-title">Acabados de la escalera</h2>
+          <fieldset><legend>Material de las huellas</legend><div id="stair-choices" class="segments"></div></fieldset>
           <fieldset id="riser-choices" data-paint="risers"><legend>Color de las tabicas</legend></fieldset>
+          <fieldset id="baluster-choices" data-paint="balusters"><legend>Color de los balaustres</legend></fieldset>
+          <button type="button" class="camera-hint" id="baluster-detail">Ver detalle de la barandilla en 3D</button>
           <p class="tip">Con madera, la zanca va pintada de blanco y la huella queda a ras de la tabica, con 0 mm de vuelo.</p>
           <a href="media/upper/escalera-madera/estudio.pdf?v=d83209f179">Comparar maderas y pinturas de las tabicas (PDF)</a>
         </section>

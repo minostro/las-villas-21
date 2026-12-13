@@ -54,6 +54,7 @@
     if(r.treadWoods){
       state.stairWood=Object.hasOwn(r.treadWoods,value?.stairWood)?value.stairWood:null;
       state.riserPaint=RoomPaint.tones.has(value?.riserPaint)?value.riserPaint:null;
+      state.balusterColor=RoomPaint.balusterTones.has(value?.balusterColor)?value.balusterColor:"matte-black";
       if(!Object.hasOwn(value??{},"riserPaint")){
         if(value?.whiteRisers===true)state.riserPaint="neutral-white";
         if(value?.whiteRisers===false && state.stairWood)state.riserPaint="linen-white";
@@ -136,6 +137,8 @@
     url.searchParams.delete("modelo");
     if(url.searchParams.has("vista")){
       const target=url.searchParams.get("vista");
+      const camera=survey(room.id)?.cameras.findIndex(c=>c.id===target)??-1;
+      if(camera>=0){modelCamera=camera;modelMode="room";sphere=false;}
       const requested=room.views.findIndex(v=>(v.id??v.image.split("/").pop().replace(/\.[^.]+$/,""))===target);
       if(requested>=0){
         viewIndex=requested;original=false;
@@ -243,7 +246,7 @@
       if(Object.hasOwn(spec,"second"))value.preferredSecond=spec.second;
       return value;
     }
-    return normalize(room,{paint:settings.paint,floor:surface("floor"),wall:surface("wall"),
+    return normalize(room,{paint:settings.paint,balusterColor:settings.balusterColor,floor:surface("floor"),wall:surface("wall"),
       toggles:{...base.toggles,...patch.toggles}});
   }
   function setModel(mode,index) {
@@ -331,6 +334,12 @@
     return {group,surface,mark:RoomPaint.bind(group,tone=>changePaint(surface,tone))};
   });
   const markRiser=RoomPaint.bind($("riser-choices"),tone=>change(()=>{settings.riserPaint=tone;}));
+  const balusterCamera=()=>survey("escalera").cameras.findIndex(c=>c.id==="barandilla");
+  $("baluster-detail").onclick=()=>setModel("room",balusterCamera());
+  const markBaluster=RoomPaint.bind($("baluster-choices"),tone=>{
+    settings.balusterColor=tone;
+    setModel("room",modelMode==="room" && !original?modelCamera:balusterCamera());
+  },RoomPaint.balusterTones);
   const tiledRiser=button("Revestimiento",()=>change(()=>{settings.riserPaint=null;}));
   $("riser-choices").querySelector(".paint-chips").append(tiledRiser);
   function renderTools(view) {
@@ -341,6 +350,8 @@
         ...Object.entries(room.treadWoods).map(([key,wood])=>finish(key,wood.name)));
       const tone=HouseRender.riserTone(settings);
       markRiser(tone?.id);
+      markBaluster(settings.balusterColor);
+      $("baluster-detail").hidden=modelMode==="room" && modelCamera===balusterCamera() && !original;
       tiledRiser.hidden=Boolean(settings.stairWood);
       tiledRiser.setAttribute("aria-pressed",String(!tone));
     }
@@ -436,7 +447,10 @@
     if(modelMode && !original){
       const modeLabel=modelMode==="level"?(FloorSurvey.levels[record.level].name??room.level):record.cameras[modelCamera].name;
       const tone=HouseRender.riserTone(settings),risers=tone && "Tabicas · "+tone.name;
-      $("caption").textContent=[modeLabel,settings.stairWood && "Huellas de "+settings.stairWood+" · zanca blanca",risers,record.note].filter(Boolean).join(" · ");
+      const balusters=RoomPaint.balusterTones.get(settings.balusterColor);
+      const detail=modelMode==="room" && record.cameras[modelCamera].id==="barandilla";
+      $("caption").textContent=[modeLabel,settings.stairWood && "Huellas de "+settings.stairWood+" · zanca blanca",risers,
+        balusters && "Balaustres · "+balusters.name,detail?record.cameras[modelCamera].note:record.note].filter(Boolean).join(" · ");
     }
     if(pinned)$("reference").querySelector("figcaption").textContent="A · "+caption(pinned.settings,pinned.original,view);
   }
