@@ -51,6 +51,7 @@
     const wall=TerraPicker.normalize(value?.wall,{shape:validShape(r.defaultWallShape,"ta030"),color:r.defaultWallColor??"1A",active:r.wallDefault??true,bond:r.defaultWallBond??"vertical"});
     const toggles=Object.fromEntries((r.toggles??[]).map(t=>[t.id,typeof value?.toggles?.[t.id]==="boolean"?value.toggles[t.id]:t.default]));
     const state={floor,wall,toggles};
+    if(r.treadWoods)state.stairWood=Object.hasOwn(r.treadWoods,value?.stairWood)?value.stairWood:null;
     if(r.defaultPaint){
       state.paint=Object.fromEntries(Object.entries(r.defaultPaint).map(([surface,fallback])=>
         [surface,RoomPaint.tones.has(value?.paint?.[surface])?value.paint[surface]:fallback]));
@@ -94,6 +95,11 @@
     pinned=prev?.pinned?{settings:normalize(room,prev.pinned.settings),original:!!prev.pinned.original}:null;
     original=false;showPinned=false;viewIndex=Number.isInteger(prev?.viewIndex)&&room.views[prev.viewIndex]?prev.viewIndex:room.openingView??0;
     const url=new URL(location.href), layout=url.searchParams.get("mesa");
+    const wood=url.searchParams.get("madera");
+    if(room.treadWoods && Object.hasOwn(room.treadWoods,wood)){
+      settings.stairWood=wood;
+      url.searchParams.delete("madera");
+    }
     if(room.layouts&&Object.hasOwn(room.layouts,layout)){
       settings.layout=layout;settings.sitePhoto=false;settings.toggles[room.furnitureToggle]=true;original=false;
       if(room.views[viewIndex].originalLabel)viewIndex=0;
@@ -191,6 +197,7 @@
     const angle=room.photographicTour && visitAngle(view.image);
     if(photo)return view.originalLabel??(angle?"Foto original · "+HouseGallery.sourceLabel(angle):"Foto original");
     const items=[];
+    if(s.stairWood)items.push("Huellas de "+s.stairWood+" mate · tabicas y zanca blancas · canto a ras");
     const source=HouseRender.surfaceView(room,view,s);
     if(planeList(source,"floor").length)items.push(s.floor.active?"Suelo "+titleFor(s,"floor"):"Suelo actual");
     if(planeList(source,"wall").length&&s.wall.active)items.push((room.wallLabel??"Pared")+" "+titleFor(s,"wall"));
@@ -202,7 +209,8 @@
     if(view.layouts){
       const cover=view.layouts[s.toggles[room.furnitureToggle]?s.layout:"vacio"];
       items.push(HouseRender.usesSitePhoto(room,view,s)?"Base de la visita":cover.photographic?"Estudio fotográfico":"Modelo a escala");
-    }else items.push(angle?"Foto de la visita · "+HouseGallery.sourceLabel(angle):"Propuesta sobre la foto de origen");
+    }else if(s.stairWood)items.push("Estudio a partir de la visita");
+    else items.push(angle?"Foto de la visita · "+HouseGallery.sourceLabel(angle):"Propuesta sobre la foto de origen");
     for(const t of room.toggles??[]){
       if(objectVisible(view,t.id) && (t.id!==room.furnitureToggle||!s.toggles[t.id]))items.push(t.name+" "+(s.toggles[t.id]?"✓":"—"));
     }
@@ -308,7 +316,13 @@
     return {group,surface,mark:RoomPaint.bind(group,tone=>changePaint(surface,tone))};
   });
   function renderTools(view) {
-    $("proposal-section").hidden=!room.proposals.length;
+    $("stair-finishes").hidden=!room.treadWoods;
+    if(room.treadWoods){
+      const finish=(key,label)=>button(label,()=>change(()=>{settings.stairWood=key;}),settings.stairWood===key);
+      $("stair-choices").replaceChildren(finish(null,"Cerámica"),
+        ...Object.entries(room.treadWoods).map(([key,wood])=>finish(key,wood.name)));
+    }
+    $("proposal-section").hidden=!room.proposals.length || !!settings.stairWood;
     for(const {group,surface,mark} of paintGroups){
       const available=!!settings.paint[surface];
       group.hidden=!available;
@@ -379,7 +393,7 @@
         $("objects").append(checkbox("Probar el suelo en la foto real",settings.sitePhoto,v=>change(()=>{sphere=false;settings.sitePhoto=v;})));
       }
     }
-    for(const type of ["floor","wall"])renderSurface(type,room.views.some(v=>planeList(v,type).length));
+    for(const type of ["floor","wall"])renderSurface(type,!settings.stairWood && room.views.some(v=>planeList(v,type).length));
     $("pin").textContent=pinned?"Cerrar comparación":"Fijar y comparar";$("pin").setAttribute("aria-expanded",String(!!pinned));
     $("original").textContent=original?"Ver propuesta":!sphere&&view.originalLabel==="Plano original"?"Ver plano original":"Ver foto original";$("original").setAttribute("aria-pressed",String(original));
     $("reference").hidden=!showPinned;
@@ -399,7 +413,7 @@
     if(sphere && !original)$("caption").textContent="Modelo a escala en 360° · Porche del jardín";
     if(modelMode && !original){
       const modeLabel=modelMode==="level"?(FloorSurvey.levels[record.level].name??room.level):record.cameras[modelCamera].name;
-      $("caption").textContent=modeLabel+" · "+record.note;
+      $("caption").textContent=[modeLabel,settings.stairWood && "Huellas de "+settings.stairWood+" · tabicas y zanca blancas",record.note].filter(Boolean).join(" · ");
     }
     if(pinned)$("reference").querySelector("figcaption").textContent="A · "+caption(pinned.settings,pinned.original,view);
   }
@@ -460,6 +474,7 @@
       if(!blob)throw Error("La imagen no se pudo exportar.");
       const tags=photo?["original"]:[...["floor","wall"].filter(key=>planeList(HouseRender.surfaceView(room,view,state),key).length&&state[key].active).map(key=>titleFor(state,key).replaceAll(" / ","-").replaceAll(" ","-")+"-"+state[key].bond),
         ...Object.entries(state.paint??{}).map(([surface,tone])=>surface+"-"+tone),
+        ...(state.stairWood?[state.stairWood]:[]),
         ...(state.layout && state.toggles[room.furnitureToggle]?[state.layout]:[]),
         ...(room.toggles??[]).map(t=>(state.toggles[t.id]?"con-":"sin-")+t.id)];
       const camera=(sphere || modelMode) && photo?view.image.split("/").pop().replace(/\.[^.]+$/,""):viewIndex+1;

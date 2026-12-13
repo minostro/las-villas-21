@@ -230,14 +230,29 @@
     '169,167 243,170 244,175 168,172', '174,153 243,156 243,161 173,157',
     '179,140 244,143 244,147 178,144', '181,130 244,129 244,134 181,133'
   ];
+  const stairStudy = media + 'escalera-madera/';
+  const woodEntrance = camera(383, 512), woodLanding = camera(235, 418);
   const stairs = {
     ...honey, id: 'escalera', name: 'Escalera interior', level: 'Entre plantas', pages: [9, 64],
+    treadWoods: {
+      roble: { name: 'Roble', color: '#be905f' },
+      haya: { name: 'Haya', color: '#ddb18b' }
+    },
     defaultWallShape: 'hexagono', defaultWallColor: '1A', toggleWall: true,
     wallLabel: 'Tabicas', wallToggleLabel: 'Revestir las tabicas',
-    brief: 'El dossier prolonga el panal arena desde el pasillo hasta las huellas y tabicas. Conserva el canto de madera y prueba el frente de los peldaños por separado.',
+    brief: 'Compara el roble y el haya en el tramo del vestíbulo y desde el rellano. Las dos maderas llevan acabado mate y conservan el pasamanos de la casa. También puedes probar el panal arena del dossier.',
     scale: 'El ancho del tramo se estima en 90 cm a partir de la caja de escalera del plano. Se han usado 28 cm de huella y 17 cm de tabica como hipótesis. Medir un peldaño y presentar una pieza a tamaño real antes de cortar.',
     views: [
       { name: 'Tramo desde el vestíbulo', image: media + 'escalera-tramo.jpg', source: 'Inspección, foto site/photos/building-survey/page-34-image162.jpg, girada a vertical. Primer tramo desde el vestíbulo con canto y pasamanos de madera.',
+        woodImages: { roble: stairStudy + 'tramo-roble.webp', haya: stairStudy + 'tramo-haya.webp' },
+        woodPaint: {
+          walls: woodEntrance.plaster([
+            '0,0 54,0 79,22 259,17 252,110 248,113 247,117 196,127 186,127 185,122 182,122 182,135 177,135 177,146 172,146 172,162 166,162 166,179 159,179 159,199 152,199 152,219 145,219 145,242 136,246 136,272 126,278 126,301 115,307 115,329 102,340 102,365 88,381 87,410 71,435 71,450 54,481 39,512 0,512',
+            '272,18 334,16 344,24 337,80 323,249 313,355 305,446 309,464 305,481 298,490 298,458 294,451 294,416 295,402 291,398 292,382 293,379 293,327 298,324 299,315 302,311 304,286 301,280 299,278 303,273 299,268 305,258 306,251 300,243 292,240 286,242 282,248 281,255 284,262 287,266 280,270 281,276 284,279 279,282 278,311 282,315 279,322 280,327 273,374 274,382 271,390 273,396 271,400 270,408 269,447 262,446 251,436 249,425',
+            '333,147 383,118 383,352 336,294 337,279 343,159 333,163'
+          ], ['0,40 35,60 47,291 0,312', '374,161 383,160 383,228 369,222']),
+          ceiling: woodEntrance.plaster(['58,0 383,0 383,118 333,145 344,41 352,34 354,23 347,17 338,13 80,20'], ['346,89 357,87 360,92 352,96 345,94'])
+        },
         paint: {
           walls: stairs1.plaster([
             '0,0 55,0 75,21 255,17 247,83 246,89 246,91 246,101 243,109 242,115 236,116 207,124 191,124 185,123 181,125 181,131 177,132 177,143 174,143 173,156 169,157 168,170 163,172 163,185 162,187 158,188 157,189 157,205 151,208 151,222 148,223 151,223 151,226 143,230 143,249 134,254 134,277 123,286 123,290 120,291 123,292 123,299 121,300 121,303 123,304 123,308 121,309 122,310 120,313 109,323 109,349 94,369 94,395 90,397 92,399 83,413 78,415 75,418 74,429 72,441 64,456 59,468 57,481 47,499 0,500',
@@ -255,6 +270,14 @@
         floors: frontTreads.map(([outline, ref]) => stairs1.plane(outline, ref, [90, 28])),
         walls: frontRisers.map((outline, index) => stairs1.plane(outline, index === 0 ? '78,442 292,466 292,486 78,462' : outline, [90, 17])) },
       { name: 'Arranque desde el rellano', image: still + 'stairs/rellano.jpg', source: 'Fotograma original site/video-stills/stairs/rellano.jpg. En el rellano de la primera planta, junto a la consola, mirando el arranque del tramo superior.',
+        woodImages: { roble: stairStudy + 'rellano-roble.webp', haya: stairStudy + 'rellano-haya.webp' },
+        woodPaint: {
+          walls: woodLanding.plaster([
+            '13,2 165,7 172,0 235,0 235,181 214,181 213,196 176,197 175,210 145,212 144,225 126,228 126,43 38,41 43,183 33,182 28,176 22,48',
+            '139,57 149,57 149,41 140,40'
+          ], ['149,24 154,24 154,34 149,34']),
+          ceiling: woodLanding.plaster(['14,0 169,0 164,5 16,1'])
+        },
         paint: {
           walls: stairs2.plaster([
             '0,0 9,0 26,35 48,36 51,42 178,45 214,0 281,0 281,215 265,217 263,234 220,241 220,255 204,258 194,251 187,253 187,265 166,270 164,282 161,281 155,82 53,84 78,235 67,231 63,227 56,224 54,222 52,216 48,217 45,219 44,206 21,82 0,41',

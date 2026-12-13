@@ -333,6 +333,9 @@ const HouseRender = (() => {
     return usesSitePhoto(room,view,settings)?view.image:(view.visitFrame??view.image);
   }
   function surfaceView(room,view,settings) {
+    if(view.woodImages?.[settings.stairWood]){
+      return {...view,image:view.woodImages[settings.stairWood],paint:view.woodPaint,floors:[],walls:[]};
+    }
     if(view.layouts&&!usesSitePhoto(room,view,settings)){
       const chosen=settings.toggles[room.furnitureToggle]?settings.layout:"vacio";
       return {...view,...view.layouts[chosen]};

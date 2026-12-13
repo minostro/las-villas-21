@@ -682,14 +682,16 @@ window.HouseFloor3D = (() => {
       if(stair.level!==level)continue;
       const id=stair.room,to=p=>FloorSurvey.position(id,p),group=bld.group(id);
       const state=states.escalera||states[id]||{};
-      const stone=bld.finish('stair-timber',0x946546,{roughness:.65}),tread=bld.tile(state.floor,stone);
+      const wood=state.stairWood && window.houseRooms.find(r=>r.id==='escalera').treadWoods[state.stairWood];
+      const stone=bld.finish('stair-timber',0x946546,{roughness:.65});
+      const tread=wood?bld.finish('tread-'+state.stairWood,wood.color,{roughness:.78}):bld.tile(state.floor,stone);
       const hand=bld.finish('stair-rail',0x98633e,{roughness:.52});
       const rail=(start,end)=>{
         const d=new bld.T.Vector3(...end).sub(new bld.T.Vector3(...start));
         const m=bld.mesh(group,new bld.T.CylinderGeometry(.034,.034,d.length(),10),hand);
         m.position.set(...start).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new bld.T.Vector3(0,1,0),d.normalize());
       };
-      const riser=state.wall?.active?bld.tile(state.wall,stone):stone;
+      const riser=wood?bld.finish('stair-white',0xf5f2eb):state.wall?.active?bld.tile(state.wall,stone):stone;
       for(const flight of stair.flights||[]) {
         const a=to(flight.from),b=to(flight.to),u=direction(a,b),n=[-u[1],u[0]],half=flight.width/2;
         const railAt=t=>plus(along(a,b,t),n,half-.053);
@@ -699,14 +701,21 @@ window.HouseFloor3D = (() => {
           const start=along(a,b,i/flight.steps),end=along(a,b,(i+1)/flight.steps);
           const bottom=mix(flight.bottom,flight.top,i/flight.steps),top=mix(flight.bottom,flight.top,(i+1)/flight.steps);
           const points=[plus(start,n,half),plus(end,n,half),plus(end,n,-half),plus(start,n,-half)];
-          bld.slab(group,points,tread,top);
+          if(wood){
+            // La huella y la tabica comparten la misma cara frontal, sin vuelo.
+            bld.strip(group,start,end,n,-half,half,bottom-.13,top-.022,riser);
+            bld.strip(group,start,end,n,-half,half,top-.022,top,tread);
+            bld.strip(group,start,end,n,-half,-half+.018,top,top+.065,riser);
+          }else{
+            bld.slab(group,points,tread,top);
+            bld.strip(group,start,end,n,-half,half,Math.min(bottom,top)-.13,Math.max(bottom,top)-.004,riser);
+          }
           const railPosition=railAt((i+.32)/flight.steps);
           const post=i===0||i===flight.steps-1,postW=post?.035:.024;
           const profile=[[0,0],[postW,0],[postW,.14],[postW*.70,.19],[postW,.29],
             [postW*.64,.39],[postW*.64,.56],[postW*.89,.64],[postW*.60,.74],[postW,.82],[postW,.90+rise*.32],[0,.90+rise*.32]];
           const baluster=bld.mesh(group,new bld.T.LatheGeometry(profile.map(p=>new bld.T.Vector2(...p)),10),hand);
           baluster.position.set(railPosition[0],top,railPosition[1]);
-          bld.strip(group,start,end,n,-half,half,Math.min(bottom,top)-.13,Math.max(bottom,top)-.004,riser);
         }
       }
       for(const landing of stair.landings||[])bld.slab(group,landing.outline.map(to),tread,landing.height);

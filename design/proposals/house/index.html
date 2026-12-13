@@ -13,7 +13,7 @@
   <script defer src="../garden-porch/mesa-lateral/bases/camara-jardin.js"></script>
   <script defer src="../garden-porch/mesa-lateral/bases/camara-planta.js"></script>
   <script defer src="rooms/ground.js?v=90f31d595b"></script><script defer src="rooms/bedrooms.js?v=b90a77dea7"></script>
-  <script defer src="rooms/upper.js?v=d5ed8f3c3f"></script><script defer src="rooms/service.js?v=925b085dfb"></script>
+  <script defer src="rooms/upper.js?v=2de68e48fb"></script><script defer src="rooms/service.js?v=925b085dfb"></script>
   <script defer src="rooms/exterior-paint.js?v=365768df86"></script>
   <script defer src="rooms/gallery-paint-ground.js?v=53a17a76fc"></script>
   <script defer src="rooms/gallery-paint-interior.js?v=ebe45cdcfd"></script>
@@ -22,15 +22,15 @@
   <script defer src="room-guide.js?v=5992f414c4"></script>
   <link rel="stylesheet" href="gallery.css?v=9069e4cb69"><link rel="stylesheet" href="plans.css">
   <script defer src="../../../site/angle-index/catalog.js?v=44f481deee"></script>
-  <script defer src="render.js?v=be51b7e3d3"></script><script defer src="surface-gl.js"></script>
+  <script defer src="render.js?v=b4e33ddb2f"></script><script defer src="surface-gl.js"></script>
   <script defer src="gallery-data.js?v=47f5213e7d"></script><script defer src="gallery.js?v=7040aa96a7"></script>
-  <script defer src="plans-data.js?v=06328fce88"></script><script defer src="plans.js?v=df1863fef3"></script>
+  <script defer src="plans-data.js?v=06328fce88"></script><script defer src="plans.js?v=9231d399ee"></script>
   <script defer src="floor-model/vendor/three-r160.min.js"></script>
   <script defer src="floor-model/survey.js?v=deadaa4911"></script><script defer src="floor-model/furniture.js"></script>
   <script defer src="floor-model/patio-gate.js?v=21affc5c60"></script><script defer src="floor-model/patio-facade.js?v=5e96a4bd26"></script>
   <script defer src="floor-model/patio-photos.js?v=2f3fd90fff"></script>
-  <script defer src="floor-model/viewer.js?v=c8f468d490"></script>
-  <script defer src="porch360.js?v=9855977f0c"></script><script defer src="house.js?v=1a2ec783ee"></script>
+  <script defer src="floor-model/viewer.js?v=f7c9038dae"></script>
+  <script defer src="porch360.js?v=9855977f0c"></script><script defer src="house.js?v=3b5e9ba7ab"></script>
 </head>
 <body>
   <header><a class="brand" href="../../../index.html#estancias"><i aria-hidden="true"></i>Villa 21</a><span class="place">Rocafort</span>
@@ -65,6 +65,12 @@
           <button type="button" id="save-model" hidden>Guardar imagen ↓</button><a id="download" download>Guardar imagen ↓</a></div>
       </section>
       <aside aria-label="Acabados y distribución">
+        <section id="stair-finishes" class="section" aria-labelledby="stair-finish-title" hidden>
+          <h2 id="stair-finish-title">Huellas de la escalera</h2>
+          <div id="stair-choices" class="segments" role="group" aria-labelledby="stair-finish-title"></div>
+          <p class="tip">Con madera, las tabicas y la zanca van pintadas de blanco. El canto queda a ras de la tabica, con 0 mm de vuelo.</p>
+          <a href="media/upper/escalera-madera/estudio.pdf">Comparativa y detalle del canto (PDF)</a>
+        </section>
         <section id="paint" class="section room-paint"><h2>Pintura</h2>
           <fieldset data-paint="walls"><legend>Paredes</legend></fieldset>
           <fieldset data-paint="ceiling"><legend>Techo</legend></fieldset>

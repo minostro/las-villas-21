@@ -111,7 +111,7 @@ window.HousePlans = (() => {
     ctx.fillStyle=paper;ctx.fillRect(0,0,out.width,out.height);
     const scale=Math.min((width-60)/(x1-x0),492/(y1-y0));
     ctx.save();ctx.translate(center-(x1+x0)*scale/2,281-(y1+y0)*scale/2);ctx.scale(scale,scale);
-    const floor=mat.floor?texture(ctx,mat.floor):"#f3efe3";
+    const floor=mat.wood?.color??(mat.floor?texture(ctx,mat.floor):"#f3efe3");
     const wall=mat.wall?texture(ctx,mat.wall):null;
     const visible=(model.things??[]).filter(o=>!o.when||state.toggles[o.when]);
     for(const c of model.context??[]){
@@ -242,7 +242,7 @@ window.HousePlans = (() => {
   function show(room,state,view){
     const target=document.getElementById("room-plans");if(!target)return Promise.resolve();
     const model=window.housePlanData[room.id];
-    const key=JSON.stringify([room.id,state.floor,state.wall,state.paint,state.paintedCladding,state.layout,state.toggles]);
+    const key=JSON.stringify([room.id,state.floor,state.wall,state.paint,state.paintedCladding,state.layout,state.toggles,state.stairWood]);
     if(key===lastKey&&target.childElementCount)return lastResult;
     const ticket=++version;lastKey=key;
     if(!model){target.replaceChildren();lastResult=Promise.resolve();return lastResult;}
@@ -269,12 +269,15 @@ window.HousePlans = (() => {
       if(ticket!==version)return;original.paint(cropSheet(im,model.crop));open.disabled=false;
       open.onclick=()=>enlarged("Plano acotado completo · Villa 21",im);
     }).catch(()=>failure("el plano original"));
-    const drawingJob=Promise.all([state.floor.active?HouseRender.material(state.floor):null,wallState(room,state)?HouseRender.material(state.wall):null]).then(async([floor,wall])=>{
+    const wood=room.treadWoods?.[state.stairWood];
+    const drawingJob=Promise.all([!wood&&state.floor.active?HouseRender.material(state.floor):null,!wood&&wallState(room,state)?HouseRender.material(state.wall):null]).then(async([floor,wall])=>{
       if(ticket!==version)return;
-      const mat={floor,wall};
+      const mat={floor,wall,wood};
       const drawing=room.id==="porche"?await porchDiagram(room,state,mat):drawRoom(model,state,mat);
       if(ticket!==version)return;
-      current.paint(drawing);samples.append(sample(floor?"Suelo TERRA":room.id==="porche"?"Suelo actual":"Suelo actual · sin textura en planta",state.floor,floor));
+      current.paint(drawing);
+      if(wood)samples.append(sample("Huellas de "+state.stairWood+" · tabicas y zanca blancas",null,null));
+      else samples.append(sample(floor?"Suelo TERRA":room.id==="porche"?"Suelo actual":"Suelo actual · sin textura en planta",state.floor,floor));
       if(wall)samples.append(sample(room.wallLabel??"Pared",state.wall,wall));
       for(const [surface,id] of Object.entries(state.paint??{})){
         const label=surface==="walls"?"Paredes":"Techo";
