@@ -692,15 +692,9 @@ window.HouseFloor3D = (() => {
         const m=bld.mesh(group,new bld.T.CylinderGeometry(.034,.034,d.length(),10),hand);
         m.position.set(...start).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new bld.T.Vector3(0,1,0),d.normalize());
       };
-      const riser=wood?bld.finish('stair-white',0xf5f2eb):state.wall?.active?bld.tile(state.wall,stone):stone;
-      const pureWhite=HouseRender.whiteRisers(state)?bld.finish('riser-pure-white',0xffffff):null;
-      if(pureWhite){
-        // Keep neutral paint neutral under the warm scene lights while retaining their shadows.
-        pureWhite.onBeforeCompile=shader=>{
-          shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
-            'outgoingLight = vec3(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)));\n#include <opaque_fragment>');
-        };
-      }
+      const riser=wood?bld.finish('stair-white',RoomPaint.tones.get('neutral-white').color):state.wall?.active?bld.tile(state.wall,stone):stone;
+      const tone=HouseRender.riserTone(state);
+      const riserPaint=tone?bld.finish('riser-'+tone.id,tone.color):null;
       for(const flight of stair.flights||[]) {
         const a=to(flight.from),b=to(flight.to),u=direction(a,b),n=[-u[1],u[0]],half=flight.width/2;
         const railAt=t=>plus(along(a,b,t),n,half-.053);
@@ -712,12 +706,12 @@ window.HouseFloor3D = (() => {
           const points=[plus(start,n,half),plus(end,n,half),plus(end,n,-half),plus(start,n,-half)];
           if(wood){
             // La huella y la tabica comparten la misma cara frontal, sin vuelo.
-            bld.strip(group,start,end,n,-half,half,bottom-.13,top-.022,riser,true,pureWhite);
+            bld.strip(group,start,end,n,-half,half,bottom-.13,top-.022,riser,true,riserPaint);
             bld.strip(group,start,end,n,-half,half,top-.022,top,tread);
             bld.strip(group,start,end,n,-half,-half+.018,top,top+.065,riser);
           }else{
             bld.slab(group,points,tread,top);
-            bld.strip(group,start,end,n,-half,half,Math.min(bottom,top)-.13,Math.max(bottom,top)-.004,riser,true,pureWhite);
+            bld.strip(group,start,end,n,-half,half,Math.min(bottom,top)-.13,Math.max(bottom,top)-.004,riser,true,riserPaint);
           }
           const railPosition=railAt((i+.32)/flight.steps);
           const post=i===0||i===flight.steps-1,postW=post?.035:.024;

@@ -2,9 +2,9 @@
 
 const RoomPaint = (() => {
   const tones = new Map([
-    ["neutral-white", {name:"Neutral White", color:"#f4f4f4", rgb:[244,244,244]}],
-    ["linen-white", {name:"Linen White", color:"#ede1d2", rgb:[237,225,210]}]
-  ]);
+    ["neutral-white", "Neutral White", "#f4f4f4"],
+    ["linen-white", "Linen White", "#ede1d2"]
+  ].map(([id,name,color])=>[id,{id,name,color,rgb:color.slice(1).match(/../g).map(channel=>parseInt(channel,16))}]));
 
   function bind(fieldset, select) {
     const chips=document.createElement("div");
@@ -16,6 +16,7 @@ const RoomPaint = (() => {
       button.dataset.tone=id; button.dataset.value=id;
       button.style.setProperty("--paint-color",tone.color);
       button.textContent=tone.name;
+      button.title=tone.name+" · "+tone.color.toUpperCase();
       button.onclick=()=>select(id);
       choices.push(button); chips.append(button);
     }

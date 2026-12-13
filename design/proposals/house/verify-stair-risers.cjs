@@ -24,8 +24,13 @@ const {chromium} = require("playwright");
     },points);
     await page.goto(url+"?madera=roble&vista=escalera-tramo#escalera");
     await ready();
-    const white = page.getByRole("button",{name:"Blanco puro",exact:true});
-    assert.equal(await white.count(),1,"The risers need a pure white finish control");
+    const white = page.locator("#riser-choices").getByRole("button",{name:"Neutral White",exact:true});
+    const swatches=group=>page.locator(group+" button[data-tone]").evaluateAll(buttons=>
+      buttons.map(b=>[b.value,b.textContent,b.style.getPropertyValue("--paint-color")]));
+    const expected=[["neutral-white","Neutral White","#f4f4f4"],["linen-white","Linen White","#ede1d2"]];
+    for(const group of ["#riser-choices","#paint [data-paint=walls]","#paint [data-paint=ceiling]"]){
+      assert.deepEqual(await swatches(group),expected,"House paint palette · "+group);
+    }
     assert.equal(await white.getAttribute("aria-pressed"),"true");
     const views = [
       ["Tramo desde el vestíbulo",[[200,414,383,512],[220,365,383,512],[210,328,383,512]],[[200,385,383,512],[289,341,383,512],[79,430,383,512]]],
@@ -35,11 +40,11 @@ const {chromium} = require("playwright");
       await pick("#stair-choices",wood);
       for(const [view,faces,protectedPoints] of views){
         await pick("#views",view);
-        await pick("#riser-choices","Blanco cálido");
+        await pick("#riser-choices","Linen White");
         const warm=await pixels(faces), protectedBefore=await pixels(protectedPoints);
-        await pick("#riser-choices","Blanco puro");
-        const pure=await pixels(faces);
-        for(const [i,rgb] of pure.entries()){
+        await pick("#riser-choices","Neutral White");
+        const neutral=await pixels(faces);
+        for(const [i,rgb] of neutral.entries()){
           assert.ok(Math.max(...rgb)-Math.min(...rgb)<=1 && rgb[0]>=220,view+" · "+wood+" "+rgb);
           assert.notDeepEqual(rgb,warm[i]);
         }
@@ -49,9 +54,23 @@ const {chromium} = require("playwright");
     await page.reload(); await ready(); assert.equal(await white.getAttribute("aria-pressed"),"true");
     await pick("#stair-choices","Cerámica"); await pick("#views",views[0][0]);
     await pick("#riser-choices","Revestimiento"); const original=await pixels([[170,457,374,500]]);
-    await pick("#riser-choices","Blanco puro"); const [riser]=await pixels([[170,457,374,500]]);
+    await pick("#riser-choices","Neutral White"); const [riser]=await pixels([[170,457,374,500]]);
     assert.ok(Math.max(...riser)-Math.min(...riser)<=1 && riser[0]>=220);
     assert.notDeepEqual(riser,original[0]); assert.equal(await page.locator("#wall").isHidden(),true);
-    console.log("Riser controls, neutral highlights and unchanged neighbouring surfaces verified in both wood studies and the ceramic proposal.");
+    await pick("#riser-choices","Linen White");
+    await page.reload(); await ready();
+    assert.equal(await page.locator("#riser-choices [aria-pressed=true]").textContent(),"Linen White");
+    assert.equal(await page.locator("#paint [data-paint=ceiling] [aria-pressed=true]").textContent(),"Neutral White");
+    for(const [oldWhite,expectedTone] of [[true,"neutral-white"],[false,"linen-white"]]){
+      await page.evaluate(oldWhite=>{
+        const key="villa21.room-studies.v1.escalera",saved=JSON.parse(localStorage.getItem(key));
+        delete saved.settings.riserPaint;
+        Object.assign(saved.settings,{whiteRisers:oldWhite,stairWood:"roble"});
+        localStorage.setItem(key,JSON.stringify(saved));
+      },oldWhite);
+      await page.reload(); await ready();
+      assert.equal(await page.locator("#riser-choices [aria-pressed=true]").getAttribute("data-tone"),expectedTone);
+    }
+    console.log("Verified the shared palette, independent selections, and rendered riser colors with both woods and ceramic treads.");
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

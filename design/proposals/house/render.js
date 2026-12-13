@@ -346,8 +346,9 @@ const HouseRender = (() => {
     }
     return source;
   }
-  // Older saved studies follow the material default until the owner picks a riser finish.
-  const whiteRisers = settings => settings.whiteRisers ?? Boolean(settings.stairWood);
+  function riserTone(settings) {
+    return RoomPaint.tones.get(settings.riserPaint) ?? (settings.stairWood ? RoomPaint.tones.get("neutral-white") : null);
+  }
   async function render(room,view,settings,original=false,finishScale=1) {
     await Promise.all([openBundle(room.id),openBundle("materiales")]);
     if(original)return bitmap(await image(root+originalImage(room,view,settings)));
@@ -384,9 +385,10 @@ const HouseRender = (() => {
       for(const mesh of meshes[type])paint(ctx,mesh,m);
     }
     if(settings.toggles.rug)rug(ctx,photo,source,meshes.floor);
-    if(whiteRisers(settings) && view.woodRisers){
+    const riser=riserTone(settings);
+    if(riser && view.woodRisers){
       const mask=settings.stairWood?view.woodRisers:planeList(source,"wall").filter(p=>!p.sideReturn).flatMap(p=>p.mask);
-      treat(ctx,photo,{mask,color:"#ffffff"});
+      treat(ctx,photo,{mask,color:riser.color});
     }
     for(const [id,spec] of Object.entries(source.treatments??{}))if(settings.toggles[id])treat(ctx,photo,spec);
     for(const [id,overlay] of Object.entries(source.overlays??{})){
@@ -396,5 +398,5 @@ const HouseRender = (() => {
     }
     return output;
   }
-  return {render,applyPhotoPaint,paintGalleryPhoto,material,dual,formats,colors,planeList,surfaceView,usesSitePhoto,originalImage,whiteRisers};
+  return {render,applyPhotoPaint,paintGalleryPhoto,material,dual,formats,colors,planeList,surfaceView,usesSitePhoto,originalImage,riserTone};
 })();
