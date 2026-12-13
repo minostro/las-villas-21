@@ -1,0 +1,13 @@
+.sample-book { max-width:80rem; margin:auto; padding:clamp(2rem,6vw,5rem) var(--gutter); }
+.sample-book h1 { margin:0 0 1rem; font-size:clamp(3rem,7vw,6rem); }
+.sample-book > p { max-width:65ch; color:var(--muted); line-height:1.55; }
+.sample-grid { margin-top:2.5rem; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.5rem clamp(2rem,4vw,4rem); }
+.sample-grid article { border-top:1px solid var(--line); padding-top:.9rem; scroll-margin-top:1rem; }
+.sample-grid h2 { display:flex; align-items:baseline; gap:.8rem; margin:0 0 1rem; font-size:2.2rem; }
+.sample-grid h2 span { font:400 1rem/1.4 var(--sans,sans-serif); letter-spacing:normal; color:var(--muted); }
+.faces { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
+.faces figure { margin:0; }
+.faces img { display:block; width:100%; height:auto; border-radius:3px; }
+.faces figcaption { padding-top:.35rem; font-size:.83rem; }
+.try { display:inline-block; margin-top:1rem; color:var(--clay); text-decoration:underline; text-underline-offset:.2rem; }
+@media(max-width:650px){ .sample-grid{grid-template-columns:1fr;gap:1.8rem} }

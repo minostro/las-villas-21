@@ -138,12 +138,11 @@ const KitchenMaterials = (() => {
       const ticket = ++version, stem = (plan ? "planta" : camera === "ventana" ? "ventana" : "pano") + "-sin";
       const checker=isChecker(s), first=checker?firstColor(s):singleColor(s), second=checker?secondColor(s):null;
       const wall=wallColor(s);
-      const replaceFloor=s.floorShape!=="cuadrado" || first!=="T2" || second!=="1A";
       const replaceWall=!plan && s.wallTiled && (s.wallShape!=="ta030" || wall!=="1A" || s.wallPattern!=="vertical");
       const customBacksplash=!plan && s.backsplash!=="wall";
       const [m,j,l,f,w,b,backsplash,mask] = await Promise.all([
         ...["surfaces","joinery","light"].map(k=>map(stem,k,s)),
-        replaceFloor && material(s.floorShape,first,second,"vertical"),
+        material(s.floorShape,first,second,"vertical"),
         replaceWall && material(s.wallShape,wall,null,s.wallPattern),
         plan ? map(stem,"base",s) : sphere(camera,s),
         customBacksplash && cached(tiles,"salpicadero/"+s.backsplash,()=>KitchenFinishes.backsplashTexture(s.backsplash)),
@@ -161,7 +160,7 @@ const KitchenMaterials = (() => {
         const {rgb}=RoomPaint.tones.get(tone);
         gl.uniform3fv(loc(uniform),rgb.map(channel=>channel/rgb[0]));
       }
-      for (const [key,value] of Object.entries({planView:plan, customFloor:replaceFloor,customWall:replaceWall,
+      for (const [key,value] of Object.entries({planView:plan, customFloor:true,customWall:replaceWall,
         paintedWall:!s.wallTiled,customBacksplash,
         clearGlass:s.glass==="transparente",
         cabinet:["blanco","calido","bicolor"].indexOf(s.paint),wood:["miel","claro","nogal","blanca"].indexOf(s.wood)}))

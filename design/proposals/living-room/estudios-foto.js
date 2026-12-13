@@ -127,7 +127,7 @@ const SalonPhotoStudies = (() => {
     async function update() {
       const current = ++revision;
       const floor = state.floor;
-      const custom = floor.active && (floor.shape !== "hexagono" || floor.color !== "2B" || Boolean(floor.second));
+      const custom = floor.active;
       const key = custom ? JSON.stringify([floor.shape, floor.color, floor.second, floor.bond]) : "";
       if (materialKey !== key) {
         materialKey = key;

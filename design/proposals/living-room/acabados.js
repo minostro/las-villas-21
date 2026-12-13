@@ -79,7 +79,7 @@ const SalonFinishes = (() => {
     async function apply() {
       const current = ++version;
       const state = config.state;
-      const floor = state.floor.active && (state.floor.shape !== "hexagono" || state.floor.color !== "2B" || Boolean(state.floor.second));
+      const floor = state.floor.active;
       const paint = !plan && Boolean(state.paint.walls || state.paint.ceiling);
       try {
         if (stem !== config.stem) {

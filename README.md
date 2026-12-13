@@ -50,6 +50,8 @@ Every room’s interactive design must include the same full TERRA shape and col
 
 The owner's [color palette](materials/terra/paleta-colores.png) and [shape selector](materials/terra/TA003-15x15-1A-configurator.png) are the project references. The highlighted 1A swatch and 15 × 15 cm square are examples. The owners' selection remains open.
 
+The [physical sample comparison](design/proposals/kitchen/selector/muestras/fisicas/index.html) pairs the order swatches with the owners’ photographed tiles. Below the brochure, the first two rows are the 10B and 2B pairs. The middle row has T2 on the left and 9A on the right, followed by the T3 and 7A pairs. The editable layouts use the color and grain of these tile faces, including both pieces of each pair. The photograph records the lighting at the time it was taken.
+
 | Palette row | TERRA codes in the order shown |
 | --- | --- |
 | Top | 2B, T2, 10B, 9A, 7A, 6B, 1A, 8B, T3, 3B, T1 |

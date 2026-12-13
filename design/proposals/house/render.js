@@ -5,6 +5,7 @@ const HouseRender = (() => {
   const root = "../../../";
   const kitchen = "../kitchen/selector/";
   const houseBase = new URL(".", document.currentScript.src);
+  const revision = new URL(document.currentScript.src).search;
   const pictures = new Map(), textures = new Map();
   const {formats, colors, dual} = TerraPicker;
 
@@ -58,17 +59,21 @@ const HouseRender = (() => {
       const format=formats.get(sel.shape);
       if(offline)await openBundle("materiales");
       const sample=path=>image(offline?path:new URL(path,houseBase).href);
-      const [grain,form,pitches]=await Promise.all([sample("materials/arcilla.webp"),
+      const [grain,form,pitches]=await Promise.all([sample("materials/arcilla.webp"+(offline?"":revision)),
         sample("materials/"+format.ref+".png"),getPitches()]);
       const geo=bitmap(form), g=geo.getContext("2d").getImageData(0,0,geo.width,geo.height).data;
       const tile=grain.naturalWidth/6;
-      const chip=code=>{
-        const i=colors.indexOf(code);
+      const chip=i=>{
         const c=canvas(tile,tile),ctx=c.getContext("2d");
         ctx.drawImage(grain,(i%6)*tile,Math.floor(i/6)*tile,tile,tile,0,0,tile,tile);
         return ctx.getImageData(0,0,tile,tile).data;
       };
-      const a=chip(sel.color),b=sel.second?chip(sel.second):a;
+      const paired=colors.filter(code=>TerraPicker.photographed.get(code)===2);
+      function faces(code){
+        const first=chip(colors.indexOf(code)),other=paired.indexOf(code);
+        return [first,other<0?first:chip(colors.length+other)];
+      }
+      const a=faces(sel.color),b=sel.second?faces(sel.second):a;
       const c=canvas(geo.width,geo.height),ctx=c.getContext("2d"),buf=ctx.createImageData(c.width,c.height);
       const [pw,ph]=pitches[format.ref],width=2*pw,height=2*ph;
       function grainAt(cm) {
@@ -82,7 +87,7 @@ const HouseRender = (() => {
         for(let x=0;x<c.width;x++){
           const shiftY=running&&ph>pw&&x>=c.width/2 ? Math.round(c.height/4) : 0;
           const i=4*(y*c.width+x),j=4*(((y+shiftY)%c.height)*c.width+(x+shiftX)%c.width);
-          const which=g[j+2]>127?b:a;
+          const which=(g[j+2]>127?b:a)[g[j+1]<128?0:1];
           const source=4*(gy+xgrain[(x+shiftX)%c.width]);
           const joint=g[j]/255, tone=.994+(g[j+1]-128)*.00045;
           for(let k=0;k<3;k++){
@@ -192,7 +197,7 @@ const HouseRender = (() => {
     geometry.set(key,mesh);if(geometry.size>10)geometry.delete(geometry.keys().next().value);return mesh;
   }
   function paint(ctx,mesh,tex) {
-    const {x0,y0,width,height,alpha,smooth,step,gw,gh,transform:t}=mesh;
+    const {x0,y0,width,height,alpha,smooth,step=1,gw=1,gh=1,transform:t}=mesh;
     const out=canvas(width,height),oc=out.getContext("2d"),result=oc.createImageData(width,height),rgba=result.data;
     let [a,b,c,d,e,f,g,h]=t;
     if(tex.rotate){[a,d]=[d,a];[b,e]=[e,b];[c,f]=[f,c];}
@@ -223,6 +228,15 @@ const HouseRender = (() => {
       }
     }
     oc.putImageData(result,0,0);ctx.drawImage(out,x0,y0);
+  }
+  // Registered kitchen maps store exposure in grey and visible clay in alpha.
+  function photographicPlane(image,x0,y0,transform) {
+    const c=bitmap(image),{width,height}=c;
+    const alpha=c.getContext("2d").getImageData(0,0,width,height).data;
+    const daylight=new Uint8Array(width*height);
+    for(let i=0;i<daylight.length;i++)daylight[i]=alpha[i*4];
+    const mesh={x0,y0,width,height,alpha,daylight,transform};
+    return (ctx,texture)=>paint(ctx,mesh,texture);
   }
   function rug(ctx,photo,view,meshes) {
     if(!view.rug||!meshes.length)return;
@@ -359,7 +373,6 @@ const HouseRender = (() => {
     // lighting all use the same normalized frame as the traced boundaries.
     const output=bitmap(photo,Math.round(photo.naturalWidth*finishScale),Math.round(photo.naturalHeight*finishScale));
     const tile=settings.floor;
-    const photographedFloor=source.photographic&&tile.active&&tile.shape==="ta005"&&tile.color==="7A"&&!tile.second&&tile.bond==="trabada";
     const ctx=output.getContext("2d"),meshes={};
     if(!visitFloor&&source.floor?.exterior){
       const {image:strip,top}=source.floor.exterior;
@@ -370,7 +383,7 @@ const HouseRender = (() => {
     for(const type of ["wall","floor"]){
       const paintedCladding=type==="wall" && settings.paintedCladding && !settings.wall.active;
       if(type==="wall"&&!settings.wall.active&&!paintedCladding)continue;
-      if(type==="floor"&&(photographedFloor||visitFloor))continue;
+      if(type==="floor"&&visitFloor)continue;
       const planes=visitFloor?(view.visitWalls??[]):planeList(source,type);
       meshes[type]=await Promise.all(planes.map(async p=>prepare(photo,p,p.coverage?await image(root+p.coverage):null,output.width,output.height)));
       const existing=source.photographic&&type==="floor"&&!tile.active;
@@ -398,5 +411,5 @@ const HouseRender = (() => {
     }
     return output;
   }
-  return {render,applyPhotoPaint,paintGalleryPhoto,material,dual,formats,colors,planeList,surfaceView,usesSitePhoto,originalImage,riserTone};
+  return {render,applyPhotoPaint,paintGalleryPhoto,material,photographicPlane,dual,formats,colors,planeList,surfaceView,usesSitePhoto,originalImage,riserTone};
 })();

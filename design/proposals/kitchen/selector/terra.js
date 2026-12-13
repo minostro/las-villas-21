@@ -4,6 +4,7 @@ const TerraPicker = (() => {
   const assets = new URL(".", document.currentScript.src);
   const formats = new Map(tileFormats.map(format => [format.id, format]));
   const colors = formats.get("cuadrado").colors;
+  const photographed = new Map(Object.entries({"2B":2,"10B":2,"9A":1,"T2":1,"T3":2,"7A":2}));
   const dual = new Set(["TA002", "TA003", "TA004", "TA018", "TA019", "TA021", "TA022"]);
   const names = {"2B":"Arcilla clara", T2:"Marfil", "10B":"Crema", "9A":"Ocre", "7A":"Arcilla rojiza",
     "6B":"Castaño", "1A":"Arena", "8B":"Terracota", T3:"Gris cálido", "3B":"Tierra oscura", T1:"Carbón"};
@@ -114,9 +115,11 @@ const TerraPicker = (() => {
         for (const code of fmt.colors) {
           const b = button("", state[key]===code, () => onChange({[key]:code}), key+"-"+code);
           b.className = "chip"; b.dataset.color = code;
-          b.title = b.ariaLabel = code+" · "+(names[code] ?? "Flow");
           b.disabled = !!state.second && code === state[key === "color" ? "second" : "color"];
-          b.append(icon("muestras/"+code+".webp"), document.createTextNode(code));
+          const physical=photographed.has(code);
+          b.ariaLabel=code+" · "+(names[code]??"Flow");
+          b.title=b.ariaLabel+" · "+(physical?"Muestra fotografiada":"Catálogo");
+          b.append(icon("muestras/"+(physical?"fisicas/":"")+code+".webp"), document.createTextNode(code));
           chips.append(b);
         }
         section.append(element("h3", title+" · "+state[key]), chips);
@@ -125,6 +128,10 @@ const TerraPicker = (() => {
         link.target = "_blank"; link.rel = "noreferrer";
         section.append(link);
       }
+      const samples=element("a","Comparar muestras físicas y catálogo","source-link");
+      const code=[state.color,state.second].find(id=>photographed.has(id));
+      samples.href=new URL("muestras/fisicas/index.html"+(code?"#"+code:""),assets).href;
+      section.append(samples);
       if (swap && state.second) {
         const b = element("button","Intercambiar A y B","swap");
         b.type = "button"; b.dataset.control = "swap"; b.onclick = () => onChange({color:state.second, second:state.color});
@@ -134,5 +141,5 @@ const TerraPicker = (() => {
     }
     if (focus) section.querySelector('[data-control="'+focus+'"]')?.focus({preventScroll:true});
   }
-  return {formats, colors, dual, normalize, change, render};
+  return {formats, colors, dual, photographed, normalize, change, render};
 })();

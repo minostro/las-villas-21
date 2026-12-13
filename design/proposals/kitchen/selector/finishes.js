@@ -62,6 +62,9 @@ const KitchenFinishes = (() => {
   function singleColor(state) { return availableColor(floorFormat(state).colors, state.single ?? state.first); }
   function wallFormat(state) { return formatsById[state.wallShape]; }
   function wallColor(state) { return availableColor(wallFormat(state).colors, state.wall); }
+  const sampledWall=state=>state.wallTiled && TerraPicker.photographed.has(wallColor(state));
+  const sampledFloor=state=>(isChecker(state)?[firstColor(state),secondColor(state)]:[singleColor(state)])
+    .some(code=>TerraPicker.photographed.has(code));
   function wallBond(state) { return wallFormat(state).group === "Rectangulares" ? state.wallPattern : ""; }
   function wallCaption(state) {
     if (!state.wallTiled) return RoomPaint.tones.get(state.walls).name;
@@ -103,7 +106,7 @@ const KitchenFinishes = (() => {
   function angleLayers(state, view) {
     const prefix = "angulos/"+view+"-";
     const layers = [[prefix+"base","base"], ...extraSurfaces(state, view)];
-    if (state.wallTiled && state.wallShape === "ta030" && (state.wallPattern !== "trabada" || wallColor(state) !== "1A")) {
+    if (state.wallTiled && !sampledWall(state) && state.wallShape === "ta030" && (state.wallPattern !== "trabada" || wallColor(state) !== "1A")) {
       layers.push([prefix+"pared-"+state.wallPattern,wallColor(state)]);
     }
     if (state.paint !== "blanco") layers.push([prefix+"muebles",state.paint]);
@@ -115,7 +118,7 @@ const KitchenFinishes = (() => {
   function cookingLayers(state) {
     const layers = [["cocina/base","base"], ...extraSurfaces(state,"coccion")];
     const wall = wallColor(state);
-    if (state.wallTiled && state.wallShape === "ta030" && (wall !== "1A" || state.wallPattern !== "vertical")) {
+    if (state.wallTiled && !sampledWall(state) && state.wallShape === "ta030" && (wall !== "1A" || state.wallPattern !== "vertical")) {
       const bond = state.wallPattern === "vertical" ? "pared" : state.wallPattern;
       layers.push(["cocina/pared-"+bond,wall]);
     }
@@ -126,7 +129,7 @@ const KitchenFinishes = (() => {
 
   function extraSurfaces(state, view) {
     const layers = [];
-    if (state.wallTiled && state.wallShape !== "ta030") {
+    if (state.wallTiled && !sampledWall(state) && state.wallShape !== "ta030") {
       const key = "paredes/"+view+"-";
       const pattern = [state.wallShape,wallBond(state)].filter(Boolean).join("-");
       layers.push([key+"material",wallColor(state)], [key+"juntas",pattern]);
@@ -140,13 +143,14 @@ const KitchenFinishes = (() => {
     if (view !== "coccion") {
       if (state.paint !== "blanco") layers.push([key+"escena",state.paint]);
       if (state.wood !== "blanca") layers.push([key+"escena",state.wood]);
-      if (state.wallTiled && state.wallShape !== "ta030") {
+      if (state.wallTiled && !sampledWall(state) && state.wallShape !== "ta030") {
         const bond = [state.wallShape,wallBond(state)].filter(Boolean).join("-");
         layers.push([key+"pared-material",wallColor(state)], [key+"pared-juntas",bond]);
-      } else if (state.wallTiled && (state.wallPattern !== "trabada" || wallColor(state) !== "1A")) {
+      } else if (state.wallTiled && !sampledWall(state) && (state.wallPattern !== "trabada" || wallColor(state) !== "1A")) {
         layers.push([key+"pared-"+state.wallPattern,wallColor(state)]);
       }
     }
+    if(sampledFloor(state))return layers;
     const checker = isChecker(state);
     // The angle photographs already contain TA018 in 8B. Tint their tile
     // faces for solid finishes, keeping the photographed joints in place.
@@ -171,6 +175,22 @@ const KitchenFinishes = (() => {
     image.src = "data:image/webp;base64,"+data;
     await image.decode();
     return {image,x,y};
+  }
+  const samplePlanes=new Map();
+  async function projectSamples(ctx,view,surface,selection) {
+    const key=view+"/"+surface;
+    if(!samplePlanes.has(key)){
+      const job=bundle("muestras/"+view).then(maps=>Promise.all(maps[surface].map(async plane=>{
+        const image=new Image();
+        image.src="data:image/webp;base64,"+plane.image;
+        await image.decode();
+        return HouseRender.photographicPlane(image,plane.x,plane.y,plane.transform);
+      })));
+      samplePlanes.set(key,job);
+      job.catch(()=>samplePlanes.delete(key));
+    }
+    const [planes,texture]=await Promise.all([samplePlanes.get(key),HouseRender.material(selection)]);
+    for(const draw of planes)draw(ctx,texture);
   }
 
   function newCanvas(width,height) {
@@ -227,6 +247,12 @@ const KitchenFinishes = (() => {
     const native = newCanvas(photo.naturalWidth,photo.naturalHeight);
     const context = native.getContext("2d");
     for (const {image,x,y} of layers) context.drawImage(image,x,y);
+    if(sampledFloor(state)){
+      const checker=isChecker(state);
+      await projectSamples(context,view,"floor",{shape:state.floorShape,color:checker?firstColor(state):singleColor(state),
+        second:checker?secondColor(state):null,bond:"vertical"});
+    }
+    if(sampledWall(state))await projectSamples(context,view,"wall",{shape:state.wallShape,color:wallColor(state),bond:state.wallPattern});
     if (!state.wallTiled) await paintWall(context,view,state.walls);
     if (state.backsplash !== "wall" && view !== "frente-opuesto") {
       const {image,x,y} = await decodeLayer(["salpicadero/"+view,state.backsplash]);

@@ -47,7 +47,7 @@ En **Madera**, **Blanco liso** aplica un acabado opaco al marco de la ventana, l
 | Flow | — | [3BF](https://terra-tiles.com/es/ta003-3bf) | [3BF](https://terra-tiles.com/es/ta018-3bf) |
 | Flow | — | [T1F](https://terra-tiles.com/es/ta003-t1f) | [T1F](https://terra-tiles.com/es/ta018-t1f) |
 
-La paleta se verificó en las fichas del fabricante de cada combinación de forma y color. Las muestras de la interfaz proceden de la [paleta TERRA del proyecto](../../../../materials/terra/paleta-colores.png). La tabla recoge las tres referencias de la primera versión. [El catálogo del selector](formas.js) incluye las 25 referencias. Las vistas reutilizan fotografías TERRA de terracota y de vetas Flow. Los tonos, las vetas y los cortes en los bordes son aproximaciones visuales. Las juntas de la imagen de partida sirven para estimar la escala y la perspectiva. Los nombres descriptivos facilitan leer los códigos del fabricante.
+La paleta se verificó en las fichas del fabricante de cada combinación de forma y color. La interfaz compara [seis colores del pedido con las piezas físicas](muestras/fisicas/index.html). La [paleta TERRA del proyecto](../../../../materials/terra/paleta-colores.png) aporta los demás colores. La tabla recoge las tres referencias de la primera versión. [El catálogo del selector](formas.js) incluye las 25 referencias. Las vistas reutilizan fotografías TERRA de terracota y de vetas Flow. Los tonos, las vetas y los cortes en los bordes son aproximaciones visuales. Las juntas de la imagen de partida sirven para estimar la escala y la perspectiva. Los nombres descriptivos facilitan leer los códigos del fabricante.
 
 ## Regenerar las vistas
 
@@ -57,6 +57,6 @@ La fotografía de cocción tiene 1448 × 1086 píxeles. Con la ventana blanca o 
 
 Con Playwright y Chrome instalados, `node verify_quality.cjs` comprueba la resolución y los píxeles de las vistas, la ampliación, la comparación y la descarga desde disco.
 
-Para regenerar los demás formatos en los tres ángulos, ejecuta `python3 render_formats.py`. [Las tramas](formas/) y sus medidas de repetición describen la colocación estimada a partir de las piezas del fabricante. En particular, el despiece pentagonal TA023 es orientativo. Los dibujos SVG del selector proceden directamente del catálogo TERRA. Las capas precalculadas de material y juntas están en `catalogo/paredes/` y `catalogo/suelos/`.
+Para regenerar los demás formatos en los tres ángulos, ejecuta `python3 render_formats.py`. [Las tramas](formas/) y sus medidas de repetición describen la colocación estimada a partir de las piezas del fabricante. En particular, el despiece pentagonal TA023 es orientativo. Los dibujos SVG del selector proceden directamente del catálogo TERRA. Para las muestras físicas, `render_sample_maps.py` registra las máscaras y la iluminación de las tres cámaras. El selector proyecta la textura compartida de la casa en esas superficies. Las demás capas precalculadas de material y juntas están en `catalogo/paredes/` y `catalogo/suelos/`.
 
 Para regenerar las vistas sin mesa, ejecuta `python3 render_table.py`. Los recortes de [las tres vistas sin mesa](angulos/sin-mesa/) conservan la resolución de cada cámara. `node verify_table.cjs` comprueba la retirada permanente de la mesa y las sillas, el suelo descubierto, la comparación y las selecciones guardadas.

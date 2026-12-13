@@ -13,8 +13,15 @@ OUT = HERE/"materials"
 
 def build_clay(colors):
     tile = 192
-    sheet = Image.new("RGB",(tile*6,tile*3))
-    for i,code in enumerate(colors):
+    samples = KITCHEN / "muestras" / "fisicas"
+    faces = [*colors, *(code+"-2" for code in colors if (samples/(code+"-2.webp")).is_file())]
+    sheet = Image.new("RGB",(tile*6,tile*((len(faces)+5)//6)))
+    for i,code in enumerate(faces):
+        physical = samples/(code+".webp")
+        if physical.is_file():
+            with Image.open(physical) as face:
+                sheet.paste(face.resize((tile,tile),Image.Resampling.LANCZOS),(i%6*tile,i//6*tile))
+            continue
         flow = code.endswith("F")
         photo = Image.open(SOURCE/(code+"-ta003-official.webp" if flow else "terra-"+code+".webp")).convert("RGB")
         area = (.37,.37,.63,.63) if flow else (.06,.06,.45,.45)
