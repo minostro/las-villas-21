@@ -1,7 +1,7 @@
 "use strict";
 // One scene for the dollhouse, orthographic wall studies and eye-level cameras.
-window.StudioScene=function(canvas){
-  const T=window.THREE,M=StudioModel,views=M.cameras(FloorSurvey.rooms.invitados);
+window.StudioScene=function(canvas,roomId){
+  const T=window.THREE,M=StudioModel,views=M.cameras(FloorSurvey.rooms[roomId]),config=M.rooms[roomId];
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.shadowMap.enabled=true;
@@ -18,7 +18,7 @@ window.StudioScene=function(canvas){
   selection.renderOrder=8;mark.add(selection);scene.add(mark);
   const root=new T.Group();scene.add(root);
   let walls=[],parts=[],ceiling,camera=ortho,room,mode='',view=0,modelKey='',active;
-  let zoom=1,yaw=-.52,pitch=.84,pos=[0,0],offset=[0,0],walking=false;
+  let zoom=1,yaw=config.yaw,pitch=.84,pos=[0,0],offset=[0,0],walking=false;
   const live=new Set(),own=o=>{live.add(o);return o};
   function solid(color,params={}){
     return own(new T.MeshStandardMaterial({color,roughness:.84,...params}));
@@ -35,10 +35,37 @@ window.StudioScene=function(canvas){
     tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
     return solid(0xffffff,{map:tex});
   }
+  function foldingBed(group,o){
+    const {w,h,d}=o,{closed,mattressW:mw,mattressD:md}=M.wallBed;
+    const edge=solid(0xbd9263),panel=solid(0xf1e8d9),linen=solid(0xf9f4ea);
+    const back=-d/2,front=d/2;
+    for(const side of [-1,1])box(group,3,h,closed,side*(w-3)/2,h/2,back+closed/2,edge);
+    box(group,w-6,h,2,0,h/2,back+1,panel);
+    box(group,w-6,3,closed,0,h-1.5,back+closed/2,edge);
+    box(group,w-6,8,closed,0,4,back+closed/2,edge);
+    if(!o.down){
+      box(group,w-7,h-12,3,0,h/2+2.5,front-2.5,panel);
+      box(group,26,2,1.5,0,150,front-.75,solid(0x6c5439));
+      return;
+    }
+    const centre=front-md/2;
+    for(const side of [-1,1]){
+      box(group,4,29,4,side*(mw/2-4),14.5,front-9,edge);
+      box(group,4,29,4,side*(mw/2-4),14.5,back+30,edge);
+    }
+    box(group,mw+5,5,md,0,31.5,centre,edge);
+    box(group,mw,17,md,0,42.5,centre,linen);
+    box(group,mw+2,6,md-49,0,53,centre+24.5,solid(0xa2b6a3));
+    box(group,mw+3,3,13,0,56,front-md+56,linen);
+    const pillow=new T.Mesh(own(new T.SphereGeometry(1,24,12)),linen);
+    pillow.scale.set(32,7,17);pillow.position.set(0,55,front-md+23);group.add(pillow);
+  }
   function object(o){
     const group=new T.Group(),k=o.kind;
     const color=StudioPlan.colors[o.finish],wood=color||'#aa7546';
-    if(k==='partition'){
+    if(k==='wallbed'){
+      foldingBed(group,o);
+    }else if(k==='partition'){
       box(group,o.w,o.h,o.d,0,o.h/2,0,solid(RoomPaint.tones.get(room.paint.walls).color));
     }else if(k==='lamp'){
       const r=Math.min(o.w,o.d);
@@ -48,20 +75,23 @@ window.StudioScene=function(canvas){
       shade.position.y=o.h*.89;group.add(shade);
     }else{
       const type={double:'bed',shelves:'cabinet'}[k]||k;
-      const part=HouseFurniture.build(T,{kind:type,w:o.w,d:o.d,h:o.h,label:M.kinds[k][0],color:color||'#bca77e',base:0,artwork:'invitados'},
-        {roomId:'invitados',state:{toggles:{}}});
+      const fittedDesk=k==="desk"&&o.fixed&&roomId==="flexible";
+      const source=k==="desk"&&!fittedDesk?"invitados":roomId;
+      const part=HouseFurniture.build(T,{kind:type,w:o.w,d:o.d,h:o.h,label:k==="table"?o.label:M.kinds[k][0],color:color||'#bca77e',base:0,artwork:roomId,includeMirror:false},
+        {roomId:source,state:{toggles:{}}});
       if(!part)return group;
       // Normalise native furniture meshes to the design envelope, including
       // raised fittings whose original builders use absolute elevations.
       const bounds=new T.Box3().setFromObject(part,true),size=bounds.getSize(new T.Vector3()),ctr=bounds.getCenter(new T.Vector3());
-      const factor=new T.Vector3(o.w/size.x,o.h/size.y,o.d/size.z);
+      // The built-in desk includes shelves above its 74 cm worktop.
+      const factor=new T.Vector3(o.w/size.x,fittedDesk?1:o.h/size.y,o.d/size.z);
       part.scale.multiply(factor);
       part.position.sub(new T.Vector3(ctr.x,bounds.min.y,ctr.z).multiply(factor));
       const finish=color&&solid(wood);
       part.traverse(m=>{
         if(!m.isMesh)return;
         const key=m.material.name.split(" · ")[1]||"";
-        if(color&&(k==='bed'||k==='double'?key==='invitados':/honey|oak|walnut|cherry|weave/.test(key)))m.material=finish;
+        if(color&&(k==='bed'||k==='double'?key===roomId:/honey|oak|walnut|cherry|weave/.test(key)))m.material=finish;
         m.castShadow=k!=='rug';m.receiveShadow=true;
       });
       group.add(part);
@@ -81,7 +111,8 @@ window.StudioScene=function(canvas){
     box(root,w+2*t,8,d+2*t,w/2,-4,d/2,solid(0xc4bfb1),false);
     box(root,w,.45,d,w/2,-.21,d/2,tile(tiles.floor,w,d),false);
     ceiling=box(root,w,1,d,w/2,h+.6,d/2,solid(RoomPaint.tones.get(s.paint.ceiling).color),false);
-    walls=M.walls.map((_,side)=>{
+    const band=tiles.wall&&M.band(s);
+    walls=config.walls.map((_,side)=>{
       const g=new T.Group();root.add(g);
       const len=M.length(s,side);
       const strip=(start,end,low,top,near,far,mat,shadow=true)=>{
@@ -95,9 +126,9 @@ window.StudioScene=function(canvas){
         strip(a,b,lo,hi,-t,0,plaster,false);
         if(lo===0){
           strip(a,b,0,8,0,1.2,trim,false);
-          if(tiles.wall&&side===1) {
-            const x=Math.max(a,64),y=Math.min(b,d-51);
-            if(y>x)strip(x,y,0,35,0,1.4,tile(tiles.wall,y-x,35),false);
+          if(band&&side===band.side){
+            const x=Math.max(a,band.start),y=Math.min(b,band.end),top=Math.min(hi,band.high);
+            if(y>x&&top>band.low)strip(x,y,band.low,top,0,1.4,tile(tiles.wall,y-x,top-band.low),false);
           }
         }
       };
@@ -114,8 +145,13 @@ window.StudioScene=function(canvas){
           strip(a-2,b+2,lo-2,lo+2,-t,4,trim);
           strip((a+b)/2-2,(a+b)/2+2,lo,hi,-t*.8,-2,wood);
           for(let j=lo+8;j<hi;j+=8)strip(a,b,j,j+1,-t*.4,-t*.35,trim,false);
-          const curtains=HouseFurniture.build(T,{kind:'curtain',label:'Cortinas',w:Math.min(len,hole.w+23),d:13,h:Math.min(h-lo,hi-lo+25),base:Math.max(0,lo-8)}, {roomId:"invitados"});
-          const [x,z]=M.opening(s,hole,hole.w/2,12);
+          if(!s.dressing)continue;
+          const valance=roomId==="flexible";
+          const dressing=valance?
+            {kind:"roller",label:"Cenefa de tela",w:Math.min(len,hole.w+10),d:7,h:Math.min(30,hi-lo),base:Math.max(lo,Math.min(h-30,hi-22))}:
+            {kind:"curtain",label:"Cortinas",w:Math.min(len,hole.w+23),d:13,h:Math.min(h-lo,hi-lo+25),base:Math.max(0,lo-8)};
+          const curtains=HouseFurniture.build(T,dressing,{roomId});
+          const [x,z]=M.opening(s,hole,hole.w/2,valance?6:12);
           curtains.position.set(x,0,z);curtains.rotation.y=[0,-Math.PI/2,Math.PI,Math.PI/2][side];
           g.add(curtains);
         }else{
@@ -149,8 +185,9 @@ window.StudioScene=function(canvas){
     sun.shadow.camera.updateProjectionMatrix();
   }
   function reset(){
-    yaw=-.52;pitch=.84;zoom=1;offset=[0,0];
+    yaw=config.yaw;pitch=.84;zoom=1;offset=[0,0];
     if(!room)return;
+    if(room.items.some(o=>o.kind==="wallbed"))yaw=.7;
     if(walking){
       const {x,y,dx,dy,pitch:p}=views[view];
       pos=[room.w*x,room.d*y];yaw=Math.atan2(dx*room.w,dy*room.d);pitch=M.rad(p);
@@ -176,8 +213,9 @@ window.StudioScene=function(canvas){
     }
     parts.forEach((obj,i)=>{
       const o=room.items[i];
-      const attached={art:3,shelf:1,radiator:1}[o.kind];
-      obj.visible=walking||o.kind!=="fan"&&(attached===undefined||walls[attached].visible);
+      const attached=M.attachedSide(room,o);
+      obj.visible=el?M.visibleInElevation(room,o,view):
+        walking||o.kind!=="fan"&&(attached===undefined||walls[attached].visible||o.kind==="desk");
     });
     if(walking){
       pos=[M.clamp(pos[0],4,w-4),M.clamp(pos[1],4,d-4)];
@@ -203,7 +241,7 @@ window.StudioScene=function(canvas){
   function set(s,id,type,index,tiles,preview=false){
     const changed=type!==mode||view!==index;
     room=s;active=id;mode=type;view=index;walking=mode==="walk";
-    const key=JSON.stringify([s.w,s.d,s.h,s.thick,s.holes,s.items.map(({x,y,a,...rest})=>rest),s.paint,tiles.floor?.key,tiles.wall?.key]);
+    const key=JSON.stringify([s.w,s.d,s.h,s.thick,s.holes,s.dressing,s.items.map(({x,y,a,...rest})=>rest),s.paint,tiles.floor?.key,tiles.wall?.key]);
     // While dragging, scale the mesh to the tentative envelope. Rebuild
     // detail such as wardrobe door counts only once, on release.
     if(key!==modelKey&&(!preview||changed||parts.length!==s.items.length)){build(s,tiles);modelKey=key}

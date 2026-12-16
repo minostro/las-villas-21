@@ -192,7 +192,7 @@ def build(clip):
           [(357,540),(404,543),(403,434),(357,434)],front(307.4,336.6,613.1,.018,2.16))
     patch('kitchen-shutter','Contraventanas bajas de la cocina',SURVEY,
           [(409,489),(480,493),(478,437),(409,436)],front(345.4,398.6,619.9,1.10,2.24))
-    patch('kitchen-upper-shutter','Contraventana del despacho sobre la cocina',SURVEY,
+    patch('kitchen-upper-shutter','Contraventana del dormitorio 2 sobre la cocina',SURVEY,
           [(376,348),(459,346),(456,284),(376,290)],front(kitchen_left,kitchen_right,614.1,main_sill,main_head))
     patch('neighbor-shutter','Contraventana de la vivienda contigua',8,
           [(254,251),(316,260),(315,202),(254,190)],front(426.7,474.2,614.1,main_sill,main_head))

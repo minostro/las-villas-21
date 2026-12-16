@@ -10,7 +10,12 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
   const q=s=>p.locator(s),click=s=>q(s).first().click();
   p.setDefaultTimeout(7500);
   await p.goto(new URL('../../../index.html',url).href);
-  assert.equal(await q('article[data-room=invitados] a[href*="/studio/"]').count(),1);
+  const entries=await q('article[data-room=invitados] a[href*="/studio/"]').evaluateAll(links=>
+    links.map(a=>[a.textContent.trim(),a.getAttribute("href")]));
+  assert.deepEqual(entries,[
+    ["Diseñar en 3D","design/proposals/studio/index.html"],
+    ["Camas abatibles","design/proposals/studio/index.html?room=invitados&propuesta=camas-abatibles"]
+  ]);
   await p.goto(new URL('../house/index.html#invitados',url).href);
   await click('#studio-link');
   await q('#scene[data-ready]').waitFor();

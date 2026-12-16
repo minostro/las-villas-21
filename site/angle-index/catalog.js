@@ -1259,7 +1259,7 @@ const visitCatalog = {
     },
     {
       "id": "flexible",
-      "name": "Despacho y cuarto flexible",
+      "name": "Dormitorio 2",
       "level": "Primera planta",
       "pages": [
         7,
@@ -1267,7 +1267,7 @@ const visitCatalog = {
       ],
       "angles": [
         {
-          "name": "Umbral del despacho",
+          "name": "Umbral del dormitorio 2",
           "image": "site/video-stills/bedrooms/flexible-original.jpg",
           "video": 2965,
           "time": 1.0,
@@ -1293,7 +1293,7 @@ const visitCatalog = {
           "time": 14
         },
         {
-          "name": "Desde el despacho hacia la escalera",
+          "name": "Desde el dormitorio 2 hacia la escalera",
           "image": "site/video-stills/index/IMG_2965-20s-hacia-rellano.jpg",
           "video": 2965,
           "time": 20
@@ -1309,7 +1309,7 @@ const visitCatalog = {
           "image": "site/photos/building-survey/page-17-image86.jpg"
         },
         {
-          "name": "Vista general del cuarto flexible con cama, escritorio y ventilador",
+          "name": "Vista general del dormitorio 2 con cama, escritorio y ventilador",
           "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.44.37.webp",
           "proposal": "design/proposals/house/index.html?vista=visita-134437#flexible",
           "proposalLabel": "Ver dirección aproximada en 3D",
@@ -1318,13 +1318,13 @@ const visitCatalog = {
           "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.44.37.jpg"
         },
         {
-          "name": "Cama, armario y escritorio del cuarto flexible",
+          "name": "Cama, armario y escritorio del dormitorio 2",
           "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.44.34.webp",
           "captureLabel": "Visita · 2026-12-10 13.44.34.jpg",
           "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.44.34.jpg"
         },
         {
-          "name": "Cuarto flexible hacia la puerta y la escalera",
+          "name": "Dormitorio 2 hacia la puerta y la escalera",
           "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.44.30.webp",
           "proposal": "design/proposals/house/index.html?vista=visita-134430#flexible",
           "proposalLabel": "Ver dirección aproximada en 3D",
@@ -1332,13 +1332,13 @@ const visitCatalog = {
           "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.44.30.jpg"
         },
         {
-          "name": "Escritorio, ventana y radiador del cuarto flexible",
+          "name": "Escritorio, ventana y radiador del dormitorio 2",
           "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.44.29.webp",
           "captureLabel": "Visita · 2026-12-10 13.44.29.jpg",
           "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.44.29.jpg"
         },
         {
-          "name": "Cama y escritorio bajo la ventana del cuarto flexible",
+          "name": "Cama y escritorio bajo la ventana del dormitorio 2",
           "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.44.25.webp",
           "proposal": "design/proposals/house/index.html?vista=visita-134425#flexible",
           "proposalLabel": "Ver dirección aproximada en 3D",
@@ -1352,7 +1352,7 @@ const visitCatalog = {
           "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.44.20.jpg"
         },
         {
-          "name": "Cuarto flexible hacia el cabecero y el cuadro de paisaje",
+          "name": "Dormitorio 2 hacia el cabecero y el cuadro de paisaje",
           "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.44.19.webp",
           "captureLabel": "Visita · 2026-12-10 13.44.19.jpg",
           "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.44.19.jpg"
@@ -1689,7 +1689,7 @@ const visitCatalog = {
     },
     {
       "number": 2965,
-      "name": "Despacho y cuarto flexible",
+      "name": "Dormitorio 2",
       "file": "site/walkthroughs/IMG_2965.mp4",
       "duration": 41.767,
       "chapters": [

@@ -37,7 +37,7 @@ The regular viewer has 51 named presets, plus the hall rug toggle and the cleare
 | Terraza de dormitorios | 9 | Zona de tendido · Terraza despejada · Panal claro |
 | Dormitorio infantil | 15 | Alfombra amarilla · Panal descubierto · Colcha de lino |
 | Dormitorio de invitados | 11 | Panal continuo · Pasillera estrecha · Cuadrado arena |
-| Despacho y cuarto flexible | 14 | Panal arena · Cama con lino · Lino y pasillera |
+| Dormitorio 2 | 14 | Panal arena · Cama con lino · Lino y pasillera |
 | Baño familiar | 10 | Pared de arcilla · Panal arena · Panal y pared marfil |
 | Buhardilla | 9 | Panal arena · Estar con alfombra · Suelo más claro |
 | Terraza de la buhardilla | 3 | Zona de riego · Terraza despejada · Barro rojizo |

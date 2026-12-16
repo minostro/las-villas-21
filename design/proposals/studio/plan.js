@@ -11,7 +11,14 @@ window.StudioPlan=(()=>{
     const {kind,w,d}=o,x=-w/2,y=-d/2,c=colors[o.finish],wood=c||"#cfa777";
     const rect=(l,t,b,h,f,r)=>box(x+l,y+t,b,h,f,r);
     let out=rect(0,0,w,d,wood,1.6);
-    if(["bed","double"].includes(kind)){
+    if(kind==="wallbed"){
+      const {closed,mattressW,mattressD}=M.wallBed;
+      out=rect(0,0,w,closed,wood,1)+rect(3,3,w-6,closed-6,"#f0e8d9",1);
+      if(o.down){
+        const mattress=glyph({kind:"bed",w:mattressW,d:mattressD,finish:"sage"});
+        out+='<g transform="translate(0 '+(d-mattressD)/2+')">'+mattress+'</g>';
+      }else out+=rect(w/2-11,closed-3,22,3,"#715337",1);
+    }else if(["bed","double"].includes(kind)){
       const linen=c||"#fdfaf2",edge=c?"#837c68":"#b27667";
       out=rect(0,0,w,d,"#e2cdab",3)+rect(0,0,w,5,"#895e42",1)+rect(1,5,w-2,d-6,linen,5);
       const count=w>115?2:1;
@@ -24,6 +31,14 @@ window.StudioPlan=(()=>{
       const n=Math.max(2,Math.round(w/48));
       for(let j=1;j<n;j++)out+=line(x+j*w/n,y,x+j*w/n,-y,"#9c7958");
       out+=rect(1,d-4,w-2,3,"#a68663");
+    }else if(kind==="desk"){
+      out=rect(0,0,w,d,wood,1);
+      if(o.fixed){
+        for(const side of [0,.824])out+=rect(side*w,d*.33,w*.176,d*.67,"#b68a58",1);
+        out+=rect(w/2-20,2,40,28,"#925f40",6);
+      }
+    }else if(kind==="mirror"){
+      out=rect(0,0,w,d,"#a6c8cc",.6);
     }else if(kind==="radiator"){
       out=rect(0,0,w,d,"#f8f6ee",2);
       for(let j=3;j<w;j+=4)out+=line(x+j,y+1,x+j,-y-1);
@@ -58,7 +73,7 @@ window.StudioPlan=(()=>{
         html+=`<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="${clay}" data-wall="${i}"/>`;
       }
     });
-    if(s.wall.active)html+=line(w-2,64,w-2,d-51,clay,3);
+
     for(const h of s.holes){
       const selected=room&&id===h.id;
       const ink=selected?clay:"#63675d";
@@ -90,9 +105,13 @@ window.StudioPlan=(()=>{
           html+=box(-x*sx-3,-y*sy-3,6,6,"#fff",1,`stroke="${green}" stroke-width="1.5" data-handle="${sx},${sy}"`);
       }
       html+='</g>';
-      if((selected||o.kind==='bed'||o.kind==='cabinet')&&Math.min(o.w,o.d)>36)
+      if(o.kind==="wallbed")
+        html+=text(o.x,o.y,o.down?"Abierta · "+fmt(o.d):"Plegada · "+fmt(o.d),9*unit,green,o.down?0:-90);
+      else if((selected||o.kind==='bed'||o.kind==='cabinet'||o.kind==='desk')&&Math.min(o.w,o.d)>36)
         html+=text(o.x,o.y,fmt(o.w)+' × '+fmt(o.d),Math.min(10*unit,Math.max(o.w,o.d)/6),selected?green:'#5a5244',o.a%180===0&&o.d>o.w?-90:0);
     }
+    const band=s.wall.active&&M.band(s);
+    if(band)html+=line(...M.opening(s,band,0,2),...M.opening(s,band,band.end-band.start,2),clay,3,'data-band="" pointer-events="none"');
     const active=items.find(o=>o.id===id);
     if(active&&!active.fixed&&active.kind!=='rug'){
       const {x,y}=active,[a,b]=M.extents(active),g=M.gaps(s,active);

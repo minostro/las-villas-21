@@ -16,10 +16,12 @@ const house = vm.createContext({window:{houseRooms:[]}});
 for (const camera of ["salon","jardin","planta"]) {
   vm.runInContext(read("design/proposals/garden-porch/mesa-lateral/bases/camara-"+camera+".js"),house);
 }
-for (const file of ["rooms/ground","rooms/bedrooms","rooms/upper","rooms/service","room-guide","plans-data","floor-model/survey"]) {
+for (const file of ["rooms/fireplace","rooms/ground","rooms/bedrooms","rooms/upper","rooms/service","room-guide","plans-data","floor-model/survey"]) {
   vm.runInContext(read(houseDir+file+".js"),house);
 }
 assert.equal(rooms.length,house.window.houseRooms.length+1);
+assert.equal(byRoom.get("flexible").name,"Dormitorio 2");
+assert.equal(house.window.houseRooms.find(room=>room.id==="flexible").name,byRoom.get("flexible").name);
 for (const room of house.window.houseRooms) {
   const sources = byRoom.get(room.id).angles;
   for (const view of room.views.filter(v=>!v.originalLabel)) {

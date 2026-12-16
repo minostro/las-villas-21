@@ -96,7 +96,7 @@
   room("pasillo","first",[
     camera("Desde el rellano hacia el dormitorio infantil",[634,571],[635,486],video(modelMedia+"upper/rellano-pasillo.jpg",2966,"00:11,6")),
     camera("Desde el dormitorio infantil al rellano",[636,350],[636,425],video(modelMedia+"upper/pasillo-rellano.jpg",2967,"00:45,9"))
-  ],"Desde el dormitorio infantil se alinean el corredor, las puertas enfrentadas de los baños y el ensanchamiento junto a la escalera. La consola estrecha queda en la pared junto al despacho. Medir su vuelo y la altura del pasamanos.",{
+  ],"Desde el dormitorio infantil se alinean el corredor, las puertas enfrentadas de los baños y el ensanchamiento junto a la escalera. La consola estrecha queda en la pared junto al dormitorio 2. Medir su vuelo y la altura del pasamanos.",{
     openings:clearEdges([[621,469],[610,469],[610,505],[596,505],[596,575],[610,575],[610,609]])
   });
   room("terraza-dormitorios","first",[
@@ -124,7 +124,7 @@
     camera("Desde la cancela hacia el desagüe y la entrada",[260.6,842.2],[272.9,783.1],
       {image:modelMedia+"ground/patio-IMG_2958-15s.webp",source:"IMG_2958 · 00:15"},
       {eye:1.13,pitch:-8.81,photoFov:95.13})
-  ],"El plano fija las fachadas escalonadas de cocina y vestíbulo. La visita del 10/12/2026 (13:04:11) muestra el fregadero exterior sobre la medianera, junto a la ventana de cocina. Las fotos sitúan la canasta junto a la puerta principal, la ventana junto a la salida de cocina, la jardinera lateral y la cancela. Esquema exterior: el recorrido IMG_2958 permite estimar un fondo de unos 5,6 m desde el vestíbulo hasta la cancela. La ventana de invitados queda sobre el cuerpo del vestíbulo y la del despacho sobre la cocina. La inspección muestra la medianera alta, la celosía sobre el murete de la jardinera y la entrada cubierta de la cancela. Las posiciones de cámara, alturas de fachada y vuelos de tejaroces son aproximados. Medir fondo, retranqueos laterales y luz de cancela.",{
+  ],"El plano fija las fachadas escalonadas de cocina y vestíbulo. La visita del 10/12/2026 (13:04:11) muestra el fregadero exterior sobre la medianera, junto a la ventana de cocina. Las fotos sitúan la canasta junto a la puerta principal, la ventana junto a la salida de cocina, la jardinera lateral y la cancela. Esquema exterior: el recorrido IMG_2958 permite estimar un fondo de unos 5,6 m desde el vestíbulo hasta la cancela. La ventana de invitados queda sobre el cuerpo del vestíbulo y la del dormitorio 2 sobre la cocina. La inspección muestra la medianera alta, la celosía sobre el murete de la jardinera y la entrada cubierta de la cancela. Las posiciones de cámara, alturas de fachada y vuelos de tejaroces son aproximados. Medir fondo, retranqueos laterales y luz de cancela.",{
     exterior:true,height:1.75,parapetHeight:.97,
     edges:[edge(line(198,705,299,705),2.65),edge(line(299,705,299,612),2.65),edge(line(299,612,417,612),2.60)],
     openings:[{...opening("door",line(234,705,263,705),0,2.06),closed:true,sidelight:"right"},
@@ -313,7 +313,7 @@
     invitados:[ceilingFan(616,655,103,229,"Ventilador blanco del dormitorio"),
       item("art",563.6,664,65,3,"Cuadro entre las dos camas",{artwork:"invitados",rotation:-90,base:120,h:68}),
       item("curtain",607.5,699,182,13,"Cortinaje claro y galería granate sobre las lamas",{rotation:180,base:77,h:152})],
-    flexible:[ceilingFan(711,560,105,229,"Ventilador del despacho"),
+    flexible:[ceilingFan(711,560,105,229,"Ventilador del dormitorio 2"),
       item("roller",712.5,607,175,7,"Cenefa de tela estampada sobre el escritorio",{rotation:180,base:190,h:30}),
       item("art",760.4,556,76,3,"Cuadro sobre la cama",{artwork:"flexible",rotation:90,base:120,h:77})]
   };

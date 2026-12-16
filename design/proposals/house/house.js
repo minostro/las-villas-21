@@ -172,7 +172,8 @@
     }
     if(visit)requestAnimationFrame(()=>VillaNav.jump($("room-gallery")));
     $("salon-link").hidden=room.id!=="salon";
-    $("studio-link").hidden=room.id!=="invitados";
+    $("studio-link").hidden=!["invitados","flexible"].includes(room.id);
+    $("studio-link").href="../studio/index.html"+(room.id==="flexible"?"?room=flexible":"");
   }
   function change(action) {action();original=false;showPinned=false;refresh();}
   function setPhoto(index) {

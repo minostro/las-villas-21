@@ -144,7 +144,7 @@ window.houseCameraGuide = (() => {
       "IMG_2964-57s-hacia-armario.jpg": sight([633,686,582,635],"Desde la ventana se ven las camas y el armario al fondo.")
     },
     flexible: {
-      "flexible-original.jpg": sight([661,526,728,540],"Desde el umbral se ve el cabecero, con la mesa y la ventana al lado.",[dossier(61,"61-02.jpg","Cama y escritorio"),dossier(7,"07-01.jpg","Cuarto flexible · antes y después")]),
+      "flexible-original.jpg": sight([661,526,728,540],"Desde el umbral se ve el cabecero, con la mesa y la ventana al lado.",[dossier(61,"61-02.jpg","Cama y escritorio"),dossier(7,"07-01.jpg","Dormitorio 2 · antes y después")]),
       "page-32-image152.jpg": sight([713,522,729,588],"La mesa y la ventana quedan junto al lateral de la cama."),
       "flexible-frente-armario.jpg": sight([732,534,680,532],"Desde el lado del cabecero se sigue el paso entre la cama y el armario hacia la puerta."),
       "IMG_2965-14s-escritorio.jpg": sight([705,551,717,600],"La mesa se sitúa bajo la ventana que da a la fachada delantera."),

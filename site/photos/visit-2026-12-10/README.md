@@ -33,13 +33,13 @@ El cuadro eléctrico aún no tiene una estancia confirmada y queda fuera del ín
 | 23 | Dormitorio infantil | [2026-12-10 13.46.31.jpg](2026-12-10%2013.46.31.jpg) | Cama y escritorio bajo la ventana | 3024 × 4032 |
 | 24 | Dormitorio infantil | [2026-12-10 13.46.28.jpg](2026-12-10%2013.46.28.jpg) | Dormitorio infantil hacia la ventana y la repisa del radiador | 3024 × 4032 |
 | 25 | Dormitorio infantil | [2026-12-10 13.46.25.jpg](2026-12-10%2013.46.25.jpg) | Dormitorio infantil visto desde el pasillo | 3024 × 4032 |
-| 26 | Despacho y cuarto flexible | [2026-12-10 13.44.37.jpg](2026-12-10%2013.44.37.jpg) | Vista general del cuarto flexible con cama, escritorio y ventilador | 4032 × 3024 |
-| 27 | Despacho y cuarto flexible | [2026-12-10 13.44.34.jpg](2026-12-10%2013.44.34.jpg) | Cama, armario y escritorio del cuarto flexible | 4032 × 3024 |
-| 28 | Despacho y cuarto flexible | [2026-12-10 13.44.30.jpg](2026-12-10%2013.44.30.jpg) | Cuarto flexible hacia la puerta y la escalera | 3024 × 4032 |
-| 29 | Despacho y cuarto flexible | [2026-12-10 13.44.29.jpg](2026-12-10%2013.44.29.jpg) | Escritorio, ventana y radiador del cuarto flexible | 3024 × 4032 |
-| 30 | Despacho y cuarto flexible | [2026-12-10 13.44.25.jpg](2026-12-10%2013.44.25.jpg) | Cama y escritorio bajo la ventana del cuarto flexible | 3024 × 4032 |
-| 31 | Despacho y cuarto flexible | [2026-12-10 13.44.20.jpg](2026-12-10%2013.44.20.jpg) | Cama y cabecero desde la zona del armario | 3024 × 4032 |
-| 32 | Despacho y cuarto flexible | [2026-12-10 13.44.19.jpg](2026-12-10%2013.44.19.jpg) | Cuarto flexible hacia el cabecero y el cuadro de paisaje | 3024 × 4032 |
+| 26 | Dormitorio 2 | [2026-12-10 13.44.37.jpg](2026-12-10%2013.44.37.jpg) | Vista general del dormitorio 2 con cama, escritorio y ventilador | 4032 × 3024 |
+| 27 | Dormitorio 2 | [2026-12-10 13.44.34.jpg](2026-12-10%2013.44.34.jpg) | Cama, armario y escritorio del dormitorio 2 | 4032 × 3024 |
+| 28 | Dormitorio 2 | [2026-12-10 13.44.30.jpg](2026-12-10%2013.44.30.jpg) | Dormitorio 2 hacia la puerta y la escalera | 3024 × 4032 |
+| 29 | Dormitorio 2 | [2026-12-10 13.44.29.jpg](2026-12-10%2013.44.29.jpg) | Escritorio, ventana y radiador del dormitorio 2 | 3024 × 4032 |
+| 30 | Dormitorio 2 | [2026-12-10 13.44.25.jpg](2026-12-10%2013.44.25.jpg) | Cama y escritorio bajo la ventana del dormitorio 2 | 3024 × 4032 |
+| 31 | Dormitorio 2 | [2026-12-10 13.44.20.jpg](2026-12-10%2013.44.20.jpg) | Cama y cabecero desde la zona del armario | 3024 × 4032 |
+| 32 | Dormitorio 2 | [2026-12-10 13.44.19.jpg](2026-12-10%2013.44.19.jpg) | Dormitorio 2 hacia el cabecero y el cuadro de paisaje | 3024 × 4032 |
 | 33 | Salón y comedor | [2026-12-10 13.27.04.png](2026-12-10%2013.27.04.png) | Captura de medición sobre el sofá: lectura de 1,52 m | 1170 × 2532 |
 | 34 | Salón y comedor | [2026-12-10 13.25.52.png](2026-12-10%2013.25.52.png) | Captura de medición sobre el sofá: lectura de 2,12 m | 1170 × 2532 |
 | 35 | Salón y comedor | [2026-12-10 13.15.16.jpg](2026-12-10%2013.15.16.jpg) | Salón hacia la chimenea desde detrás del sofá | 3024 × 4032 |

@@ -226,14 +226,14 @@
       ],
     }),
     bedroom({
-      id: 'flexible', wallLabel: 'Frente del escritorio', wallToggleLabel: 'Probar cerámica bajo la ventana', name: 'Despacho y cuarto flexible', pages: [61, 57],
+      id: 'flexible', wallLabel: 'Frente del escritorio', wallToggleLabel: 'Probar cerámica bajo la ventana', name: 'Dormitorio 2', pages: [61, 57],
       planBox: [655, 504, 761, 611], inspiration: 'design/dossier-images/current/page-61-02.jpg',
       brief: 'La mesa de trabajo y sus estanterías ocupan la pared de la ventana. Una alfombra estrecha junto al armario permite mantener despejado el frente del escritorio.',
       scale: 'Dormitorio 2 del plano, frente a la escalera. Tramo de 3,15 × 3,45 m. Medir el paso entre la cama y las hojas del armario antes de colocar la alfombra.',
       toggles: [{ id: 'rug', name: 'Alfombra de algodón de 45 × 120 cm', default: false }, bedspread],
       views: [
         {
-          name: 'Umbral del despacho', image: archive + 'bedrooms/flexible-original.jpg',
+          name: 'Umbral del dormitorio 2', image: archive + 'bedrooms/flexible-original.jpg',
           paint: {
             walls: plaster(portrait, ['16,84 73,96 237,113 299,99 299,106 255,118 249,273 233,274 228,265 224,261 220,262 211,275 210,277 68,287 53,128 40,125 31,126'], ['103,170 181,173 183,253 110,257']),
             ceiling: plaster(portrait, ['0,0 332,0 320,63 299,99 237,113 73,96 16,84'], ['190,22 207,20 228,19 232,24 230,30 226,33 227,58 233,63 255,52 306,13 325,3 328,8 322,27 291,55 253,74 240,76 241,84 234,93 217,96 204,90 201,81 139,73 115,65 186,72 199,69 212,56 212,42 207,35'])

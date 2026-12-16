@@ -1449,7 +1449,7 @@
     if(which==="radiator") radiator(b,w,d);
     else {
       shelfOver(b,w,d);
-      if(room==="invitados") mirror(b,Math.min(w-8,90),91,0,139,-d/2+2,"walnut");
+      if(room==="invitados"&&item.includeMirror!==false) mirror(b,Math.min(w-8,90),91,0,139,-d/2+2,"walnut");
       // Four small red figures and framed miniatures on the radiator side (13:46:42).
       if(room==="infantil"){
         for(const x of [-36,-12,12,36]){
@@ -1489,7 +1489,7 @@
     ac:(b,i)=>ac(b,i.w,i.d,false,i.h), rack:(b,i)=>rack(b,i.w,i.d),
     hose:(b,i)=>hose(b,i.w,i.d),planter:(b,i)=>planter(b,i.w,i.d),
     hoop:(b,i)=>hoop(b,i.w,i.d),boxes:(b,i)=>boxes(b,i.w,i.d),
-    mirror:(b,i)=>mirror(b,i.w,i.h||70,0,(i.base??105)+(i.h||70)/2,0,"honey"),
+    mirror:(b,i,r)=>mirror(b,i.w,i.h||70,0,(i.base??105)+(i.h||70)/2,0,r==="invitados"?"walnut":"honey"),
     curtain:curtains,roller,art:(b,i)=>artwork(b,i.w,i.d,i),fan:(b,i,r)=>fan(b,i.w,i.d,i.base,["invitados","flexible"].includes(r)?"ivory":"maple"),
     rail:(b,i)=>rail(b,i.w,i.d,i.h),banister:(b,i)=>rail(b,i.w,i.d,i.h),
     counter,sink,hob,drainer:(b,i)=>{
