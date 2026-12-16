@@ -69,6 +69,8 @@ parser.add_argument(
         "acceso",
         "porche",
         "chimenea",
+        "cine-sofa",
+        "cine-detalle",
         "sofa",
         "comedor",
         "planta",
@@ -80,6 +82,7 @@ parser.add_argument(
     default="pano",
 )
 parser.add_argument("--output", type=Path)
+parser.add_argument("--cabinet-height", type=int, default=38)
 parser.add_argument("--cpu", action="store_true")
 parser.add_argument(
     "--porch-layout",
@@ -95,14 +98,20 @@ args = parser.parse_args(
     sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
 )
 porch_study = args.view.startswith("mesa-")
+cinema = args.view.startswith("cine-")
 if args.floor_pass and not porch_study:
     parser.error("--floor-pass requiere una vista mesa-*")
-if args.neutral_light and (args.paint_mask or args.finish_mask or args.view != "pano" or args.camera == "centro"):
-    parser.error("--neutral-light requiere una panorámica de estudio y su máscara de pintura")
+if args.neutral_light and not cinema and (args.paint_mask or args.finish_mask or args.view != "pano" or args.camera == "centro"):
+    parser.error("--neutral-light requiere una vista de cine o una panorámica de estudio")
 if args.paint_mask and (args.finish_mask or not (args.view == "mesa-pano" or (args.view == "pano" and args.camera != "centro"))):
     parser.error("--paint-mask requiere una panorámica del porche, del umbral o de la corredera")
 if args.output is None:
-    if porch_study:
+    if cinema:
+        suffix = "-sin" if args.sin_pufs and args.view == "cine-sofa" else ""
+        if args.neutral_light:
+            suffix += "-neutra"
+        args.output = HERE / "cine" / f"{args.view}-{args.cabinet_height}{suffix}.jpg"
+    elif porch_study:
         suffix = "" if args.porch_layout == "lateral" else "-" + args.porch_layout
         args.output = (
             HERE.parents[1]
@@ -1023,6 +1032,17 @@ fireplace, _ = json.JSONDecoder().raw_decode(data.split("window.salonFireplace =
 bay = fireplace["tvBay"]
 mantel, hearth = fireplace["mantel"], fireplace["hearth"]
 tv, bookcase = fireplace["screen"], fireplace["bookcase"]
+study = fireplace["cinema"]
+
+
+@contextmanager
+def regular_layout():
+    # Preserve the random sequence and existing geometry in every other view.
+    before = set(sc.objects) if cinema else None
+    yield
+    if cinema:
+        for obj in set(sc.objects) - before:
+            obj.hide_render = True
 # La altura del hueco es una dimensión, no una cota sobre el pavimento.
 # El levantamiento y la pared estimada en planta coinciden al centímetro.
 span_cm = Y * 100 - fireplace["centreY"] - mantel["width"] / 2
@@ -1104,6 +1124,7 @@ with frame(-X, fireplace["centreY"]/100, 0, pi / 2):
             0.019,
             bark,
         )
+with regular_layout(), frame(-X, fireplace["centreY"]/100, 0, pi / 2):
     box("TV · marco delgado", (0, -0.082, tv["centreZ"]/100),
         (tv["width"]/100, 0.057, tv["height"]/100), black, 0.013)
     box(
@@ -1114,7 +1135,7 @@ with frame(-X, fireplace["centreY"]/100, 0, pi / 2):
         0.006,
     )
 # Librería baja, entre chimenea y jardín.
-with frame(-X, bookcase["centreY"]/100, 0, pi / 2):
+with regular_layout(), frame(-X, bookcase["centreY"]/100, 0, pi / 2):
     length = bookcase["width"]/100
     depth = bookcase["depth"]/100
     for xx in [-0.415, 0.415]:
@@ -1289,9 +1310,10 @@ with frame(0.47, 0.59):
         oak["x"],
         52,
     )
-    branch_vase(0.015, 0.32, 0.403, 0.83, clear=True)
+    with regular_layout():
+        branch_vase(0.015, 0.32, 0.403, 0.83, clear=True)
 # Butaca de roble y lona, inclinada hacia el centro del salón.
-with frame(-2.01, 2.50, 0, math.radians(26)):
+with regular_layout(), frame(-2.01, 2.50, 0, math.radians(26)):
     for s in (-1, 1):
         rod(
             "Butaca · pata delantera",
@@ -1342,6 +1364,27 @@ with frame(-2.01, 2.50, 0, math.radians(26)):
     sewn_pillow("Butaca · almohadón de respaldo", (0, .215, .639),
                 .54, .441, .118, upholstery, (math.radians(-14), 0, 0))
 
+
+if cinema:
+    cabinet = study["cabinet"]
+    if args.cabinet_height not in cabinet["heights"]:
+        parser.error("Altura de mueble no prevista")
+    w, d, h = cabinet["width"]/100, cabinet["depth"]/100, args.cabinet_height/100
+    centre = (fireplace["centreY"] + (mantel["width"] + bay["width"])/2)/100
+    # The plinth clears the skirting. The slatted centre panel is flanked
+    # by two flat doors, with no handles or equipment above the top.
+    with frame(-X + .032, centre, 0, pi/2):
+        box("Zócalo retranqueado", (0,-d/2,.033), (w-.19,d-.12,.066), wood["x"],.004)
+        box("Interior en sombra", (0,-(d-.025)/2,(h+.064)/2), (w-.018,d-.025,h-.075), black,.003)
+        for z in [.076,h-.012]:
+            box("Tablero de roble", (0,-d/2,z), (w,d,.024), oak["x"],.005)
+        for s in [-1,1]:
+            box("Costado", (s*(w/2-.011),-d/2,(h+.064)/2), (.022,d,h-.112), oak["z"],.003)
+            box("Puerta enrasada", (s*(w/3-.011),-d+.011,(h+.058)/2),
+                (w/3-.032,.022,h-.132), oak["x"],.003)
+        for i in range(24):
+            box("Listón", ((i-11.5)*w/72,-d+.011,(h+.058)/2),
+                (.017,.022,h-.132), oak["z"],.002)
 
 # Pufs pera, con seis paños, base achatada e inclinación posterior.
 def beanbag(x, y, turn, seed):
@@ -1991,9 +2034,10 @@ area(
     (1, 0.96, 0.90),
 )
 area("Luz del vestíbulo", (-1.18, -4.65, 2.42), (-1.18, -4.45, 0), 32, 1.23, 1.8)
-pointlight(
-    "Lámpara de sobremesa", (-X + 0.178, 1.90, 1.13), 1.2, 0.050, (1, 0.75, 0.49)
-)
+if not cinema:
+    pointlight(
+        "Lámpara de sobremesa", (-X + 0.178, 1.90, 1.13), 1.2, 0.050, (1, 0.75, 0.49)
+    )
 sun = bpy.data.lights.new("Sol suave del jardín", "SUN")
 sun.energy = 2.40
 sun.angle = 0.080
@@ -2114,15 +2158,20 @@ else:
         "sofa": ((-2.10, -.18, 1.30), (2.31, .10, .65)),
         "comedor": ((-0.32, 1.82, 1.55), (-0.14, -2.40, 1.20)),
     }
-    pos, target = locations[args.view]
+    if cinema:
+        view = study["cameras"][args.view.removeprefix("cine-")]
+        pos = (-X + view["distance"]/100, view["centreY"]/100, view["eye"]/100)
+        target = (-X, pos[1], pos[2])
+    else:
+        pos, target = locations[args.view]
     cam.location = pos
     cam.rotation_euler = (
         (Vector(target) - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
     )
-    cd.lens = 24.0
+    cd.lens = 36 * view["distance"]/view["span"] if cinema else 24.0
     cd.sensor_width = 36.0
     cd.sensor_fit = "HORIZONTAL"
-    sc.render.resolution_y = round(args.width * 2 / 3)
+    sc.render.resolution_y = round(args.width * (9/16 if cinema else 2/3))
 sc.render.resolution_x = args.width
 sc.render.resolution_percentage = 100
 sc.view_settings.view_transform = "AgX"
@@ -2136,7 +2185,7 @@ print(
     f"Escena: {len(sc.objects)} objetos, {args.view}, {sc.render.resolution_x} × {sc.render.resolution_y}.",
     flush=True,
 )
-if args.neutral_light:
+if args.neutral_light and not cinema:
     from tempfile import TemporaryDirectory
     from PIL import Image, ImageChops
 
@@ -2182,6 +2231,9 @@ if args.finish_mask or args.paint_mask:
         return m
 
     black_mask = emission_mask("Oclusión", (0, 0, 0))
+    if cinema:
+        ceiling_mask = emission_mask("Techo", (0, 0, 1))
+        sc.render.dither_intensity = 0
     if args.paint_mask:
         painted_walls = emission_mask("Pintura de paredes", (1, 0, 0))
         painted_ceiling = emission_mask("Pintura de techo", (0, 1, 0))
@@ -2222,6 +2274,10 @@ if args.finish_mask or args.paint_mask:
             elif obj.active_material == glass:
                 # The table must transmit the coverage of the ground beneath it.
                 continue
+        elif cinema and obj.name.startswith(("Pared longitudinal", "Muro jardín", "Dintel jardín", "Cornisa de pared")):
+            mask = wall_mask
+        elif cinema and obj.name.startswith("Techo continuo"):
+            mask = ceiling_mask
         elif obj == tiles or obj.name.startswith("Base de juntas de arcilla"):
             mask = floor_mask
         elif obj.name.startswith(("Pared comedor", "Dintel interior")):

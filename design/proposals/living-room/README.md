@@ -25,6 +25,29 @@ El propietario confirmó que el [hueco del televisor actual](index.html#hueco-tv
 
 La [ficha compartida](../house/rooms/fireplace.js) distingue el hueco medido de las piezas de la propuesta. La [escena del salón](panorama/scene.py) y el [recorrido 3D](../house/index.html?vista=visita-131454#salon) usan la misma repisa de 1,72 m y la misma solera de 1,63 m. En la planta se representa el ancho medido desde el extremo de la repisa hacia el porche. El tramo estimado del modelo mide 2,125 m (6,63 / 2 − 0,33 − 1,72 / 2). Se mantienen las posiciones de la chimenea y la pared. La diferencia de 5 mm queda dentro de la precisión del modelo. En la [propuesta](index.html#chimenea), el televisor queda sobre la repisa y la librería baja y la butaca ocupan el lado del porche.
 
+### Alternativa de proyección con el BenQ TK705i
+
+El [estudio de proyección](index.html#proyeccion) supone una pared lisa una vez retirada la librería de la visita. Conserva la chimenea y el sofá. Prescinde del televisor, la librería baja, la lámpara de pie, la butaca y el jarrón alto de la propuesta. El mueble de roble mide 180 × 36 cm y deja 16 cm a cada lado. Se comparan alturas totales de 38 y 52 cm. Los acabados y los pufs siguen la selección del salón. La propuesta de TV y los originales siguen disponibles.
+
+La [tabla del TK705i, pág. 29](https://esupportdownload.benq.com/esupport/PROJECTOR%20FOR%20CONSUMER/UserManual/TK705i/TK705i_UM_EN_260325140332.pdf#page=29) da una distancia de 1,77 a 2,30 m para 80″ en 16:9. La planta sitúa la lente en el eje del hueco, a 2,10 m de la pared, sobre un soporte móvil. El frente del sofá queda a unos 4,61 m según el modelo. La planta es parcial y las posiciones del sofá y del soporte son estimaciones. Las vistas frontales solo muestran la pared y el mobiliario. El dibujo proyectado sirve para evaluar encuadre y tamaño, sin simular contraste ni luminosidad reales.
+
+Con la lente nivelada a 50 cm del suelo y sin corrección digital, se representa la imagen de 80″ entre 50 y 149,6 cm. Deja 12 cm sobre el mueble de 38 cm. La cota de arranque del hueco queda en blanco hasta medirla. El alzado ilustra provisionalmente el caso en que los 152 cm empiecen en el suelo. Antes de fabricar, comprobar el paño útil, la altura de la lente y el encuadre real con el proyector.
+
+Para regenerar las vistas con el entorno de Blender de la escena, ejecutar desde este directorio. Las dos iluminaciones comparten la máscara de geometría.
+
+```sh
+for height in 38 52; do
+  for pass in --finish-mask --neutral-light; do
+    for view in cine-sofa cine-detalle; do
+      python3 panorama/scene.py --view "$view" --cabinet-height "$height" --width 1600 --samples 48 "$pass"
+    done
+    python3 panorama/scene.py --view cine-sofa --sin-pufs --cabinet-height "$height" --width 1600 --samples 48 "$pass"
+  done
+done
+python3 panorama/bundle_local.py
+node verify-cine.cjs
+```
+
 ## La distribución representada
 
 La última lámina del [dossier](../../dossiers/villa-21-current.pdf#page=65) muestra un sofá largo frente a la chimenea y dos pufs de pera en el extremo próximo al comedor, orientados hacia el jardín. La página 26 proponía blanco cálido para puertas y ventanal. En el modelo del salón, los propietarios eligieron Neutral White para las puertas. El porche cubierto, su mesa y la reja del hueco aparecen en la visita. La imagen original de la página 65 se conserva íntegra.

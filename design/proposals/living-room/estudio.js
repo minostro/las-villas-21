@@ -131,6 +131,7 @@
     if(plan && result==="ready") byId("planta-base").hidden=true;
   }
   const config={get eye(){return eye();},state,get stem(){return stem();},status,listen:fn=>listeners.add(fn)};
+  window.salonCinema={state,listen:config.listen,showMedia:references.showMedia};
   const planConfig = {...config, get stem(){return "planta-"+layout;}};
   SalonFinishes.planView(byId("planta-acabada"), planConfig).catch(error => status(true,"error",error));
 

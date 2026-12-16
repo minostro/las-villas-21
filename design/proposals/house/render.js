@@ -39,7 +39,7 @@ const HouseRender = (() => {
   function canvas(w,h) {
     const node=document.createElement("canvas"); node.width=w;node.height=h;return node;
   }
-  function bitmap(img,w=img.naturalWidth,h=img.naturalHeight) {
+  function bitmap(img,w=img.naturalWidth ?? img.width,h=img.naturalHeight ?? img.height) {
     const c=canvas(w,h),ctx=c.getContext("2d",{willReadFrequently:true});
     ctx.drawImage(img,0,0,w,h);return c;
   }

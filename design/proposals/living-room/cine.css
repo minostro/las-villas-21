@@ -1,0 +1,57 @@
+.cine-entry { display: inline-block; margin-top: 10px; font-weight: 600; color: var(--clay); }
+#proyeccion { margin-block: 24px; padding-top: 24px; }
+.cine-head, .cine-bar, .cine-controls label {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.cine-head { margin-bottom: 20px; align-items: end; flex-wrap: wrap; }
+.cine-head small { color: var(--clay); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; font-weight: 650; }
+.cine-head h2 { margin: 4px 0 0; font-size: clamp(29px, 3vw, 42px); letter-spacing: -.025em; line-height: 1.1; }
+.cine-head a, .cine-info, .cine-controls, .cine-bar, .cine-tabs { font-size: 14px; }
+.cine-body { display: grid; grid-template-columns: minmax(0,1fr) clamp(300px,26vw,360px); gap: clamp(18px,2.4vw,38px); }
+.cine-preview { min-width: 0; }
+.cine-tabs, .cine-sizes { display: flex; gap: 6px; }
+.cine-tabs { flex-wrap: wrap; margin-bottom: 12px; }
+.cine-tabs button { border-radius: 30px; }
+.cine-sizes button { flex: 1; padding-inline: 4px; font-variant-numeric: tabular-nums; }
+#proyeccion button[aria-pressed="true"] { color: white; background: var(--clay); }
+.cine-preview figure { margin: 0; }
+.cine-frame { width: 100%; display: block; padding: 0; border: 0; cursor: zoom-in; position: relative; overflow: hidden; aspect-ratio: 16/9; background: #e7e1d6; border-radius: 6px; }
+.cine-frame:enabled::after { content: "⤢"; position: absolute; right: 8px; bottom: 8px; color: var(--ink); background: #fff9; border-radius: 4px; font-size: 20px; line-height: 26px; width: 26px; }
+#lamina-contenido > .cine-large { height: auto; max-height: 76svh; overflow: auto; }
+.cine-large img { display: block; width: max(100%, 900px); }
+.cine-frame canvas, .cine-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+#cine-load { position: absolute; inset: 0; display: grid; place-items: center; background: #eee8ddd9; }
+#cine-caption { margin: 8px 0; }
+.cine-bar { flex-wrap: wrap; }
+.cine-bar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+#proyeccion input { accent-color: var(--clay); }
+#cine-on { margin: 0; width: 17px; height: 17px; }
+.cine-controls { display: grid; align-content: start; gap: 15px; border-left: 1px solid var(--line); padding-left: clamp(16px,2vw,32px); }
+.cine-controls fieldset, .cine-controls legend { padding: 0; margin: 0; border: 0; min-width: 0; }
+.cine-controls legend, .cine-controls label { font-weight: 600; margin-bottom: 6px; }
+.cine-controls p { font-size: 13px; margin: 4px 0 0; color: var(--muted); }
+#cine-bottom { width: 100%; margin: 0; display: block; height: 26px; }
+#cine-height { color: var(--clay); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#cine-fit { background: #e5ebde; padding: 12px 14px; border-radius: 5px; color: #354734; }
+#cine-fit p { color: inherit; }
+#cine-fit[data-fit="no"] { background: #f5e4d9; color: #80391e; }
+.cine-controls label[for="cine-base"] { font-size: 13px; margin: 0; }
+.cine-controls label span { white-space: nowrap; font-weight: 400; }
+#cine-base { font: inherit; background: white; color: var(--ink); border: 1px solid var(--line); padding: 8px; border-radius: 5px; width: 100px; }
+.cine-info { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; border-top: 1px solid var(--line); margin-top: 24px; padding-top: 20px; }
+.cine-info h3 { margin: 0; font: 400 23px var(--serif); }
+.cine-info a, #cine-plan { color: var(--clay); }
+#cine-plan { padding: 0; min-height: 0; border: none; text-decoration: underline; text-underline-offset: .24em; }
+@media (max-width: 890px) {
+  .cine-body { grid-template-columns: 1fr; }
+  .cine-controls { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 16px 0 0; border: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 620px) {
+  .cine-info, .cine-controls { grid-template-columns: 1fr; }
+  .cine-tabs { gap: 4px; }
+  .cine-tabs button { flex: auto; padding: 4px 5px; font-size: 12px; }
+  .cine-bar { gap: 6px; font-size: 13px; }
+  .cine-bar button { padding: 6px 8px; }
+  .cine-controls { gap: 12px; }
+  #cine-base { font-size: 16px; width: 113px; }
+}

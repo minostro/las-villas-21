@@ -6,13 +6,15 @@
   <title>Salón y comedor · Villa 21</title>
   <link rel="stylesheet" href="panorama/viewer.css"><link rel="stylesheet" href="estudio.css?v=c7292674c4"><link rel="stylesheet" href="../kitchen/selector/terra.css">
   <link rel="stylesheet" href="../kitchen/selector/paint.css?v=2fad432768"><script defer src="../kitchen/selector/paint.js?v=56fcd0050a"></script>
-  <script defer src="../kitchen/selector/formas.js"></script><script defer src="../kitchen/selector/terra.js?v=6fd62a15f0"></script><script defer src="../house/render.js?v=6ca75abb0b"></script>
-  <script defer src="../house/rooms/fireplace.js?v=ca3e976746"></script>
+  <script defer src="../kitchen/selector/formas.js"></script><script defer src="../kitchen/selector/terra.js?v=6fd62a15f0"></script><script defer src="../house/render.js?v=b88f185429"></script>
+  <script defer src="../house/rooms/fireplace.js?v=8bf0375d95"></script>
   <script defer src="../house/rooms/ground.js?v=5aa701836e"></script><script defer src="../../../site/angle-index/catalog.js?v=2aa6a23c76"></script>
   <script defer src="../../../site/room-tour/navigation.js?v=53d850c962"></script>
-  <script defer src="../house/rooms/gallery-paint-salon.js?v=f6a3e4a163"></script><script defer src="../kitchen/selector/gallery-photo.js?v=8ae5bf0322"></script><script defer src="estudios-foto.js?v=05834ca832"></script><script defer src="views.js?v=dad54c662f"></script>
-  <script defer src="../house/surface-gl.js"></script><script defer src="acabados.js?v=7948c1a5a6"></script><script defer src="estudio.js?v=ac47574822"></script>
+  <script defer src="../house/rooms/gallery-paint-salon.js?v=f6a3e4a163"></script><script defer src="../kitchen/selector/gallery-photo.js?v=8ae5bf0322"></script><script defer src="estudios-foto.js?v=05834ca832"></script><script defer src="views.js?v=c2bae601bb"></script>
+  <script defer src="../house/surface-gl.js"></script><script defer src="acabados.js?v=7948c1a5a6"></script><script defer src="estudio.js?v=9a2de666e3"></script>
   <script defer src="panorama/viewer.js"></script>
+  <link rel="stylesheet" href="cine.css?v=3f268ef2a4">
+  <script defer src="cine.js?v=110a1164f9"></script>
   <link rel="stylesheet" href="../../../site/room-tour/navigation.css?v=c1f39795b5">
 </head>
 <body data-page="salon">
@@ -20,7 +22,7 @@
   <main>
     <h1>Salón y comedor</h1>
     <div class="estudio">
-    <section class="visor" aria-label="Propuesta en 360°">
+    <section class="visor" id="salon-360" aria-label="Propuesta en 360°">
       <div class="marco">
         <img id="original" width="5120" height="2560" alt="Panorámica completa de la propuesta">
         <canvas id="vista" tabindex="0" role="group" aria-label="Propuesta del salón en 360 grados" aria-describedby="ayuda" hidden></canvas>
@@ -45,6 +47,7 @@
       </section>
       <section><h2 id="distribucion">Distribución</h2>
         <div class="modos"><a data-pufs="con" href="?pufs=con">Con los dos pufs</a><a data-pufs="sin" href="?pufs=sin">Sin pufs</a></div>
+        <a class="cine-entry" href="#proyeccion">Probar proyector y mueble bajo ↘</a>
       </section>
       <div id="materiales">
         <section id="suelo" aria-label="Suelo TERRA"></section>
@@ -52,6 +55,65 @@
       </div>
     </aside>
     </div>
+    <section class="bloque" id="proyeccion" aria-labelledby="cine-title">
+      <div class="cine-head">
+        <div><small>Alternativa · BenQ TK705i</small>
+          <h2 id="cine-title">Proyección junto a la chimenea</h2></div>
+        <a href="#salon-360">Volver al salón en 360° ↑</a>
+      </div>
+      <div class="cine-body">
+        <div class="cine-preview">
+          <div class="cine-tabs" role="group" aria-label="Vistas de la propuesta de proyección">
+            <button data-cine-view="sofa" aria-pressed="true">Desde el sofá</button>
+            <button data-cine-view="detalle" aria-pressed="false">Detalle</button>
+            <button data-cine-view="alzado" aria-pressed="false">Cotas</button>
+            <button data-cine-view="planta" aria-pressed="false">En planta</button>
+            <button data-cine-view="foto" aria-pressed="false">Foto actual</button>
+          </div>
+          <figure>
+            <button class="cine-frame" id="cine-enlarge" type="button" aria-label="Ampliar la vista del salón" aria-haspopup="dialog" disabled>
+              <canvas id="cine-canvas" width="1600" height="900" role="img" aria-label="Proyección y mueble bajo junto a la chimenea"></canvas>
+              <img id="cine-source" src="../../../site/photos/building-survey/page-31-image147.jpg" loading="lazy" alt="Librería de madera y televisor actual junto a la chimenea" hidden>
+              <span id="cine-load" role="status">Preparando la vista…</span>
+            </button>
+            <figcaption id="cine-caption"></figcaption>
+          </figure>
+          <div class="cine-bar">
+            <label><input id="cine-on" type="checkbox" checked> Proyección encendida</label>
+            <button id="cine-export" disabled>Guardar imagen ↓</button>
+          </div>
+        </div>
+        <form id="cine-controls" class="cine-controls">
+          <fieldset><legend>Imagen en la pared</legend>
+            <div class="cine-sizes" id="cine-sizes"></div>
+            <p id="cine-image"></p>
+          </fieldset>
+          <fieldset><legend>Mueble de roble</legend>
+            <div class="cine-sizes" id="cine-cabinets"></div>
+            <p id="cine-size"></p>
+          </fieldset>
+          <div>
+            <label for="cine-bottom">Borde inferior de la imagen <output id="cine-height" for="cine-bottom"></output></label>
+            <input id="cine-bottom" type="range" min="35" max="115" step="1" value="50">
+          </div>
+          <div id="cine-fit" role="status"><strong id="cine-gap"></strong><p id="cine-limit"></p></div>
+          <label for="cine-base">Inicio del hueco sobre el suelo
+            <span><input id="cine-base" type="number" min="0" max="115" step="any" placeholder="Sin medir"> cm</span>
+          </label>
+          <button type="reset">Restablecer el estudio</button>
+        </form>
+      </div>
+      <div class="cine-info">
+        <div><h3>¿Dónde poner el proyector?</h3>
+          <p id="cine-throw"></p>
+          <p><button id="cine-plan">Ver el haz en planta</button> · <a href="https://esupportdownload.benq.com/esupport/PROJECTOR%20FOR%20CONSUMER/UserManual/TK705i/TK705i_UM_EN_260325140332.pdf#page=29" target="_blank" rel="noopener">Tabla de BenQ, pág. 29</a></p>
+        </div>
+        <div><h3>Qué falta medir</h3>
+          <p>El hueco mide <strong id="cine-bay"></strong>. Mide desde el suelo hasta el punto donde empiezan los 152 cm e introduce esa cota arriba. Antes de encargar el mueble, comprueba el paño libre y prueba la imagen con el proyector nivelado.</p>
+          <p><a href="#chimenea">Comparar con la propuesta de TV</a> · <a href="../../../site/photos/visit-2026-12-10/web/2026-12-10%2013.14.54.webp">Visita de las 13:14:54</a></p>
+        </div>
+      </div>
+    </section>
     <section class="bloque" id="referencias" aria-labelledby="titulo-dossier">
       <h2 id="titulo-dossier">Fotos de la visita y dossier</h2>
       <p class="leyenda-camara">La imagen central muestra tu selección de pufs, pintura y suelo. La flecha del plano indica la posición aproximada y la dirección de la cámara.</p>
@@ -74,6 +136,7 @@
           <p><strong id="medida-tv"></strong></p>
           <p>Mirando de frente a la chimenea, el hueco queda a la derecha, hacia el porche. La propuesta sitúa el televisor sobre la repisa y reserva ese espacio para la librería baja y la butaca.</p>
           <div class="enlaces-tv"><a href="#chimenea">Comparar foto y propuesta</a>
+            <a href="#proyeccion">Probar proyector y mueble bajo</a>
             <a href="../house/index.html?vista=visita-131454#salon">Ver la chimenea en 3D</a>
             <a href="panorama/salon-medidas.jpg" download>Descargar plano con medidas (JPG)</a></div>
         </div>

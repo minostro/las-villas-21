@@ -263,5 +263,5 @@ function livingRoomReferences(state,selectPaint,saveFloorModel) {
   window.addEventListener("hashchange",openBookmark);
   studies.update();
   photoEditor.refresh();
-  return {openSource, updateFloor, updateStudies(){photoEditor.refresh();studies.update();}};
+  return {showMedia, openSource, updateFloor, updateStudies(){photoEditor.refresh();studies.update();}};
 }
