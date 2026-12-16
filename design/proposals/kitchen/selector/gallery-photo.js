@@ -86,7 +86,7 @@ function galleryPhotoEditor({roomId, root, angles, show, getSelection, select}) 
   }
   const thumbnails = [];
   let galleryKey = "", galleryRevision = 0;
-  function attach(figure,path,captionText="Pintura sobre la foto") {
+  function attach(figure,path,captionText="Solo pintura · distribución original") {
     if (!hasSurface(path)) return;
     const caption = figure.querySelector("figcaption"), button = figure.querySelector(".miniatura");
     button.dataset.probarPintura = path;

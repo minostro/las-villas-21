@@ -19,6 +19,12 @@ Se revisaron los siete vídeos del repositorio y las fotografías de inspección
 | Encuentro con la corredera | IMG_2962, 0:47, e inspección, imagen 100 |
 | Paso lateral y resalte del hogar | Inspección, imágenes 137 y 138 |
 
+## Medidas junto a la chimenea · 16 de diciembre de 2026
+
+El propietario confirmó que el [hueco del televisor actual](index.html#hueco-tv) mide **2,12 m de ancho** (captura 2) y **1,52 m de alto** (captura 1). Mirando de frente a la chimenea, está a la derecha, hacia el porche. Se ve en la [foto de inspección 147](../../../site/photos/building-survey/page-31-image147.jpg) y en la [visita del 10 de diciembre a las 13:14:54](../../../site/photos/visit-2026-12-10/web/2026-12-10%2013.14.54.webp). Las capturas no fijan la altura del borde inferior sobre el suelo.
+
+La [ficha compartida](../house/rooms/fireplace.js) distingue el hueco medido de las piezas de la propuesta. La [escena del salón](panorama/scene.py) y el [recorrido 3D](../house/index.html?vista=visita-131454#salon) usan la misma repisa de 1,72 m y la misma solera de 1,63 m. En la planta se representa el ancho medido desde el extremo de la repisa hacia el porche. El tramo estimado del modelo mide 2,125 m (6,63 / 2 − 0,33 − 1,72 / 2). Se mantienen las posiciones de la chimenea y la pared. La diferencia de 5 mm queda dentro de la precisión del modelo. En la [propuesta](index.html#chimenea), el televisor queda sobre la repisa y la librería baja y la butaca ocupan el lado del porche.
+
 ## La distribución representada
 
 La última lámina del [dossier](../../dossiers/villa-21-current.pdf#page=65) muestra un sofá largo frente a la chimenea y dos pufs de pera en el extremo próximo al comedor, orientados hacia el jardín. La página 26 proponía blanco cálido para puertas y ventanal. En el modelo del salón, los propietarios eligieron Neutral White para las puertas. El porche cubierto, su mesa y la reja del hueco aparecen en la visita. La imagen original de la página 65 se conserva íntegra.

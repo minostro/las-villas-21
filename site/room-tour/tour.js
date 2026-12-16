@@ -5,20 +5,38 @@ const buttons = [...floors.querySelectorAll("button")];
 const sections = [...document.querySelectorAll(".floor-section")];
 const count = document.querySelector("#count");
 
+// Only redirect known room bookmarks or a legacy camera URL.
+const roomId = location.hash.slice(1);
+const legacy = new URLSearchParams(location.search);
+if (visitCatalog.rooms.some(r=>r.id===roomId) ||
+    ["vista","mesa","base","modelo","foto","seccion","madera","tabica"].some(key=>legacy.has(key))) {
+  const target = new URL(VillaNav.roomURL(roomId));
+  target.search = location.search;
+  location.replace(target.href);
+}
+
+function filterFloors(button) {
+  const targets = button.getAttribute("aria-controls").split(" ");
+  let visible = 0;
+  for (const section of sections) {
+    section.hidden = !targets.includes(section.id);
+    if (!section.hidden) visible += section.querySelectorAll(".room").length;
+  }
+  for (const choice of buttons) choice.setAttribute("aria-pressed", String(choice === button));
+  count.textContent = visible === 1 ? "1 espacio" : visible + " espacios";
+}
+function restoreFilter() {
+  filterFloors(buttons.find(b=>b.getAttribute("aria-controls")===location.hash.slice(1)) ?? buttons[0]);
+}
 for (const button of buttons) {
   button.addEventListener("click", () => {
-    const targets = button.getAttribute("aria-controls").split(" ");
-    let visible = 0;
-    for (const section of sections) {
-      section.hidden = !targets.includes(section.id);
-      if (!section.hidden) visible += section.querySelectorAll(".room").length;
-    }
-    for (const choice of buttons) {
-      choice.setAttribute("aria-pressed", String(choice === button));
-    }
-    count.textContent = visible === 1 ? "1 espacio" : visible + " espacios";
+    const hash = button===buttons[0] ? "#estancias" : "#"+button.getAttribute("aria-controls");
+    if (hash!==location.hash) history.pushState(null,"",hash);
+    filterFloors(button);
   });
 }
+window.addEventListener("hashchange",restoreFilter);
+restoreFilter();
 floors.hidden = false;
 
 // Load a visit photo only on request. Its full frame opens in the room viewer.

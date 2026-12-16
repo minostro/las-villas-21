@@ -63,10 +63,11 @@
     '250,121 255,118 258,186 251,184'
   ]);
   const living = {
+    modelKey: 'villa21.living-room.floor-model.v1',
     id: 'salon', name: 'Salón y comedor', level: 'Planta baja', pages: [65, 26, 55, 48],
     defaultShape: 'hexagono', defaultColor: '2B',
-    brief: 'La página 65 coloca dos pufs verdes frente al jardín y el sofá junto a la pared opuesta a la chimenea. La galería muestra esa distribución. Aquí puedes probar el panal rosado 2B y la carpintería blanca sobre las fotos de los muebles actuales.',
-    scale: 'Crujía de 6,05 m y fondo de 7,00 m en el plano. La perspectiva sigue el ventanal, el mueble de la chimenea y la banda del pavimento. Medir el ancho interior y el hueco entre el sofá y el hogar antes de mover el mobiliario.',
+    brief: 'Estudio de las fotos originales. El suelo y la pintura se comparten con la propuesta en 360°. La mesa de cristal y la carpintería cambian solo en estas fotos. En el modelo puedes comparar los pufs y consultar la planta amueblada.',
+    scale: 'El hueco del televisor actual, a la derecha de la chimenea, mide ' + window.salonFireplace.bayText + '. El plano indica una crujía de 6,05 m y un fondo de 7,00 m. Medir el ancho interior y el hueco entre el sofá y el hogar antes de mover el mobiliario.',
     toggles: [{ id: 'mesa', name: 'Mesa de centro de cristal', default: true },
       { id: 'carpinteria', name: 'Carpintería en blanco cálido', default: false }],
     views: [
@@ -347,7 +348,7 @@
         wall: landscape.plane([530, 85], '379,171 477,222 466,327 382,205',
           '379,171 477,222 475,257 478,270 474,297 473,300 466,307 461,321 382,205 379,203',
           ['463,320 473,301 477,298 476,303 473,304 464,325']),
-        rug: { quad: landscape.points('352,208 375,210 389,241 354,238'), cm: [70,180], color: '#b7a08a' } },
+        rug: { quad: landscape.points('352,208 375,210 389,241 354,238'), cm: [70,180] } },
       { name: 'Desde el aseo', image: media + 'pasillo-desde-aseo.jpg',
         paint: {
           walls: plaster(portrait, [
@@ -379,7 +380,7 @@
           '0,792 15,776 29,748 145,481 152,478 160,454 158,440 166,437 218,436 221,451 229,455 233,493 244,495 246,486 251,488 256,493 258,587 264,600 276,605 297,608 337,696 338,710 409,910 0,910'),
         wall: portrait.plane([530, 85], '30,502 145,428 145,481 30,739',
           '0,497 140,416 144,437 146,477 32,738 23,750 9,699 0,677'),
-        rug: { quad: portrait.points('164,518 235,517 247,582 147,587'), cm: [70,180], color: '#b7a08a' } },
+        rug: { quad: portrait.points('164,518 235,517 247,582 147,587'), cm: [70,180] } },
       { id: 'puerta', name: 'De frente a la puerta', image: media + 'puerta-frontal.webp',
         paint: {
           walls: plaster(hallDoor, [
@@ -436,7 +437,7 @@
         note: 'El encuentro entre el suelo del salón y el del pasillo se sitúa aproximadamente a la altura del pie de la hoja acristalada izquierda y su encuentro con la hoja derecha.',
         floor: portrait.plane([135,530], '153,405 198,405 279,541 126,550',
           '154,675 134,440 148,423 154,419 166,403 199,404 202,465 217,475 224,540 278,535 304,600 308,650 311,675 294,672 284,669 279,658 275,656 274,664 270,670 268,676'),
-        rug: { quad: portrait.points('158,438 191,438 196,485 148,486'), cm: [70,180], color: '#b7a08a' } }
+        rug: { quad: portrait.points('158,438 191,438 196,485 148,486'), cm: [70,180] } }
     ]
   };
 

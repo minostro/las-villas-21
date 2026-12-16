@@ -4,15 +4,19 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f5ef"><link rel="icon" href="data:,">
   <title>Salón y comedor · Villa 21</title>
-  <link rel="stylesheet" href="panorama/viewer.css"><link rel="stylesheet" href="estudio.css?v=97fe1f798c"><link rel="stylesheet" href="../kitchen/selector/terra.css">
+  <link rel="stylesheet" href="panorama/viewer.css"><link rel="stylesheet" href="estudio.css?v=c7292674c4"><link rel="stylesheet" href="../kitchen/selector/terra.css">
   <link rel="stylesheet" href="../kitchen/selector/paint.css?v=2fad432768"><script defer src="../kitchen/selector/paint.js?v=56fcd0050a"></script>
-  <script defer src="../kitchen/selector/formas.js"></script><script defer src="../kitchen/selector/terra.js?v=6fd62a15f0"></script><script defer src="../house/render.js?v=b202b0b7a1"></script>
-  <script defer src="../house/rooms/ground.js?v=90f31d595b"></script><script defer src="../../../site/angle-index/catalog.js?v=27fcd47f60"></script><script defer src="../house/rooms/gallery-paint-salon.js?v=f6a3e4a163"></script><script defer src="../kitchen/selector/gallery-photo.js?v=0f9d0771cc"></script><script defer src="estudios-foto.js?v=05834ca832"></script><script defer src="views.js?v=b59697b5a4"></script>
-  <script defer src="../house/surface-gl.js"></script><script defer src="acabados.js?v=7948c1a5a6"></script><script defer src="estudio.js?v=26741c543e"></script>
+  <script defer src="../kitchen/selector/formas.js"></script><script defer src="../kitchen/selector/terra.js?v=6fd62a15f0"></script><script defer src="../house/render.js?v=50abddd3a2"></script>
+  <script defer src="../house/rooms/fireplace.js?v=ca3e976746"></script>
+  <script defer src="../house/rooms/ground.js?v=6858753f3a"></script><script defer src="../../../site/angle-index/catalog.js?v=028909c8f9"></script>
+  <script defer src="../../../site/room-tour/navigation.js?v=53d850c962"></script>
+  <script defer src="../house/rooms/gallery-paint-salon.js?v=f6a3e4a163"></script><script defer src="../kitchen/selector/gallery-photo.js?v=8ae5bf0322"></script><script defer src="estudios-foto.js?v=05834ca832"></script><script defer src="views.js?v=dad54c662f"></script>
+  <script defer src="../house/surface-gl.js"></script><script defer src="acabados.js?v=7948c1a5a6"></script><script defer src="estudio.js?v=ac47574822"></script>
   <script defer src="panorama/viewer.js"></script>
+  <link rel="stylesheet" href="../../../site/room-tour/navigation.css?v=c1f39795b5">
 </head>
-<body>
-  <header><a class="marca" href="../../../index.html#estancias"><i aria-hidden="true"></i>Villa 21</a><span class="lugar">Planta baja</span><a href="../house/index.html?modelo=planta#vestibulo">Planta en 3D</a><a class="volver" href="../house/index.html">← Estancias</a></header>
+<body data-page="salon">
+  <header><a class="marca" href="../../../index.html#estancias"><i aria-hidden="true"></i>Villa 21</a><span class="lugar">Planta baja</span><a href="../house/index.html?modelo=planta#vestibulo">Planta en 3D</a><a class="volver" href="../../../index.html#estancias">← Estancias</a></header>
   <main>
     <h1>Salón y comedor</h1>
     <div class="estudio">
@@ -52,9 +56,28 @@
       <h2 id="titulo-dossier">Fotos de la visita y dossier</h2>
       <p class="leyenda-camara">La imagen central muestra tu selección de pufs, pintura y suelo. La flecha del plano indica la posición aproximada y la dirección de la cámara.</p>
       <div id="vistas-dossier"></div>
-      <h3>Otras fotos de la visita</h3><div id="fotos-inspeccion" class="fotos-inspeccion"></div>
+      <h3>Otras fotos de la visita</h3>
+      <p class="leyenda-camara">Estas fotos conservan los muebles de la visita. Donde se indica «Solo pintura» puedes probar los tonos de pared y techo.</p>
+      <div id="fotos-inspeccion" class="fotos-inspeccion"></div>
     </section>
     <section class="bloque" aria-labelledby="planos"><h2 id="planos">Medidas y planos</h2>
+      <div id="hueco-tv" hidden>
+        <svg id="alzado-tv" role="img" aria-label="Dimensiones del hueco actual del televisor visto de frente">
+          <rect fill="#eee8db" stroke="currentColor" stroke-width="1.5"/>
+          <path fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <g text-anchor="middle" fill="currentColor" font-size="19" font-weight="600">
+            <text y="-13"></text><text y="-13" transform="rotate(-90)"></text>
+          </g>
+        </svg>
+        <div>
+          <h3>Hueco del televisor actual</h3>
+          <p><strong id="medida-tv"></strong></p>
+          <p>Mirando de frente a la chimenea, el hueco queda a la derecha, hacia el porche. La propuesta sitúa el televisor sobre la repisa y reserva ese espacio para la librería baja y la butaca.</p>
+          <div class="enlaces-tv"><a href="#chimenea">Comparar foto y propuesta</a>
+            <a href="../house/index.html?vista=visita-131454#salon">Ver la chimenea en 3D</a>
+            <a href="panorama/salon-medidas.jpg" download>Descargar plano con medidas (JPG)</a></div>
+        </div>
+      </div>
       <details id="medidas"><summary>Dimensiones y espacio para las sillas</summary>
         <p>El plano acota una crujía de 6,05 m y un fondo de 7,00 m. Entre caras interiores se estiman 5,60 × 6,63 m, unos 37 m².</p>
         <p id="paso-sillas"></p><p>En el otro lado de la mesa quedan unos 3 cm entre los respaldos y la pared en ambas opciones. Falta medir en la casa el ancho libre, el fondo hasta la corredera y las sillas retiradas de la mesa.</p>
@@ -63,6 +86,12 @@
       <div class="planos-comparados" role="group" aria-label="Comparación de planos">
         <div id="planta"><h3>Vista en planta amueblada</h3>
           <figure><div class="planta-imagen"><img id="planta-base" src="panorama/estudio/planta-con.jpg" width="1100" height="1276" alt="Vista superior del modelo con el porche arriba"><canvas id="planta-acabada" aria-label="Planta del modelo con los acabados elegidos" role="img" hidden></canvas>
+            <svg id="cota-tv" viewBox="0 0 1000 1160" aria-hidden="true" hidden>
+              <g stroke="#874e39" stroke-width="4" fill="none">
+                <line x1="49" x2="49"/><path/>
+              </g>
+              <text text-anchor="middle" font-size="31" font-weight="600" fill="#803a25" stroke="#fff9ee" stroke-width="7" paint-order="stroke"></text>
+            </svg>
             <svg id="cotas-pufs" viewBox="0 0 1000 1160" role="img" aria-label="Del respaldo al puf más próximo quedan 23 y 18 centímetros en el modelo" hidden>
               <g fill="none" stroke="#923e27" stroke-width="4">
                 <path d="M431 810l16 -8m-8 4 16 31m-8 4 16 -8 M587 817l16 -8m-8 4 12 24m-8 4 16 -8"/>

@@ -87,6 +87,7 @@ test("the suite bidet taps back onto the entry partition beside the radiator wal
   assert.ok((radiator.y-bidet.y)*suite.sy>bidet.d/2,"radiator lies beyond the bowl on the adjoining wall");
 });
 
+require("./rooms/fireplace.js");
 require("./floor-model/survey.js");
 const survey=window.FloorSurvey;
 const close=(actual,expected)=>assert.ok(Math.abs(actual-expected)<.001,actual+" vs "+expected);
@@ -233,4 +234,62 @@ test("all December photos have a recorded direction and each room has one cover"
     }
   }
   assert.equal(rooms,10);assert.equal(n,74);
+});
+
+test("porch layouts retain their correct table, orientations and seats",()=>{
+  const model=survey.rooms.porche.model;
+  const pieces=(layout,comedor)=>window.housePlanItems(model,{layout,toggles:{comedor}});
+  for(const layout of ["actual","lateral","madera"]){
+    assert.deepEqual(pieces(layout,false).map(t=>t.kind),["fan"],"clearing furniture preserves the ceiling fan");
+    const visible=pieces(layout,true),table=visible.find(t=>t.kind==="dining-table");
+    const chairs=visible.filter(t=>t.kind==="chair");
+    assert.equal(chairs.length,layout==="madera"?4:6);
+    assert.equal(visible.length,chairs.length+2);
+    assert.equal(table.rotation,layout==="lateral"?-90:0);
+    assert.deepEqual([table.w,table.d],[170,85]);
+    const counts=[0,0,0,0];
+    for(const chair of chairs)counts[((chair.rotation-table.rotation+360)%360)/90]++;
+    assert.deepEqual(counts,layout==="madera"?[2,0,2,0]:[2,1,2,1]);
+  }
+});
+
+test("the measured TV space lies on the porch side of the mantel in both layouts",()=>{
+  const model=survey.rooms.salon.model;
+  const {width,height}=model.tvBay;
+  assert.deepEqual([width,height],[212,152]);
+  const z=point=>survey.position("salon",point)[1]*100;
+  const porch=z(model.outline[0]);
+  for(const pufs of [true,false]){
+    const items=window.housePlanItems(model,{toggles:{pufs}});
+    const mantel=items.find(i=>i.kind==="fireplace");
+    const shelf=items.find(i=>i.label==="Librería baja");
+    const edge=z([mantel.x,mantel.y])-mantel.w/2;
+    assert.equal(mantel.rotation,-90);
+    assert.equal(mantel.w,172);
+    assert.ok(Math.abs(edge-porch-width)<1,"clear span matches the survey within a centimetre");
+    const centre=z([shelf.x,shelf.y]);
+    assert.ok(centre+shelf.w/2<=edge && centre-shelf.w/2>=edge-width);
+  }
+});
+
+test("hiding living-room poufs leaves the table and four chairs in place",()=>{
+  const model=survey.rooms.salon.model;
+  const visible=pufs=>window.housePlanItems(model,{toggles:{pufs}});
+  assert.equal(visible(true).filter(t=>t.kind==="pouf").length,2);
+  assert.deepEqual(visible(false),visible(true).filter(t=>t.kind!=="pouf"));
+  assert.equal(visible(false).filter(t=>t.kind==="chair").length,4);
+});
+
+test("the children's shelving rests on the desktop and the cellar rack clears the bench",()=>{
+  const model=plans.infantil,desk=model.things.find(t=>t.kind==="desk");
+  const shelves=model.things.filter(t=>t.baseHeight);
+  assert.equal(shelves.length,2);
+  for(const shelf of shelves){
+    assert.equal(shelf.baseHeight,desk.h);
+    assert.ok(Math.abs(shelf.x-desk.x)*model.sx+shelf.w/2<=desk.w/2);
+    assert.ok(Math.abs(shelf.y-desk.y)*model.sy+shelf.d/2<=desk.d/2);
+  }
+  const rack=plans.trastero.things.find(t=>t.kind==="cabinet");
+  const bench=plans.trastero.things.find(t=>t.kind==="desk");
+  assert.ok((bench.x-rack.x)*plans.trastero.sx>=(rack.w+bench.w)/2);
 });

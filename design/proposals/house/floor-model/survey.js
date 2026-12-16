@@ -167,11 +167,16 @@
   const sceneLine = (frame,x1,y1,x2,y2) => [frame(x1,y1),frame(x2,y2)];
   const livingItem = (...args) => inScene(living,...args);
   const kitchenItem = (...args) => inScene(kitchen,...args);
+  const fireplace = window.salonFireplace;
+  const {mantel,hearth,bookcase} = fireplace;
   const livingModel = {
+    tvBay:fireplace.tvBay,
     outline:[[-2.8,3.315],[2.8,3.315],[2.8,-3.315],[-2.8,-3.315]].map(p=>living(...p)),
     things:[
-      livingItem("fireplace",-2.56,.33,163,48,"Chimenea y televisor",{rotation:-90}),
-      livingItem("cabinet",-2.63,1.68,91,34,"Librería baja",{rotation:-90,h:76}),
+      livingItem("fireplace",-2.8+hearth.depth/200,fireplace.centreY/100,mantel.width,hearth.depth,
+        "Chimenea y televisor sobre la repisa",{rotation:-90,mantel,hearth,screen:fireplace.screen}),
+      livingItem("cabinet",-2.8+bookcase.depth/200,bookcase.centreY/100,bookcase.width,bookcase.depth,
+        "Librería baja",{rotation:-90,h:bookcase.height}),
       livingItem("sofa",2.30,.71,304,98,"Sofá frente a la chimenea",{rotation:90}),
       livingItem("coffee-table",.47,.59,64,156,"Mesa de centro de roble"),
       livingItem("armchair",-2.01,2.50,68,72,"Butaca junto al ventanal",{rotation:-26}),
@@ -191,7 +196,7 @@
     camera("Desde el ventanal hacia el comedor",living(.04,3.225),living(0,-2.20),inspection(24,119),{eye:1.56}),
     camera("Del estar hacia el aparador y las puertas",[309,321],[314,429],visit("14.45"),{eye:1.56}),
     camera("Frente a la chimenea",living(1.37,-.43),living(-2.2,.69),visit("14.54"),{eye:1.56})
-  ],"La escena del salón da 5,60 × 6,63 m interiores para la crujía impresa de 6,05 × 7,00 m. La corredera se centra en el lado del jardín. La chimenea queda en la pared larga frente al sofá. Los muebles proceden de la propuesta de la pág. 65. Validar anchos interiores, luz de corredera y pasos entre comedor y estar.",{
+  ],"La escena del salón da 5,60 × 6,63 m interiores para la crujía impresa de 6,05 × 7,00 m. La corredera se centra en el lado del jardín. Frente a la chimenea, a la derecha, el hueco del televisor actual mide "+fireplace.bayText+". En la propuesta, el televisor queda sobre la repisa. Validar anchos interiores, luz de corredera y pasos entre comedor y estar.",{
     model:livingModel,height:2.68,
     openings:[opening("slider",livingSlider,0,2.18),opening("open",sceneLine(living,-1.83,-3.315,-.55,-3.315),0,2.07,false),
       opening("open",sceneLine(living,1.17,-3.315,1.86,-3.315),0,2.07,false)]

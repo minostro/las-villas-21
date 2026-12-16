@@ -26,9 +26,7 @@
   }
   function card(a,room,showRoom){
     const c=el("article",null,"card"),links=el("div",null,"links");
-    const token=encodeURIComponent(a.image.split("/").pop().replace(/\.[^.]+$/,""));
-    const editor=room.id==="cocina"?"kitchen/panorama":room.id==="salon"?"living-room":"house";
-    const href=root+"design/proposals/"+editor+"/index.html?foto="+token+"#"+room.id;
+    const href=VillaNav.roomURL(room.id,a.image);
     c.append(frame(a,href,"Abrir foto en la estancia · "+a.name),el("h3",a.name),el("p",sourceName(a),"meta"));
     links.append(link("Foto original",root+a.image));
     if(showRoom)links.append(link(room.name,"#"+room.id));
@@ -59,8 +57,10 @@
     const visible=room.angles.filter(a=>selected==="all"||(selected==="design")===Boolean(a.proposal));
     $("section-title").textContent=room.name;
     const count=room.angles.filter(a=>a.proposal).length;
-    $("context").textContent=room.level+" · "+room.angles.length+" vistas · "+count+" con propuesta de reforma · "+(room.angles.length-count)+" sin propuesta de reforma.";
+    const level=room.level===room.name?"":room.level+" · ";
+    $("context").textContent=level+room.angles.length+" vistas · "+count+" con propuesta de reforma · "+(room.angles.length-count)+" sin propuesta de reforma.";
     const links=$("detail-links");
+    links.append(link("Abrir estancia",VillaNav.roomURL(room.id)));
     for(const pg of room.pages)links.append(link("Pág. "+pg,dossier(pg)));
     if(room.note)$("content").append(el("p",room.note,"meta"));
     if(!visible.length){$("content").append(el("p","No hay vistas con este filtro."));return;}
@@ -99,8 +99,10 @@
     const grid=el("div",null,"grid");
     if(filmMode){for(const video of videos)grid.append(summaryCard(video.name,"IMG_"+video.number+" · "+timestamp(Math.floor(video.duration))+" · "+video.chapters.length+" tramos",inVideo(video)[0].angle,"IMG_"+video.number));}
     else for(const r of rooms){
-      const missing=r.angles.filter(a=>!a.proposal).length;
-      grid.append(summaryCard(r.name,r.level+" · "+r.angles.length+" vistas · "+missing+" sin propuesta de reforma",r.angles.find(a=>a.visitCover)??r.angles[0],r.id));
+      const studies=r.angles.filter(a=>a.proposal).length;
+      const level=r.level===r.name?"":r.level+" · ";
+      const cover={image:"site/room-tour/"+r.id+".webp"};
+      grid.append(summaryCard(r.name,level+r.angles.length+" vistas · "+studies+" con propuesta",cover,r.id));
     }
     $("content").append(grid);
   }

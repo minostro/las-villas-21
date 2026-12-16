@@ -37,6 +37,7 @@ puerta de cocina cerrada. Inverso: (0,04, 3,225), junto a la corredera.
 """
 
 import argparse
+import json
 import math
 import random
 import sys
@@ -1016,8 +1017,22 @@ bricks = [
     for i, v in enumerate(["875d41", "997251", "906748", "a27752", "805a40"])
 ]
 mortar = mat("Mortero refractario", "705744", rough=0.88)
-with frame(-X, 0.33, 0, pi / 2):
-    box("Solera de piedra", (0, -0.20, 0.043), (1.63, 0.48, 0.086), stone, 0.009)
+# Centímetros compartidos con el recorrido 3D y las cotas del plano amueblado.
+data = (HERE.parent.parent / "house/rooms/fireplace.js").read_text(encoding="utf-8")
+fireplace, _ = json.JSONDecoder().raw_decode(data.split("window.salonFireplace = ", 1)[1])
+bay = fireplace["tvBay"]
+mantel, hearth = fireplace["mantel"], fireplace["hearth"]
+tv, bookcase = fireplace["screen"], fireplace["bookcase"]
+# La altura del hueco es una dimensión, no una cota sobre el pavimento.
+# El levantamiento y la pared estimada en planta coinciden al centímetro.
+span_cm = Y * 100 - fireplace["centreY"] - mantel["width"] / 2
+if abs(span_cm - bay["width"]) > 1 or bay["height"] > H * 100:
+    raise ValueError("Revisar las medidas del hueco junto a la chimenea")
+sc["Hueco TV actual · ancho (cm)"] = bay["width"]
+sc["Hueco TV actual · alto (cm)"] = bay["height"]
+with frame(-X, fireplace["centreY"]/100, 0, pi / 2):
+    box("Solera de piedra", (0, -0.20, hearth["top"]/200),
+        (hearth["width"]/100, hearth["depth"]/100, hearth["top"]/100), stone, 0.009)
     box("Fondo del hogar", (0, -0.014, 0.51), (1.11, 0.031, 0.89), mortar, 0.005)
     for s in (-1, 1):
         box(
@@ -1068,7 +1083,7 @@ with frame(-X, 0.33, 0, pi / 2):
         (0.999, 1.55, 0.37, 0.11),
         (1.069, 1.58, 0.385, 0.043),
         (1.106, 1.64, 0.415, 0.041),
-        (1.141, 1.72, 0.448, 0.038),
+        (mantel["top"]/100 - .019, mantel["width"]/100, mantel["depth"]/100, 0.038),
     ]:
         box("Repisa de caliza", (0, -depth / 2, z), (width, depth, ht), stone, 0.009)
     for i in range(23):
@@ -1089,18 +1104,19 @@ with frame(-X, 0.33, 0, pi / 2):
             0.019,
             bark,
         )
-    box("TV · marco delgado", (0, -0.082, 1.598), (1.175, 0.057, 0.687), black, 0.013)
+    box("TV · marco delgado", (0, -0.082, tv["centreZ"]/100),
+        (tv["width"]/100, 0.057, tv["height"]/100), black, 0.013)
     box(
         "TV · pantalla apagada",
-        (0, -0.114, 1.599),
-        (1.155, 0.007, 0.661),
+        (0, -0.114, tv["centreZ"]/100 + .001),
+        (tv["width"]/100 - .02, 0.007, tv["height"]/100 - .026),
         screen,
         0.006,
     )
 # Librería baja, entre chimenea y jardín.
-with frame(-X, 1.68, 0, pi / 2):
-    length = 0.91
-    depth = 0.35
+with frame(-X, bookcase["centreY"]/100, 0, pi / 2):
+    length = bookcase["width"]/100
+    depth = bookcase["depth"]/100
     for xx in [-0.415, 0.415]:
         box(
             "Librería · costado",
@@ -2231,7 +2247,6 @@ if args.finish_mask or args.paint_mask:
     sc.render.filepath = str(args.output.with_suffix(suffix).resolve())
     bpy.ops.render.render(write_still=True)
 if args.floor_pass:
-    import json
     from bpy_extras.object_utils import world_to_camera_view
 
     # Metros sobre la cara del pavimento. El eje V crece del salón al césped.

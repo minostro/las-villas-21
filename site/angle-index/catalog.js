@@ -281,12 +281,14 @@ const visitCatalog = {
         {
           "name": "Ventana, fregadero y puerta exterior",
           "image": "site/photos/building-survey/page-38-image179.jpg",
-          "published": "design/proposals/kitchen/panorama/index.html#foto-ventana"
+          "proposal": "design/proposals/kitchen/panorama/index.html#foto-ventana",
+          "proposalLabel": "Modelo 3D · vista próxima"
         },
         {
           "name": "Hacia las dos puertas interiores",
           "image": "site/photos/building-survey/page-28-image133.jpg",
-          "published": "design/proposals/kitchen/panorama/index.html#foto-accesos"
+          "proposal": "design/proposals/kitchen/panorama/index.html#foto-accesos",
+          "proposalLabel": "Modelo 3D · vista próxima"
         },
         {
           "name": "Carpintería de la ventana en detalle",
@@ -310,7 +312,8 @@ const visitCatalog = {
           "image": "site/angle-index/dossier/pag-03-frigorifico-horno.webp",
           "dossierImage": "design/dossier-images/current/page-03-01.jpg",
           "page": 3,
-          "published": "design/proposals/kitchen/panorama/index.html#foto-frigorifico"
+          "proposal": "design/proposals/kitchen/panorama/index.html#foto-frigorifico",
+          "proposalLabel": "Modelo 3D · vista próxima"
         },
         {
           "name": "Cocina hacia el pasillo y el armario de lamas",
@@ -1509,7 +1512,7 @@ const visitCatalog = {
           "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.51.12.jpg"
         }
       ],
-      "note": "Las cámaras del estar y del escritorio se conservan como fotogramas de archivo y aparecen en las págs. 62 y 63. No se ha identificado una toma equivalente en los siete vídeos. La visita del 10 de diciembre de 2026 añade seis fotografías originales del estar y el escritorio."
+      "note": "Las cámaras del estar y del escritorio se conservan como fotogramas de archivo y aparecen en las págs. 62 y 63. No se ha identificado una toma equivalente en los vídeos. La visita del 10 de diciembre de 2026 añade seis fotografías originales del estar y el escritorio."
     },
     {
       "id": "terraza-buhardilla",

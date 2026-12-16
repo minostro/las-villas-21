@@ -118,7 +118,7 @@ window.HousePlans = (() => {
     ctx.save();ctx.translate(center-(x1+x0)*scale/2,281-(y1+y0)*scale/2);ctx.scale(scale,scale);
     const floor=mat.wood?.color??(mat.floor?texture(ctx,mat.floor):"#f3efe3");
     const wall=mat.riser?.color??(mat.wall?texture(ctx,mat.wall):null);
-    const visible=(model.things??[]).filter(o=>!o.when||state.toggles[o.when]);
+    const visible=window.housePlanItems(model,state);
     for(const c of model.context??[]){
       const points=c.shape.map(orient);path(ctx,points,true);ctx.fillStyle="#ece7d9";ctx.fill();
       ctx.strokeStyle="#aaa79b";ctx.lineWidth=2;ctx.stroke();
@@ -237,9 +237,9 @@ window.HousePlans = (() => {
     row.append(document.createTextNode(label+(mat?" · "+materialLabel(material):"")));return row;
   }
   function caption(room,model,state){
-    if(room.id==="porche")return !state.toggles.comedor?"Porche despejado.":room.layouts[state.layout]+(state.layout==="madera"?" · cuatro sillas.":" · seis sillas.");
+    if(room.id==="porche")return HouseRender.layoutDescription(room,state)+".";
     if(model.steps)return "Huellas del tramo inferior y giro hacia el rellano.";
-    const objects=[...new Set(model.things.filter(x=>!x.when||state.toggles[x.when]).map(x=>x.label))];
+    const objects=[...new Set(window.housePlanItems(model,state).map(x=>x.label))];
     if(state.toggles.linen)objects.push("Colcha de lino crudo");
     if(!objects.length)return "Superficie libre de mobiliario.";
     return objects.join(" · ")+".";

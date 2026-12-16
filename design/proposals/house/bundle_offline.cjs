@@ -6,7 +6,7 @@ const vm=require("node:vm");
 const base=__dirname, root=path.resolve(base,"../../.."), out=path.join(base,"offline");
 const context=vm.createContext({window:{houseRooms:[]}});
 for(const camera of ["salon","jardin","planta"])vm.runInContext(fs.readFileSync(path.join(base,"../garden-porch/mesa-lateral/bases/camara-"+camera+".js"),"utf8"),context);
-for(const f of ["ground","bedrooms","upper","service","exterior-paint"])vm.runInContext(fs.readFileSync(path.join(base,"rooms",f+".js"),"utf8"),context);
+for(const f of ["fireplace","ground","bedrooms","upper","service","exterior-paint"])vm.runInContext(fs.readFileSync(path.join(base,"rooms",f+".js"),"utf8"),context);
 for(const f of ["plans-data.js","gallery-data.js","floor-model/survey.js","floor-model/patio-gate.js","floor-model/patio-facade.js"])
   vm.runInContext(fs.readFileSync(path.join(base,f),"utf8"),context);
 fs.mkdirSync(out,{recursive:true});

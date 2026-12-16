@@ -238,12 +238,13 @@ const HouseRender = (() => {
     const mesh={x0,y0,width,height,alpha,daylight,transform};
     return (ctx,texture)=>paint(ctx,mesh,texture);
   }
-  function rug(ctx,photo,view,meshes) {
+  function rug(ctx,photo,view,meshes,roomId) {
     if(!view.rug||!meshes.length)return;
     const {width:w,height:h}=ctx.canvas;
     const q=view.rug.quad, size=view.rug.cm??[140,200],t=homography(q,size,w,h);
     const fabric=canvas(w,h),fc=fabric.getContext("2d");
-    trace(fc,q,w,h);fc.fillStyle=view.rug.color??"#c9b694";fc.fill();
+    const textile=window.housePlanData[roomId].things.find(item=>item.when==="rug");
+    trace(fc,q,w,h);fc.fillStyle=textile.color;fc.fill();
     const [a,b,c,d,e,f,g,j]=t, x0=Math.max(0,Math.floor(Math.min(...q.map(p=>p[0]))*w)),y0=Math.max(0,Math.floor(Math.min(...q.map(p=>p[1]))*h));
     const rw=Math.min(w,Math.ceil(Math.max(...q.map(p=>p[0]))*w))-x0,rh=Math.min(h,Math.ceil(Math.max(...q.map(p=>p[1]))*h))-y0;
     if(rw<=0||rh<=0)return;
@@ -339,6 +340,20 @@ const HouseRender = (() => {
       return {width:75,height:71,levels,rotate:false};
     });
   }
+  function objectVisible(room,view,id) {
+    return Boolean(view.off?.[id] || view.overlays?.[id] || view.treatments?.[id] ||
+      (id==="rug" && view.rug) || (id===room.furnitureToggle && view.layouts));
+  }
+  function layoutDescription(room,settings,view) {
+    if(room.layouts){
+      if(!settings.toggles[room.furnitureToggle])return "Porche despejado";
+      const model=window.FloorSurvey.rooms[room.id].model;
+      const seats=window.housePlanItems(model,settings).filter(item=>item.kind==="chair").length;
+      return room.layouts[settings.layout]+" · "+(seats===6?"seis":seats===4?"cuatro":seats)+" sillas";
+    }
+    return (room.toggles??[]).filter(t=>objectVisible(room,view,t.id))
+      .map(t=>t.name+" "+(settings.toggles[t.id]?"✓":"—")).join(" · ");
+  }
   function usesSitePhoto(room,view,settings) {
     return view.layouts && view.off?.[room.furnitureToggle] && settings.sitePhoto &&
       (settings.layout===room.defaultLayout || !settings.toggles[room.furnitureToggle]);
@@ -397,7 +412,7 @@ const HouseRender = (() => {
       const m=existing?await existingPorchFloor():await material(settings[type]);
       for(const mesh of meshes[type])paint(ctx,mesh,m);
     }
-    if(settings.toggles.rug)rug(ctx,photo,source,meshes.floor);
+    if(settings.toggles.rug)rug(ctx,photo,source,meshes.floor,room.id);
     const riser=riserTone(settings);
     if(riser && view.woodRisers){
       const mask=settings.stairWood?view.woodRisers:planeList(source,"wall").filter(p=>!p.sideReturn).flatMap(p=>p.mask);
@@ -411,5 +426,5 @@ const HouseRender = (() => {
     }
     return output;
   }
-  return {render,applyPhotoPaint,paintGalleryPhoto,material,photographicPlane,dual,formats,colors,planeList,surfaceView,usesSitePhoto,originalImage,riserTone};
+  return {render,objectVisible,layoutDescription,applyPhotoPaint,paintGalleryPhoto,material,photographicPlane,dual,formats,colors,planeList,surfaceView,usesSitePhoto,originalImage,riserTone};
 })();

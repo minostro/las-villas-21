@@ -1,5 +1,5 @@
 "use strict";
-function livingRoomReferences(state,selectPaint) {
+function livingRoomReferences(state,selectPaint,saveFloorModel) {
   const root = "../../../";
   const still = root + "site/video-stills/living-room/";
   const survey = root + "site/photos/building-survey/";
@@ -18,7 +18,7 @@ function livingRoomReferences(state,selectPaint) {
       note:"En el giro de la visita aparecen la chimenea y el ventanal en el mismo encuadre. Permite comparar el mueble oscuro actual con el hogar despejado de la propuesta."},
     {id:"chimenea",name:"De frente a la chimenea",point:[517,439,-86],
       image:survey+"page-31-image147.jpg",source:["Foto de inspección · imagen 147",survey+"page-31-image147.jpg"],
-      note:"La fotografía localiza la chimenea dentro de la biblioteca. En la propuesta el televisor queda sobre la repisa. La pieza baja de roble y la butaca quedan del lado del porche."},
+      note:"El televisor actual está a la derecha de la chimenea. La propuesta lo sitúa sobre la repisa."},
     {id:"sofa",name:"Desde la chimenea hacia el sofá",point:[292,433,87],
       image:root+"site/photos/appraisal/page-33-im41.jpg",source:["Tasación · foto 41",root+"site/photos/appraisal/page-33-im41.jpg"],
       note:"La tasación documenta la pared larga, hoy ocupada en parte por el comedor. La reconstrucción gira hacia ella para ver el sofá de frente y las dos peras en su extremo."},
@@ -105,7 +105,7 @@ function livingRoomReferences(state,selectPaint) {
     try {
       const rendered = await HouseRender.render(room, activePhoto, {
         floor:state.floor, paint:state.paint, wall:{active:false},
-        toggles:{mesa:byId("foto-mesa").checked, carpinteria:byId("foto-madera").checked}
+        toggles:state.photoToggles
       });
       if (ticket !== version || !activePhoto || !dialog.open) return;
       rendered.setAttribute("role","img");
@@ -118,7 +118,15 @@ function livingRoomReferences(state,selectPaint) {
       if (ticket === version && activePhoto) caption.textContent = "No se pudo aplicar el suelo a esta foto.";
     }
   }
-  byId("foto-mesa").onchange = byId("foto-madera").onchange = updateFloor;
+  for (const [control,option] of [["foto-mesa","mesa"],["foto-madera","carpinteria"]]) {
+    const input=byId(control);
+    input.checked=state.photoToggles[option];
+    input.onchange=()=>{
+      state.photoToggles[option]=input.checked;
+      saveFloorModel();
+      updateFloor();
+    };
+  }
 
   function action(label, callback) {
     const button = document.createElement("button");
@@ -127,6 +135,40 @@ function livingRoomReferences(state,selectPaint) {
     button.onclick = callback;
     return button;
   }
+  // The survey gives width and height, but no sill elevation. Keep the
+  // dimensioned elevation independent of the proposed furniture and floor.
+  const {tvBay, bayText, centreY, mantel} = window.salonFireplace;
+  const {width, height} = tvBay;
+  const elevation = byId("alzado-tv");
+  elevation.setAttribute("viewBox",[-40,-40,width+44,height+44].join(" "));
+  const rect = elevation.querySelector("rect");
+  rect.setAttribute("width",width);
+  rect.setAttribute("height",height);
+  elevation.querySelector("path").setAttribute("d",
+    'M0 -16V-4H'+width+'V-16 M-16 0H-4V'+height+'H-16');
+  const [horizontal,vertical] = elevation.querySelectorAll("text");
+  horizontal.setAttribute("x",width/2);
+  vertical.setAttribute("x",-height/2);
+  horizontal.textContent = width+" cm";
+  vertical.textContent = height+" cm";
+  byId("medida-tv").textContent = bayText;
+  byId("hueco-tv").hidden = false;
+
+  // Orthographic camera in panorama/scene.py, looking down from Y = 6 cm.
+  // Draw the width towards the porch, starting at the mantel's right end.
+  const span = byId("cota-tv");
+  const units = span.viewBox.baseVal.height / 765;
+  const bottom = (765/2 + 6 - centreY - mantel.width/2) * units;
+  const top = bottom - width*units;
+  const measure = span.querySelector("line");
+  measure.setAttribute("y1",bottom);
+  measure.setAttribute("y2",top);
+  span.querySelector("path").setAttribute("d",'M34 '+top+'H81 M34 '+bottom+'H81');
+  const label = span.querySelector("text");
+  label.setAttribute("transform",'translate(59 '+((top+bottom)/2)+') rotate(-90)');
+  label.textContent = horizontal.textContent;
+  span.removeAttribute("hidden");
+
   for (const view of views) {
     const article = document.createElement("article");
     article.id = view.id;
@@ -153,6 +195,14 @@ function livingRoomReferences(state,selectPaint) {
       showMedia(video[0] + " · " + view.name, player);
     }));
     else actions.append(view.source[0]);
+    if (view.id === "chimenea") {
+      const link = document.createElement("a");
+      link.href = "#hueco-tv";
+      link.textContent = "Medidas del hueco de TV · " + width + " × " + height + " cm";
+      actions.append(link, action("Ver imagen 3D con luz cálida", () =>
+        showMedia("Chimenea · Propuesta con luz cálida", image("panorama/modelo-chimenea.jpg",
+          "Televisor sobre la repisa y librería baja con butaca a la derecha"))));
+    }
     if (view.dossier) {
       const title = "Página 65 del dossier";
       const button = action("Ver página 65 del dossier", () => showMedia(title, image(view.dossier, title)));
@@ -189,7 +239,7 @@ function livingRoomReferences(state,selectPaint) {
       const label="Dirección aproximada · "+angle.name;
       figure.append(action("Ver dirección en el plano",()=>showMedia(label,plan)));
     }
-    photoEditor.attach(figure,angle.image,angle.name);
+    photoEditor.attach(figure,angle.image,angle.name+" · Solo pintura");
     byId("fotos-inspeccion").append(figure);
   }
   photoEditor.openBookmark();

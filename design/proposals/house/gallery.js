@@ -247,7 +247,7 @@ window.HouseGallery = (() => {
     const view=room.views.find(v=>v.image===angle.image || v.visitFrame===angle.image);
     const masks=view?null:window.houseGalleryPaint?.[room.id]?.[angle.image];
     if(!view && !Object.keys(masks||{}).length)return null;
-    const caption=view?"Propuesta con tus acabados":"Pintura en esta foto";
+    const caption=view?"Propuesta con tus acabados":"Solo pintura · distribución original";
     const placeholder=element("span","Preparando propuesta…","gallery-pending");
     const f=figure(placeholder,title+" · "+caption,caption,()=>openAngle(angle),"gallery-study");
     f.querySelector("button").disabled=true;
@@ -309,18 +309,20 @@ window.HouseGallery = (() => {
       if (ticket !== renderVersion) return;
       const {view,angle,figure:f}=pair;
       let state=settings,renderView=view,masks=pair.masks;
-      let label=view?"Propuesta con tus acabados":"Pintura en esta foto";
+      let label=view?"Propuesta con tus acabados":"Solo pintura · distribución original";
       if(view?.visitFrame){
         if(view.visitFrame===angle.image)state={...settings,sitePhoto:false};
         else {
           renderView={...view,layouts:undefined,visitFrame:undefined};
           if(settings.toggles[room.furnitureToggle] && settings.layout!==room.defaultLayout){
             masks=view.paint;
-            label="Pintura en esta foto · mesa de la visita";
+            label="Solo pintura · mesa de la visita";
           } else label="Propuesta sobre la foto de la visita";
         }
       }
       if(renderView && !masks){
+        const layout=HouseRender.layoutDescription(room,state,renderView);
+        if(layout)label+=" · "+layout;
         const source=HouseRender.surfaceView(room,renderView,state);
         const paint=source.paint || {};
         pair.surfaces={walls:!!paint.walls || (room.paintReplacesTile && HouseRender.planeList(source,"wall").length>0),ceiling:!!paint.ceiling};
@@ -361,6 +363,7 @@ window.HouseGallery = (() => {
         result.setAttribute("aria-label",label+" · "+angle.name);
         result.setAttribute("role","img");
         b.replaceChildren(result);
+        b.setAttribute("aria-label","Ampliar · "+pair.title+" · "+label);
         pair.paintKey=paintKey;pair.label=label;
         b.disabled = false;
         f.querySelector("figcaption").textContent = label;

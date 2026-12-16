@@ -4,35 +4,40 @@
   const byId = id => document.getElementById(id);
   const query = new URLSearchParams(location.search);
   let camera = query.get("camara") === "corredera" ? "corredera" : "umbral";
-  let layout = query.get("pufs") === "sin" ? "sin" : "con";
+  // A link to an original or a camera is a partial selection, not a new layout.
+  const modelKey=window.salonPhotoRoom.modelKey;
+  let stored = {};
+  try {stored = JSON.parse(localStorage.getItem(modelKey)) ?? {};} catch {}
+  const pufs = query.get("pufs") ?? (stored.toggles?.pufs === false ? "sin" : "con");
+  let layout = pufs === "sin" ? "sin" : "con";
   const sceneName = (camera, layout, light) => camera + "-" + layout + (light === "neutra" ? "-neutra" : "");
   const stem = () => sceneName(camera, layout, state.light);
   const eye = () => camera === "umbral" ? [1.66, -3.235, 1.56] : [.04, 3.225, 1.56];
   const initial = () => camera === "umbral" ? -19.4 : 180;
   const defaultFloor = {shape:"hexagono", color:"2B", active:true};
-  const floor = TerraPicker.normalize({
+  const specifiedFloor = ["suelo","color-suelo","segundo-suelo","colocacion-suelo","activar-suelo"].some(key=>query.has(key));
+  const floor = TerraPicker.normalize(specifiedFloor ? {
     shape:query.get("suelo"), color:query.get("color-suelo"), second:query.get("segundo-suelo"),
     bond:query.get("colocacion-suelo"), active:!query.has("activar-suelo") || query.get("activar-suelo") === "1"
-  }, defaultFloor);
+  } : stored.floor, defaultFloor);
   const defaultPaint = "neutral-white";
   const paintKeys = {ceiling:"pintura-techo", walls:"pintura-paredes"};
-  const modelKey="villa21.living-room.floor-model.v1";
-  let savedPaint;
-  try {savedPaint=JSON.parse(localStorage.getItem(modelKey))?.paint;} catch {}
   const paint = {};
   for (const [surface, key] of Object.entries(paintKeys)) {
-    const tone = query.size && !query.has("foto") ? query.get(key) : query.get(key) ?? savedPaint?.[surface];
+    const tone = query.get(key) ?? stored.paint?.[surface];
     paint[surface] = SalonFinishes.paints.has(tone) ? tone : defaultPaint;
   }
-  const state = {floor, paint, get layout() { return layout; },
-    light:query.get("luz") === "calida" ? "calida" : "neutra"};
+  const photoToggles=Object.fromEntries(window.salonPhotoRoom.toggles.map(t=>
+    [t.id,typeof stored.photoToggles?.[t.id]==="boolean"?stored.photoToggles[t.id]:t.default]));
+  const state = {floor, paint, photoToggles, get layout() { return layout; },
+    light:(query.get("luz") ?? stored.light) === "calida" ? "calida" : "neutra"};
   const paintMarks = {};
   function selectPaint(surface,tone) {
     paint[surface] = tone;
     paintMarks[surface]();
     apply();
   }
-  const references = livingRoomReferences(state,selectPaint);
+  const references = livingRoomReferences(state,selectPaint,saveFloorModel);
   const cameras = [...document.querySelectorAll("[data-camara]")], layouts = [...document.querySelectorAll("[data-pufs]")];
   const lights = [...document.querySelectorAll("[data-luz]")];
   const listeners = new Set();
@@ -53,12 +58,10 @@
     const search = new URLSearchParams({camara:nextCamera, pufs:nextLayout});
     const photo = new URLSearchParams(location.search).get("foto");
     if (photo) search.set("foto",photo);
-    if (light === "calida") search.set("luz", light);
+    search.set("luz", light);
     const floor = state.floor;
-    if (floor.shape !== defaultFloor.shape || floor.color !== defaultFloor.color) {
-      search.set("suelo", floor.shape);
-      search.set("color-suelo", floor.preferredColor);
-    }
+    search.set("suelo", floor.shape);
+    search.set("color-suelo", floor.preferredColor);
     if (!floor.active) search.set("activar-suelo","0");
     if (floor.preferredSecond) search.set("segundo-suelo",floor.preferredSecond);
     if (floor.bond !== "vertical") search.set("colocacion-suelo",floor.bond);
@@ -99,7 +102,7 @@
   }
   function saveFloorModel() {
     try { localStorage.setItem(modelKey,JSON.stringify({
-      floor:state.floor,paint:state.paint,toggles:{pufs:layout==="con"}
+      floor:state.floor,paint:state.paint,light:state.light,photoToggles,toggles:{pufs:layout==="con"}
     })); } catch {}
   }
   function showLayout() {

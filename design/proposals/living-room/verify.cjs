@@ -90,7 +90,11 @@ async function main() {
     assert.match(await page.locator("#original").getAttribute("src"),/corredera-sin\.jpg$/);
     await lighting("neutra").click(); await ready();
     assert.match(await page.locator("#original").getAttribute("src"),/corredera-sin-neutra\.jpg$/);
-    await page.goto(entry);
+    const selected=await page.evaluate(()=>localStorage.getItem("villa21.living-room.floor-model.v1"));
+    await page.goto(entry+"?foto=2026-12-10%2013.14.54#salon"); await ready();
+    assert.equal(await page.evaluate(()=>localStorage.getItem("villa21.living-room.floor-model.v1")),selected,
+      "A gallery link keeps the selected layout, lighting, paint and floor");
+    await page.goto(entry+"?pufs=con&suelo=hexagono&color-suelo=2B&luz=neutra&pintura-techo=neutral-white&pintura-paredes=neutral-white");
     await ready();
     await page.evaluate(()=>window.sameRoomDocument = true);
     assert.equal(await page.locator("#original").evaluate(im=>im.naturalWidth),5120);
@@ -175,6 +179,15 @@ async function main() {
       assert.match(await page.locator("#original").getAttribute("src"),new RegExp(pano));
       assert.equal(await floor.locator("[data-slot=color] [aria-pressed=true]").getAttribute("data-color"),"6B");
     }
+    const bay = page.locator("#hueco-tv");
+    assert.match(await bay.innerText(),/2,12 m/);
+    assert.match(await bay.innerText(),/1,52 m/);
+    assert.deepEqual(await bay.locator("rect").evaluate(r=>[r.width.baseVal.value,r.height.baseVal.value]),[212,152]);
+    const span = page.locator("#cota-tv line");
+    assert.ok(await page.locator("#cota-tv").isVisible());
+    const length = await span.evaluate(el=>el.getTotalLength());
+    assert.ok(Math.abs(length*765/1160-212)<.01,"plan uses centimetres at the orthographic camera scale");
+    assert.equal(await page.locator("#chimenea a[href='#hueco-tv']").count(),1);
     const articles = page.locator("#vistas-dossier article");
     assert.equal(await articles.count(),8);
     assert.equal(await page.locator("#vistas-dossier :is(#hueco,#paso)").count(),0);
@@ -248,12 +261,20 @@ async function main() {
     assert.equal(await ceilingPaint.getByRole("button",{name:"Linen White",exact:true}).getAttribute("aria-pressed"),"true");
     await page.goto(entry+"#chimenea");
     await page.waitForFunction(() => Math.abs(document.getElementById("chimenea")?.getBoundingClientRect().top) < 16);
+    await page.locator("#chimenea").getByRole("button",{name:"Ver imagen 3D con luz cálida"}).click();
+    const render = page.locator("#lamina img");
+    await render.evaluate(img=>img.decode());
+    assert.equal(await render.evaluate(img=>img.naturalWidth),1650);
+    await page.keyboard.press("Escape");
+    await page.locator("#chimenea a[href='#hueco-tv']").click();
+    await page.waitForFunction(()=>Math.abs(document.getElementById("hueco-tv").getBoundingClientRect().top)<16);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
     await page.goto(new URL("angulos.html#diagonal",entry).href);
     await page.waitForURL("**/living-room/index.html#diagonal");
     await page.waitForFunction(() => Math.abs(document.getElementById("diagonal")?.getBoundingClientRect().top) < 16);
     // A single selection must reach the native-resolution study for every camera,
     // including the small patch of indoor floor seen through the porch doors.
-    await page.goto(entry + "?suelo=cuadrado&color-suelo=T2#acceso");
+    await page.goto(entry + "?suelo=cuadrado&color-suelo=T2&pufs=con&pintura-techo=neutral-white&pintura-paredes=neutral-white#acceso");
     const galleryReady = () => page.waitForFunction(() =>
       document.querySelectorAll(".estudio-capas[data-acabado=ready]").length === 8);
     await galleryReady();

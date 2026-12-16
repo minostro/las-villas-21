@@ -8,7 +8,8 @@
   const item = (kind,x,y,w,d,label,options={}) => ({kind,x,y,w,d,label,...options});
   const rug = (x,y,w,d,label,color) => item("rug",x,y,w,d,label,{when:"rug",color});
   const bed = (x,y,w,d,rotation,label) => item("bed",x,y,w,d,label,{rotation});
-  const desk = (x,y,w,d,label="Escritorio") => item("desk",x,y,w,d,label);
+  const deskHeight = 74;
+  const desk = (x,y,w,d,label="Escritorio") => item("desk",x,y,w,d,label,{h:deskHeight});
   const fitted = (x,y,w,d,label="Armario") => item("cabinet",x,y,w,d,label);
   const door = (hx,hy,cx,cy,ox,oy) => [[hx,hy],[cx,cy],[ox,oy]];
   const first = {sx:605/209, sy:445/149};
@@ -99,12 +100,15 @@
         rug(594,310,118,75,"Alfombra amarilla · huella estimada","#c9a13d"),
         bed(596,277,90,190,-90,"Cama individual"),
         item("table",571,251,43,44,"Mesilla junto al escritorio"),
-        desk(610,228,222,48),fitted(574,229,50,45,"Estantería"),fitted(643,229,45,45,"Estantería"),
+        // Inspection p. 32, image 151. A continuous desktop supports both shelf towers.
+        desk(608,228,248,48),
+        item("cabinet",574,226,50,32,"Estantería sobre el escritorio",{baseHeight:deskHeight}),
+        item("cabinet",643,226,45,32,"Estantería sobre el escritorio",{baseHeight:deskHeight}),
         fitted(590.5,328,154,10,"Frente del armario empotrado"),
         item("radiator",651,260,11,72,"Radiador en el lateral a los pies de la cama"),
         item("shelf",649.5,260,20,115,"Repisa sobre el radiador")
       ],
-      note:"Los 2,90 × 4,25 m del dormitorio 1 incluyen la franja del armario al fondo. La inspección (pág. 32, imagen 151) y los dos sentidos de IMG_2967 (00:05 y 00:38) sitúan el escritorio bajo la ventana y el cabecero en la pared lateral. A 00:17 se distinguen la repisa, el radiador y el equipo mural de aire en el lateral derecho al mirar hacia el escritorio. El armario empotrado abre hacia el dormitorio, junto a la puerta. Cama de 90 × 190 cm y alfombra amarilla estimadas. Medir cama, alfombra y fondo del escritorio."
+      note:"Los 2,90 × 4,25 m del dormitorio 1 incluyen la franja del armario al fondo. La inspección (pág. 32, imagen 151) y los dos sentidos de IMG_2967 (00:05 y 00:38) sitúan el escritorio bajo la ventana y el cabecero en la pared lateral. A 00:17 se distinguen la repisa, el radiador y el equipo mural de aire en el lateral derecho al mirar hacia el escritorio. El armario empotrado abre hacia el dormitorio, junto a la puerta. Cama de 90 × 190 cm y alfombra amarilla estimadas. El tablero continuo bajo las dos estanterías se estima en 248 × 48 cm a partir de la foto de las 13:46:42. Medir cama, alfombra y fondo del escritorio."
     },
     invitados:{
       ...first,sy:340/101,crop:[507,585,680,747],outline:box(563,611,653,703),
@@ -224,7 +228,7 @@
     },
     trastero:{
       schematic:true,sx:1,sy:1,crop:[115,73,1183,830],outline:box(0,0,400,310),gaps:[[[92,310],[172,310]]],
-      things:[fitted(228,24,200,40,"Estanterías del fondo"),
+      things:[fitted(223,24,200,40,"Estanterías del fondo"),
         desk(360,27,73,49,"Mesa / banco"),item("boxes",242,172,80,67,"Bultos y sillas",{when:"bultos"})],
       wall:[[[326,2],[396,2]]],edges:[[129,293,"Acceso"]],
       title:"Disposición desde la puerta · sin escala",original:"Plantas documentadas",
@@ -232,4 +236,10 @@
     }
   };
   window.housePlanData=rooms;
+  // Plans, captions and 3D use the same furniture subset, including empty layouts.
+  window.housePlanItems = (model,state) => (model?.things ?? []).filter(item =>
+    (!item.when || state.toggles?.[item.when]) &&
+    (!item.layout || item.layout===state.layout) &&
+    (!item.layouts || item.layouts.includes(state.layout)));
+
 })();

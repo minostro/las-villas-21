@@ -144,12 +144,9 @@ window.HouseFloor3D = (() => {
       m.rotation.order='YXZ';m.rotation.x=-Math.PI/2;m.rotation.y=rotation;m.position.set(p[0],.003,p[1]);
     }
     furnishings(group,id,model,state,to) {
-      for(const item of model.things||[]) {
+      for(const item of window.housePlanItems(model,state)) {
         if(id==="terraza-entrada" && !this.cutaway && item.kind==="planter")continue;
-        if(item.when&&!state.toggles?.[item.when])continue;
         if(this.cutaway&&['fan','pendant','roller','art','mini-split'].includes(item.kind))continue;
-        if(item.layout && item.layout!==state.layout)continue;
-        if(item.layouts && !item.layouts.includes(state.layout))continue;
         const obj=window.HouseFurniture?.build(this.T,item,{roomId:id,state});
         if(!obj)continue;
         if(id==='terraza-entrada' && item.kind==='planter'){

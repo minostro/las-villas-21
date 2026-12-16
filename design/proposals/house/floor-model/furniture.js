@@ -356,11 +356,22 @@
   }
   function desk(b,w,d,room,item) {
     if(room==="flexible" && item.rotation===undefined) b=b.layer(0,0,0,Math.PI);
-    const wood=room==="trastero"?"oak":room==="buhardilla"?"cherry":"honey", h=74;
+    const wood=room==="trastero"?"oak":room==="buhardilla"?"cherry":"honey", h=item.h??74;
     b.box(w,3.5,d,0,h-1.75,0,wood,1);
     for(const side of sides)b.box(2.4,h-4,d-4,side*(w/2-2.8),(h-4)/2,-.4,wood,.4);
     b.box(w-7,15,2,0,h-11,-d/2+2,wood);
-    const drawerW=Math.min(39,w*.24), x=(room==="buhardilla"?-1:1)*(w/2-drawerW*.55-2);
+    // 10 December, 13:46:42. Drawers and two closed units flank the chair recess.
+    const child=room==="infantil";
+    const drawerW=child?26:Math.min(39,w*.24);
+    const x=child?-w*.205:(room==="buhardilla"?-1:1)*(w/2-drawerW*.55-2);
+    if(child){
+      for(const side of sides){
+        const left=side<0,span=left?w/2+x-drawerW/2-5:w*.30;
+        const center=side*(w/2-span/2-4);
+        b.box(span,h-5,d-5,center,(h-5)/2,0,wood,.55);
+        drawer(b,span-2,h-12,center,h/2,d/2-2,wood,true);
+      }
+    }
     b.box(drawerW,59,d-7,x,41,-.5,wood,.6);
     for(let i=0;i<3;i++) drawer(b,drawerW-1,17.4,x,22+i*18.6,d/2-3.8,wood,true);
     if(room==="infantil" || room==="flexible"){
@@ -401,7 +412,7 @@
       if(storage)for(const z of sides)b.box(t,h,t,side*(w/2-t/2),h/2,z*(d/2-t/2),"steel");
       else b.box(t,h,d,side*(w/2-t/2),h/2,0,wood,.55);
     }
-    const levels=storage?[8,62,116,169,h-2]:[7,70,111,150,h-2];
+    const levels=storage?[8,62,116,169,h-2]:h<150?[h*.32,h*.64,h-2]:[7,70,111,150,h-2];
     for(let i=0;i<levels.length;i++){
       const y=levels[i];b.box(w,t,d,0,y,0,wood,.5);
       if(i===levels.length-1 || !decor)continue;
@@ -475,6 +486,7 @@
     if(label.includes("radiador") && label.includes("repisa")) {radiator(b,w,Math.min(12,d));shelfOver(b,w,d);}
     else if(label.includes("radiador")) radiator(b,w,d);
     else if(label.includes("televisor")) dresser(b,w,d,true);
+    else if(item.baseHeight) shelves(b.layer(0,item.baseHeight,0),w,d,211-item.baseHeight,"honey");
     else if(label.includes("estanter")) shelves(b,w,d,room==="trastero"?211:199,room==="trastero"?"steel":"honey",room==="trastero");
     else if(room==="salon") lowBookcase(b,w,d,item.h||76);
     else if(room==="infantil" && label.includes("armario")) wardrobe(item.rotation===undefined?b.layer(0,0,0,Math.PI):b,w,d,"honey");
@@ -730,36 +742,37 @@
     b.box(w,h,2,0,h/2,-d/2+1,"oak");
     for(const side of sides)b.box(3,h,d,side*(w/2-1.5),h/2,0,"oak",.55);
     for(const y of [5,h*.48,h-1.5])b.box(w,3,d,0,y,0,"oak",.55);
-    b.box(2.8,h-7,d,-w*.19,h/2,0,"oak",.45);
-    b.box(w*.25,h-11,2,-w*.342,h*.51,d/2-1.2,"oak",.7);
-    b.oval(2.1,2.1,1.8,-w*.245,h*.5,d/2-.5,"gold");
-    for(let i=0;i<5;i++){
-      const height=12+(i*3)%10;
-      b.box(3.2,height,d*.48,w*.01+i*3.6,h*.48+1.5+height/2,0,["paper","blue","walnut","clay","paper"][i],.35);
+    // Facing the fireplace, the narrow flush door and lamp are on the right.
+    b.box(2.4,h-7,d,23.8,h/2,0,"oak",.45);
+    b.box(15.1,h-11,1.8,32.6,h*.51,d/2-.9,"oak",.7);
+    for(let i=0;i<9;i++){
+      const height=18+(i*3)%10;
+      b.box(3.1,height,d*.48,-33.5+i*4.3,h*.48+1.5+height/2,0,["paper","blue","walnut","clay"][i%4],.35);
     }
-    vase(b,w*.13,h,0,22);vase(b,w*.22,6.6,0,18,"terracotta");
+    for(let i=0;i<3;i++)b.box(34,3.3,18,-12,8.15+3.5*i,5,"paper",.35);
+    lamp(b,22,h,0,55);
   }
-  function fireplace(b,w,d) {
-    const mantle=104,opening=w*.64,depth=d*.7;
-    // The oak shelving beside the limestone surround is a separate plan item.
-    b.box(w-5,mantle-6,3,0,mantle/2,-d/2+2,"plaster");
-    b.box(opening,71,3,0,43,-d*.28,"soot",.9);
+  function fireplace(b,{d,mantel,hearth,screen}) {
+    // Same limestone courses and TV envelope as the living-room panorama.
+    const back=-d/2, opening=111;
+    b.box(hearth.width,hearth.top,d,0,hearth.top/2,0,"stone",.9);
+    b.box(opening,89,3,0,51,back+1.5,"soot",.9);
     for(const side of sides){
-      const size=(w-opening)*.48;
-      b.box(size,mantle-11,depth,side*(opening+size)*.5,(mantle-11)/2,-d*.09,"ivory",1.3);
-      b.box(size*.80,5,depth+3,side*(opening+size)*.5,mantle-12,-d*.075,"stone",.75);
+      b.box(22,96,35,side*66.5,54,back+17.5,"ivory",1.2);
+      b.box(4.8,93,4.5,side*74.9,58,back+36.4,"stone",.45);
+      b.box(29,9.4,38.5,side*67.2,13,back+19.25,"stone",.6);
     }
-    b.box(w-4,14,depth,0,mantle-11,-d*.09,"ivory",1.2);
-    b.box(w,6,d*.93,0,mantle-2,d*.006,"stone",1.5);
-    b.box(w-3,6,d,0,3,0,"stone",1.3);
-    b.box(opening*.85,4,depth*.7,0,8,-d*.05,"soot",.9);
+    for(const [width,depth,height,y] of [
+      [127,34.5,6.1,93.1],[155,37,11,99.9],[158,38.5,4.3,106.9],
+      [164,41.5,4.1,110.6],[mantel.width,mantel.depth,3.8,mantel.top-1.9]
+    ]) b.box(width,height,depth,0,y,back+depth/2,"stone",.55);
+    b.box(opening*.85,4,23,0,hearth.top+2,0,"soot",.9);
     for(const i of [-1,0,1]){
       const x=opening*i*.18;
-      b.rod([x-9,11,d*.02],[x+8,15,d*.09],2.7,"walnut");
+      b.rod([x-9,14,1],[x+8,18,4],2.7,"walnut");
     }
-    const tvW=w*.83,tvH=tvW*.56;
-    b.box(tvW,tvH,3,0,mantle+tvH*.69,-d*.43,"ink",1.15);
-    b.box(tvW-3,tvH-3,.6,0,mantle+tvH*.69,-d*.43+1.6,"screen",.28);
+    b.box(screen.width,screen.height,5.7,0,screen.centreZ,back+8.2,"ink",1.15);
+    b.box(screen.width-2,screen.height-2.6,.7,0,screen.centreZ+.1,back+11.4,"screen",.28);
   }
   function diningTable(b,w,d,room,layout) {
     const patio=room==="porche",outdoorWood=patio&&layout==="madera";
@@ -1468,7 +1481,7 @@
     cabinet, desk:(b,i,r)=>desk(b,i.w,i.d,r,i), shelf:(b,i,r)=>mountedStrip(b,i,r,"shelf"),
     radiator:(b,i,r)=>mountedStrip(b,i,r,"radiator"),
     rug:(b,i)=>rug(b,i.w,i.d,i.color||"#c6b49a"),
-    sofa:(b,i,r)=>sofa(b,i.w,i.d,r), fireplace:(b,i)=>fireplace(b,i.w,i.d,i.h),
+    sofa:(b,i,r)=>sofa(b,i.w,i.d,r), fireplace,
     basin:(b,i,r)=>basin(r==="bano-suite"&&i.rotation===undefined?b.layer(0,0,0,Math.PI):b,i.w,i.d,r),
     bath:(b,i,r)=>bath(b,i.w,i.d,r==="bano-familiar"),
     wc:(b,i)=>toilet(b,i.w,i.d,false),bidet:(b,i)=>toilet(b,i.w,i.d,true),

@@ -8,7 +8,7 @@ const {chromium}=require("playwright");
 const dir=__dirname,root=path.resolve(dir,"../../..");
 const context=vm.createContext({window:{houseRooms:[]}});
 for(const camera of ["salon","jardin","planta"])vm.runInContext(fs.readFileSync(path.join(dir,"../garden-porch/mesa-lateral/bases/camara-"+camera+".js"),"utf8"),context);
-for(const f of ["../kitchen/selector/formas.js","rooms/ground.js","rooms/bedrooms.js","rooms/upper.js","rooms/service.js","rooms/exterior-paint.js","room-guide.js"]){
+for(const f of ["../kitchen/selector/formas.js","rooms/fireplace.js","rooms/ground.js","rooms/bedrooms.js","rooms/upper.js","rooms/service.js","rooms/exterior-paint.js","room-guide.js"]){
   vm.runInContext(fs.readFileSync(path.join(dir,f),"utf8"),context);
 }
 const rooms=context.window.houseRooms, catalog=vm.runInContext("tileFormats",context);
@@ -175,7 +175,7 @@ async function main(){
     await page.locator("#views").getByRole("button",{name:"En planta",exact:true}).click();await ready();
     assert.match(await page.locator("#caption").textContent(),/Modelo a escala/);
     assert.equal(await sideTable.getAttribute("aria-pressed"),"true");
-    assert.equal(await page.locator("#room option").count(),rooms.length);
+    assert.equal(await page.locator("#room option").count(),rooms.length+1);
     let angles=0;
     for(const r of rooms){
       await page.selectOption("#room",r.id);
@@ -297,10 +297,11 @@ async function main(){
       const c=document.querySelector("#current");return img.width===c.width&&img.height===c.height;
     });assert(jpeg);
     await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
-    await page.getByRole("link",{name:"Cocina",exact:true}).click();
+    await page.selectOption("#room","cocina");
     await page.waitForSelector("#vista[data-acabado=ready]");
-    await page.getByRole("link",{name:/Estancias/}).click();await ready();
-    assert.equal(await page.locator("#room option").count(),rooms.length);
+    await page.getByRole("link",{name:"Estancias",exact:true}).click();
+    await page.waitForSelector("#estancias");
+    assert.equal(await page.locator("article.room").count(),rooms.length+1);
     await page.goto(new URL(heroURL,url).href);
     for (const [label,caption] of [["Foto original",/inspección/],["Planta con las seis sillas",/11 cm/],["Propuesta",/TA005 en 7A/]]){
       const link=page.getByRole("link",{name:label,exact:true});
