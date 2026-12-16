@@ -258,6 +258,18 @@ async function run() {
         }
         await page.locator("#reset").click(); await ready();
         const layouts=page.locator("#proposals button"), furniture=page.locator("#objects input").first();
+        const pave=page.getByLabel("Embaldosar todo el jardín",{exact:true});
+        async function checkPaving(size,points,protectedPoint,label){
+          await pave.check();await ready();
+          const [grey,unchanged]=await sample(size,[points,[protectedPoint]]);
+          await color("floor","7A");
+          const [red,protectedRed]=await sample(size,[points,[protectedPoint]]);
+          for(const [i,p] of points.entries()){
+            if(distance(red[i],grey[i])<5)failures.push("Falta baldosa en "+label+" · "+p);
+          }
+          if(distance(unchanged[0],protectedRed[0])!==0)failures.push("El suelo invade el muro en "+label);
+          await pave.uncheck();await ready();
+        }
         for(const layout of ["actual","lateral","madera","vacio"]){
           if(layout==="vacio") await furniture.uncheck();
           else await layouts.nth(["actual","lateral","madera"].indexOf(layout)).click();
@@ -269,7 +281,11 @@ async function run() {
             const [grey]=await sample([420,748],[[outside,inside]]);
             if(distance(red[0],grey[0])!==0 || distance(red[1],grey[1])<5 || red[0][0]-red[0][2]>45)
               failures.push("Límite del raíl · "+layout+" · cámara "+(view+1));
+            await checkPaving([420,748],view?[outside,[24,698]]:[outside,[385,365],[377,321],[405,398]],
+              view?[375,440]:[370,265],layout+" · "+view);
           }
+          await angle(2);await color("floor","T1");
+          await checkPaving([690,449],[[431,15],[431,60],[431,84]],[40,30],layout+" · planta");
         }
         await layouts.first().click(); await ready(); await angle(0);
         await page.locator('#floor [data-control="active"]').uncheck(); await ready();
@@ -295,6 +311,8 @@ async function run() {
             await color("floor","T1"); const [after]=await sample(size,[[outer,inner]]);
             if(distance(before[0],after[0])!==0 || distance(before[1],after[1])<5)
               failures.push("Raíl de la foto real · cámara "+(view+1)+" · sillas "+chairs);
+            await checkPaving(size,view?[outer,[43,888]]:[outer,[432,317],[485,210]],
+              view?[352,590]:[480,155],"visita · "+view+" · sillas "+chairs);
           }
         }
       }

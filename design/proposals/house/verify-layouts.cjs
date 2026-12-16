@@ -87,7 +87,8 @@ async function check(b) {
         const v=room.views.find(v=>v.image===file||v.visitFrame===file);
         const features=(room.toggles??[]).map(t=>t.id).filter(key=>
           v?.off?.[key] || v?.overlays?.[key] || v?.treatments?.[key] ||
-          (key==="rug" && v?.rug) || (key===room.furnitureToggle && v?.layouts));
+          (key==="rug" && v?.rug) || (key===room.furnitureToggle && v?.layouts) ||
+          (key==="sueloContinuo" && v?.floor?.garden));
         return {file,features,side:!!v?.visitFrame && v.image===file};
       });
     },id);

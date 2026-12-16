@@ -198,6 +198,15 @@
       '0,862 114,904 132,910 87,910 0,879',
       '426,608 445,606 468,546 510,546 512,550 512,659 493,695 488,694 494,676 437,650 435,664 430,663 440,640 450,618',
     ]);
+  // Extend the same perspective through the rail. Glass, chairs and plants
+  // interrupt the visible garden differently in each photograph.
+  porchToLiving.garden=[portrait.points('0,852 145,910 0,910')];
+  porchToGarden.garden=[landscape.points('201,204 209,192 314,174 600,183 600,336 446,336')];
+  const furnishedGarden=occlude(porchToGarden,landscape.points,porchFurnitureA);
+  furnishedGarden.garden=[
+    '290,179 314,174 600,183 600,336 312,336 313,304 317,301 313,276 314,213 307,211 289,208',
+    '245,189 256,185 255,197 244,194'
+  ].map(landscape.points);
   const porchFurnitureB = [
     '0,530 39,523 41,520 117,527 122,591 131,592 131,600 154,603 179,605 189,609 191,596 144,587 112,580 110,535 170,533 168,496 222,500 222,543 246,548 245,580 230,585 226,605 214,609 212,624 201,641 201,667 196,725 186,725 189,660 192,610 161,604 156,616 149,627 140,624 135,633 125,636 129,597 123,596 126,661 116,665 107,665 71,654 39,651 6,645 0,637',
     '0,615 25,623 43,605 48,606 44,626 59,626 60,634 42,637 13,701 0,713 0,704 30,636 0,632',
@@ -211,6 +220,37 @@
   const porchLayouts = { actual: 'Mesa en su posición actual', lateral: 'Mesa junto a la pared', madera: 'Mesa de madera del dossier' };
   const photoDir = 'design/proposals/garden-porch/mesa-lateral/fotografias/';
   const porchPhoto = camera(630, 1122);
+  const gardenPhoto = camera(420,748);
+  // Small gaps in the backrests and in the olive branches. Only the lawn's
+  // green channel is isolated here, leaving the leaves and chair frames intact.
+  const lawnGaps={
+    madera:'92,296 197,334', lateral:'237,293 292,366', actual:'59,311 109,337'
+  };
+  const gardenOutlines = {
+    vacio:['0,354 107,306 381,282 420,308 420,418 0,385'],
+    lateral:[
+      '195,299 381,282 420,308 420,418 267,415 290,344 287,342 283,328 278,320 274,320 272,319 275,312 270,303 261,297 243,352 230,350 224,317 195,317',
+      '67,324 107,306 143,303 143,312 138,316 103,316 75,349',
+      '38,338 41,337 46,355 43,352',
+      '231,355 242,357 237,372',
+      '274,312 275,312 260,364 257,373',
+      '0,373 18,399 0,417'
+    ],
+    actual:[
+      '279,292 381,282 420,308 420,376 415,389 338,371 337,375 333,367 328,347 276,345',
+      '173,302 206,299 206,328 204,342 174,341',
+      '7,352 63,328 65,338 47,341',
+      '64,327 109,308 110,338 104,338 99,326 92,327 84,320 77,326',
+      '337,376 372,386 349,413',
+      '377,386 414,394 404,420 394,420',
+      '352,414 373,393 388,421 354,416'
+    ],
+    madera:[
+      '0,357 6,353 107,307 115,307 120,321 108,317 100,319 111,327 90,324 89,347 75,358 70,360 45,360 0,403',
+      '81,360 89,352 89,361',
+      '184,299 381,282 420,308 420,418 383,418 351,362 324,362 316,349 308,348 308,325 266,329 225,325 223,348 219,349 214,361 191,361 191,349 184,348 184,336 196,332 195,328 184,331 184,322 176,319'
+    ]
+  };
   // Una cuadrícula de 40 × 40 cm estimada con las juntas del TA005 de 10 × 20.
   // El eje Y de la retícula sigue la profundidad del porche.
   const groutQuad = {
@@ -260,12 +300,15 @@
         const floor=porchPhoto.plane([40,40],groutQuad[viewName], '0,497 630,497 630,1122 0,1122');
         floor.coverage=photoDir+stem+'-mask.png';
         floor.photographic=true;
+        floor.garden=(viewName==='salon'?gardenOutlines[layout]:['0,679 182,748 0,748']).map(gardenPhoto.points);
+        if(viewName==='salon' && lawnGaps[layout])floor.lawnGaps=gardenPhoto.points(lawnGaps[layout]);
         floor.exterior={image:photoDir+stem+'-exterior.webp',top:(viewName==='salon'?345:680)/748};
         return [layout,{image:photo,floor,photographic:true, walls:viewName==='jardin'?[studyWall(porchFacade[layout])]:[]}];
       }
       const file=porchFiles+layout+'-'+viewName;
       return [layout,{image:file+'.jpg',floor:{cm:[100,100],quad:window.porchCalibration[viewName],
-        mask:[[[0,0],[1,0],[1,1],[0,1]]],coverage:file+'-mask.png'}}];
+        mask:[[[0,0],[1,0],[1,1],[0,1]]],coverage:file+'-mask.png',
+        garden:[camera(690,449).points('52,0 638,0 638,76 635,76 635,93 55,93 55,76 52,76')]}}];
     }));
   }
   const porch = {
@@ -288,14 +331,18 @@
       thumbnail: '../garden-porch/mesa-lateral/fotografias/seis-plazas.webp',
       angles: '../garden-porch/mesa-lateral/index.html#angulos' },
     layoutNotes: { lateral: 'Con la mesa estimada de 1,70 × 0,85 m a 90 cm de la pared, caben dos sillas a cada lado largo y una en cada cabecera. Al retirar las dos sillas de la pared 30 cm quedan unos 11 cm detrás de sus respaldos en el modelo. Confirmar las medidas de la mesa y las sillas en la casa.' },
-    brief: 'Compara la mesa actual, la misma mesa junto a la pared izquierda y el comedor de madera de la página 13. La mesa lateral tiene seis plazas y se separa 90 cm de la pared en el modelo. El suelo inicial es el TA005 de la página 56 en 7A, a matajunta y con el lado largo hacia el césped.',
-    scale: 'Fachada acotada en 6,05 m. El fondo del porche cubierto se estima en unos 3,00 m por proporción del plano. Confirmar el fondo, el raíl y el encuentro con el césped in situ.',
-    toggles: [{ id: 'comedor', name: 'Mesa exterior y sillas', default: true }],
+    brief: 'Compara las tres mesas con césped o con la misma baldosa hasta el muro del fondo. La mesa lateral tiene seis plazas y se separa 90 cm de la pared en el modelo. El suelo inicial es el TA005 de la página 56 en 7A, a matajunta y con el lado largo hacia el jardín.',
+    scale: 'La fachada mide 6,05 m según el plano. Se estiman 3,00 m de porche cubierto y otros 3,92 m desde el raíl hasta el muro del jardín. Confirmar ambos fondos en la casa.',
+    toggles: [
+      { id: 'comedor', name: 'Mesa exterior y sillas', default: true },
+      { id: 'sueloContinuo', name: 'Embaldosar todo el jardín', default: false,
+        hint: 'La baldosa del porche llega hasta el muro del fondo, sin raíl ni césped.' }
+    ],
     views: [
       { name: 'Hacia el jardín', visitFrame: 'site/video-stills/garden-porch/comedor-desde-salon.jpg', layouts: porchLayoutViews('salon'), image: appraisal + 'page-24-im12.jpg',
         visitSource: 'Vídeo de la visita, IMG_2962 · 00:57,20. Desde la corredera se ven la mesa y el paso al césped. La página 56 propone el suelo de barro en este encuadre.',
         source: 'Foto de la tasación, pág. 24, imagen 12. La mesa de vidrio y el paso al césped sitúan este ángulo.',
-        wall: gardenSideFurnished, floor: occlude(porchToGarden, landscape.points, porchFurnitureA),
+        wall: gardenSideFurnished, floor: furnishedGarden,
         off: { comedor: { image: media + 'porche-desde-salon.webp', floor: porchToGarden, wall: gardenSideEmpty } } },
       { name: 'Hacia el salón', visitFrame: 'site/video-stills/garden-porch/comedor-desde-jardin.jpg', layouts: porchLayoutViews('jardin'), image: 'site/video-stills/garden-porch/vuelta.jpg',
         visitWalls: [visitFacade],

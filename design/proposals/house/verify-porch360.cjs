@@ -122,6 +122,27 @@ const {chromium} = require("playwright");
     await find("#original").click();await ready();assert(await sphere.isHidden());
     await find("#original").click();await ready();assert(await sphere.isVisible());
     assert.equal(await sphere.evaluate(c=>c.toDataURL()),shots[2],"Original comparison should preserve direction and layout");
+    const garden=page.getByLabel("Embaldosar todo el jardín",{exact:true});
+    assert.equal(await garden.isChecked(),false);
+    const yard=[[1.15,6.385,.004],[1.15,6.65,0],[1.15,8.6,-.019],[1.15,10.30,.74]];
+    async function yardSamples(){
+      const pixels=[];
+      for(const point of yard)pixels.push(await sample(point));
+      return pixels;
+    }
+    const originalYard=await yardSamples();
+    await garden.check();await ready();
+    const paved=await yardSamples();
+    await find('#floor [data-control="color-7A"]').click();await ready();
+    const recolored=await yardSamples();
+    for(const [i,spot] of yard.entries()){
+      assert.equal(changed(originalYard[i],paved[i]),i<3,"Garden boundary at "+spot);
+      assert.equal(changed(paved[i],recolored[i]),i<3,"Paving color at "+spot);
+    }
+    await page.reload();await ready();
+    assert(await garden.isChecked(),"Paving persists across visits");
+    await find("#reset").click();await ready();
+    assert.equal(await garden.isChecked(),false,"Reset restores the lawn");
     assert.deepEqual(problems,[]);
     console.log("Porch panorama: threshold, both sides of rail, façade, wainscot height, independent plaster and ceiling paint, three table positions, empty porch and original comparison verified.");
   }finally{await browser.close();}

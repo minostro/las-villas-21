@@ -132,11 +132,26 @@ const HouseRender = (() => {
     ctx.beginPath();poly.forEach(([x,y],i)=>ctx[i?"lineTo":"moveTo"](x*w-dx,y*h-dy));ctx.closePath();
   }
   function planeList(s,key) {return s[key+"s"]??(s[key]?[s[key]]:[]);}
+  function exposeLawn(ctx,sc,box,w,h,x0,y0){
+    const [[l,t],[r,b]]=box;
+    const x=Math.round(l*w)-x0,y=Math.round(t*h)-y0;
+    const patch=sc.getImageData(x,y,Math.round((r-l)*w),Math.round((b-t)*h));
+    const rgb=patch.data;
+    // The grass behind the olive and chair backs is darker and less yellow
+    // than the olive leaves. Restrict this test to gaps traced in that photo.
+    for(let j=0;j<patch.height;j++)for(let i=0;i<patch.width;i++){
+      const k=4*(j*patch.width+i),red=rgb[k],green=rgb[k+1],blue=rgb[k+2];
+      if(green>red+6 && green<107 && green>blue+24){
+        ctx.fillRect(x+i,y+j,1,1);sc.fillRect(x+i,y+j,1,1);
+      }
+    }
+  }
   const geometry=new Map();
-  function prepare(photo,plane,coverage,w,h) {
-    const key=[photoKeys.get(photo),w,h,JSON.stringify(plane)].join("|");
+  function prepare(photo,plane,coverage,w,h,continuous=false) {
+    const garden=continuous && plane.garden;
+    const key=[photoKeys.get(photo),w,h,JSON.stringify(plane),!!garden].join("|");
     if(geometry.has(key))return geometry.get(key);
-    const points=plane.mask.flat(), xs=points.map(p=>p[0]*w),ys=points.map(p=>p[1]*h);
+    const points=plane.mask.concat(garden||[]).flat(), xs=points.map(p=>p[0]*w),ys=points.map(p=>p[1]*h);
     const x0=Math.max(0,Math.floor(Math.min(...xs))-1),y0=Math.max(0,Math.floor(Math.min(...ys))-1);
     const width=Math.min(w,Math.ceil(Math.max(...xs))+1)-x0,height=Math.min(h,Math.ceil(Math.max(...ys))+1)-y0;
     const mask=canvas(width,height),ctx=mask.getContext("2d",{willReadFrequently:true});
@@ -148,11 +163,25 @@ const HouseRender = (() => {
       ctx.globalCompositeOperation="copy";
       ctx.drawImage(coverage,-x0,-y0,w,h);
     }
-    const alpha=ctx.getImageData(0,0,width,height).data;
     // Normalized low-frequency light retains contact shadows without baking in
     // old grout. Mask before filtering to exclude walls, beds and other objects.
     const source=canvas(width,height),sc=source.getContext("2d",{willReadFrequently:true});
     sc.drawImage(photo,-x0,-y0,w,h);
+    if(garden){
+      // Restore outdoor daylight before filtering so neither the dark rail nor
+      // the lawn is baked into the clay as a shadow. Keep one grout projection.
+      ctx.globalCompositeOperation="source-over";
+      const sky=sc.createLinearGradient(0,0,0,height);
+      sky.addColorStop(0,plane.photographic?"#898989":"#cecece");
+      sky.addColorStop(.28,plane.photographic?"#777777":"#c6c6c6");
+      sky.addColorStop(1,plane.photographic?"#606060":"#adadad");
+      sc.fillStyle=sky;
+      if(plane.lawnGaps)exposeLawn(ctx,sc,plane.lawnGaps,w,h,x0,y0);
+      for(const poly of garden){
+        for(const target of [ctx,sc]){trace(target,poly,w,h,x0,y0);target.fill();}
+      }
+    }
+    const alpha=ctx.getImageData(0,0,width,height).data;
     const rgb=sc.getImageData(0,0,width,height).data;
     const nativeStep=Math.max(5,Math.round(Math.max(photo.naturalWidth,photo.naturalHeight)/145));
     const step=Math.max(1,Math.round(nativeStep*w/photo.naturalWidth)),gw=Math.ceil(width/step),gh=Math.ceil(height/step);
@@ -342,14 +371,15 @@ const HouseRender = (() => {
   }
   function objectVisible(room,view,id) {
     return Boolean(view.off?.[id] || view.overlays?.[id] || view.treatments?.[id] ||
-      (id==="rug" && view.rug) || (id===room.furnitureToggle && view.layouts));
+      (id==="rug" && view.rug) || ((id===room.furnitureToggle || id==="sueloContinuo") && view.layouts));
   }
   function layoutDescription(room,settings,view) {
     if(room.layouts){
-      if(!settings.toggles[room.furnitureToggle])return "Porche despejado";
+      const garden=settings.toggles.sueloContinuo?" · Jardín embaldosado":"";
+      if(!settings.toggles[room.furnitureToggle])return "Porche despejado"+garden;
       const model=window.FloorSurvey.rooms[room.id].model;
       const seats=window.housePlanItems(model,settings).filter(item=>item.kind==="chair").length;
-      return room.layouts[settings.layout]+" · "+(seats===6?"seis":seats===4?"cuatro":seats)+" sillas";
+      return room.layouts[settings.layout]+" · "+(seats===6?"seis":seats===4?"cuatro":seats)+" sillas"+garden;
     }
     return (room.toggles??[]).filter(t=>objectVisible(room,view,t.id))
       .map(t=>t.name+" "+(settings.toggles[t.id]?"✓":"—")).join(" · ");
@@ -389,7 +419,8 @@ const HouseRender = (() => {
     const output=bitmap(photo,Math.round(photo.naturalWidth*finishScale),Math.round(photo.naturalHeight*finishScale));
     const tile=settings.floor;
     const ctx=output.getContext("2d"),meshes={};
-    if(!visitFloor&&source.floor?.exterior){
+    const continuous=tile.active && settings.toggles.sueloContinuo;
+    if(!continuous&&!visitFloor&&source.floor?.exterior){
       const {image:strip,top}=source.floor.exterior;
       const edge=await image(root+strip);
       ctx.drawImage(edge,0,Math.round(output.height*top),edge.naturalWidth*finishScale,edge.naturalHeight*finishScale);
@@ -400,7 +431,7 @@ const HouseRender = (() => {
       if(type==="wall"&&!settings.wall.active&&!paintedCladding)continue;
       if(type==="floor"&&visitFloor)continue;
       const planes=visitFloor?(view.visitWalls??[]):planeList(source,type);
-      meshes[type]=await Promise.all(planes.map(async p=>prepare(photo,p,p.coverage?await image(root+p.coverage):null,output.width,output.height)));
+      meshes[type]=await Promise.all(planes.map(async p=>prepare(photo,p,p.coverage?await image(root+p.coverage):null,output.width,output.height,continuous)));
       const existing=source.photographic&&type==="floor"&&!tile.active;
       if(paintedCladding){
         const {rgb}=RoomPaint.tones.get(settings.paint.walls);

@@ -615,6 +615,26 @@ window.HouseFloor3D = (() => {
     }
   }
 
+  // Measured from the rail in the living-room scene, not a surveyed depth.
+  const gardenDepth=3.92;
+  function buildGarden(bld,group,room){
+    const [left,rail,right]=bounds(room.outline),end=rail-gardenDepth;
+    const strip=(from,to,finish)=>bld.slab(group,[[left,from],[right,from],[right,to],[left,to]],finish);
+    if(room.state.toggles?.sueloContinuo && room.state.floor?.active){
+      // Slabs share world-space UVs, so neither bond nor repeat restarts here.
+      strip(rail,end,room.floor);
+    }else{
+      strip(rail,rail-.51,bld.finish('garden-stone',0xcac5bb));
+      strip(rail-.51,end,bld.finish('garden-lawn',0x859950));
+      bld.strip(group,[left,rail],[right,rail],[0,1],-.021,.021,0,.008,bld.finish('garden-rail',0x403e39));
+    }
+    const wall=bld.finish('garden-wall',0xeeeae1),height=bld.cutaway?.45:1.36;
+    for(const x of [left,right]){
+      bld.strip(group,[x,rail],[x,end],[x===left?-1:1,0],0,.15,-.145,height,wall);
+    }
+    bld.strip(group,[left-.15,end],[right+.15,end],[0,-1],0,.15,-.145,height,wall);
+  }
+
   function buildRoom(bld,id,record,state) {
     const model=record.model,to=p=>FloorSurvey.position(id,p),outline=model.outline.map(to);
     const group=bld.group(id),roof=roofProfile(record,to),openings=openingList(record,to);
@@ -634,6 +654,7 @@ window.HouseFloor3D = (() => {
     }
     bld.rooms.set(id,room);
     if(!model.steps&&!record.stairwell)bld.slab(group,outline,floor);
+    if(id==='porche')buildGarden(bld,group,room);
     if(!bld.cutaway&&(!record.exterior||record.covered)&&!model.steps&&!record.stairwell){
       let well;
       if(record.skylight) {
@@ -656,7 +677,7 @@ window.HouseFloor3D = (() => {
       const a=outline[i],b=outline[(i+1)%outline.length],u=direction(a,b);
       const n=[-u[1]*sign,u[0]*sign];
       edgeWall(bld,group,room,{a,b,u,n,length:distance(a,b)});
-      if(bld.cutaway)bld.strip(group,a,b,n,-.093,0,-.145,0,bld.finish('section',0xc2b7a3));
+      if(bld.cutaway && !(id==='porche' && i===0))bld.strip(group,a,b,n,-.093,0,-.145,0,bld.finish('section',0xc2b7a3));
     }
     for(const column of record.columns||[]) {
       const [x,z]=to(column.at),[w,d]=column.size,h=bld.cutaway?.64:roof.height([x,z]);
@@ -1158,6 +1179,8 @@ window.HouseFloor3D = (() => {
         for(const [id,r] of members)buildRoom(next,id,r,states[id]||defaults(id));
         buildStairs(next,level,states);
         next.extent=bounds(members.flatMap(([id,r])=>r.model.outline.map(p=>FloorSurvey.position(id,p))));
+        const porch=next.rooms.get('porche');
+        if(porch)next.extent[1]=Math.min(next.extent[1],bounds(porch.outline)[1]-gardenDepth-.15);
         background(next,next.extent);
       }catch(error){
         next.dispose();console.error('No se pudo construir la planta.',error);

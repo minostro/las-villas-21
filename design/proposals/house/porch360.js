@@ -7,6 +7,25 @@ const HousePorch360 = (() => {
   let yaw = -1.28, pitch = -.17, zoom = .90;
   const halfTurn = Math.PI;
   const assetDir = "media/porch360/";
+  function faceGarden(){yaw=-.40;pitch=-.35;zoom=.90;}
+
+  // Silhouettes in the garden crop (670,647) of a 2400 × 1200 panorama.
+  // The garden boundary itself is projected in metres, independently of the chairs.
+  function gardenVisibility(layout){
+    const mask=document.createElement("canvas");
+    mask.width=743*2;mask.height=210*2;
+    const ctx=mask.getContext("2d");
+    ctx.scale(2,2);
+    ctx.fillStyle="white";ctx.fillRect(0,0,743,210);
+    const furniture={
+      lateral:"M0 0 H160 L152 59 L154 60 L150 67 L138 81 L156 99 L153 100 L136 84 L129 94 H0 Z M132 80 L135 82 L132 83 Z",
+      actual:"M0 0 H100 V48 L161 72 L166 44 L204 55 L197 86 L244 103 L251 68 L307 80 L299 153 L290 169 H0 Z M365 181 L371 168 L379 171 L374 186 Z",
+      madera:"M0 0 H144 L144 64 L158 70 L161 39 L201 49 L202 89 L241 102 L242 62 L310 76 V210 H0 Z"
+    };
+    ctx.fillStyle="black";
+    if(furniture[layout])ctx.fill(new Path2D(furniture[layout]),"evenodd");
+    return mask;
+  }
 
   async function image(src) {
     const img = new Image(); img.src=src; await img.decode(); return img;
@@ -40,10 +59,10 @@ const HousePorch360 = (() => {
     if(!gl)return null;
     const program=RoomSurfaceGL.screenProgram(gl,`precision highp float;
       varying vec2 uv;
-      uniform sampler2D panorama,coverage,illumination,floorTile,wallTile,paintable;
+      uniform sampler2D panorama,coverage,illumination,floorTile,wallTile,paintable,garden;
       uniform vec3 wallsTint,ceilingTint;
       uniform vec2 projection,turn,floorRepeat,wallRepeat;
-      uniform bool floorOn,wallOn;
+      uniform bool floorOn,wallOn,continuous;
       const float pi=3.14159265359;
       ${RoomSurfaceGL.tileLight}
       void main(){
@@ -59,10 +78,25 @@ const HousePorch360 = (() => {
         if(wallsTint.r>0.)base=mix(base, .9*wallsTint*light+.1*base,paint.r);
         if(ceilingTint.r>0.)base=mix(base,.9*ceilingTint*light+.1*base,paint.g);
         const vec3 eye=vec3(1.76,4.12,1.56);
-        if(floorOn && mask.r>.001 && d.z<0.){
+        if(floorOn && (mask.r>.001 || continuous) && d.z<0.){
           vec2 pos=eye.xy+d.xy*(-.0035-eye.z)/d.z;
-          vec3 clay=texture2D(floorTile,pos/floorRepeat).rgb;
-          base=mix(base,litClay(clay,clamp(texture2D(illumination,st).r,.15,.87)),mask.r);
+          float strength=mask.r, brightness=texture2D(illumination,st).r;
+          if(continuous && pos.y>6.27){
+            // The lawn in the reference lies 15.5 mm below the tile plane.
+            vec2 footprint=eye.xy+(pos-eye.xy)*mix(1.,1.579/1.5635,step(6.87,pos.y));
+            float side=mix(2.90,2.93,step(6.465,pos.y));
+            float edge=min(side-abs(footprint.x),10.3025-footprint.y);
+            vec2 crop=(st*vec2(2400.,1200.)-vec2(670.,647.))/vec2(743.,210.);
+            float yard=texture2D(garden,crop).r*smoothstep(-.035,-.002,edge);
+            yard*=smoothstep(6.27,6.33,pos.y);
+            float sun=.69+.074*smoothstep(6.4,8.6,pos.y)-.105*exp(-9.*max(0.,edge));
+            brightness=mix(brightness,sun,yard);
+            strength=max(strength,yard);
+          }
+          if(strength>.001){
+            vec3 clay=texture2D(floorTile,pos/floorRepeat).rgb;
+            base=mix(base,litClay(clay,clamp(brightness,.15,.87)),strength);
+          }
         }
         if(wallOn && max(mask.g,mask.b)>.001){
           bool facade=mask.b>mask.g;
@@ -83,6 +117,7 @@ const HousePorch360 = (() => {
     const setFloor=RoomSurfaceGL.sampler(gl,program,"floorTile",2,true);
     const setWall=RoomSurfaceGL.sampler(gl,program,"wallTile",3,true);
     const setPaint=RoomSurfaceGL.sampler(gl,program,"paintable",5,false);
+    const setGarden=RoomSurfaceGL.sampler(gl,program,"garden",6,false);
     let activeLayout, prevFloor, prevWall;
     function draw() {
       if(canvas.hidden || !activeLayout)return;
@@ -119,8 +154,12 @@ const HousePorch360 = (() => {
     new ResizeObserver(draw).observe(canvas);
     return {
       draw,
-      set(layout,images,floor,wall,paint){
-        if(layout!==activeLayout){setImage(images[0]);setMask(images[1]);setLight(images[2]);setPaint(images[3]);activeLayout=layout;}
+      set(layout,images,floor,wall,paint,continuous){
+        if(layout!==activeLayout){
+          setImage(images[0]);setMask(images[1]);setLight(images[2]);setPaint(images[3]);
+          setGarden(gardenVisibility(layout));activeLayout=layout;
+        }
+        gl.uniform1i(loc("continuous"),Number(!!continuous));
         for(const [name,texture,previous,upload] of [["floor",floor,prevFloor,setFloor],["wall",wall,prevWall,setWall]]){
           gl.uniform1i(loc(name+"On"),Number(!!texture));
           if(texture && texture!==previous){upload(texture.image);gl.uniform2fv(loc(name+"Repeat"),texture.metres);}
@@ -142,7 +181,7 @@ const HousePorch360 = (() => {
       cache(layouts,layout,()=>loadLayout(layout),4),
       state.floor.active && tile(state.floor),state.wall.active && tile(state.wall)
     ]);
-    if(stamp===revision)renderer.set(layout,images,floor,wall,state.paint);
+    if(stamp===revision)renderer.set(layout,images,floor,wall,state.paint,state.toggles.sueloContinuo);
     return true;
   }
   function capture(){renderer.draw();return document.getElementById("porch-sphere").toDataURL("image/jpeg",.97);}
@@ -164,5 +203,5 @@ const HousePorch360 = (() => {
       "Sin foto documentada en esta dirección. Referencia más cercana";
     return {image:angle.image,name:angle.name,originalLabel:relation+" · "+angle.name+" · "+HouseGallery.sourceLabel(angle)};
   }
-  return {show,capture,originalView};
+  return {show,capture,originalView,faceGarden};
 })();

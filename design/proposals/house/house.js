@@ -126,10 +126,17 @@
       if(room.views[viewIndex].originalLabel)viewIndex=0;
       url.searchParams.delete("mesa");history.replaceState(null,"",url);
     }
-    sphere=room.id==="porche" && (prev?.sphere??true) && !url.searchParams.has("vista") && !layout;
+    const garden=room.id==="porche" && url.searchParams.get("jardin")==="baldosas";
+    if(garden){
+      settings.toggles.sueloContinuo=true;
+      settings.floor.active=true;
+      HousePorch360.faceGarden();
+      url.searchParams.delete("jardin");
+    }
+    sphere=room.id==="porche" && (garden || (prev?.sphere??true)) && !url.searchParams.has("vista") && !layout;
     const previousMode=prev?.modelMode==="level"?undefined:prev?.modelMode;
     const defaultMode=["porche","salon"].includes(room.id)?"":"room";
-    modelMode=survey(room.id)?(previousMode??defaultMode):"";
+    modelMode=survey(room.id)&&!garden?(previousMode??defaultMode):"";
     if(url.searchParams.get("modelo")==="sala")modelMode="room";
     if(url.searchParams.get("modelo")==="planta")modelMode="level";
     if(requestedMode!==undefined)modelMode=requestedMode;
@@ -206,6 +213,7 @@
       onChange: patch => change(() => {
         if(alternate>=0)setPhoto(alternate);
         settings[type]=TerraPicker.change(settings[type],patch);
+        if(floor && !settings.floor.active && settings.toggles.sueloContinuo)settings.toggles.sueloContinuo=false;
         if(type==="wall" && room.paintReplacesTile)settings.paintedCladding=false;
       })
     });
@@ -428,7 +436,9 @@
         $("objects").append(checkbox(t.name,settings.toggles[t.id],v=>change(()=>{
           if(index>=0)setPhoto(index);
           settings.toggles[t.id]=v;
+          if(t.id==="sueloContinuo" && v)settings.floor.active=true;
         })));
+        if(t.hint)$("objects").append(node("p",t.hint));
         cameraHint($("objects"),index);
       }
       if(!modelMode&&!sphere&&view.layouts&&view.off?.[room.furnitureToggle]&&(settings.layout===room.defaultLayout||!settings.toggles[room.furnitureToggle])){
