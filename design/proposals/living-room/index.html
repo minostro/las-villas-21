@@ -7,14 +7,14 @@
   <link rel="stylesheet" href="panorama/viewer.css"><link rel="stylesheet" href="estudio.css?v=c7292674c4"><link rel="stylesheet" href="../kitchen/selector/terra.css">
   <link rel="stylesheet" href="../kitchen/selector/paint.css?v=2fad432768"><script defer src="../kitchen/selector/paint.js?v=56fcd0050a"></script>
   <script defer src="../kitchen/selector/formas.js"></script><script defer src="../kitchen/selector/terra.js?v=6fd62a15f0"></script><script defer src="../house/render.js?v=b88f185429"></script>
-  <script defer src="../house/rooms/fireplace.js?v=8bf0375d95"></script>
+  <script defer src="../house/rooms/fireplace.js?v=3e6f6f819d"></script>
   <script defer src="../house/rooms/ground.js?v=5aa701836e"></script><script defer src="../../../site/angle-index/catalog.js?v=2aa6a23c76"></script>
   <script defer src="../../../site/room-tour/navigation.js?v=53d850c962"></script>
-  <script defer src="../house/rooms/gallery-paint-salon.js?v=f6a3e4a163"></script><script defer src="../kitchen/selector/gallery-photo.js?v=8ae5bf0322"></script><script defer src="estudios-foto.js?v=05834ca832"></script><script defer src="views.js?v=c2bae601bb"></script>
-  <script defer src="../house/surface-gl.js"></script><script defer src="acabados.js?v=7948c1a5a6"></script><script defer src="estudio.js?v=9a2de666e3"></script>
-  <script defer src="panorama/viewer.js"></script>
-  <link rel="stylesheet" href="cine.css?v=3f268ef2a4">
-  <script defer src="cine.js?v=110a1164f9"></script>
+  <script defer src="../house/rooms/gallery-paint-salon.js?v=f6a3e4a163"></script><script defer src="../kitchen/selector/gallery-photo.js?v=8ae5bf0322"></script><script defer src="estudios-foto.js?v=f2ce9be131"></script><script defer src="views.js?v=e3b4aafaf8"></script>
+  <script defer src="../house/surface-gl.js"></script><script defer src="acabados.js?v=390381368d"></script><script defer src="estudio.js?v=0dc80a98f1"></script>
+  <script defer src="panorama/viewer.js?v=4b64a6ab84"></script>
+  <link rel="stylesheet" href="cine.css?v=68075d2df1">
+  <script defer src="cine.js?v=44390c60ad"></script>
   <link rel="stylesheet" href="../../../site/room-tour/navigation.css?v=c1f39795b5">
 </head>
 <body data-page="salon">
@@ -47,7 +47,9 @@
       </section>
       <section><h2 id="distribucion">Distribución</h2>
         <div class="modos"><a data-pufs="con" href="?pufs=con">Con los dos pufs</a><a data-pufs="sin" href="?pufs=sin">Sin pufs</a></div>
-        <a class="cine-entry" href="#proyeccion">Probar proyector y mueble bajo ↘</a>
+        <label class="cine-entry"><input id="cine-switch" type="checkbox" checked> Proyección encendida</label>
+        <a class="cine-entry" href="#proyeccion">Ajustar proyección y mueble ↓</a>
+        <a class="cine-entry" href="../house/index.html?vista=cine-sofa#salon">Ver desde el sofá en 3D ↗</a>
       </section>
       <div id="materiales">
         <section id="suelo" aria-label="Suelo TERRA"></section>
@@ -57,9 +59,9 @@
     </div>
     <section class="bloque" id="proyeccion" aria-labelledby="cine-title">
       <div class="cine-head">
-        <div><small>Alternativa · BenQ TK705i</small>
+        <div><small>Salón · BenQ TK705i</small>
           <h2 id="cine-title">Proyección junto a la chimenea</h2></div>
-        <a href="#salon-360">Volver al salón en 360° ↑</a>
+        <div><a href="../house/index.html?vista=cine-sofa#salon">Ver en 3D ↗</a> · <a href="#salon-360">Volver al salón en 360° ↑</a></div>
       </div>
       <div class="cine-body">
         <div class="cine-preview">
@@ -104,13 +106,13 @@
         </form>
       </div>
       <div class="cine-info">
-        <div><h3>¿Dónde poner el proyector?</h3>
+        <div><h3>Proyector junto al sofá</h3>
           <p id="cine-throw"></p>
-          <p><button id="cine-plan">Ver el haz en planta</button> · <a href="https://esupportdownload.benq.com/esupport/PROJECTOR%20FOR%20CONSUMER/UserManual/TK705i/TK705i_UM_EN_260325140332.pdf#page=29" target="_blank" rel="noopener">Tabla de BenQ, pág. 29</a></p>
+          <p><button id="cine-plan">Ver el haz en planta</button> · <a href="https://esupportdownload.benq.com/esupport/PROJECTOR%20FOR%20CONSUMER/UserManual/TK705i/TK705i_UM_EN_260325140332.pdf#page=29" target="_blank" rel="noopener">Distancias</a> · <a href="https://esupportdownload.benq.com/esupport/PROJECTOR%20FOR%20CONSUMER/UserManual/TK705i/TK705i_UM_EN_260325140332.pdf#page=49" target="_blank" rel="noopener">Zoom digital</a></p>
         </div>
         <div><h3>Qué falta medir</h3>
           <p>El hueco mide <strong id="cine-bay"></strong>. Mide desde el suelo hasta el punto donde empiezan los 152 cm e introduce esa cota arriba. Antes de encargar el mueble, comprueba el paño libre y prueba la imagen con el proyector nivelado.</p>
-          <p><a href="#chimenea">Comparar con la propuesta de TV</a> · <a href="../../../site/photos/visit-2026-12-10/web/2026-12-10%2013.14.54.webp">Visita de las 13:14:54</a></p>
+          <p><a href="#chimenea">Comparar con la foto original</a> · <a href="../../../site/photos/visit-2026-12-10/web/2026-12-10%2013.14.54.webp">Visita de las 13:14:54</a></p>
         </div>
       </div>
     </section>
@@ -134,10 +136,10 @@
         <div>
           <h3>Hueco del televisor actual</h3>
           <p><strong id="medida-tv"></strong></p>
-          <p>Mirando de frente a la chimenea, el hueco queda a la derecha, hacia el porche. La propuesta sitúa el televisor sobre la repisa y reserva ese espacio para la librería baja y la butaca.</p>
+          <p>Mirando de frente a la chimenea, el hueco queda a la derecha, hacia el porche. La repisa queda libre. La imagen se proyecta en la pared sobre un mueble bajo de roble.</p>
           <div class="enlaces-tv"><a href="#chimenea">Comparar foto y propuesta</a>
             <a href="#proyeccion">Probar proyector y mueble bajo</a>
-            <a href="../house/index.html?vista=visita-131454#salon">Ver la chimenea en 3D</a>
+            <a href="../house/index.html?vista=cine-sofa#salon">Ver la chimenea en 3D</a>
             <a href="panorama/salon-medidas.jpg" download>Descargar plano con medidas (JPG)</a></div>
         </div>
       </div>
@@ -164,7 +166,7 @@
                 <text x="238" y="803" text-anchor="end">23 cm</text><text x="739" y="803">18 cm</text>
               </g>
             </svg></div>
-          <figcaption>Porche arriba · chimenea a la izquierda · sofá a la derecha.</figcaption></figure>
+          <figcaption>Porche arriba · chimenea a la izquierda · proyector junto al brazo superior del sofá, a la derecha.</figcaption></figure>
         </div>
         <div><h3>Plano original acotado</h3>
           <svg id="plano-original" viewBox="166 201 508 447" role="img" aria-label="Salón señalado en el plano acotado de la planta baja">

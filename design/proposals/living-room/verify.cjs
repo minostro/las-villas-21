@@ -87,9 +87,9 @@ async function main() {
     await page.reload(); await ready();
     assert.equal(await lighting("calida").getAttribute("aria-current"), "page");
     await page.locator("[data-camara=corredera]").click(); await ready();
-    assert.match(await page.locator("#original").getAttribute("src"),/corredera-sin\.jpg$/);
+    assert.match(await page.locator("#original").evaluate(img=>new URL(img.src).pathname),/corredera-sin\.jpg$/);
     await lighting("neutra").click(); await ready();
-    assert.match(await page.locator("#original").getAttribute("src"),/corredera-sin-neutra\.jpg$/);
+    assert.match(await page.locator("#original").evaluate(img=>new URL(img.src).pathname),/corredera-sin-neutra\.jpg$/);
     const selected=await page.evaluate(()=>localStorage.getItem("villa21.living-room.floor-model.v1"));
     await page.goto(entry+"?foto=2026-12-10%2013.14.54#salon"); await ready();
     assert.equal(await page.evaluate(()=>localStorage.getItem("villa21.living-room.floor-model.v1")),selected,
@@ -229,7 +229,7 @@ async function main() {
     assert.equal(await modal.locator("img").getAttribute("src"),await page.locator("#visita img").getAttribute("src"));
     await page.keyboard.press("Escape");
     await page.locator("#diagonal [data-modo=estudio]").click();
-    assert.match(await modal.locator("img").getAttribute("src"),/diagonal.webp$/);
+    assert.match(await modal.locator("img").getAttribute("src"),/vistas\/diagonal-con\.jpg$/);
     await page.keyboard.press("Escape");
     await page.locator("#porche [data-modo=plano]").click();
     assert.equal(await modal.locator(".camara-foto").getAttribute("transform"),"translate(426 191) rotate(180)");
@@ -278,8 +278,8 @@ async function main() {
     const galleryReady = () => page.waitForFunction(() =>
       document.querySelectorAll(".estudio-capas[data-acabado=ready]").length === 8);
     await galleryReady();
-    const points = {acceso:[.73,.80], comedor:[.58,.95], diagonal:[.64,.94], chimenea:[.82,.78],
-      sofa:[.60,.94], interior:[.66,.86], porche:[.505,.57], distribuidor:[.42,.90]};
+    const points = {acceso:[.621,.836], comedor:[.736,.727], diagonal:[.664,.764], chimenea:[.367,.877],
+      sofa:[.112,.864], interior:[.221,.836], porche:[.505,.57], distribuidor:[.42,.90]};
     const galleryPixels = () => page.evaluate(points => {
       function pixel(id, x, y) {
         const c = document.querySelector("#" + id + " .estudio-capas canvas");
@@ -290,6 +290,22 @@ async function main() {
         protected:[pixel("acceso",.30,.59),pixel("acceso",.49,.41),pixel("porche",.80,.86),pixel("distribuidor",.46,.61)]};
     }, points);
     const lightFloor = await galleryPixels();
+    const projection = () => page.locator("#chimenea .estudio-capas canvas").evaluate(c=>
+      Array.from(c.getContext("2d").getImageData(.73*c.width,.5*c.height,1,1).data));
+    const projected=await projection();
+    await page.locator("#cine-switch").uncheck();
+    await page.waitForFunction(previous=>{
+      const c=document.querySelector("#chimenea .estudio-capas canvas");
+      const rgb=c.getContext("2d").getImageData(.73*c.width,.5*c.height,1,1).data;
+      return previous.some((v,i)=>v!==rgb[i]);
+    },projected);
+    assert.deepEqual(await galleryPixels(),lightFloor,"the projector changes only the wall image");
+    await page.locator("#cine-switch").check();
+    await page.waitForFunction(previous=>{
+      const c=document.querySelector("#chimenea .estudio-capas canvas");
+      const rgb=c.getContext("2d").getImageData(.73*c.width,.5*c.height,1,1).data;
+      return previous.every((v,i)=>v===rgb[i]);
+    },projected);
     assert.ok(lightFloor.floors.every(rgba => rgba[3] === 255));
     assert.ok(lightFloor.protected.every(rgba => rgba[3] === 0), "Furniture, garden, porch and hall must stay original");
     await pickPaint(wallPaint,"Linen White"); await galleryReady();
@@ -320,8 +336,8 @@ async function main() {
     await floor.getByRole("checkbox").uncheck(); await galleryReady();
     assert.ok((await galleryPixels()).floors.every(rgba => rgba[3] === 0));
     await floor.getByRole("checkbox").check(); await galleryReady();
-    const pouchPoints = {acceso:[.559,.538],comedor:[.354,.879],diagonal:[.478,.762],
-      chimenea:[.104,.745],sofa:[.866,.809],interior:[.368,.647],porche:[.448,.566]};
+    const pouchPoints = {acceso:[.248,.85],comedor:[.518,.909],diagonal:[.391,.873],
+      chimenea:[.076,.891],sofa:[.882,.859],interior:[.57,.641],porche:[.448,.566]};
     const floorAtPoufs = () => page.evaluate(points => Object.entries(points).map(([id,[x,y]]) => {
       const canvas = document.querySelector("#" + id + " .estudio-capas canvas");
       return canvas.getContext("2d").getImageData(Math.floor(x*canvas.width), Math.floor(y*canvas.height), 1, 1).data[3];
@@ -347,7 +363,7 @@ async function main() {
     assert.deepEqual(await floorAtPoufs(),Array(7).fill(255),"The chosen tile must fill the newly visible floor in every camera");
     assert.equal(await page.locator("#distribuidor .fondo-sin-pufs").evaluate(el=>getComputedStyle(el).backgroundImage),"none");
     await sourceStudy.click();
-    assert.match(await modal.locator(".fondo-sin-pufs").evaluate(el=>getComputedStyle(el).backgroundImage),/sin-pufs\/acceso.webp/);
+    assert.match(await modal.locator(".fondo-sin-pufs").evaluate(el=>getComputedStyle(el).backgroundImage),/vistas\/acceso-sin\.jpg/);
     await page.keyboard.press("Escape");
     await page.locator("a[data-pufs=con]").click(); await layoutReady("con");
     assert.deepEqual(await floorAtPoufs(),Array(7).fill(0));

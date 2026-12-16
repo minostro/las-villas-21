@@ -146,6 +146,11 @@ test("each room has distinct positions, identifiable source images and unobstruc
       if(c.reconstructed)assert.ok(c.note,label+" explains the reverse source");
       for(const o of model.things){
         if(overhead.has(o.kind)||o.base>=100)continue;
+        if(id==="salon" && c.id==="cine-sofa" && o.kind==="sofa"){
+          assert.deepEqual(c.at,[o.x,o.y]);
+          assert.equal(c.eye,1.12,"seated eye height, above the cushions");
+          continue;
+        }
         const [cx,cz]=survey.position(owner,[o.x,o.y]),a=(o.rotation??0)*Math.PI/180;
         const dx=(at[0]-cx)*100,dz=(at[1]-cz)*100;
         const localX=dx*Math.cos(a)+dz*Math.sin(a),localZ=-dx*Math.sin(a)+dz*Math.cos(a);
@@ -253,7 +258,7 @@ test("porch layouts retain their correct table, orientations and seats",()=>{
   }
 });
 
-test("the measured TV space lies on the porch side of the mantel in both layouts",()=>{
+test("the cabinet and projection face the projector beside the sofa in both layouts",()=>{
   const model=survey.rooms.salon.model;
   const {width,height}=model.tvBay;
   assert.deepEqual([width,height],[212,152]);
@@ -262,7 +267,17 @@ test("the measured TV space lies on the porch side of the mantel in both layouts
   for(const pufs of [true,false]){
     const items=window.housePlanItems(model,{toggles:{pufs}});
     const mantel=items.find(i=>i.kind==="fireplace");
-    const shelf=items.find(i=>i.label==="Librería baja");
+    const shelf=items.find(i=>i.kind==="media-cabinet");
+    const sofa=items.find(i=>i.kind==="sofa"), projector=items.find(i=>i.kind==="projector");
+    const picture=items.find(i=>i.kind==="projection");
+    assert(!items.some(i=>["armchair","bookcase","tv"].includes(i.kind)));
+    assert.deepEqual([shelf.w,shelf.d,shelf.h],[180,36,38]);
+    assert.equal(picture.y,shelf.y);
+    const clearance=z([sofa.x,sofa.y])-sofa.w/2-z([projector.x,projector.y])-projector.w/2;
+    assert.ok(Math.abs(clearance-3)<.01,"stand clears the porch-side sofa arm");
+    const x=p=>survey.position("salon",p)[0]*100;
+    const distance=x([projector.x,projector.y])-12.5-x(model.outline[0]);
+    assert.ok(Math.abs(distance-460)<.01,"lens distance to the projection wall");
     const edge=z([mantel.x,mantel.y])-mantel.w/2;
     assert.equal(mantel.rotation,-90);
     assert.equal(mantel.w,172);

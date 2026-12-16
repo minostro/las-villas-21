@@ -16,7 +16,7 @@ carpinterías son aproximaciones para visualizar la distribución; medir en obra
 Las puertas interiores se representan cerradas. La puerta de acceso es doble y
 acristalada según IMG_2963. La de cocina es una interpretación de la planta.
 El cerramiento del jardín y el porche siguen las imágenes de la visita. El fondo
-de árboles se obtiene de la propia foto cesped.jpg. La pantalla de la TV está apagada.
+de árboles se obtiene de la propia foto cesped.jpg. El visor proyecta la imagen sobre el paño a la derecha de la chimenea.
 
 Referencias relativas a la raíz del proyecto:
   plans/dimensioned-floor-plans.jpg, planta baja, recorte 245,130,608,743
@@ -55,6 +55,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--width", type=int, default=5120)
 parser.add_argument("--samples", type=int, default=80)
 parser.add_argument("--sin-pufs", action="store_true")
+parser.add_argument("--gallery", action="store_true", help="Cámara rectilínea de la galería del salón")
 parser.add_argument("--camera", choices=("centro", "umbral", "corredera"), default="centro")
 parser.add_argument("--finish-mask", action="store_true",
                     help="Guarda la máscara del pavimento y de la pared del comedor.")
@@ -67,6 +68,8 @@ parser.add_argument(
     choices=(
         "pano",
         "acceso",
+        "diagonal",
+        "interior",
         "porche",
         "chimenea",
         "cine-sofa",
@@ -106,7 +109,10 @@ if args.neutral_light and not cinema and (args.paint_mask or args.finish_mask or
 if args.paint_mask and (args.finish_mask or not (args.view == "mesa-pano" or (args.view == "pano" and args.camera != "centro"))):
     parser.error("--paint-mask requiere una panorámica del porche, del umbral o de la corredera")
 if args.output is None:
-    if cinema:
+    if args.gallery:
+        layout = "sin" if args.sin_pufs else "con"
+        args.output = HERE / "vistas" / f"{args.view}-{layout}.jpg"
+    elif cinema:
         suffix = "-sin" if args.sin_pufs and args.view == "cine-sofa" else ""
         if args.neutral_light:
             suffix += "-neutra"
@@ -235,7 +241,6 @@ curtain = mat("Cortinas de lino natural", "cdbb9e", "e6d7bf", "cloth", 0.81)
 shade = mat("Pantalla de lino", "dfc9aa", "eedec6", "cloth", 0.75)
 brass = mat("Latón envejecido", "aa8752", rough=0.32, metal=0.72)
 black = mat("Grafito", "282b2a", rough=0.36, metal=0.35)
-screen = mat("Cristal ahumado · TV en reposo", "181e1c", rough=0.12, metal=0.32)
 bark = mat("Ramas", "62523b", "97836a", "wood", 0.83, "z")
 leaf = [
     mat("Hoja de olivo " + str(i), v, rough=0.52)
@@ -1031,18 +1036,7 @@ data = (HERE.parent.parent / "house/rooms/fireplace.js").read_text(encoding="utf
 fireplace, _ = json.JSONDecoder().raw_decode(data.split("window.salonFireplace = ", 1)[1])
 bay = fireplace["tvBay"]
 mantel, hearth = fireplace["mantel"], fireplace["hearth"]
-tv, bookcase = fireplace["screen"], fireplace["bookcase"]
 study = fireplace["cinema"]
-
-
-@contextmanager
-def regular_layout():
-    # Preserve the random sequence and existing geometry in every other view.
-    before = set(sc.objects) if cinema else None
-    yield
-    if cinema:
-        for obj in set(sc.objects) - before:
-            obj.hide_render = True
 # La altura del hueco es una dimensión, no una cota sobre el pavimento.
 # El levantamiento y la pared estimada en planta coinciden al centímetro.
 span_cm = Y * 100 - fireplace["centreY"] - mantel["width"] / 2
@@ -1124,131 +1118,9 @@ with frame(-X, fireplace["centreY"]/100, 0, pi / 2):
             0.019,
             bark,
         )
-with regular_layout(), frame(-X, fireplace["centreY"]/100, 0, pi / 2):
-    box("TV · marco delgado", (0, -0.082, tv["centreZ"]/100),
-        (tv["width"]/100, 0.057, tv["height"]/100), black, 0.013)
-    box(
-        "TV · pantalla apagada",
-        (0, -0.114, tv["centreZ"]/100 + .001),
-        (tv["width"]/100 - .02, 0.007, tv["height"]/100 - .026),
-        screen,
-        0.006,
-    )
-# Librería baja, entre chimenea y jardín.
-with regular_layout(), frame(-X, bookcase["centreY"]/100, 0, pi / 2):
-    length = bookcase["width"]/100
-    depth = bookcase["depth"]/100
-    for xx in [-0.415, 0.415]:
-        box(
-            "Librería · costado",
-            (xx, -depth / 2, 0.407),
-            (0.047, depth, 0.73),
-            oak["z"],
-            0.008,
-        )
-    # The frontal study shows two left-hand niches and a flush, narrow door at right.
-    box("Librería · división de los nichos", (0.238, -depth/2, .404),
-        (.024, depth-.018, .612), oak["z"], .0025)
-    box("Librería · puerta lisa", (.326, -.343, .403),
-        (.151, .018, .607), oak["z"], .0025)
-    for z in [0.09, 0.379, 0.718]:
-        box(
-            "Librería · balda",
-            (0, -depth / 2, z),
-            (length - 0.07, depth, 0.037),
-            oak["x"],
-            0.007,
-        )
-    box("Librería · zócalo", (0, -0.16, 0.045), (0.80, 0.27, 0.078), oak["x"], 0.006)
-    box("Librería · fondo", (0, -0.025, 0.40), (0.83, 0.03, 0.64), oak["x"], 0.003)
-    for i in range(9):
-        x = -0.335 + i * 0.043
-        h = rng.uniform(0.177, 0.272)
-        box(
-            "Libro de pie",
-            (x, -0.179, 0.397 + h / 2),
-            (0.031, 0.158, h),
-            bookm[i % 7],
-            0.002,
-            rot=(0, rng.uniform(-0.06, 0.08), 0),
-        )
-        box(
-            "Nervio de lomo",
-            (x, -0.260, 0.415 + h * 0.74),
-            (0.024, 0.003, 0.003),
-            paper,
-            0.001,
-        )
-    for j in range(3):
-        slab_book(
-            "Monografía",
-            (-0.12, -0.23, 0.125 + j * 0.035),
-            (0.34, 0.18, 0.033),
-            bookm[j],
-        )
-    turned(
-        "Base de lámpara",
-        (0.22, -0.179, 0.738),
-        [
-            (0, 0.069),
-            (0.011, 0.096),
-            (0.05, 0.101),
-            (0.12, 0.115),
-            (0.177, 0.108),
-            (0.211, 0.090),
-            (0.241, 0.055),
-            (0.263, 0.036),
-        ],
-        earthen,
-    )
-    rod(
-        "Tija de lámpara",
-        (0.22, -0.179, 0.985),
-        (0.22, -0.179, 1.095),
-        0.012,
-        0.011,
-        brass,
-    )
-    # Cono truncado abierto, aro y difusor de tela.
-    ring = []
-    fac = []
-    N = 72
-    for z, r in [(1.039, 0.180), (1.048, 0.181), (1.26, 0.152), (1.264, 0.152)]:
-        for i in range(N):
-            ring.append(
-                (0.22 + r * cos(2 * pi * i / N), -0.179 + r * sin(2 * pi * i / N), z)
-            )
-    for j in range(3):
-        for i in range(N):
-            fac.append(
-                (
-                    j * N + i,
-                    j * N + (i + 1) % N,
-                    (j + 1) * N + (i + 1) % N,
-                    (j + 1) * N + i,
-                )
-            )
-    mesh("Pantalla de lino crema", ring, fac, shade, smooth=True)
-    for z, r in [(1.043, 0.18), (1.261, 0.152)]:
-        curves(
-            "Ribete de pantalla",
-            [
-                [
-                    (
-                        0.22 + r * cos(2 * pi * i / N),
-                        -0.179 + r * sin(2 * pi * i / N),
-                        z,
-                    )
-                    for i in range(N)
-                ]
-            ],
-            shade,
-            0.003,
-            True,
-        )
 # Sofá único. Bastidor de 3,04 × 0,98 m y tres módulos de asiento. Está contra
 # la pared derecha y mira a la chimenea. Las almohadas son piezas cosidas.
-with frame(X - 0.50, 0.71, 0, -pi / 2):
+with frame(-X + study["sofa"]["centreFromWall"]/100, study["sofa"]["centreY"]/100, 0, -pi / 2):
     # +Y local es el respaldo, +X local apunta al comedor.
     for x in (-1.35, 1.35):
         for y in (-0.341, 0.34):
@@ -1310,62 +1182,10 @@ with frame(0.47, 0.59):
         oak["x"],
         52,
     )
-    with regular_layout():
-        branch_vase(0.015, 0.32, 0.403, 0.83, clear=True)
-# Butaca de roble y lona, inclinada hacia el centro del salón.
-with regular_layout(), frame(-2.01, 2.50, 0, math.radians(26)):
-    for s in (-1, 1):
-        rod(
-            "Butaca · pata delantera",
-            (s * 0.298, -0.295, 0.014),
-            (s * 0.261, -0.221, 0.567),
-            0.018,
-            0.031,
-            oak["z"],
-        )
-        rod(
-            "Butaca · montante trasero",
-            (s * 0.287, 0.327, 0.014),
-            (s * 0.264, 0.266, 0.54),
-            0.019,
-            0.032,
-            oak["z"],
-        )
-        rod(
-            "Butaca · respaldo de madera",
-            (s * 0.264, 0.21, 0.33),
-            (s * 0.259, 0.334, 0.831),
-            0.030,
-            0.023,
-            oak["z"],
-        )
-        curves("Butaca · apoyabrazos curvado de roble", [[
-            (s*.286,-.288,.551), (s*.285,-.253,.555), (s*.283,-.172,.557),
-            (s*.282,-.045,.56), (s*.278,.087,.575), (s*.271,.177,.606),
-            (s*.268,.232,.665), (s*.263,.267,.742), (s*.258,.29,.80),
-        ]], oak["y"], .022)
-        box(
-            "Butaca · travesaño lateral",
-            (s * 0.274, 0, 0.333),
-            (0.037, 0.53, 0.065),
-            oak["y"],
-            0.011,
-        )
-    for y, z in [(-0.218, 0.321), (0.227, 0.344)]:
-        box("Butaca · traviesa", (0, y, z), (0.54, 0.048, 0.069), oak["x"], 0.009)
-    cloth_form(
-        "Butaca · asiento",
-        (0, -0.014, 0.392),
-        (0.56, 0.54, 0.137),
-        upholstery,
-        shape=(0.44, 0.32),
-        seam=(piping, [0.4]),
-    )
-    sewn_pillow("Butaca · almohadón de respaldo", (0, .215, .639),
-                .54, .441, .118, upholstery, (math.radians(-14), 0, 0))
 
 
-if cinema:
+
+def projection_cabinet():
     cabinet = study["cabinet"]
     if args.cabinet_height not in cabinet["heights"]:
         parser.error("Altura de mueble no prevista")
@@ -1373,7 +1193,7 @@ if cinema:
     centre = (fireplace["centreY"] + (mantel["width"] + bay["width"])/2)/100
     # The plinth clears the skirting. The slatted centre panel is flanked
     # by two flat doors, with no handles or equipment above the top.
-    with frame(-X + .032, centre, 0, pi/2):
+    with frame(-X + cabinet["setback"]/100, centre, 0, pi/2):
         box("Zócalo retranqueado", (0,-d/2,.033), (w-.19,d-.12,.066), wood["x"],.004)
         box("Interior en sombra", (0,-(d-.025)/2,(h+.064)/2), (w-.018,d-.025,h-.075), black,.003)
         for z in [.076,h-.012]:
@@ -1385,6 +1205,24 @@ if cinema:
         for i in range(24):
             box("Listón", ((i-11.5)*w/72,-d+.011,(h+.058)/2),
                 (.017,.022,h-.132), oak["z"],.002)
+
+    if not cinema:
+        # Beside the porch arm of the sofa. Distance is to the front lens plane.
+        projector = study["projector"]
+        z = projector["bottom"]/100
+        with frame(-X + projector["distance"]/100, projector["centreY"]/100):
+            box("Soporte · pie", (.125,0,.018), (.35,.39,.03), black, .012)
+            rod("Soporte · columna", (.125,0,.024), (.125,0,z-.10), .027,.027, black)
+            box("Soporte · tablero", (.125,0,z-.096),
+                (projector["standDepth"]/100,projector["standWidth"]/100,.024), oak["y"], .006)
+            box("Proyector · cuerpo", (.125,0,z), (.2497,.2292,.1682), black, .024)
+            box("Proyector · tapa", (.125,0,z+.082), (.22,.203,.006), black, .003)
+            rod("Proyector · lente", (-.005,0,z), (.01,0,z), .039,.039, glass)
+            for i in range(19):
+                box("Proyector · rejilla", (.041+i*.009,-.115,z-.015),(.003,.002,.065),bark,.0006)
+
+
+projection_cabinet()
 
 # Pufs pera, con seis paños, base achatada e inclinación posterior.
 def beanbag(x, y, turn, seed):
@@ -2034,10 +1872,6 @@ area(
     (1, 0.96, 0.90),
 )
 area("Luz del vestíbulo", (-1.18, -4.65, 2.42), (-1.18, -4.45, 0), 32, 1.23, 1.8)
-if not cinema:
-    pointlight(
-        "Lámpara de sobremesa", (-X + 0.178, 1.90, 1.13), 1.2, 0.050, (1, 0.75, 0.49)
-    )
 sun = bpy.data.lights.new("Sol suave del jardín", "SUN")
 sun.energy = 2.40
 sun.angle = 0.080
@@ -2099,7 +1933,16 @@ sc.collection.objects.link(cam)
 sc.camera = cam
 cd.clip_start = 0.025
 cd.clip_end = 160
-if args.view in ("pano", "mesa-pano"):
+if args.gallery:
+    # Position, azimuth clockwise from +Y, focal length and fractional horizon.
+    x, y, yaw, cd.lens, horizon = study["gallery"][args.view]
+    cd.sensor_width = 36
+    cd.sensor_fit = "HORIZONTAL"
+    cd.shift_y = (horizon-.5)/1.5
+    cam.location = (x,y,1.56)
+    cam.rotation_euler = (pi/2,0,-math.radians(yaw))
+    sc.render.resolution_y = round(args.width / 1.5)
+elif args.view in ("pano", "mesa-pano"):
     cd.type = "PANO"
     cd.panorama_type = "EQUIRECTANGULAR"
     cam.location = {
@@ -2231,7 +2074,7 @@ if args.finish_mask or args.paint_mask:
         return m
 
     black_mask = emission_mask("Oclusión", (0, 0, 0))
-    if cinema:
+    if cinema or args.gallery:
         ceiling_mask = emission_mask("Techo", (0, 0, 1))
         sc.render.dither_intensity = 0
     if args.paint_mask:
@@ -2274,9 +2117,9 @@ if args.finish_mask or args.paint_mask:
             elif obj.active_material == glass:
                 # The table must transmit the coverage of the ground beneath it.
                 continue
-        elif cinema and obj.name.startswith(("Pared longitudinal", "Muro jardín", "Dintel jardín", "Cornisa de pared")):
+        elif (cinema or args.gallery) and obj.name.startswith(("Pared longitudinal", "Muro jardín", "Dintel jardín", "Cornisa de pared", "Pared comedor", "Dintel interior")):
             mask = wall_mask
-        elif cinema and obj.name.startswith("Techo continuo"):
+        elif (cinema or args.gallery) and obj.name.startswith("Techo continuo"):
             mask = ceiling_mask
         elif obj == tiles or obj.name.startswith("Base de juntas de arcilla"):
             mask = floor_mask

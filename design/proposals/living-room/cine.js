@@ -2,23 +2,27 @@
 
 (() => {
   const el = key => document.getElementById("cine-" + key);
-  const {tvBay:bay, mantel, centreY, cinema:{cabinet, sofa, cameras}} = window.salonFireplace;
-  const centre = centreY + (mantel.width + bay.width)/2;
+  const wallModel=window.salonFireplace;
+  const {tvBay:bay, mantel, centreY, centre, cinema:{cabinet, sofa, cameras, projector}} = wallModel;
   const {state, listen, showMedia} = window.salonCinema;
   const canvas = el("canvas"), ctx = canvas.getContext("2d");
   const W = canvas.width, H = canvas.height;
   const cm = n => n.toLocaleString("es-ES",{maximumFractionDigits:1}) + " cm";
   const metres = n => (n/100).toFixed(2).replace(".", ",") + " m";
   // TK705i, 16:9, optical throw ratio 1.0–1.3. Level tabletop, no keystone.
-  const lens = 210, zoom = 1.3;
-  let view = "sofa", diagonal = 80, height = cabinet.heights[0];
+  const lens = projector.distance, zoom = 1.3;
+  let view="sofa", {diagonal,height}=state.cinema;
+  el("bottom").value=state.cinema.bottom;
+  el("base").value=state.cinema.base ?? "";
+  el("on").checked=state.cinema.on;
+  el("switch").checked=state.cinema.on;
 
   function dimensions() {
-    const w = diagonal * 2.54 * 16/Math.hypot(16,9), h = w*9/16;
     const bottom = el("bottom").valueAsNumber;
     const base = el("base").valueAsNumber;
-    const top = bottom+h, gap = bottom-height;
-    return {w,h,bottom,top,gap,base,above:(base || 0)+bay.height-top};
+    const {w,h,top,shadow}=wallModel.image({bottom,diagonal,height});
+    const gap=bottom-height;
+    return {w,h,bottom,top,gap,shadow,base,above:(base || 0)+bay.height-top};
   }
 
   function buttons(key, choices, unit, select) {
@@ -31,7 +35,7 @@
       el(key).append(button);
     }
   }
-  buttons("sizes", [75,80,85,90], "″", n => diagonal=n);
+  buttons("sizes", wallModel.sizes, "″", n => diagonal=n);
   buttons("cabinets", cabinet.heights, " cm", n => height=n);
   el("bay").textContent = bay.width+" × "+cm(bay.height);
 
@@ -43,7 +47,7 @@
       btn.setAttribute("aria-pressed", btn.dataset.cineView === view);
     });
     el("image").textContent = cm(w)+" × "+cm(h)+" · "+cm((bay.width-w)/2)+" a cada lado";
-    el("size").textContent = cabinet.width+" × "+cm(cabinet.depth)+" · ancho y fondo";
+    el("size").textContent = cabinet.width+" × "+cm(cabinet.depth)+" · ancho y fondo. El 360° y la galería muestran el mueble de 38 cm.";
     el("height").value = cm(bottom);
     el("gap").textContent = gap<0 ? "El mueble invade "+cm(-gap)+" de la imagen" :
       gap===0 ? "Sin margen sobre el mueble" : cm(gap)+" libres sobre el mueble";
@@ -54,10 +58,10 @@
         "la imagen empieza "+cm(base-bottom)+" por debajo del hueco." :
         above<0 ? "la imagen sobresale "+cm(-above)+" por arriba." : "quedan "+cm(above)+" arriba.");
     el("fit").dataset.fit = gap<=0 || above<0 || base>bottom || !el("base").validity.valid ? "no" : "si";
-    el("throw").textContent = "Para "+diagonal+"″, la distancia de la lente a la pared es de "+metres(w)+" a "+metres(w*zoom)+
-      ". Proponemos un soporte móvil con la lente centrada a "+metres(lens)+" de la pared y a "+cm(bottom)+
-      " del suelo. Desde el frente del sofá ("+metres(sofa.centreFromWall-sofa.depth/2)+" en el modelo), el zoom óptico daría al menos "+
-      metres((sofa.centreFromWall-sofa.depth/2)/zoom)+" de ancho.";
+    el("throw").textContent = "El BenQ va junto al brazo del sofá del lado del porche. La lente queda a unos "+metres(lens)+
+      " de la pared en el modelo. Para "+diagonal+"″, el rango óptico es de "+metres(w)+" a "+metres(w*zoom)+
+      ". Desde el sofá habría que reducir la imagen al "+Math.round(100*w*zoom/lens)+
+      " % y desplazarla "+cm(projector.centreY-centre)+" hacia la chimenea. Comprueba el ajuste digital con el equipo.";
     const photo = view==="foto";
     canvas.hidden = photo;
     el("source").hidden = !photo;
@@ -81,52 +85,7 @@
     return c.getContext("2d",{willReadFrequently:true});
   }
 
-  // A fixed test image, so that every comparison has exactly the same crop.
-  function seascape() {
-    const c = layer(960,540);
-    let seed=326;
-    const rnd=()=> (seed=seed*16807%2147483647)/2147483647;
-    function wash(y,end,colors) {
-      const g=c.createLinearGradient(0,y,0,end);
-      colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));
-      c.fillStyle=g; c.fillRect(0,y,960,end-y);
-    }
-    wash(0,314,["#426b86","#b1b9b4","#f9bc87","#ffd994"]);
-    const halo=c.createRadialGradient(634,211,45,634,211,247);
-    halo.addColorStop(0,"#fff5bfa6"); halo.addColorStop(1,"#ffb65000");
-    c.fillStyle=halo; c.fillRect(320,0,640,314);
-    c.fillStyle="#fff7cb"; c.beginPath(); c.arc(634,211,51,0,Math.PI*2); c.fill();
-    wash(314,540,["#e0c49f","#658e93","#185362","#103548"]);
-    for (let i=0;i<2200;i++) {
-      const y=rnd()*226, x=rnd()*960;
-      c.fillStyle = Math.abs(x-634)<rnd()*(60+y*.65) ? "#ffd996b0" : "#fff2df30";
-      c.fillRect(x,y+314,rnd()*(5+y*.12),rnd()*2);
-    }
-    function cape(color,base,points) {
-      c.fillStyle=color; c.beginPath(); c.moveTo(points[0][0],base);
-      for(let i=1;i<points.length;i++) {
-        const [x,y]=points[i-1], [u,v]=points[i];
-        for(let j=0;j<u-x;j+=2) c.lineTo(x+j,y+(v-y)*j/(u-x)+rnd()*4);
-      }
-      c.lineTo(points.at(-1)[0],base); c.fill();
-    }
-    cape("#a8897e",314,[[0,210],[240,236],[319,214],[373,255],[450,267],[524,302],[605,313]]);
-    cape("#657580",320,[[0,114],[95,138],[181,213],[282,236],[345,288],[476,319]]);
-    cape("#37596b",338,[[687,337],[752,304],[780,281],[820,271],[870,220],[960,189]]);
-    cape("#183e4e",354,[[0,180],[68,209],[109,260],[153,273],[171,319],[306,352]]);
-    cape("#103846",389,[[794,388],[871,346],[903,307],[960,288]]);
-    c.fillStyle="#fff4d2"; c.beginPath(); c.moveTo(540,311); c.lineTo(540,411);
-    c.lineTo(489,414); c.quadraticCurveTo(521,380,540,311); c.fill();
-    c.beginPath(); c.moveTo(546,333); c.lineTo(577,411); c.lineTo(546,410); c.fill();
-    c.fillStyle="#183848"; c.beginPath(); c.moveTo(480,420); c.lineTo(584,416);
-    c.lineTo(568,428); c.lineTo(491,428); c.fill();
-    for(let i=0;i<95;i++) {
-      c.fillStyle="#ffe4b535"; c.fillRect(513+rnd()*48,430+rnd()*70,18*rnd(),1.5);
-    }
-    return c.canvas;
-  }
-
-  const sample=seascape();
+  const sample=wallModel.art();
   const projection=layer();
   const offline = new Map();
   function localBundle(stem) {
@@ -194,16 +153,13 @@
     return {room:scene.canvas,wall:matte.canvas};
   }
 
-  function perspective({room,wall},cam,{w,h,top,gap}) {
+  function perspective({room,wall},cam,{w,h,top,shadow}) {
     ctx.drawImage(room,0,0);
     if (!el("on").checked) return;
     const scale=W/cam.span;
     const left=W/2+(centre-cam.centreY-w/2)*scale, y=H/2+(cam.eye-top)*scale;
     projection.clearRect(0,0,W,H);
     projection.save();
-    // The bottom ray is horizontal. A cabinet above it intercepts additional
-    // light at its front edge, 3.2 cm of skirting plus the cabinet depth.
-    const shadow=Math.max(0,-gap)*lens/(lens-cabinet.depth-3.2);
     projection.beginPath();
     projection.rect(left,y,w*scale,(h-shadow)*scale);
     projection.clip();
@@ -301,7 +257,7 @@
     text("Chimenea",x(centreY),55,26,ink,true);
     block(x(centreY),y(mantel.depth/2),mantel.width*s,mantel.depth*s,"#d7cbb9",ink);
     block(x(centreY),y(12),123*s,24*s,"#847665");
-    block(axis,y(cabinet.depth/2+3.2),cabinet.width*s,cabinet.depth*s,"#d19a63",clay);
+    block(axis,y(cabinet.depth/2+cabinet.setback),cabinet.width*s,cabinet.depth*s,"#d19a63",clay);
     text("Roble",axis,y(27),22,ink,true);
     block(x(sofa.centreY),y(sofa.centreFromWall),sofa.width*s,sofa.depth*s,"#d7ccbd","#9b9080",24);
     for (const seat of [-1,0,1]) {
@@ -313,36 +269,37 @@
     if (state.layout==="con") {
       for(const [pos,d] of [[-106,221],[-108,328]]) block(x(pos),y(d),112,112,"#a5a07b","#858263",56);
     }
-    text("Porche",128,606,24,"#466862");
+    text("Porche",99,582,24,"#466862");
     text("Hacia el comedor →",end-251,865,23);
     ctx.setLineDash([9,9]);
-    line(axis,y(0),axis,y(458),clay);
+    const device=x(projector.centreY);
+    line(axis,y(0),device,y(lens),clay);
     ctx.setLineDash([]);
     if(on) {
       ctx.fillStyle=gap<=0?"#c061444a":"#f5bd4a66";
-      ctx.beginPath(); ctx.moveTo(axis,y(lens)); ctx.lineTo(axis-w*s/2,y(0));
+      ctx.beginPath(); ctx.moveTo(device,y(lens)); ctx.lineTo(axis-w*s/2,y(0));
       ctx.lineTo(axis+w*s/2,y(0)); ctx.fill();
       line(axis-w*s/2,y(0),axis+w*s/2,y(0),gap<=0?clay:gold,10);
     }
-    block(axis,y(lens+12.5),44*s,40*s,"#c1b099",ink,8);
-    block(axis,y(lens+12.5),23*s,25*s,ink,null,4);
-    block(axis,y(lens),18,9,gold,null,4);
-    line(365,y(0),365,y(lens),clay);
-    for(const d of [0,lens]) line(355,y(d),375,y(d),clay);
-    text(metres(lens),385,y(115),27,clay);
-    text("Soporte móvil",axis+57,y(lens+21),25);
+    block(device,y(lens+12.5),projector.standWidth*s,projector.standDepth*s,"#c1b099",ink,8);
+    block(device,y(lens+12.5),23*s,25*s,ink,null,4);
+    block(device,y(lens),18,9,gold,null,4);
+    line(42,y(0),42,y(lens),clay);
+    for(const d of [0,lens]) line(32,y(d),52,y(d),clay);
+    text(metres(lens),82,y(300),26,clay);
+    text("BenQ",device,y(534),24,ink,true);
     line(755,77,755,825,"#d6cdbd");
     const col=815;
     text("SALÓN   /   BENQ TK705i",col,117,24,clay);
     text("Proyección de "+diagonal+"″",col,202,58);
-    text("Lente centrada en el hueco",col,295,34);
-    text(cm(bay.width/2)+" desde el lado del porche",col,345,28);
+    text("Lente junto al brazo del sofá",col,295,34);
+    text(metres(lens)+" de la pared, según el modelo",col,345,28);
     text(cm(bottom)+" de altura sobre el suelo",col,390,28);
-    text("Distancia de la lente a la pared",col,477,34);
-    text(metres(w)+" – "+metres(w*zoom)+" con zoom óptico",col,527,28);
-    text("Desde el sofá",col,618,34);
-    text("El asiento más próximo al porche",col,668,28);
-    text("queda mejor alineado con la imagen.",col,711,28);
+    text("Distancia con zoom óptico",col,477,34);
+    text(metres(w)+" – "+metres(w*zoom),col,527,28);
+    text("Probar el ajuste digital",col,618,34);
+    text("Reducir al "+Math.round(100*w*zoom/lens)+" % del ancho óptico mínimo",col,668,28);
+    text("y desplazar "+cm(projector.centreY-centre)+" hacia la chimenea.",col,711,28);
     text("Cotas del salón estimadas salvo el hueco.",col,808,24,clay);
     ctx.restore();
   }
@@ -350,6 +307,9 @@
   let currentKey, ready, revision=0;
   async function update() {
     const ticket=++revision, dims=dimensions();
+    const selection=wallModel.selection({diagonal,height,bottom:dims.bottom,base:dims.base,on:el("on").checked});
+    el("switch").checked=selection.on;
+    if (JSON.stringify(state.cinema)!==JSON.stringify(selection)) window.salonCinema.select(selection);
     describe(dims);
     el("load").hidden=true;
     el("export").disabled=true;
@@ -408,9 +368,10 @@
   };
   el("controls").onsubmit=evt=>evt.preventDefault();
   el("controls").onreset=()=>{
-    diagonal=80; height=cabinet.heights[0]; view="sofa"; el("on").checked=true;
+    diagonal=projector.diagonal; height=cabinet.heights[0]; view="sofa"; el("on").checked=true;
     requestAnimationFrame(update);
   };
+  el("switch").oninput=()=>{el("on").checked=el("switch").checked; update();};
   for (const key of ["on","bottom","base"]) el(key).oninput=update;
   // The main tour loads first. Only decode these images on approach.
   describe(dimensions());

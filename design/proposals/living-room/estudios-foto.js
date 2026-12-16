@@ -7,14 +7,14 @@
 // interior depth: focal = depth / (eye * (1/farDelta - 1/nearDelta)).
 const SalonPhotoStudies = (() => {
   const cameras = {
-    acceso:[.387, .46, 0], comedor:[.448, 1.01, -8], diagonal:[.458, .84, -30],
-    chimenea:[.42, .69, 90], sofa:[.437, .83, -90], interior:[.424, 1.04, 180],
     porche:[.498, .275, 178], distribuidor:[.48, .85, 172]
   };
-  const maskFolder = "images/superficies/";
+  const fireplace=window.salonFireplace, modeled=fireplace.cinema.gallery;
+  const folder="panorama/vistas/";
   window.salonPhotoMasks = Object.create(null);
 
   async function loadMask(id) {
+    const maskFolder=modeled[id.split("-")[0]] ? folder : "images/superficies/";
     let source = maskFolder + id + ".webp";
     if (location.protocol === "file:") {
       const script = document.createElement("script");
@@ -42,7 +42,10 @@ const SalonPhotoStudies = (() => {
     if (!gl) throw Error("El navegador no admite los acabados sobre los estudios.");
     const program = SalonFinishes.screenProgram(gl, `precision highp float;
       varying vec2 uv;
-      uniform sampler2D surfaceMap, floorTile;
+      uniform sampler2D surfaceMap, floorTile, art;
+      uniform vec2 origin;
+      uniform vec4 projectionRect;
+      uniform float cut;
       uniform vec3 walls, ceiling, camera;
       uniform vec2 metres;
       uniform float aspect;
@@ -52,15 +55,22 @@ const SalonPhotoStudies = (() => {
         vec3 map = texture2D(surfaceMap, uv).rgb;
         if (map.g < 0.003) { gl_FragColor = vec4(0.0); return; }
         vec3 color;
+        float c = cos(camera.z), s = sin(camera.z);
+        vec2 ray=mat2(c, -s, s, c) * vec2((uv.x - 0.5) * aspect, camera.y);
         if (map.r > 0.82) {
           color = vec3(map.b); // Fixed Neutral White door and frame.
         } else if (map.r < 0.58) {
           color = (map.r < 0.35 ? walls : ceiling) * map.b;
+          if (map.r < 0.35 && projectionRect.z>0. && ray.x<-.001) {
+            float t=(-2.80-origin.x)/ray.x;
+            vec2 wall=vec2(origin.y+ray.y*t,1.56+(camera.x-uv.y)*t);
+            vec2 pixel=(wall-projectionRect.xy)/projectionRect.zw;
+            if(pixel.x>=0. && pixel.x<=1. && pixel.y>=cut && pixel.y<=1.)
+              color=mix(color,texture2D(art,vec2(pixel.x,1.-pixel.y)).rgb,.87);
+          }
         } else {
           if (!tileEnabled || uv.y <= camera.x) { gl_FragColor = vec4(0.0); return; }
-          vec2 floorPoint = vec2((uv.x - 0.5) * aspect, camera.y) * 1.56 / (uv.y - camera.x);
-          float c = cos(camera.z), s = sin(camera.z);
-          vec2 room = mat2(c, -s, s, c) * floorPoint;
+          vec2 room = origin+ray*1.5563/(uv.y-camera.x);
           color = litClay(texture2D(floorTile, room / metres).rgb, map.b);
         }
         gl_FragColor = vec4(color * map.g, map.g);
@@ -68,8 +78,9 @@ const SalonPhotoStudies = (() => {
     const uniform = key => gl.getUniformLocation(program, key);
     const setMask = SalonFinishes.sampler(gl, program, "surfaceMap", 0, false);
     const setTile = SalonFinishes.sampler(gl, program, "floorTile", 1, true);
+    SalonFinishes.sampler(gl,program,"art",2,false)(fireplace.art());
     let previousTile;
-    return (view, mask, tile, paint, target) => {
+    return (view, mask, tile, paint, target, selection) => {
       const w = mask.naturalWidth, h = mask.naturalHeight;
       if (surface.width !== w || surface.height !== h) { surface.width = w; surface.height = h; }
       gl.viewport(0, 0, w, h);
@@ -83,7 +94,13 @@ const SalonPhotoStudies = (() => {
         gl.uniform2fv(uniform("metres"), tile.metres);
         previousTile = tile;
       }
-      const [horizon, focal, degrees] = cameras[view];
+      const [x,y,yaw,lens,cy]=modeled[view] ?? [0,0];
+      const [horizon, focal, degrees] = cameras[view] ?? [cy,lens/24,yaw];
+      const frame=fireplace.renderedImage(selection);
+      gl.uniform2f(uniform("origin"),x,y);
+      gl.uniform4f(uniform("projectionRect"),(fireplace.centre-frame.w/2)/100,selection.bottom/100,
+        modeled[view] && selection.on ? frame.w/100 : 0,frame.h/100);
+      gl.uniform1f(uniform("cut"),frame.shadow/frame.h);
       gl.uniform3f(uniform("camera"), horizon, focal, degrees * Math.PI / 180);
       gl.uniform1f(uniform("aspect"), w / h);
       setMask(mask);
@@ -114,10 +131,10 @@ const SalonPhotoStudies = (() => {
     function appearance(study, layout) {
       // The hall-facing camera looks away from both seats.
       const hidden = layout === "sin" && study.id !== "distribuidor";
-      const key = hidden ? study.id + "-sin" : study.id;
+      const key = study.id+(hidden ? "-sin" : modeled[study.id] ? "-con" : "");
       if (!study.variants.has(key)) {
         const patch = hidden ? new Image() : null;
-        if (patch) patch.src = "images/sin-pufs/" + study.id + ".webp";
+        if (patch) patch.src = modeled[study.id] ? folder+key+".jpg" : "images/sin-pufs/"+study.id+".webp";
         const asset = Promise.all([loadMask(key), patch?.decode()]).then(([mask]) => ({mask, patch}));
         study.variants.set(key, asset);
         asset.catch(() => study.variants.delete(key));
@@ -139,7 +156,7 @@ const SalonPhotoStudies = (() => {
           const [{mask, patch}, tile] = await Promise.all([appearance(study, state.layout), material]);
           if (current !== revision) return;
           draw ??= renderer();
-          draw(study.id, mask, tile, state.paint, study.layer);
+          draw(study.id, mask, tile, state.paint, study.layer, state.cinema);
           study.furniture.style.backgroundImage = patch ? 'url("' + patch.src + '")' : "";
           study.node.dataset.distribucion = state.layout;
           study.node.dataset.acabado = "ready";

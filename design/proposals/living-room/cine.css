@@ -1,4 +1,5 @@
-.cine-entry { display: inline-block; margin-top: 10px; font-weight: 600; color: var(--clay); }
+.cine-entry { display: block; margin-top: 10px; font-weight: 600; color: var(--clay); }
+#cine-switch { accent-color: var(--clay); margin: 0; }
 #proyeccion { margin-block: 24px; padding-top: 24px; }
 .cine-head, .cine-bar, .cine-controls label {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;

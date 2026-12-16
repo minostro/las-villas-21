@@ -27,11 +27,13 @@ const { chromium } = require("playwright");
     assert.equal(await at("base").inputValue(),"");
     assert.match(await at("image").innerText(),/177,1 cm × 99,6 cm/);
     assert.match(await at("throw").innerText(),/1,77 m a 2,30 m/);
+    assert.match(await at("throw").innerText(),/junto al brazo del sofá.*4,60 m.*50 %/);
     assert.match(await at("gap").innerText(),/12 cm libres/);
     assert.match(await at("limit").innerText(),/Si el hueco empieza en el suelo, quedan 2,4 cm/);
     // 177.1 cm centred in the bay covers x=981..1468 at the sofa camera.
     const projected=await pixel(1110,451), left=await pixel(970,451), cabinet=await pixel(1140,702);
     await at("on").uncheck();await ready();
+    assert.equal(await at("switch").isChecked(),false);
     assert.notDeepEqual(await pixel(1110,451),projected);
     assert.deepEqual(await pixel(970,451),left);
     assert.deepEqual(await pixel(1140,702),cabinet);
@@ -90,12 +92,36 @@ const { chromium } = require("playwright");
       for(const h of [38,52]) await choose("cabinets",h);
     }
     await page.setViewportSize({width:375,height:812});
-    await page.click(".cine-entry");
+    await page.click(".cine-entry[href='#proyeccion']");
     for(const key of ["planta","alzado","detalle","foto","sofa"]) {
       await view(key);
       await noOverflow();
     }
+    await page.setViewportSize({width:1300,height:900});
+    await at("switch").uncheck();
+    assert.equal(await at("on").isChecked(),false);
+    await choose("sizes",85);
+    await page.click(".cine-entry[href*='cine-sofa']");
+    const modelReady=async()=>{
+      await page.locator("#floor-model:visible").waitFor({timeout:15000});
+      await page.locator("#save-model:enabled").waitFor({timeout:15000});
+    };
+    await modelReady();
+    assert.match(await page.locator("#caption").innerText(),/Desde el sofá/);
+    assert.match(await page.locator("#objects").innerText(),/85″.*52 cm/);
+    const toggle=name=>page.locator("#objects").getByLabel(name);
+    assert.equal(await toggle("Proyección encendida").isChecked(),false);
+    assert.equal(await toggle("Dos pufs").isChecked(),false);
+    const blank=await page.locator("#floor-model").screenshot();
+    await toggle("Proyección encendida").check(); await modelReady();
+    assert.ok(!blank.equals(await page.locator("#floor-model").screenshot()),"the wall changes in 3D");
+    await toggle("Dos pufs").check(); await modelReady();
+    await page.getByRole("button",{name:"Ajustar proyección",exact:true}).click();
+    await ready();
+    assert.equal(await at("on").isChecked(),true);
+    assert.match(await at("image").innerText(),/188,2 cm/);
+    assert.equal(await page.locator("[data-pufs=con]").getAttribute("aria-current"),"page");
     assert.deepEqual(errors,[]);
-    console.log("Verified TK705i framing, both cabinet heights, clearances, unknown baseline, photo, diagram, export, reset, shared finishes and mobile layouts.");
+    console.log("Verified TK705i framing, both cabinet heights, clearances, unknown baseline, export, reset, finishes, mobile layouts and round trip through the seated 3D view.");
   } finally {await browser.close();}
 })().catch(e=>{ console.error(e); process.exitCode=1; });

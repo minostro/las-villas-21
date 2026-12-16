@@ -16,6 +16,29 @@ def data_url(path, media):
     return "data:" + media + ";base64," + base64.b64encode(path.read_bytes()).decode()
 
 
+def gallery(directory):
+    """Convert Blender coverage and illumination to the gallery shader's channels."""
+    import numpy as np
+    for mask in sorted(directory.glob("*.mask.png")):
+        key = mask.name.removesuffix(".mask.png")
+        photo = directory / (key + ".jpg")
+        with Image.open(mask) as raw, Image.open(photo) as source:
+            planes = np.asarray(raw.convert("RGB"))
+            light = source.convert("L")
+            # Soften old joints on the floor, keeping the plaster shading sharp.
+            smooth = light.filter(ImageFilter.GaussianBlur(3))
+            surface = np.choose(planes.argmax(axis=2), [180, 50, 120])
+            result = np.stack((surface, planes.max(axis=2),
+                               np.where(surface==180, smooth, light)), axis=-1)
+            target = photo.with_suffix(".webp")
+            Image.fromarray(result.astype("uint8")).save(target, lossless=True, method=5)
+        photo.with_suffix(".local.js").write_text(
+            "window.salonPhotoMasks[" + json.dumps(key) + "] = " +
+            json.dumps(data_url(target, "image/webp")) + ";\n"
+        )
+        mask.unlink()
+
+
 def package(photo, geometry=None):
     # Both lighting studies use identical geometry. Recompute the blue shading
     # channel against the corresponding panorama when reusing the tile masks.
@@ -60,6 +83,7 @@ def package(photo, geometry=None):
 
 
 if __name__ == "__main__":
+    gallery(DIRECTORY.parent / "vistas")
     for camera in ("umbral", "corredera", "planta"):
         for layout in ("con", "sin"):
             geometry = DIRECTORY / f"{camera}-{layout}.jpg"

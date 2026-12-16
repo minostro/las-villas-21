@@ -168,18 +168,22 @@
   const livingItem = (...args) => inScene(living,...args);
   const kitchenItem = (...args) => inScene(kitchen,...args);
   const fireplace = window.salonFireplace;
-  const {mantel,hearth,bookcase} = fireplace;
+  const {mantel,hearth,centre,cinema:{cabinet,sofa,projector}} = fireplace;
+  const axis=centre/100;
   const livingModel = {
     tvBay:fireplace.tvBay,
     outline:[[-2.8,3.315],[2.8,3.315],[2.8,-3.315],[-2.8,-3.315]].map(p=>living(...p)),
     things:[
       livingItem("fireplace",-2.8+hearth.depth/200,fireplace.centreY/100,mantel.width,hearth.depth,
-        "Chimenea y televisor sobre la repisa",{rotation:-90,mantel,hearth,screen:fireplace.screen}),
-      livingItem("cabinet",-2.8+bookcase.depth/200,bookcase.centreY/100,bookcase.width,bookcase.depth,
-        "Librería baja",{rotation:-90,h:bookcase.height}),
-      livingItem("sofa",2.30,.71,304,98,"Sofá frente a la chimenea",{rotation:90}),
+        "Chimenea de piedra",{rotation:-90,mantel,hearth}),
+      livingItem("media-cabinet",-2.8+(cabinet.setback+cabinet.depth/2)/100,axis,cabinet.width,cabinet.depth,
+        "Mueble bajo de roble",{rotation:-90,h:cabinet.heights[0]}),
+      livingItem("projection",-2.79,axis,fireplace.tvBay.width,1,
+        "Proyección sobre la pared",{rotation:-90,elevation:true}),
+      livingItem("projector",-2.8+(projector.distance+12.5)/100,projector.centreY/100,projector.standWidth,projector.standDepth,
+        "BenQ TK705i junto al sofá",{rotation:-90}),
+      livingItem("sofa",-2.8+sofa.centreFromWall/100,sofa.centreY/100,sofa.width,sofa.depth,"Sofá frente a la chimenea",{rotation:90}),
       livingItem("coffee-table",.47,.59,64,156,"Mesa de centro de roble"),
-      livingItem("armchair",-2.01,2.50,68,72,"Butaca junto al ventanal",{rotation:-26}),
       livingItem("pouf",-.59,-1.06,87,87,"Puf verde izquierdo",{when:"pufs"}),
       livingItem("pouf",.48,-1.08,87,87,"Puf verde derecho",{when:"pufs"}),
       livingItem("dining-table",.40,-2.49,178,85,"Mesa de roble del comedor")
@@ -195,8 +199,10 @@
     camera("Del umbral al jardín",living(1.66,-3.235),living(-.08,1.70),still("living-room/2962-001-umbral.jpg",2962,"00:01"),{eye:1.56,note:"Cámara métrica de la vista acceso del salón, próxima al umbral identificado en el vídeo."}),
     camera("Desde el ventanal hacia el comedor",living(.04,3.225),living(0,-2.20),inspection(24,119),{eye:1.56}),
     camera("Del estar hacia el aparador y las puertas",[309,321],[314,429],visit("14.45"),{eye:1.56}),
-    camera("Frente a la chimenea",living(1.37,-.43),living(-2.2,.69),visit("14.54"),{eye:1.56})
-  ],"La escena del salón da 5,60 × 6,63 m interiores para la crujía impresa de 6,05 × 7,00 m. La corredera se centra en el lado del jardín. Frente a la chimenea, a la derecha, el hueco del televisor actual mide "+fireplace.bayText+". En la propuesta, el televisor queda sobre la repisa. Validar anchos interiores, luz de corredera y pasos entre comedor y estar.",{
+    camera("Frente a la chimenea",living(1.37,-.43),living(-2.2,.69),visit("14.54"),{eye:1.56}),
+    camera("Desde el sofá · proyección",living(-2.8+sofa.centreFromWall/100,sofa.centreY/100),living(-2.8,1.07),inspection(31,147),
+      {id:"cine-sofa",eye:1.12,fov:49,pitch:-2,note:"Posición sentada reconstruida. La foto de inspección es una referencia cercana de la pared."})
+  ],"La escena del salón da 5,60 × 6,63 m interiores para la crujía impresa de 6,05 × 7,00 m. La corredera se centra en el lado del jardín. Frente a la chimenea, a la derecha, el hueco del televisor actual mide "+fireplace.bayText+". La imagen se proyecta sobre el mueble bajo de roble. El proyector está junto al sofá, a unos 4,60 m de la pared. Probar la reducción digital in situ. Validar anchos interiores, luz de corredera y pasos entre comedor y estar.",{
     model:livingModel,height:2.68,
     openings:[opening("slider",livingSlider,0,2.18),opening("open",sceneLine(living,-1.83,-3.315,-.55,-3.315),0,2.07,false),
       opening("open",sceneLine(living,1.17,-3.315,1.86,-3.315),0,2.07,false)]

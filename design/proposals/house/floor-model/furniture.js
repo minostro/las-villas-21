@@ -488,7 +488,6 @@
     else if(label.includes("televisor")) dresser(b,w,d,true);
     else if(item.baseHeight) shelves(b.layer(0,item.baseHeight,0),w,d,211-item.baseHeight,"honey");
     else if(label.includes("estanter")) shelves(b,w,d,room==="trastero"?211:199,room==="trastero"?"steel":"honey",room==="trastero");
-    else if(room==="salon") lowBookcase(b,w,d,item.h||76);
     else if(room==="infantil" && label.includes("armario")) wardrobe(item.rotation===undefined?b.layer(0,0,0,Math.PI):b,w,d,"honey");
     else if(room==="buhardilla") mediaShelves(b,w,d,190,"cherry");
     else wardrobe(b,w,d,"honey");
@@ -738,22 +737,50 @@
     sink(b,{w:54,d:42,base:h});
     faucet(b,0,h,-24,22,20);
   }
-  function lowBookcase(b,w,d,h) {
-    b.box(w,h,2,0,h/2,-d/2+1,"oak");
-    for(const side of sides)b.box(3,h,d,side*(w/2-1.5),h/2,0,"oak",.55);
-    for(const y of [5,h*.48,h-1.5])b.box(w,3,d,0,y,0,"oak",.55);
-    // Facing the fireplace, the narrow flush door and lamp are on the right.
-    b.box(2.4,h-7,d,23.8,h/2,0,"oak",.45);
-    b.box(15.1,h-11,1.8,32.6,h*.51,d/2-.9,"oak",.7);
-    for(let i=0;i<9;i++){
-      const height=18+(i*3)%10;
-      b.box(3.1,height,d*.48,-33.5+i*4.3,h*.48+1.5+height/2,0,["paper","blue","walnut","clay"][i%4],.35);
+  function mediaCabinet(b,{w,d},room,state) {
+    const h=window.salonFireplace.selection(state?.cinema).height;
+    b.box(w-19,6.6,d-12,0,3.3,0,"walnut",.4);
+    b.box(w-1.8,h-6.8,d-2.5,0,(h+6.4)/2,-1.25,"ink",.3);
+    for(const y of [7.6,h-1.2]) b.box(w,2.4,d,0,y,0,"oak",.5);
+    for(const side of sides) {
+      b.box(2.3,h-11.2,d,(w/2-1.15)*side,(h+5.8)/2,0,"oak",.35);
+      b.box(w/3-3.2,h-13.2,2.2,(w/3-1.1)*side,(h+5.8)/2,d/2-1.1,"oak",.25);
     }
-    for(let i=0;i<3;i++)b.box(34,3.3,18,-12,8.15+3.5*i,5,"paper",.35);
-    lamp(b,22,h,0,55);
+    for(let i=0;i<24;i++) b.box(1.7,h-13.2,2.2,(i-11.5)*w/72,(h+5.8)/2,d/2-1.1,"oak",.2);
   }
-  function fireplace(b,{d,mantel,hearth,screen}) {
-    // Same limestone courses and TV envelope as the living-room panorama.
+  function projector(b,{w,d},room,state) {
+    const {bottom:y,on}=window.salonFireplace.selection(state?.cinema);
+    b.box(w-5,3,d-5,0,1.8,0,"ink",1);
+    b.rod([0,2.4,0],[0,y-10,0],2.7,"ink");
+    b.box(w,2.4,d,0,y-9.6,0,"oak",.6);
+    b.box(22.92,16.82,24.97,0,y,0,"ink",2.4);
+    b.box(20.3,.65,22,0,y+8.2,0,"rubber",.3);
+    b.rod([0,y,-11],[0,y,-13],3.9,on?"paper":"screen");
+    for(let i=0;i<19;i++) b.box(.2,6.5,.3,-11.5,y-1.5,8.4-i*.9,"rubber");
+  }
+  function projection(b,item,room,state) {
+    const model=window.salonFireplace, choice=model.selection(state?.cinema);
+    if(!choice.on)return;
+    const {w,h,shadow}=model.image(choice), T=b.T;
+    const surface=acquire(resources(T).geometry,"projection/"+[w,h,shadow],()=>{
+      const g=new T.PlaneGeometry(w,h-shadow);
+      const uv=g.attributes.uv;
+      for(let i=0;i<uv.count;i++) if(uv.getY(i)===0) uv.setY(i,shadow/h);
+      return g;
+    });
+    const art=acquire(resources(T).materials,"projection",()=>{
+      const map=typeof document==="undefined"?null:acquire(resources(T).textures,"projection",()=>{
+        const tex=new T.CanvasTexture(model.art());
+        tex.colorSpace=T.SRGBColorSpace;
+        return tex;
+      });
+      return new T.MeshBasicMaterial({map,toneMapped:false,transparent:true,opacity:.87,depthWrite:false});
+    });
+    const image=new T.Mesh(surface,art);
+    image.position.y=choice.bottom+(h+shadow)/2;
+    b.group.add(image);
+  }
+  function fireplace(b,{d,mantel,hearth}) {
     const back=-d/2, opening=111;
     b.box(hearth.width,hearth.top,d,0,hearth.top/2,0,"stone",.9);
     b.box(opening,89,3,0,51,back+1.5,"soot",.9);
@@ -771,8 +798,6 @@
       const x=opening*i*.18;
       b.rod([x-9,14,1],[x+8,18,4],2.7,"walnut");
     }
-    b.box(screen.width,screen.height,5.7,0,screen.centreZ,back+8.2,"ink",1.15);
-    b.box(screen.width-2,screen.height-2.6,.7,0,screen.centreZ+.1,back+11.4,"screen",.28);
   }
   function diningTable(b,w,d,room,layout) {
     const patio=room==="porche",outdoorWood=patio&&layout==="madera";
@@ -798,13 +823,16 @@
       }
     }
   }
-  function coffeeTable(b,w,d) {
+  function coffeeTable(b,w,d,room) {
     if(d>w){b=b.layer(0,0,0,Math.PI/2);[w,d]=[d,w];}
     b.box(w,6,d,0,37,0,"oak",1.3);
     for(const s of sides)b.box(7,34,d-3,s*w*.39,17,0,"oak",1);
     b.box(w*.74,7,5,0,30,0,"oak",.65);
-    b.box(24,2.2,15,-w*.18,41.1,-d*.12,"paper",.55);
-    vase(b,w*.12,40,0,18,"ceramic");
+    if(room==="salon") b.cone(9,6,4,0,42,0,"walnut");
+    else {
+      b.box(24,2.2,15,-w*.18,41.1,-d*.12,"paper",.55);
+      vase(b,w*.12,40,0,18,"ceramic");
+    }
   }
   function pouf(b,w,d) {
     const shape=[[.35,.017],[.76,.045],[.98,.14],[1,.22],[.95,.35],[.78,.53],[.58,.69],[.35,.84],[.16,.94],[.005,.96]];
@@ -1470,7 +1498,7 @@
     bed:(b,i,r,s)=>bed(b,i.w,i.d,r,s),
     table:(b,i,r)=>i.label.startsWith("Mesilla")?nightstand(b,i.w,i.d,r,i):hallTable(b,i,r),
     "dining-table":(b,i,r,s)=>diningTable(b,i.w,i.d,r,i.layout||s?.layout),
-    "coffee-table":(b,i,r)=>r==="buhardilla"?atticTable(b,i):coffeeTable(b,i.w,i.d),
+    "coffee-table":(b,i,r)=>r==="buhardilla"?atticTable(b,i):coffeeTable(b,i.w,i.d,r),
     "low-storage":(b,{w,d})=>{
       b.box(w,56,d-4,0,29,-2,"cherry",1);
       for(let i=0;i<4;i++)drawer(b,w/4-1,49,(i-1.5)*w/4,29,d/2-2.6,"cherry",true);
@@ -1481,7 +1509,7 @@
     cabinet, desk:(b,i,r)=>desk(b,i.w,i.d,r,i), shelf:(b,i,r)=>mountedStrip(b,i,r,"shelf"),
     radiator:(b,i,r)=>mountedStrip(b,i,r,"radiator"),
     rug:(b,i)=>rug(b,i.w,i.d,i.color||"#c6b49a"),
-    sofa:(b,i,r)=>sofa(b,i.w,i.d,r), fireplace,
+    sofa:(b,i,r)=>sofa(b,i.w,i.d,r), fireplace, "media-cabinet":mediaCabinet, projector, projection,
     basin:(b,i,r)=>basin(r==="bano-suite"&&i.rotation===undefined?b.layer(0,0,0,Math.PI):b,i.w,i.d,r),
     bath:(b,i,r)=>bath(b,i.w,i.d,r==="bano-familiar"),
     wc:(b,i)=>toilet(b,i.w,i.d,false),bidet:(b,i)=>toilet(b,i.w,i.d,true),

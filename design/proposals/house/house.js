@@ -15,6 +15,7 @@
   let zoomPaint;
   let modelMode="",modelCamera=0,comparisonView=null,expandVisit=false;
   const survey=id=>window.FloorSurvey.rooms[id];
+  let salonLayout;
   function roomSettings(id) {
     if(id==="cocina"){
       const k=KitchenFinishes, choice=k.restored(readSaved(k.storageKey)?.selection)??k.initial;
@@ -27,9 +28,10 @@
     }
     if(id==="salon"){
       const native=readSaved(objects.salon.modelKey);
-      return {floor:TerraPicker.normalize(native?.floor,{shape:"hexagono",color:"2B",active:true}),
-        paint:native?.paint??{ceiling:"neutral-white",walls:"neutral-white"},
-        toggles:{pufs:native?.toggles?.pufs??true}};
+      const surface=room?.id===id?settings:native;
+      return {floor:TerraPicker.normalize(surface?.floor,{shape:"hexagono",color:"2B",active:true}),
+        paint:surface?.paint??{ceiling:"neutral-white",walls:"neutral-white"},
+        ...(salonLayout??{cinema:window.salonFireplace.selection(native?.cinema),toggles:{pufs:native?.toggles?.pufs??true}})};
     }
     if(room?.id===id)return settings;
     const record=readSaved(storageKey+"."+id)??roomState[id];
@@ -85,7 +87,7 @@
       localStorage.setItem(storageKey+".current",JSON.stringify(room.id));
       if(room.id==="salon"){
         const key=room.modelKey;
-        localStorage.setItem(key,JSON.stringify({...readSaved(key),paint:settings.paint,
+        localStorage.setItem(key,JSON.stringify({...readSaved(key),...salonLayout,paint:settings.paint,
           floor:settings.floor,photoToggles:settings.toggles}));
       }
     }catch{}
@@ -103,6 +105,7 @@
     }
     settings=normalize(room,prev?.settings);
     if(room.id==="salon"){
+      salonLayout=null;
       const native=readSaved(room.modelKey);
       if(native)settings=normalize(room,{...settings,paint:native.paint??settings.paint,
         floor:native.floor??settings.floor,toggles:native.photoToggles??settings.toggles});
@@ -355,6 +358,7 @@
   const tiledRiser=button("Revestimiento",()=>change(()=>{settings.riserPaint=null;}));
   $("riser-choices").querySelector(".paint-chips").append(tiledRiser);
   function renderTools(view) {
+    const projectionRoom=room.id==="salon" && modelMode==="room" && !original;
     $("stair-finishes").hidden=!room.treadWoods;
     if(room.treadWoods){
       const finish=(key,label)=>button(label,()=>change(()=>{settings.stairWood=key;}),settings.stairWood===key);
@@ -367,7 +371,7 @@
       tiledRiser.hidden=Boolean(settings.stairWood);
       tiledRiser.setAttribute("aria-pressed",String(!tone));
     }
-    $("proposal-section").hidden=!room.proposals.length || !!settings.stairWood;
+    $("proposal-section").hidden=projectionRoom || !room.proposals.length || !!settings.stairWood;
     for(const {group,surface,mark} of paintGroups){
       const available=!!settings.paint[surface];
       group.hidden=!available;
@@ -404,6 +408,8 @@
     const record=survey(room.id), modes=[];
     if(room.id==="salon"){
       modes.push(button("Modelo 360°",()=>location.assign("../living-room/index.html")),
+        button("Proyección en 3D",()=>setModel("room",record.cameras.findIndex(c=>c.id==="cine-sofa")),modelMode==="room"),
+        button("Ajustar proyección",()=>location.assign("../living-room/index.html#proyeccion")),
         button("Planta en 3D",()=>setRoom("vestibulo","level")),button("Fotografías",()=>setModel(""),!modelMode));
     }else if(record){
       if(room.id!=="porche")modes.push(button("Modelo 360°",()=>setModel("room"),modelMode==="room"));
@@ -429,7 +435,14 @@
     $("views").hidden=!!modelMode && room.id!=="porche";
     $("views").replaceChildren(...views);
     $("objects").replaceChildren();$("objects").hidden=!(room.toggles?.length);
-    if(room.toggles?.length) {
+    if(projectionRoom){
+      const {cinema,toggles}=roomSettings("salon");
+      $("objects").hidden=false;
+      $("objects").append(node("h2","Distribución"),
+        checkbox("Proyección encendida",cinema.on,on=>change(()=>{salonLayout={cinema:{...cinema,on},toggles};})),
+        checkbox("Dos pufs",toggles.pufs,pufs=>change(()=>{salonLayout={cinema,toggles:{pufs}};})),
+        node("p",cinema.diagonal+"″ · Mueble de roble de "+cinema.height+" cm de alto."));
+    }else if(room.toggles?.length) {
       $("objects").append(node("h2","Elementos"));
       for(const t of room.toggles){
         const index=alternateCamera(v=>objectVisible(v,t.id));
@@ -502,7 +515,10 @@
     $("level").textContent=level?"Planta en 3D":room.level;
     $("level").hidden=!level&&room.level===title;
     $("title").textContent=title;
-    $("brief").textContent=level?"Selecciona una estancia en la planta o en la lista para entrar. Los acabados, las fotos y las medidas corresponden a "+room.name+".":room.brief;
+    $("brief").textContent=level?"Selecciona una estancia en la planta o en la lista para entrar. Los acabados, las fotos y las medidas corresponden a "+room.name+".":
+      room.id==="salon" && modelMode==="room" && !original
+        ?"El BenQ TK705i está junto al brazo del sofá más cercano al porche. Gira la vista para ver el soporte o elige «Ajustar proyección» para cambiar el tamaño de la imagen y la altura del mueble."
+        :room.brief;
     VillaNav.update(room.id,level);
     const url=new URL(location.href);
     if(level)url.searchParams.set("modelo","planta");
@@ -555,7 +571,7 @@
     const list=[draw("current",snapshot,original)];
     $("save-model").disabled=true;
     if(modelMode && !original){
-      list.push(HouseFloor3D.show($("floor-model"),room.id,snapshot,modelCamera,modelMode==="level",roomSettings).then(ok=>{
+      list.push(HouseFloor3D.show($("floor-model"),room.id,room.id==="salon"?roomSettings("salon"):snapshot,modelCamera,modelMode==="level",roomSettings).then(ok=>{
         if(ticket!==version)return;
         if(ok){$("save-model").disabled=false;tourCaption();return;}
         modelMode="";renderTools(view);$("caption").textContent=caption(snapshot,false,view)+" · Vista fotográfica disponible en este dispositivo";

@@ -16,17 +16,30 @@ const SalonFinishes = (() => {
     uniform bool customPaint;
     uniform vec2 floorRepeat;
     uniform vec3 eye;
+    uniform sampler2D projectionArt;
+    uniform vec4 projectionRect;
+    uniform float projectionCut;
     uniform bool planView, customFloor;
     vec3 finishedSurface(vec2 uv, vec3 base) {
       if (customPaint) {
         vec2 coverage = texture2D(paintMap, uv).rg;
         base *= 1.0 + coverage.r * wallGain + coverage.g * ceilingGain;
       }
-      if (!customFloor) return base;
-      vec3 surface = texture2D(surfaceMap, uv).rgb;
       float longitude = (uv.x - 0.5) * 2.0 * pi;
       float latitude = (0.5 - uv.y) * pi;
       vec3 direction = vec3(sin(longitude) * cos(latitude), cos(longitude) * cos(latitude), sin(latitude));
+      // Intersect the view ray with the plaster at X = -2.80 m. The paint
+      // mask keeps foreground furniture and the fireplace out of the image.
+      if (!planView && projectionRect.z>0. && direction.x<-.001) {
+        vec2 wall = eye.yz + direction.yz*((-2.8-eye.x)/direction.x);
+        vec2 pixel = (wall-projectionRect.xy)/projectionRect.zw;
+        if (pixel.x>=0. && pixel.x<=1. && pixel.y>=projectionCut && pixel.y<=1.) {
+          vec3 art=texture2D(projectionArt,vec2(pixel.x,1.-pixel.y)).rgb;
+          base=mix(base,art,.87*texture2D(paintMap,uv).r);
+        }
+      }
+      if (!customFloor) return base;
+      vec3 surface = texture2D(surfaceMap, uv).rgb;
       vec3 origin = eye;
       if (planView) {
         origin = vec3((uv.x - 0.5) * 7.65 / 1.16, 0.06 + (0.5 - uv.y) * 7.65, 8.0);
@@ -43,9 +56,11 @@ const SalonFinishes = (() => {
       return base;
     }`;
   const offlineLoads = new Map(), directory = "panorama/estudio/";
+  // Keep panoramas and their geometry masks on the same furniture revision.
+  const asset = name => directory + name + (location.protocol==="file:" ? "" : "?v=cine-sofa");
   async function photo(stem, kind) {
     const geometry = kind === "paint" ? stem.replace(/-neutra$/, "") : stem;
-    let source = directory + geometry + {image:".jpg", mask:".webp", paint:".paint.webp"}[kind];
+    let source = asset(geometry + {image:".jpg", mask:".webp", paint:".paint.webp"}[kind]);
     if (location.protocol === "file:") {
       if (!offlineLoads.has(stem)) {
         const ready = new Promise((resolve, reject) => {
@@ -69,6 +84,18 @@ const SalonFinishes = (() => {
     const setFloor = sampler(gl, program, "floorTile", 2, true);
     const plan = Boolean(setPlanBase);
     const setPaint = !plan && sampler(gl, program, "paintMap", 3, false);
+    if (!plan) {
+      const model=window.salonFireplace;
+      sampler(gl,program,"projectionArt",4,false)(model.art());
+      config.project=()=>{
+        const choice=config.state.cinema;
+        const {w,h,shadow}=model.renderedImage(choice);
+        gl.uniform4f(uniform("projectionRect"),(model.centre-w/2)/100,choice.bottom/100,choice.on?w/100:0,h/100);
+        gl.uniform1f(uniform("projectionCut"),shadow/h);
+        redraw();
+      };
+      config.project();
+    }
     const usePaint = uniform("customPaint"), wallGain = uniform("wallGain"), ceilingGain = uniform("ceilingGain");
     let paintMask, uploadedPaintMask;
     const eye = uniform("eye");
@@ -133,5 +160,5 @@ const SalonFinishes = (() => {
       gl.viewport(0,0,canvas.width,canvas.height); upload(image);
     });
   }
-  return {shader, connect, planView, photo, paints, screenProgram, sampler, tile, tileLight};
+  return {shader, connect, planView, photo, asset, paints, screenProgram, sampler, tile, tileLight};
 })();

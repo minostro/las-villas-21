@@ -6,23 +6,22 @@ function livingRoomReferences(state,selectPaint,saveFloorModel) {
   const clip = (film, sec) => root + "site/walkthroughs/IMG_" + film + ".mp4#t=" + sec;
   const video = (film, time, sec) => ["Vídeo IMG_" + film + " · " + time, clip(film, sec)];
   const views = [
-    {id:"acceso", name:"Desde el umbral hacia el jardín", point:[492,584,-7],
+    {id:"acceso", name:"Desde el umbral hacia el jardín", point:[492,584,-19.4],
       image:still+"2962-001-umbral.jpg", source:video(2962,"0:01",1),
       note:"Desde la puerta se ve el comedor antes de llegar al estar. La mesa y las dos peras dejan el paso hacia la corredera a un lado."},
-    {id:"comedor", name:"Desde el comedor hacia el ventanal", point:[453,518,-3],
+    {id:"comedor", name:"Desde el comedor hacia el ventanal", point:[445,554,-9],
       image:still+"2962-024-hacia-porche.jpg", source:video(2962,"0:24",24),
-      proposed:root+"design/dossier-images/current/page-65-01.png", kind:"Diseño original · página 65",
-      note:"La última lámina sitúa el sofá enfrente de la chimenea y las dos peras mirando al jardín. El vídeo muestra la misma dirección desde un punto más lateral y recoge el porche cubierto.", dossier:"images/dossier-65.webp"},
-    {id:"diagonal",name:"Diagonal junto al comedor",point:[439,485,-31],
+      note:"El sofá queda frente a la chimenea y el proyector junto al brazo del lado del porche. La página 65 conserva la propuesta inicial.", dossier:"images/dossier-65.webp"},
+    {id:"diagonal",name:"Diagonal junto al comedor",point:[458,533,-42],
       image:still+"2962-021-diagonal.jpg",source:video(2962,"0:21,6",21.6),
       note:"En el giro de la visita aparecen la chimenea y el ventanal en el mismo encuadre. Permite comparar el mueble oscuro actual con el hogar despejado de la propuesta."},
-    {id:"chimenea",name:"De frente a la chimenea",point:[517,439,-86],
+    {id:"chimenea",name:"De frente a la chimenea",point:[490,424,-89],
       image:survey+"page-31-image147.jpg",source:["Foto de inspección · imagen 147",survey+"page-31-image147.jpg"],
-      note:"El televisor actual está a la derecha de la chimenea. La propuesta lo sitúa sobre la repisa."},
-    {id:"sofa",name:"Desde la chimenea hacia el sofá",point:[292,433,87],
+      note:"La visita muestra el televisor a la derecha de la chimenea. La propuesta libera la repisa y reserva la pared del lado del porche para proyectar sobre el mueble bajo."},
+    {id:"sofa",name:"Desde la chimenea hacia el sofá",point:[334,453,78],
       image:root+"site/photos/appraisal/page-33-im41.jpg",source:["Tasación · foto 41",root+"site/photos/appraisal/page-33-im41.jpg"],
-      note:"La tasación documenta la pared larga, hoy ocupada en parte por el comedor. La reconstrucción gira hacia ella para ver el sofá de frente y las dos peras en su extremo."},
-    {id:"interior",name:"Desde el ventanal hacia el comedor",point:[424,308,178],
+      note:"La tasación documenta la pared larga, hoy ocupada en parte por el comedor. En la vista frontal del sofá se ve el BenQ sobre su soporte, a la izquierda."},
+    {id:"interior",name:"Desde el ventanal hacia el comedor",point:[425,307,-178],
       image:survey+"page-24-image119.jpg",source:["Foto de inspección · imagen 119",survey+"page-24-image119.jpg"],
       note:"La foto de inspección recoge parcialmente las puertas del fondo. El giro del vídeo confirma la posición de la chimenea junto a la puerta acristalada. La vista completa desde el ventanal es una reconstrucción.",
       evidence:["Comprobar el giro del vídeo · 0:10,6",clip(2962,10.6)]},
@@ -177,8 +176,10 @@ function livingRoomReferences(state,selectPaint,saveFloorModel) {
     title.textContent = view.name;
     const row = document.createElement("div");
     row.className = "vistas-comparadas";
-    const study = view.id === "comedor" ? "Estudio sobre la pág. 65" : "Estudio de diseño";
-    const photo = studies.frame(view.id, image(view.proposed ?? "images/" + view.id + ".webp", view.name + " · " + study));
+    const modeled=window.salonFireplace.cinema.gallery[view.id];
+    const study = modeled ? "Modelo 3D" : "Estudio de diseño";
+    const path = modeled ? "panorama/vistas/"+view.id+"-con.jpg" : "images/"+view.id+".webp";
+    const photo = studies.frame(view.id, image(path, view.name + " · " + study));
     row.append(
       photoFigure("Foto original", image(view.image, view.name + " · " + view.source[0]), view.name, "original",view.image.slice(root.length)),
       photoFigure(study, photo, view.name, "estudio"),
@@ -201,7 +202,7 @@ function livingRoomReferences(state,selectPaint,saveFloorModel) {
       link.textContent = "Medidas del hueco de TV · " + width + " × " + height + " cm";
       actions.append(link, action("Ver imagen 3D con luz cálida", () =>
         showMedia("Chimenea · Propuesta con luz cálida", image("panorama/modelo-chimenea.jpg",
-          "Televisor sobre la repisa y librería baja con butaca a la derecha"))));
+          "Repisa despejada y mueble bajo de roble en el lado del porche"))));
     }
     if (view.dossier) {
       const title = "Página 65 del dossier";

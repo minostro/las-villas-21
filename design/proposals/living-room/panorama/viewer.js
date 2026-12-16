@@ -28,8 +28,8 @@
     (photoMode ? photoLink : modelLink).setAttribute("aria-current", "page");
     if (photoMode) {
       original.src = basename + ".jpg";
-      original.alt = "Reinterpretación fotográfica del modelo del salón en 360 grados.";
-      document.getElementById("tipo-vista").textContent = "Interpretación fotográfica del mismo modelo. Conserva la dirección de la mirada al cambiar de versión.";
+      original.alt = "Propuesta anterior con televisor encima de la chimenea.";
+      document.getElementById("tipo-vista").textContent = "Archivo de la propuesta con televisor, librería y butaca. La planta inferior corresponde a la nueva distribución con proyector.";
       document.getElementById("completa").href = original.src;
       const download = document.getElementById("descargar");
       download.href = original.src;

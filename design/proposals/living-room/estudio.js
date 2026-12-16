@@ -29,7 +29,7 @@
   }
   const photoToggles=Object.fromEntries(window.salonPhotoRoom.toggles.map(t=>
     [t.id,typeof stored.photoToggles?.[t.id]==="boolean"?stored.photoToggles[t.id]:t.default]));
-  const state = {floor, paint, photoToggles, get layout() { return layout; },
+  const state = {floor, paint, photoToggles, cinema:window.salonFireplace.selection(stored.cinema), get layout() { return layout; },
     light:(query.get("luz") ?? stored.light) === "calida" ? "calida" : "neutra"};
   const paintMarks = {};
   function selectPaint(surface,tone) {
@@ -102,7 +102,7 @@
   }
   function saveFloorModel() {
     try { localStorage.setItem(modelKey,JSON.stringify({
-      floor:state.floor,paint:state.paint,light:state.light,photoToggles,toggles:{pufs:layout==="con"}
+      floor:state.floor,paint:state.paint,light:state.light,cinema:state.cinema,photoToggles,toggles:{pufs:layout==="con"}
     })); } catch {}
   }
   function showLayout() {
@@ -113,9 +113,8 @@
     byId("paso-sillas").textContent=layout==="con"
       ?"Con los pufs, entre las dos sillas recogidas y los pufs más próximos quedan unos 23 y 18 cm en el modelo."
       :"Al retirar los dos pufs, queda libre el espacio que ocupaban delante de esas dos sillas. La mesa y las cuatro sillas conservan su posición.";
-    const base="panorama/estudio/"+stem();
-    byId("original").src=base+".jpg";
-    byId("planta-base").src="panorama/estudio/planta-"+layout+".jpg";
+    byId("original").src=SalonFinishes.asset(stem()+".jpg");
+    byId("planta-base").src=SalonFinishes.asset("planta-"+layout+".jpg");
     byId("cotas-pufs").toggleAttribute("hidden",layout==="sin");
     byId("planta-base").alt="Planta del salón "+(layout==="con"?"con los dos pufs":"sin pufs")+", con el porche arriba";
   }
@@ -131,7 +130,15 @@
     if(plan && result==="ready") byId("planta-base").hidden=true;
   }
   const config={get eye(){return eye();},state,get stem(){return stem();},status,listen:fn=>listeners.add(fn)};
-  window.salonCinema={state,listen:config.listen,showMedia:references.showMedia};
+  let updateGallery;
+  window.salonCinema={state,listen:config.listen,showMedia:references.showMedia,
+    select(selection) {
+      state.cinema=selection;
+      saveFloorModel();
+      config.project?.();
+      clearTimeout(updateGallery);
+      updateGallery=setTimeout(references.updateStudies,140);
+    }};
   const planConfig = {...config, get stem(){return "planta-"+layout;}};
   SalonFinishes.planView(byId("planta-acabada"), planConfig).catch(error => status(true,"error",error));
 

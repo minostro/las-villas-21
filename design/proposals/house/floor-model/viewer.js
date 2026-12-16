@@ -146,7 +146,7 @@ window.HouseFloor3D = (() => {
     furnishings(group,id,model,state,to) {
       for(const item of window.housePlanItems(model,state)) {
         if(id==="terraza-entrada" && !this.cutaway && item.kind==="planter")continue;
-        if(this.cutaway&&['fan','pendant','roller','art','mini-split'].includes(item.kind))continue;
+        if(this.cutaway&&['fan','pendant','roller','art','projection','mini-split'].includes(item.kind))continue;
         const obj=window.HouseFurniture?.build(this.T,item,{roomId:id,state});
         if(!obj)continue;
         if(id==='terraza-entrada' && item.kind==='planter'){

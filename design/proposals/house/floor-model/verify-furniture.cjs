@@ -38,13 +38,17 @@ for (const [roomId, {model:plan}] of Object.entries(context.window.FloorSurvey.r
   for (const item of plan.things || []) {
     try {
       const meshes = check(item, roomId);
+      if(roomId==="salon" && item.kind==="sofa"){
+        const eye=context.window.FloorSurvey.rooms.salon.cameras.find(c=>c.id==="cine-sofa").eye;
+        assert(meshes.every(m=>new T.Box3().setFromObject(m,true).max.y<eye*100),"sofa below seated camera");
+      }
       if (item.kind === "fireplace") {
         const parts = meshes.map(m=>new T.Box3().setFromObject(m,true));
         const matches = (width, top) => parts.some(b =>
           Math.abs(b.max.x-b.min.x-width)<.05 && Math.abs(b.max.y-top)<.05);
         assert(matches(163,8.6),"hearth slab");
         assert(matches(172,116),"mantel shelf");
-        assert(matches(117.5,194.15),"proposed TV above the mantel");
+        assert(parts.every(part=>part.max.y<116.1),"nothing above the mantel");
       }
       if (item.kind === "bed" && roomId !== "invitados") {
         const materialSet = parts => new Set(parts.map(m => m.material));
@@ -55,6 +59,17 @@ for (const [roomId, {model:plan}] of Object.entries(context.window.FloorSurvey.r
   }
 }
 assert.equal(failures.length, 0, failures.join("\n"));
+const salon = context.window.FloorSurvey.rooms.salon.model.things;
+const boundsFor = (kind, cinema) => new T.Box3().setFromObject(furniture.build(T,
+  salon.find(item=>item.kind===kind), {roomId:"salon",state:{cinema}}),true);
+for(const height of [38,52]){
+  const bounds=boundsFor("media-cabinet",{height});
+  assert(Math.abs(bounds.max.y-height)<.05);
+  const picture=boundsFor("projection",{height});
+  assert(Math.abs(picture.max.y-149.62)<.05);
+  assert(height===38 ? Math.abs(picture.min.y-50)<.05 : picture.min.y>height);
+}
+assert(boundsFor("projection",{on:false}).isEmpty());
 const kitchen = context.window.FloorSurvey.rooms.cocina.model.things;
 const lower = kitchen.find(i => i.kind === "counter" && i.cutout);
 const vitrine = kitchen.find(i => i.kind === "vitrine");
