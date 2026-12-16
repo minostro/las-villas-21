@@ -95,3 +95,6 @@ header,main{max-width:1550px;margin:auto;padding-inline:clamp(16px,4vw,70px)}hea
 }
 
 .room-plan-paint::before { content:""; width:1.2em; height:1.2em; border-radius:50%; border:1px solid #0003; background:var(--paint-color); }
+
+#studio-link:not([hidden]){display:inline-block;padding:9px 16px;margin:0 0 18px;background:#285446;color:#fff;border-radius:7px;text-decoration:none;font-weight:550}
+#studio-link:hover{background:#376757}

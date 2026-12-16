@@ -8,6 +8,7 @@ The [live Villa 21 site](https://villas-21.minostro.com/) updates after each pus
 
 | To see | Open |
 | --- | --- |
+| Try a guest bedroom layout | [Room editor](design/proposals/studio/index.html) · [Controls, measurements and camera sources](design/proposals/studio/README.md) |
 | Open the connected 3D models | [Bedroom floor](design/proposals/house/index.html?modelo=planta#invitados) · [Ground floor](design/proposals/house/index.html?modelo=planta#vestibulo) · [Attic and roof terrace](design/proposals/house/index.html?modelo=planta#buhardilla) · [Basement storage room](design/proposals/house/index.html?modelo=planta#trastero) |
 | The dimensioned ground floor, bedroom floor and attic | [Floor plans](plans/dimensioned-floor-plans.pdf) · [image](plans/dimensioned-floor-plans.jpg) |
 | The latest 65-page design dossier | [Current dossier](design/dossiers/villa-21-current.pdf) |

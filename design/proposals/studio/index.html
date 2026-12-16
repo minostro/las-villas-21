@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f5ef">
+<title>Estudio · Dormitorio de invitados · Villa 21</title>
+<link rel="icon" href="../../../site/room-tour/villa-21-avatar.jpg">
+<link rel="stylesheet" href="../kitchen/selector/terra.css">
+<link rel="stylesheet" href="../kitchen/selector/paint.css">
+<link rel="stylesheet" href="studio.css">
+<script defer src="../kitchen/selector/paint.js"></script>
+<script defer src="../kitchen/selector/formas.js"></script>
+<script defer src="../kitchen/selector/terra.js"></script>
+<script defer src="../house/render.js"></script>
+<script defer src="../house/surface-gl.js"></script>
+<script defer src="../house/gallery-data.js"></script>
+<script defer src="../house/plans-data.js"></script>
+<script defer src="../house/rooms/fireplace.js"></script>
+<script defer src="../house/floor-model/survey.js"></script>
+<script defer src="../house/floor-model/vendor/three-r160.min.js"></script>
+<script defer src="../house/floor-model/furniture.js"></script>
+<script defer src="model.js"></script>
+<script defer src="plan.js"></script>
+<script defer src="scene.js"></script>
+<script defer src="studio.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="../../../index.html"><img src="../../../site/room-tour/villa-21-avatar.jpg" alt="">Villa 21</a>
+  <span class="divider"></span><div class="room-title"><small>Estudio · Primera planta</small><h1>Dormitorio de invitados</h1></div>
+  <div class="versions"><span id="saved" role="status"></span>
+    <select id="versions" aria-label="Propuesta activa"></select>
+    <button id="fork" data-icon="plus" aria-label="Nueva propuesta" title="Duplicar como nueva propuesta"></button>
+    <button id="files" data-icon="menu" aria-label="Gestionar diseños" title="Guardar, importar y gestionar diseños"></button>
+  </div>
+</header>
+<div id="tools">
+  <div class="history">
+    <button id="undo" data-icon="undo" aria-label="Deshacer" title="Deshacer (⌘Z)"></button>
+    <button id="redo" data-icon="redo" aria-label="Rehacer" title="Rehacer (⇧⌘Z)"></button>
+  </div>
+  <nav aria-label="Vistas">
+    <button data-mode="split" data-icon="split">Dividida</button>
+    <button data-mode="plan" data-icon="plan">Plano</button>
+    <button data-mode="model" data-icon="cube">3D</button>
+    <button data-mode="walk" data-icon="eye">Recorrido</button>
+    <button data-mode="elevation" data-icon="wall">Alzados</button>
+    <button data-mode="photos" data-icon="photo">Fotos</button>
+    <button data-mode="compare" data-icon="compare">Comparar</button>
+  </nav>
+  <button id="help" data-icon="help" title="Ayuda" aria-label="Ayuda"></button>
+</div>
+<main>
+ <div id="workspace">
+  <div id="panes">
+   <section id="draft" class="pane" aria-label="Plano interactivo">
+    <div class="pane-title"><span id="plan-title">Planta</span><span id="area"></span></div>
+    <svg xmlns="http://www.w3.org/2000/svg" id="plan" aria-label="Plano amueblado en centímetros" tabindex="0"></svg>
+    <div class="floater" id="plan-tools">
+      <button id="measure" data-icon="ruler" aria-pressed="false">Medir</button>
+      <button id="snap" data-icon="magnet" aria-label="Ajuste magnético" title="Ajustar a bordes y centros" aria-pressed="true"></button>
+      <span class="divider"></span>
+      <button data-zoom="out" data-icon="minus" aria-label="Alejar plano"></button>
+      <button data-zoom="fit" data-icon="fit" aria-label="Centrar plano"></button>
+      <button data-zoom="in" data-icon="plus" aria-label="Acercar plano"></button>
+    </div>
+   </section>
+   <section id="preview" class="pane" aria-label="Modelo interactivo">
+    <div class="pane-title"><span id="view-title">Modelo 3D</span>
+      <div id="transform" role="group" aria-label="Acción al arrastrar en 3D">
+        <button data-transform="move" data-icon="move" title="Mover en 3D" aria-label="Mover">Mover</button>
+        <button data-transform="rotate" data-icon="turn" title="Girar en 3D" aria-label="Girar">Girar</button>
+        <button data-transform="resize" data-icon="resize" title="Cambiar tamaño en 3D" aria-label="Cambiar tamaño">Tamaño</button>
+      </div>
+      <button id="showSource" data-icon="photo" hidden>Original</button><select id="camera" hidden aria-label="Vista del modelo"></select></div>
+    <canvas id="scene" tabindex="0" aria-label="Modelo tridimensional. Arrastra el fondo para girar."></canvas>
+    <div class="floater" id="orbit">
+      <button id="left" data-icon="turn" title="Girar a la izquierda" aria-label="Girar a la izquierda"></button>
+      <button id="resetView" data-icon="fit" aria-label="Restablecer cámara" title="Restablecer cámara"></button>
+      <button id="right" data-icon="turn" aria-label="Girar a la derecha" title="Girar a la derecha"></button>
+      <span class="divider"></span>
+      <button id="far" data-icon="minus" title="Alejar" aria-label="Alejar modelo"></button>
+      <button id="near" data-icon="plus" title="Acercar" aria-label="Acercar modelo"></button>
+    </div>
+    <p id="noGL" hidden>Activa WebGL en tu navegador para usar la vista 3D. Puedes seguir trabajando en el plano.</p>
+   </section>
+   <section id="evidence" class="pane" hidden>
+    <div class="pane-title"><span>Foto original</span><select id="photos" aria-label="Fotos de la visita"></select></div>
+    <button id="enlarge" title="Ampliar foto"><img id="photo" alt=""></button>
+    <p id="source"></p>
+   </section>
+   <section class="pane" id="other" hidden>
+    <div class="pane-title"><select id="against" aria-label="Comparar con"></select><span id="otherArea"></span></div>
+    <svg id="secondPlan" aria-label="Planta de referencia"></svg>
+    <span class="reference-caption">Referencia · Solo lectura</span>
+   </section>
+  </div>
+  <footer><button id="issues" data-icon="check"></button><span id="hint"></span><button id="blueprint" data-icon="sheet">Plano original</button></footer>
+ </div>
+ <aside>
+   <div class="tabs">
+     <button data-tab="items" data-icon="chair">Muebles</button>
+     <button data-tab="room" data-icon="plan">Estancia</button>
+     <button data-tab="finishes" data-icon="paint">Acabados</button>
+   </div>
+   <div id="editor"></div>
+ </aside>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="dialog"><div class="dialog-title"><h2 id="dialogTitle"></h2><button data-close data-icon="close" aria-label="Cerrar"></button></div><div id="body"></div></dialog>
+<dialog id="nameDialog"><form><h2 id="nameTitle">Nueva propuesta</h2>
+<label>Nombre<input id="name" required maxlength="60" autocomplete="off"></label>
+<div class="row"><button type="button" data-close>Cancelar</button><button class="primary" type="submit">Guardar</button></div></form></dialog>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<noscript>Activa JavaScript para editar la estancia.</noscript>
+</body>
+</html>
