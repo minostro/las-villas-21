@@ -170,3 +170,67 @@ test("dressing-room tile bands stay on the wardrobe return and the bathroom door
   assert.ok(Math.abs(distance("vestidor",...doorPier)-.24)<.012,"24 cm between doorways");
   assert.deepEqual(plans.vestidor.gaps,plans.principal.gaps,"uninterrupted walk-through between bedroom and dressing room");
 });
+
+test("the visit places the attic sofa opposite the TV and the desk alongside the stair rail",()=>{
+  const plan=plans.buhardilla,items=plan.things;
+  const find=kind=>items.find(i=>i.kind===kind);
+  const sofa=find("sofa"),tv=find("cabinet"),desk=find("desk");
+  assert.equal(sofa.rotation,-90);
+  assert.ok(find("console").x<sofa.x && sofa.x<find("coffee-table").x && find("coffee-table").x<tv.x);
+  assert.ok(Math.abs(tv.y-sofa.y)*plan.sy<10);
+  const seats=items.filter(i=>i.kind==="recliner");
+  assert.equal(seats.length,2);
+  assert.ok(seats.every(i=>i.rotation===180 && i.y>sofa.y && i.x<tv.x));
+  assert.equal(desk.rotation,90);
+  const rail=items.find(i=>i.kind==="rail" && i.d>i.w);
+  assert.ok(desk.w>desk.d && desk.x>rail.x && desk.y>rail.y);
+  const nearEdge=desk.x-desk.d/2/plan.sx;
+  assert.ok(desk.x+desk.d/2/plan.sx<=1007);
+  for(const pillar of survey.rooms.buhardilla.columns){
+    assert.ok(pillar.at[0]+pillar.size[0]*50/plan.sx<nearEdge,"the worktop clears the pillars");
+  }
+  for(const piece of items)assert.ok(survey.rooms.buhardilla.model.things.includes(piece));
+});
+
+test("the patio sink returns along the side wall between the kitchen and the planter",()=>{
+  const plan=plans["terraza-entrada"];
+  const sink=plan.things.find(i=>i.kind==="utility-sink");
+  assert.equal(sink.rotation,90);
+  assert.ok(Math.abs((417-sink.x)*plan.sx-sink.d/2)<2);
+  assert.ok((sink.y-plan.windows[0][0][1])*plan.sy>=sink.w/2);
+  const planter=plan.things.find(i=>i.kind==="planter");
+  assert.ok((planter.y-sink.y)*plan.sy>(planter.d+sink.w)/2);
+});
+
+test("all December photos have a recorded direction and each room has one cover",()=>{
+  const fs=require("node:fs"), vm=require("node:vm"), path=require("node:path");
+  const catalog=vm.runInNewContext(fs.readFileSync(path.join(__dirname,"../../../site/angle-index/catalog.js"),"utf8")+";visitCatalog");
+  require("./gallery-data.js");
+  let n=0, rooms=0;
+  for(const room of catalog.rooms){
+    const photos=room.angles.filter(a=>a.archiveImage?.endsWith(".jpg"));
+    if(!photos.length)continue;
+    rooms++;
+    assert.equal(photos.filter(a=>a.visitCover).length,1,room.id);
+    for(const photo of photos){
+      const guide=window.houseCameraGuide[room.id]?.[path.basename(photo.image)];
+      if(["salon","cocina"].includes(room.id))assert.equal(photo.detailPin?.length,3,photo.name);
+      else {
+        assert.equal(guide?.points.length,4,photo.name);
+        const [x,y,tx,ty]=guide.points;
+        assert.ok(Math.hypot(x-tx,y-ty)>0,photo.name);
+      }
+      n++;
+    }
+    const cameras=survey.rooms[room.id].cameras.filter(c=>c.id?.startsWith("visita-"));
+    assert.equal(cameras.length,new Set(cameras.map(c=>c.id)).size);
+    for(const c of cameras){
+      const source=photos.find(a=>a.image===c.image);
+      assert.ok(source,c.name);
+      if(!["salon","cocina"].includes(room.id)){
+        assert.equal(source.proposal,"design/proposals/house/index.html?vista="+c.id+"#"+room.id);
+      }
+    }
+  }
+  assert.equal(rooms,10);assert.equal(n,74);
+});

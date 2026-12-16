@@ -58,12 +58,15 @@ function kitchenGallery(getSelection, select) {
     const button=document.createElement("button");button.type="button";button.textContent=label;button.onclick=open;actions.append(button);
   }
   for (const view of views) {
-    const stem=view.image.split("/").pop().split(".")[0], info=positions[stem] ?? {id:stem};
+    const stem=view.image.split("/").pop().replace(/\.[^.]+$/,"");
+    const info=positions[stem] ?? {id:stem.replaceAll(" ","-"),pin:view.detailPin};
     const title=view.name;
     const article=document.createElement("article");article.id="foto-"+info.id;
     const heading=document.createElement("h3"); heading.textContent=title;
     const row=document.createElement("div"); row.className="vistas-comparadas";
-    const source = figure("Foto original",image(root+view.image,title+" · foto original"),title,view.image);
+    const original=image(root+view.image,title+" · foto original");
+    if(view.archiveImage)original.loading="lazy";
+    const source = figure("Foto original",original,title,view.image);
     photoEditor.attach(source,view.image);
     row.append(source);
     if(info.photo || info.pose) {
@@ -85,6 +88,7 @@ function kitchenGallery(getSelection, select) {
     } else row.classList.add("solo-fuente");
     if(info.pin) row.append(figure("Plano original acotado",orientedPlan(info.pin,title),title));
     const actions=document.createElement("div");actions.className="fuentes-vista";
+    if(view.captureLabel)actions.append(view.captureLabel+" · dirección aproximada");
     const page=stem.match(/^page-(\d+)/)?.[1];
     if(page) actions.append((view.image.includes("appraisal")?"Tasación":"Inspección")+" · pág. "+Number(page));
     if(view.video) {

@@ -178,10 +178,17 @@ function livingRoomReferences(state,selectPaint) {
     button.type = "button"; button.className = "miniatura";
     button.dataset.fotoCatalogo = angle.image;
     button.setAttribute("aria-label",(photoEditor.hasSurface(angle.image)?"Probar pintura":"Ver foto")+" · "+angle.name);
-    button.append(image(root+angle.image,angle.name));
+    const original = image(root+angle.image,angle.name);
+    if(angle.archiveImage)original.loading = "lazy";
+    button.append(original);
     button.onclick = () => photoEditor.open(angle.image);
     const caption = document.createElement("figcaption"); caption.textContent = angle.name;
     figure.append(button,caption);
+    if(angle.detailPin){
+      const plan=orientedPlan({point:angle.detailPin,name:angle.name});
+      const label="Dirección aproximada · "+angle.name;
+      figure.append(action("Ver dirección en el plano",()=>showMedia(label,plan)));
+    }
     photoEditor.attach(figure,angle.image,angle.name);
     byId("fotos-inspeccion").append(figure);
   }

@@ -58,7 +58,7 @@ El cuadro eléctrico aún no tiene una estancia confirmada y queda fuera del ín
 | 48 | Cocina | [2026-12-10 13.10.37.jpg](2026-12-10%2013.10.37.jpg) | Cocina hacia el pasillo y el armario de lamas | 3024 × 4032 |
 | 49 | Cocina | [2026-12-10 13.10.34.jpg](2026-12-10%2013.10.34.jpg) | Puerta de la cocina, radiador y paso al pasillo | 3024 × 4032 |
 | 50 | Cocina | [2026-12-10 13.10.32.jpg](2026-12-10%2013.10.32.jpg) | Mesa saliente de granito y sillas de la cocina | 3024 × 4032 |
-| 51 | Cocina | [2026-12-10 13.10.31.jpg](2026-12-10%2013.10.31.jpg) | Mesa de la cocina con frigorífico y microondas al fondo | 3024 × 4032 |
+| 51 | Cocina | [2026-12-10 13.10.31.jpg](2026-12-10%2013.10.31.jpg) | Mesa de la cocina con columna de lavado y microondas al fondo | 3024 × 4032 |
 | 52 | Cocina | [2026-12-10 13.10.28.jpg](2026-12-10%2013.10.28.jpg) | Mesa de la cocina y puerta acristalada hacia el patio | 3024 × 4032 |
 | 53 | Cocina | [2026-12-10 13.10.27.jpg](2026-12-10%2013.10.27.jpg) | Cocina hacia la ventana, fregadero y lavavajillas | 3024 × 4032 |
 | 54 | Cocina | [2026-12-10 13.07.01.jpg](2026-12-10%2013.07.01.jpg) | Microondas y mueble junto a la mesa saliente | 3024 × 4032 |

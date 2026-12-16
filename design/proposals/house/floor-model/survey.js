@@ -33,6 +33,8 @@
   const item = (kind,x,y,w,d,label,options={}) => ({kind,x,y,w,d,label,...options});
   const archive = "site/video-stills/";
   const modelMedia = "design/proposals/house/media/";
+  const visit = time => ({id:"visita-13"+time.replace(".",""),image:"site/photos/visit-2026-12-10/web/2026-12-10 13."+time+".webp",
+    source:"Visita del 10/12/2026 · 13:"+time.replace(".",":"),note:"Posición y encuadre aproximados a partir de la fotografía."});
   const video = (path,clip,time) => ({image:path,source:"IMG_"+clip+" · "+time});
   const still = (path,clip,time) => video(archive+path,clip,time);
   const inspection = (page,index) => ({image:"site/photos/building-survey/page-"+page+"-image"+index+".jpg",source:"Inspección · pág. "+Number(page)+", imagen "+index});
@@ -50,25 +52,28 @@
     openings:[opening("slider",line(685,219,739,219),0,2.14),opening("open",line(656,344,692,344),0,2.55,false)]
   });
   room("infantil","first",[
-    camera("Desde la puerta hacia el escritorio",[635,326],[609,234],still("bedrooms/infantil-original.jpg",2967,"00:05")),
+    camera("Desde la puerta hacia el escritorio",[635,326],[609,234],visit("46.42"),{pitch:-12,fov:69}),
+    camera("Armario y cabecero",[616,260],[582,313],visit("46.37"),{pitch:-10}),
     camera("Del escritorio al pasillo",[611,243],[633,326],video(modelMedia+"bedrooms/infantil-hacia-pasillo.jpg",2967,"00:38"))
   ],"El escritorio continúa bajo la ventana, entre dos estanterías. La cama mira al lateral de la repisa y del radiador. Desde la puerta se ve el escritorio y, en el contracampo, el frente empotrado junto a la salida. Confirmar alféizar, luz de paso y fondo del tablero.",{
-    openings:[opening("window",line(584,219,636,219),.86,2.12)]
+    openings:[{...opening("window",line(584,219,636,219),.86,2.12),shutters:true,shutterColor:0xe9e5d6}]
   });
   room("invitados","first",[
-    camera("Desde el umbral hacia las camas",[635,607],[621,686],still("bedrooms/invitados-original.jpg",2964,"00:04"),{
+    camera("Las dos camas desde la entrada",[633,634],[606,678],visit("50.23"),{pitch:-12,fov:74}),
+    camera("Desde el umbral hacia las camas",[635,607],[621,686],visit("50.21"),{
       positionRoom:"pasillo",pitch:-13,fov:78,note:"La hoja y la jamba se ven en primer término. El ojo se sitúa aproximadamente 12 cm antes de la cara interior del umbral. El campo vertical de 78° se estima a partir de la ventana y las camas."}),
-    camera("Desde la ventana hacia el armario",[636,690],[583,632],still("index/IMG_2964-57s-hacia-armario.jpg",2964,"00:57")),
+    camera("Desde la ventana hacia el armario",[636,690],[583,632],visit("50.26")),
     camera("Hacia el espejo y el radiador",[637,687],[650,653],video(modelMedia+"bedrooms/invitados-desde-ventana.jpg",2964,"00:21"))
   ],"Las dos camas quedan en el mismo lateral frente a la repisa y al radiador. El espejo está sobre esa repisa. Las cortinas claras con ribete granate enmarcan las lamas exteriores. El ventilador se ve entre la puerta y la ventana. La cámara junto a la ventana ocupa el paso estrecho a los pies de ambas camas. Verificar los vuelos del radiador y del tablero.",{
     openings:[{...opening("window",line(580,703,635,703),.85,2.12),shutters:true,shutterColor:0xe9e5d6}]
   });
   room("flexible","first",[
-    camera("Del umbral al cabecero",[662,525],[729,543],still("bedrooms/flexible-original.jpg",2965,"00:01")),
+    camera("Del umbral al cabecero",[662,525],[729,543],visit("44.37"),{pitch:-11,fov:67}),
+    camera("Escritorio y ventana",[690,534],[720,601],visit("44.25"),{pitch:-12}),
     camera("Del cabecero hacia el armario",[732,533],[671,531],video(modelMedia+"bedrooms/flexible-frente-armario.jpg",2965,"00:38")),
-    camera("Desde el cuarto hacia la escalera",[683,533],[638,529],still("index/IMG_2965-20s-hacia-rellano.jpg",2965,"00:20"))
+    camera("Desde el cuarto hacia la escalera",[683,533],[638,529],visit("44.30"))
   ],"La ventana centra el escritorio. El radiador y su repisa ocupan el tramo entre el escritorio y la puerta del rellano. El armario queda junto al lateral largo de la cama. Confirmar fondo de los muebles y giro de las hojas.",{
-    openings:[opening("window",line(684,609,741,609),.85,2.12)]
+    openings:[{...opening("window",line(684,609,741,609),.85,2.12),shutters:true,shutterColor:0xe9e5d6}]
   });
   room("vestidor","first",[
     camera("Desde el pasillo hacia los armarios",[663,390],[733,380],video(modelMedia+"bedrooms/vestidor-desde-puerta.jpg",2968,"00:03")),
@@ -83,9 +88,10 @@
     camera("Bidé del lado de la entrada",[712,450],[751,424],still("index/IMG_2968-53s-bide-suite.jpg",2968,"00:53"),{pitch:-35})
   ],"En la entrada se ve el lavabo enfrente, el inodoro a su lado y la bañera a la derecha. El bidé apoya su grifería en el tabique del vestidor. La pared lateral contigua lleva el radiador, con la báscula entre este y la punta del bidé (IMG_2968, 00:50–00:59). Confirmar fondos y separaciones.");
   room("bano-familiar","first",[
-    camera("Desde los sanitarios hacia el lavabo",[591,435],[574,390],inspection(36,171),{pitch:-23}),
-    camera("Hacia el bidé y el radiador",[598,405],[587,453],video(modelMedia+"upper/familiar-bide.jpg",2968,"03:45,2"),{pitch:-29}),
-    camera("Hacia la bañera desde la entrada",[597,397],[593,369],still("index/IMG_2968-240s-banera-frontal.jpg",2968,"04:00"),{pitch:-27})
+    camera("Desde los sanitarios hacia el lavabo",[591,435],[574,390],visit("49.34"),{pitch:-14,fov:75}),
+    camera("Hacia el bidé y el radiador",[598,405],[587,453],visit("49.30"),{pitch:-29}),
+    camera("Hacia la bañera desde la entrada",[597,397],[593,369],visit("49.36"),{pitch:-22}),
+    camera("Lavabo y espejo desde la puerta",[612,407],[570,407],visit("49.32"),{pitch:-9,fov:74})
   ],"El espejo del lavabo refleja la puerta. La bañera y la mampara cierran un extremo. En el otro, bidé e inodoro se enfrentan junto al radiador. Las orientaciones se comprueban al recorrer IMG_2968 entre 03:44 y 04:05. Medir el ancho de la mampara y las separaciones entre sanitarios.");
   room("pasillo","first",[
     camera("Desde el rellano hacia el dormitorio infantil",[634,571],[635,486],video(modelMedia+"upper/rellano-pasillo.jpg",2966,"00:11,6")),
@@ -118,7 +124,7 @@
     camera("Desde la cancela hacia el desagüe y la entrada",[260.6,842.2],[272.9,783.1],
       {image:modelMedia+"ground/patio-IMG_2958-15s.webp",source:"IMG_2958 · 00:15"},
       {eye:1.13,pitch:-8.81,photoFov:95.13})
-  ],"El plano fija las fachadas escalonadas de cocina y vestíbulo. Las fotos sitúan la canasta junto a la puerta principal, la ventana junto a la salida de cocina, la jardinera lateral y la cancela. Esquema exterior: el recorrido IMG_2958 permite estimar un fondo de unos 5,6 m desde el vestíbulo hasta la cancela. La ventana de invitados queda sobre el cuerpo del vestíbulo y la del despacho sobre la cocina. La inspección muestra la medianera alta, la celosía sobre el murete de la jardinera y la entrada cubierta de la cancela. Las posiciones de cámara, alturas de fachada y vuelos de tejaroces son aproximados. Medir fondo, retranqueos laterales y luz de cancela.",{
+  ],"El plano fija las fachadas escalonadas de cocina y vestíbulo. La visita del 10/12/2026 (13:04:11) muestra el fregadero exterior sobre la medianera, junto a la ventana de cocina. Las fotos sitúan la canasta junto a la puerta principal, la ventana junto a la salida de cocina, la jardinera lateral y la cancela. Esquema exterior: el recorrido IMG_2958 permite estimar un fondo de unos 5,6 m desde el vestíbulo hasta la cancela. La ventana de invitados queda sobre el cuerpo del vestíbulo y la del despacho sobre la cocina. La inspección muestra la medianera alta, la celosía sobre el murete de la jardinera y la entrada cubierta de la cancela. Las posiciones de cámara, alturas de fachada y vuelos de tejaroces son aproximados. Medir fondo, retranqueos laterales y luz de cancela.",{
     exterior:true,height:1.75,parapetHeight:.97,
     edges:[edge(line(198,705,299,705),2.65),edge(line(299,705,299,612),2.65),edge(line(299,612,417,612),2.60)],
     openings:[{...opening("door",line(234,705,263,705),0,2.06),closed:true,sidelight:"right"},
@@ -128,15 +134,16 @@
   });
   room("vestibulo","ground",[
     camera("De la entrada hacia el salón",[258,652],[261,570],appraisal(30,34)),
+    camera("Hacia el acceso a la cocina",[252,502],[314,493],visit("05.41")),
     camera("Desde el aseo hacia la puerta de entrada",[274,466],[263,537],video(modelMedia+"ground/pasillo-desde-aseo.jpg",2963,"00:42,8"))
   ],"El primer tramo de escalera queda a mano izquierda al entrar. El armario está frente al aseo y las dobles puertas dan al salón. La salida de cocina abre hacia su interior desde la jamba próxima al aseo. Comprobar la altura de los dinteles y el paso entre rodapiés.",{
     height:2.60,openings:[opening("open",line(207,612,240,612),0,2.60,false),
       opening("open",line(241,508,241,612),0,2.60,false)]
   });
   room("aseo","ground",[
-    camera("Desde el umbral hacia el lavabo",[298,465],[318,447],video(modelMedia+"upper/aseo-lavabo.jpg",2963,"00:10,05"),{
-      pitch:-38,fov:78,eye:1.46,note:"Ojo junto a la jamba, unos 11 cm dentro de la estancia. Se dirige a la encimera y al inodoro que se ven juntos en el fotograma."}),
-    camera("Del lavabo hacia el pasillo",[320,463],[285,464],still("index/IMG_2963-25p25s-salida-aseo.jpg",2963,"00:25,25"),{pitch:-13}),
+    camera("Desde el umbral hacia el lavabo",[295,470],[316,444],visit("13.01"),{
+      pitch:-13,fov:85,eye:1.48,note:"Ojo junto a la jamba, unos 3 cm dentro de la estancia. Se dirige a la encimera y al inodoro que se ven juntos en la foto de la visita."}),
+    camera("Del lavabo hacia el pasillo",[320,463],[285,464],visit("13.51"),{pitch:-13}),
     camera("Hacia el radiador junto a la cocina",[312,456],[330,473],still("index/IMG_2963-15s-radiador.jpg",2963,"00:15"),{pitch:-32})
   ],"IMG_2963 sigue el giro completo: el lavabo y el inodoro comparten el lateral que da al salón, el radiador ocupa la pared hacia la cocina y la salida vuelve al pasillo frente al armario. Confirmar las tres proyecciones en este recinto estrecho.",{height:2.55});
   room("escalera","ground",[
@@ -182,7 +189,8 @@
   room("salon","ground",[
     camera("Del umbral al jardín",living(1.66,-3.235),living(-.08,1.70),still("living-room/2962-001-umbral.jpg",2962,"00:01"),{eye:1.56,note:"Cámara métrica de la vista acceso del salón, próxima al umbral identificado en el vídeo."}),
     camera("Desde el ventanal hacia el comedor",living(.04,3.225),living(0,-2.20),inspection(24,119),{eye:1.56}),
-    camera("Frente a la chimenea",living(1.37,-.43),living(-2.2,.69),inspection(31,147),{eye:1.56})
+    camera("Del estar hacia el aparador y las puertas",[309,321],[314,429],visit("14.45"),{eye:1.56}),
+    camera("Frente a la chimenea",living(1.37,-.43),living(-2.2,.69),visit("14.54"),{eye:1.56})
   ],"La escena del salón da 5,60 × 6,63 m interiores para la crujía impresa de 6,05 × 7,00 m. La corredera se centra en el lado del jardín. La chimenea queda en la pared larga frente al sofá. Los muebles proceden de la propuesta de la pág. 65. Validar anchos interiores, luz de corredera y pasos entre comedor y estar.",{
     model:livingModel,height:2.68,
     openings:[opening("slider",livingSlider,0,2.18),opening("open",sceneLine(living,-1.83,-3.315,-.55,-3.315),0,2.07,false),
@@ -239,9 +247,9 @@
     ]
   };
   room("cocina","ground",[
-    camera("Desde el acceso hacia la ventana",kitchen(-.39,-2.26),kitchen(-.23,1.31),appraisal(31,35)),
-    camera("De la ventana a las dos puertas interiores",kitchen(.44,2.02),kitchen(-.05,-1.30),inspection(28,133)),
-    camera("Frente de cocción y fregadero",kitchen(-.09,.60),kitchen(-1.145,1.99),inspection(38,178))
+    camera("Desde el acceso hacia la ventana",kitchen(-.39,-2.26),kitchen(-.23,1.31),visit("06.15")),
+    camera("De la ventana a las dos puertas interiores",kitchen(.44,2.02),kitchen(-.05,-1.30),visit("10.34")),
+    camera("Frente de cocción y fregadero",kitchen(-.44,-.50),kitchen(-.48,1.99),visit("10.27"))
   ],"La cocina sigue la escena en L de 3,22 × 4,93 m útiles con el retranqueo del aseo y sus tres accesos. En el rincón, la cubeta se apoya en el brazo de la placa y el escurridor sigue la ventana hacia el lavavajillas. Enfrente se conservan la vitrina, su tramo fijo y la columna de lavado. La propuesta deja libre el paso central. Verificar los vuelos de las encimeras y la luz entre los aparatos.",{
     model:kitchenModel,height:2.60,wallHeight:2.60,
     openings:[opening("open",sceneLine(kitchen,-.64,-2.465,.03,-2.465),0,2.05,false),
@@ -250,13 +258,16 @@
       opening("window",sceneLine(kitchen,-1.24,2.465,.15,2.465),1.13,2.18)]
   });
   room("buhardilla","attic",[
+    camera("Del rellano al sofá y el televisor",[979,487],[1078,402],visit("51.40"),{pitch:-13,fov:74}),
+    camera("Del ventanal al televisor",[940,414],[1089,364],visit("52.24"),{pitch:-9,fov:66}),
+    camera("Del estar al equipo de música",[984,445],[1099,486],visit("51.42"),{pitch:-11,fov:70}),
     camera("De la escalera hacia la terraza",[981,488],[1005,353],{image:archive+"attic/estar-origen.jpg",source:"Fotograma de archivo · dossier, pág. 62"}),
     camera("De la terraza hacia el estar",[1016,344],[989,472],appraisal(28,27)),
-    camera("Hacia el escritorio bajo cubierta",[978,617],[951,681],{image:archive+"attic/trabajo-origen.jpg",source:"Fotograma de archivo · dossier, pág. 63"}, {eye:1.47,pitch:-16})
-  ],"La corredera, el sofá frente al mueble del estar y la desembocadura de la escalera se reconocen desde ambos extremos. La cubierta desciende hacia el escritorio del fondo. La entrada de luz cenital, los apoyos y el plano inferior de la cubierta se localizan por los fotogramas de las págs. 62 y 63 y la tasación, pág. 28. Se usa la cadena lateral de 3,15 m de terraza y 12,25 m interiores. En el lado opuesto, la cota total de 14,40 m no concuerda con esa suma de 15,40 m. La posición del retranqueo y las pendientes requieren medición.",{
+    camera("Hacia el escritorio bajo cubierta",[976,551],[976,668],visit("51.13"),{eye:1.47,pitch:-15,fov:68})
+  ],"La corredera, el sofá frente al mueble del estar y la desembocadura de la escalera se reconocen desde ambos extremos. En la visita del 10/12/2026 se ven los radiadores bajo las baldas del lado de la ventana y del equipo de música. Las fotos sitúan las butacas perpendiculares al sofá y el escritorio paralelo al tramo largo de la barandilla. La cubierta desciende hacia el escritorio del fondo. La entrada de luz cenital, los apoyos y el plano inferior de la cubierta se localizan por los fotogramas de las págs. 62 y 63 y la tasación, pág. 28. Se usa la cadena lateral de 3,15 m de terraza y 12,25 m interiores. En el lado opuesto, la cota total de 14,40 m no concuerda con esa suma de 15,40 m. La posición del retranqueo y las pendientes requieren medición.",{
     height:2.80,columns:[
       {at:[961,458],size:[.40,.40],shape:"round",wallHeight:.12},
-      {at:[990,620],size:[.32,.36],shape:"rect",wallHeight:.12}
+      {at:[962,610],size:[.32,.36],shape:"rect",wallHeight:.12}
     ],skylight:{at:[1004,429],size:[.68,.9]},roof:{axis:"z",sections:[{at:333,height:2.28},{at:430,height:3.05},{at:525,height:2.75},{at:602,height:2.12},{at:702,height:.85}]},
     openings:[opening("slider",line(972,333,1063,333),0,2.10),
       opening("open",line(924,476,973,476),0,3.10,false),opening("open",line(973,476,973,514),0,3.10,false),
@@ -285,6 +296,10 @@
   livingModel.things.push(ceilingFan(...living(.07,.55),122,242,"Ventilador del estar"));
   porchModel.things.push(ceilingFan(...living(-.18,4.74),115,241,"Ventilador del porche"));
   const additions={
+    buhardilla:[
+      item("curtain",1017.5,336,304,15,"Visillos de la corredera",{base:3,h:216,sheer:true}),
+      item("pendant",1043,404,68,68,"Lámpara del estar",{base:227,h:57,elevation:true}),
+      item("pendant",972,381,68,68,"Lámpara junto a la terraza",{base:212,h:54,elevation:true})],
     principal:[ceilingFan(714,276,110,229,"Ventilador del dormitorio"),
       item("art",760.4,284,94,3,"Cuadro sobre el cabecero",{artwork:"principal",rotation:90,base:110,h:100})],
     infantil:[item("roller",610,221,162,7,"Estor ocre con ribete granate",{base:185,h:33}),

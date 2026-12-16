@@ -24,8 +24,8 @@
   let orientation=location.hash, side, mainPainter, renderer, lastImage, revision=0;
   const directions = {ventana:0,lavado:90,accesos:180,coccion:-90};
   const sourceSides = [
-    ["ventana","page-38-image179","Ventana y fregadero"],["lavado","page-38-image180","Vitrina y lavado"],
-    ["accesos","page-28-image133","Accesos interiores"],["coccion","page-38-image178","Cocción y frigorífico"]
+    ["ventana","10.27","Ventana y fregadero"],["lavado","10.28","Vitrina y lavado"],
+    ["accesos","10.34","Accesos interiores"],["coccion","06.53","Cocción y frigorífico"]
   ];
   const original=id("original"), overlay=id("foto-original"), toggle=id("alternar-original");
   const controls=K.mountControls(patch=>change(patch));
@@ -47,9 +47,13 @@
     const sector=((Math.round(yaw/90)%4)+4)%4;
     side=sourceSides[sector];
     id("estado").textContent=(overlay.hidden?(state.finish==="modelo"?"Modelo en 360°":"Propuesta en 360°"):"Foto original")+" · "+side[2];
-    id("foto-visita").href="#foto-"+side[0];
+    const stamp="2026-12-10 13."+side[1];
+    id("foto-visita").href="#foto-"+stamp.replace(" ","-");
+    id("foto-visita").textContent="Visita del 10/12/2026 · Dirección aproximada";
     if(!overlay.hidden) {
-      const photo=overlay.querySelector("img");photo.src="../../../../site/photos/building-survey/"+side[1]+".jpg";photo.alt=side[2]+" · fotografía de inspección";
+      const photo=overlay.querySelector("img");
+      photo.src="../../../../site/photos/visit-2026-12-10/web/"+stamp+".webp";
+      photo.alt=side[2]+" · visita del 10/12/2026";
     }
     for(const a of document.querySelectorAll("[data-camara]")) {
       const nextCamera=a.dataset.camara;

@@ -537,7 +537,11 @@
         $("caption").textContent=caption(snapshot,false,view)+" · Vista fotográfica disponible en este dispositivo";
       }
     }));
-    list.push(HouseGallery.show(room,snapshot,changePaint).then(()=>{
+    list.push(HouseGallery.show(room,snapshot,changePaint,index=>{
+      setModel("room",index);
+      $("floor-model").focus({preventScroll:true});
+      $("pictures").scrollIntoView({block:"center"});
+    }).then(()=>{
       if(ticket!==version || !room.photographicTour || original)return;
       for(const button of document.querySelectorAll(".photo-angles button[data-photo]")){
         const preview=HouseGallery.thumbnail(button.dataset.photo);

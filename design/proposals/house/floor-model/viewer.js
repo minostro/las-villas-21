@@ -147,7 +147,7 @@ window.HouseFloor3D = (() => {
       for(const item of model.things||[]) {
         if(id==="terraza-entrada" && !this.cutaway && item.kind==="planter")continue;
         if(item.when&&!state.toggles?.[item.when])continue;
-        if(this.cutaway&&['fan','roller','art','mini-split'].includes(item.kind))continue;
+        if(this.cutaway&&['fan','pendant','roller','art','mini-split'].includes(item.kind))continue;
         if(item.layout && item.layout!==state.layout)continue;
         if(item.layouts && !item.layouts.includes(state.layout))continue;
         const obj=window.HouseFurniture?.build(this.T,item,{roomId:id,state});
@@ -441,7 +441,10 @@ window.HouseFloor3D = (() => {
           const p=from(start),q=from(end);
           // Courtyard shutters sit on the exterior face of its wall.
           const outer=record.exterior&&o.shutters?[-n[0],-n[1]]:n;
-          bld.strip(group,p,q,outer,-.224,-.20,base,top,shutterDark);
+          // The light shutters in the three bedrooms are seen through the glass.
+          // Keep the shadow backing behind the slats from this side as well.
+          if(o.shutterColor && !record.exterior)bld.strip(group,p,q,outer,-.27,-.255,base,top,shutterDark);
+          else bld.strip(group,p,q,outer,-.224,-.20,base,top,shutterDark);
           for(let y=base+.05;y<top-.03;y+=.057)bld.strip(group,p,q,outer,-.246,-.224,y,Math.min(y+.036,top),shutter,false);
           for(const [lo,hi] of [[start,start+.043],[end-.043,end]])
             bld.strip(group,from(lo),from(hi),outer,-.253,-.222,base,top,shutter);

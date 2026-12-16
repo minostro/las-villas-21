@@ -29,13 +29,14 @@
       doors:[door(234,705,263,705,234,681),door(309,612,335,612,309,591)],
       windows:[[[347,612],[397,612]]],gaps:[[[232,873],[267,873]]],
       things:[
+        item("utility-sink",406,636,154,59,"Fregadero exterior junto a la ventana de cocina",{rotation:90}),
         item("planter",408,771,44,494,"Jardinera lateral"),
         item("hoop",225,724,85,84,"Canasta portátil",{when:"canasta"})
       ],
       edges:[[251,686,"Vestíbulo"],[357,602,"Cocina"],[254,864,"Cancela"]],
       title:"Disposición del patio · sin escala",
       original:"Final de la planta baja",
-      note:"La cota de 3,10 m abarca el tramo entre el frente del vestíbulo y la fachada retranqueada de la cocina. El plano dibuja una puerta exterior en cada frente y la ventana junto a la puerta de la cocina. La tasación (pág. 33, imagen 40) muestra ambos accesos y la canasta. La inspección (pág. 12, imagen 67) muestra la cancela y la jardinera. La planta y el modelo 3D comparten una estimación fotogramétrica de unos 5,6 m entre el frente del vestíbulo y la cancela. Hay que medir ese fondo, la luz de la cancela y la jardinera."
+      note:"La cota de 3,10 m abarca el tramo entre el frente del vestíbulo y la fachada retranqueada de la cocina. El plano dibuja una puerta exterior en cada frente y la ventana junto a la puerta de la cocina. La tasación (pág. 33, imagen 40) muestra ambos accesos y la canasta. La visita del 10/12/2026 (13:04:11 y 13:04:15) sitúa el fregadero sobre la medianera, entre la fachada de cocina y la jardinera. Medir el largo de la encimera y su fondo. La inspección (pág. 12, imagen 67) muestra la cancela y la jardinera. La planta y el modelo 3D comparten una estimación fotogramétrica de unos 5,6 m entre el frente del vestíbulo y la cancela. Hay que medir ese fondo, la luz de la cancela y la jardinera."
     },
     porche:{
       crop:[162,76,448,227], original:"Porche en la planta baja", title:"Planta amueblada del modelo",
@@ -196,10 +197,24 @@
       sx:605/200,sy:1225/386,crop:[851,302,1172,749],
       outline:[[924,333],[1108,333],[1108,588],[1007,588],[1007,702],[924,702],[924,612],[958,612],[958,514],[973,514],[973,476],[924,476]],
       windows:[[[972,333],[1063,333]]],
-      things:[rug(1010,432,70,150,"Alfombra junto al sofá · 70 × 150 cm","#b6a281"),
-        item("sofa",1033,432,184,86,"Sofá del estar",{rotation:90}),
-        fitted(1096,433,47,218,"Mueble del estar"),desk(959,654,150,67,"Mesa de trabajo")],
-      note:"El plano acota 6,05 m de ancho exterior. La cadena izquierda suma 3,15 m de terraza y 12,25 m de interior. La cota total de 14,40 m del otro lateral no concuerda con esa suma. Se calibra el interior con los 12,25 m de la izquierda y se estima el retranqueo por proporción hasta medirlo. El sofá y el mueble se orientan con la toma de tasación (pág. 28, imagen 27) y la vista desde la escalera. El escritorio bajo la pendiente queda en el fondo. Son huellas aproximadas. Medir sofá, paso y altura libre."
+      things:[rug(971,405,70,150,"Alfombra junto al sofá · 70 × 150 cm","#b6a281"),
+        item("sofa",1009,406,184,86,"Sofá del estar",{rotation:-90}),
+        item("console",989,406,148,30,"Consola detrás del sofá",{rotation:90}),
+        item("coffee-table",1047,406,100,54,"Mesa de centro",{rotation:-90}),
+        item("coffee-table",1010,445,44,44,"Mesa auxiliar"),
+        fitted(1100,405,47,268,"Mueble del estar"),
+        item("recliner",1035,467,74,85,"Butaca azul junto al sofá",{rotation:180}),
+        item("recliner",1062,467,74,85,"Butaca azul junto al equipo de música",{rotation:180}),
+        item("shelved-radiator",1102,462,83,35,"Radiador bajo la librería junto al equipo de música",{rotation:90}),
+        item("stereo",1099,510,220,46,"Equipo de música bajo la pendiente",{rotation:90}),
+        item("reading-chair",996,571,65,64,"Sillón de rayas junto al escritorio",{rotation:90}),
+        item("rail",948,475,144,7,"Barandilla hacia el estar"),
+        item("rail",959,560,7,288,"Barandilla lateral de la escalera"),
+        item("rail",940,613,95,7,"Barandilla al fondo del estudio"),
+        item("desk",996,640,260,64,"Mesa de trabajo junto a la barandilla",{rotation:90}),
+        item("chair",980,643,44,45,"Silla de trabajo",{rotation:-90}),
+        item("low-storage",974,694,172,45,"Armario bajo el faldón",{rotation:180})],
+      note:"El plano acota 6,05 m de ancho exterior. La cadena izquierda suma 3,15 m de terraza y 12,25 m de interior. La cota total de 14,40 m del otro lateral no concuerda con esa suma. Se calibra el interior con los 12,25 m de la izquierda y se estima el retranqueo por proporción hasta medirlo. La visita del 10/12/2026 muestra el sofá frente al televisor y las dos butacas en ángulo recto (13:51:40 y 13:51:42). Se ve un radiador bajo las baldas del lado de la ventana y otro junto al equipo de música bajo el faldón. La mesa de trabajo sigue la pared a la izquierda de la barandilla al mirar hacia el fondo (13:51:13). Son huellas aproximadas. Medir sofá, paso y altura libre."
     },
     "terraza-buhardilla":{
       sx:605/200,sy:315/116,crop:[862,164,1159,357],outline:box(921,217,1110,323),

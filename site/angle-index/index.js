@@ -100,7 +100,7 @@
     if(filmMode){for(const video of videos)grid.append(summaryCard(video.name,"IMG_"+video.number+" · "+timestamp(Math.floor(video.duration))+" · "+video.chapters.length+" tramos",inVideo(video)[0].angle,"IMG_"+video.number));}
     else for(const r of rooms){
       const missing=r.angles.filter(a=>!a.proposal).length;
-      grid.append(summaryCard(r.name,r.level+" · "+r.angles.length+" vistas · "+missing+" sin propuesta de reforma",r.angles[0],r.id));
+      grid.append(summaryCard(r.name,r.level+" · "+r.angles.length+" vistas · "+missing+" sin propuesta de reforma",r.angles.find(a=>a.visitCover)??r.angles[0],r.id));
     }
     $("content").append(grid);
   }

@@ -48,12 +48,13 @@ const {chromium}=require("playwright");
       await page.locator("#original").click();await ready();
     }
     const details=page.locator("#visit-details button");
-    assert.equal(await details.count(),2);
+    assert.deepEqual(await details.allTextContents(),["Cancela desde la calle","Detalle de la fachada","Fregadero exterior","Cancela y escalones"]);
     for(const detail of await details.all()){
       await detail.click();
       const image=page.locator(".gallery-dialog[open] img");
       await image.evaluate(photo=>photo.decode());
-      assert.deepEqual(await image.evaluate(photo=>[photo.naturalWidth,photo.naturalHeight]),[1152,1536]);
+      const expected={"Fregadero exterior":[4032,3024],"Cancela y escalones":[3024,4032]};
+      assert.deepEqual(await image.evaluate(photo=>[photo.naturalWidth,photo.naturalHeight]),expected[await detail.innerText()]??[1152,1536]);
       await page.locator(".gallery-dialog").getByRole("button",{name:"Cerrar"}).click();
     }
     await thumbs.first().click();await ready();

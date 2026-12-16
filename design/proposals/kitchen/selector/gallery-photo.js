@@ -49,7 +49,7 @@ function galleryPhotoEditor({roomId, root, angles, show, getSelection, select}) 
       img.alt = current.name+" · foto original";
       picture.removeAttribute("aria-busy");
       picture.replaceChildren(img);
-      status.textContent = editable ? "Foto original" : "Esta toma no muestra superficies pintables de la estancia.";
+      status.textContent = current.captureLabel || (editable ? "Foto original" : "No hay un estudio de pintura para esta toma.");
       return;
     }
     picture.setAttribute("aria-busy","true");

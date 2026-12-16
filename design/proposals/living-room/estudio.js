@@ -36,11 +36,15 @@
   const cameras = [...document.querySelectorAll("[data-camara]")], layouts = [...document.querySelectorAll("[data-pufs]")];
   const lights = [...document.querySelectorAll("[data-luz]")];
   const listeners = new Set();
+  const visit=(time,direction)=>({
+    image:"../../../site/photos/visit-2026-12-10/web/2026-12-10 13."+time+".webp",
+    caption:"Visita del 10/12/2026 · 13:"+time.replace(".",":")+" · Dirección aproximada",direction
+  });
   const sources = [
-    {view:"acceso", image:"../../../site/video-stills/living-room/2962-001-umbral.jpg", caption:"Desde el umbral · IMG_2962, 0:01", direction:"Hacia el porche"},
-    {view:"sofa", image:"../../../site/photos/appraisal/page-33-im41.jpg", caption:"Pared del sofá · tasación, foto 41 · vista oblicua", direction:"Hacia el sofá"},
-    {view:"interior", image:"../../../site/photos/building-survey/page-24-image119.jpg", caption:"Pared del comedor · inspección, imagen 119 · encuadre parcial", direction:"Hacia el comedor"},
-    {view:"chimenea", image:"../../../site/photos/building-survey/page-31-image147.jpg", caption:"Chimenea · inspección, imagen 147", direction:"Hacia la chimenea"}
+    visit("15.14","Hacia el porche"),
+    visit("15.11","Hacia la pared del sofá propuesto"),
+    visit("14.45","Hacia las puertas interiores"),
+    visit("14.54","Hacia la chimenea")
   ];
   const windowSource={image:"../../../site/photos/building-survey/page-20-image100.jpg",caption:"Carpintería del ventanal · inspección, imagen 100",direction:"Hacia el porche"};
   let sourceIndex = -1;

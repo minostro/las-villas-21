@@ -114,7 +114,15 @@ h2 { font-size: clamp(2.75rem, 4.4vw, 5rem); line-height: 1; letter-spacing: -.0
 .floor-heading h3 { font-size: clamp(2rem, 3vw, 3rem); line-height: 1.15; letter-spacing: -.04em; }
 .floor-section .rooms { margin-top: 1.15rem; }
 .access-note { margin-top: .35rem; color: var(--muted); line-height: 1.5; }
-.room { min-width: 0; }
+.room { min-width: 0; position: relative; }
+.compare-visit {
+  position: absolute; z-index: 1; right: .65rem; top: .65rem; min-height: 2.5rem;
+  background: #302b24ed; color: #fff; border: 1px solid #ffffff7a; border-radius: 2rem;
+  padding: .45rem .9rem; cursor: pointer; font: 600 .83rem var(--sans);
+}
+.compare-visit:hover { background: var(--clay); }
+.compare-visit:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 5px var(--ink); }
+.room img.visit-cover { object-fit: contain; background: #332e28; }
 .room-link { display: block; }
 .room figure { position: relative; aspect-ratio: 1.53; overflow: hidden; background: var(--sand); }
 .room img { display: block; width: 100%; height: 100%; object-fit: cover; }

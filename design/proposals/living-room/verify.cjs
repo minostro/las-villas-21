@@ -95,7 +95,7 @@ async function main() {
     await page.evaluate(()=>window.sameRoomDocument = true);
     assert.equal(await page.locator("#original").evaluate(im=>im.naturalWidth),5120);
     await page.locator("#comparar").click();
-    assert.match(await page.locator("#visita img").getAttribute("src"),/2962-001-umbral/);
+    assert.match(await page.locator("#visita img").getAttribute("src"),/13\.15\.14\.webp$/);
     await page.locator("#visita img").evaluate(im=>im.decode());
     await page.locator("#comparar").click();
     const ceilingPaint = page.getByRole("group",{name:"Techo",exact:true});
@@ -129,7 +129,7 @@ async function main() {
     const reverse = await pose();
     assert.notEqual(before,reverse);
     await page.locator("#comparar").click();
-    assert.match(await page.locator("#visita img").getAttribute("src"),/page-24-image119/);
+    assert.match(await page.locator("#visita img").getAttribute("src"),/13\.14\.45\.webp$/);
     await page.locator("#visita img").evaluate(im=>im.decode());
     await page.locator("#comparar").click();
     const bare = await screenshot(main);
@@ -212,8 +212,9 @@ async function main() {
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
     await page.locator("#comparar").click();
     await page.locator("#credito").click();
-    assert.ok(await page.locator("#acceso [data-modo=original]").evaluate(button=>document.activeElement===button));
     const modal = page.locator("#lamina");
+    assert.equal(await modal.locator("img").getAttribute("src"),await page.locator("#visita img").getAttribute("src"));
+    await page.keyboard.press("Escape");
     await page.locator("#diagonal [data-modo=estudio]").click();
     assert.match(await modal.locator("img").getAttribute("src"),/diagonal.webp$/);
     await page.keyboard.press("Escape");
@@ -347,7 +348,11 @@ async function main() {
     assert.deepEqual(await read(warmer,.45,.23),artBefore);
     await page.keyboard.press("Escape");
     assert.equal(await page.locator('#pintura [data-paint=walls] [data-tone=linen-white]').getAttribute("aria-pressed"),"true");
-    assert.equal(await page.locator('#fotos-inspeccion [data-foto-catalogo]').count(),11);
+    assert.equal(await page.locator('#fotos-inspeccion [data-foto-catalogo]').count(),22);
+    const bearings=page.locator("#fotos-inspeccion").getByText("Ver dirección en el plano",{exact:true});
+    assert.equal(await bearings.count(),9);
+    await bearings.first().click();
+    assert(await exactPhoto.locator("svg .camara-foto").isVisible());
     console.log("Verified entrance and reverse views, originals, camera pose, poufs, floor TERRA catalog, wall and ceiling paints, furnished plan, eight eager gallery triptychs with oriented blueprints, dossier, video, photo finishes, full blueprint, mobile width and legacy bookmarks.");
   } finally { await browser.close(); }
 }

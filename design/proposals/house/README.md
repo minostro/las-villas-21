@@ -23,6 +23,20 @@ La página abre en la propuesta de la estancia. En el porche puedes girar el mod
 Los controles a la derecha actualizan la vista principal, los estudios fotográficos compatibles y la planta. Si el elemento queda fuera de cámara, el control indica en qué toma se puede ver y cambia a ese encuadre al probar la opción. Las fotos de la visita se muestran por ángulo con la dirección aproximada de la cámara sobre el plano y el fotograma o vídeo de origen. Cuando una toma sólo documenta un detalle, la fila enlaza la evidencia disponible. Las medidas y la planta de distribución aparecen después de la galería. El plano fija la posición de las fachadas de la terraza de entrada. La profundidad del patio es estimada. El esquema del trastero sigue sin escala.
 
 
+## Visita del 10 de diciembre de 2026
+
+Las horas remiten al [inventario de originales](../../../site/photos/visit-2026-12-10/README.md). En las diez estancias fotografiadas, **Ver foto** en la portada alterna la propuesta con una toma de la visita. Las fotografías nuevas son referencias sin retoque. Los controles de pintura y pavimento siguen actuando sobre los modelos y estudios compatibles. La línea discontinua del patio prolonga el plano de forma esquemática.
+
+| Estancia | Evidencia y límites |
+| --- | --- |
+| [Buhardilla](index.html?vista=visita-135140#buhardilla) | A las 13:51:40 y 13:51:42 el sofá mira al televisor. La consola queda detrás y las dos butacas a un lado. Los radiadores se ven bajo las baldas a ambos lados del estar. A las 13:51:13 la mesa de trabajo sigue el tabique frente a la barandilla. Se estima el eje del pilar junto a esta, fuera de la mesa. Comprobar las huellas, el pilar y las alturas libres bajo los faldones. |
+| Dormitorios | Las ventanas tienen lamas claras en invitados (13:50:23), infantil (13:46:42) y despacho (13:44:37). En infantil las figuras van en la repisa bajo el aire acondicionado. En el despacho la repisa y el radiador están junto al rellano (13:44:30). Medir los vuelos de las repisas. |
+| Baño familiar y aseo | A las 13:49:34 la mampara queda junto al lavabo. Cuatro focos sobre el espejo a las 13:49:32. En el aseo el espejo de remate curvo lleva dos focos (13:13:01). Los aparatos mantienen su posición en el plano. Confirmar alturas y fondos. |
+| Patio y vestíbulo | El fregadero queda perpendicular a la ventana de cocina. Bajo la encimera hay un hueco junto a la fachada y un armario hacia la jardinera (13:04:11). La huella de 154 × 59 cm es estimada. Desde el pasillo se ve la cocina por la puerta junto al aseo (13:05:41). |
+| Cocina y salón | La mesa y las sillas visibles a las 13:10:27 solo aparecen en el original. La propuesta conserva el fregadero de esquina y libera el pasillo. La foto de las 13:14:45 sitúa el aparador entre los dos accesos del salón. Las capturas de medición no identifican los puntos de apoyo y no se han utilizado como cotas. |
+
+Las posiciones y direcciones de cámara, la altura de ojo y el campo visual se estiman en [el registro de cámaras](floor-model/survey.js). El modelo y la planta amueblada comparten [las huellas](plans-data.js). El plano acotado prevalece sobre la perspectiva de las fotografías.
+
 ## Fuentes, escala y acabados
 
 La [puerta de entrada](index.html?vista=puerta#vestibulo) y el [arranque de la escalera](index.html?vista=escalera#vestibulo) recuperan los dos encuadres «Antes» de la página 9. Se recortaron los paneles de la imagen incrustada a resolución nativa. El eje desde las dobles puertas del salón procede de IMG_2963 a 00:00,60.

@@ -39,11 +39,15 @@
   const fract = x => x - Math.floor(x);
   const rgb = hex => [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
   const mix = (a,b,t) => a.map((v,i) => v + (b[i]-v)*t);
-  const florals = new Set(["principal", "flexible", "invitados", "infantil", "drape", "valance"]);
+  const florals = new Set(["principal", "flexible", "invitados", "infantil", "drape", "valance", "stripe"]);
   // IMG_2968 (01:31), IMG_2967 (00:05), IMG_2964 (00:21) and IMG_2965 (00:01).
   // The cover patterns distinguish the four photographed beds even in a top view.
   function textilePixel(key,u,v) {
     const weave = ((Math.floor(u*256)%2) - (Math.floor(v*256)%2))*3;
+    if(key==="stripe"){
+      const bands=[[42,54,104],[74,107,154],[163,187,88],[217,191,93],[94,126,82],[52,66,116]];
+      return bands[Math.floor(fract(u*4)*bands.length)].map(c=>c+weave);
+    }
     let base = [234,226,205];
     if (key === "infantil") {
       const stripe = fract(v*13);
@@ -118,6 +122,8 @@
       const opts={color:wood || cover ? 0xffffff : (colors[color]||color),roughness:.82};
       if(key==="granite"){opts.color=0xffffff;opts.map=texture(T,key);opts.roughness=.38;}
       if(key==="drape")opts.side=T.DoubleSide;
+      if(key==="sheer")Object.assign(opts,{color:0xfcf5e8,side:T.DoubleSide,transparent:true,opacity:.54,depthWrite:false});
+      if(key==="bulb")Object.assign(opts,{color:0xfff4de,emissive:0xfff1d7,emissiveIntensity:.8});
       if(wood || cover || fabric) opts.map=texture(T,wood || cover ? key : "weave");
       if(key==="steel") Object.assign(opts,{metalness:.6,roughness:.32});
       if(key==="glass") Object.assign(opts,{transparent:true,opacity:.23,depthWrite:false,roughness:.15,side:T.DoubleSide});
@@ -325,7 +331,7 @@
     const frame=outside?"ivory":office?"charcoal":style==="wardrobe"?"honey":"oak";
     const h=outside?43:arm?34:44, seatH=arm?9:4;
     legs(b,w-7,d-7,h-1,4.1,frame,2.2);
-    b.box(w-3,seatH,d-5,0,h,1,arm?"weave:cream":office?"weave:ochre":outside?"ivory":"weave:ecru",seatH*.45);
+    b.box(w-3,seatH,d-5,0,h,1,arm?"weave:cream":office?"weave:indigo":outside?"ivory":"weave:ecru",seatH*.45);
     const back=arm?73:85;
     for(const side of sides) {
       b.rod([side*(w*.42),h,-d*.29],[side*(w*.43),back,-d*.43],2,frame,1.8);
@@ -342,7 +348,7 @@
         b.rod([sign*w*.43,.9,d*.34],[sign*w*.43,h+11,-d*.29],1,"ivory");
       }
     }else if(arm||office){
-      b.box(w*.82,back-h-2,7,0,(back+h)/2,-d*.365,arm?"weave:cream":"weave:ochre",3.3).rotation.x=-.12;
+      b.box(w*.82,back-h-2,7,0,(back+h)/2,-d*.365,arm?"weave:cream":"weave:indigo",3.3).rotation.x=-.12;
     }else{
       b.box(w*.85,20,2.8,0,back-12,-d*.405,frame,1.3).rotation.x=-.14;
       b.box(w*.73,15,1.6,0,back-12,-d*.405+1.5,"weave:#b99a72",.7).rotation.x=-.14;
@@ -354,12 +360,12 @@
     b.box(w,3.5,d,0,h-1.75,0,wood,1);
     for(const side of sides)b.box(2.4,h-4,d-4,side*(w/2-2.8),(h-4)/2,-.4,wood,.4);
     b.box(w-7,15,2,0,h-11,-d/2+2,wood);
-    const drawerW=Math.min(39,w*.24), x=w/2-drawerW*.55-2;
+    const drawerW=Math.min(39,w*.24), x=(room==="buhardilla"?-1:1)*(w/2-drawerW*.55-2);
     b.box(drawerW,59,d-7,x,41,-.5,wood,.6);
     for(let i=0;i<3;i++) drawer(b,drawerW-1,17.4,x,22+i*18.6,d/2-3.8,wood,true);
     if(room==="infantil" || room==="flexible"){
       const seat=b.layer(-w*.035,0,d*.06,Math.PI);
-      const seatWood=room==="infantil"?"weave:ochre":"weave:blue";
+      const seatWood="weave:#9e684b";
       seat.cone(3,3,33,0,23,0,"ink");
       for(let j=0;j<5;j++){
         const a=tau*j/5,x=Math.sin(a)*16,z=Math.cos(a)*15;
@@ -378,7 +384,14 @@
         }
       }
     }
-    if(room==="buhardilla") lamp(b,-w*.34,h,-d*.15,34);
+    if(room==="buhardilla"){
+      const x=-w*.37;
+      b.cone(7,8,2,x,h+1,0,"ink");
+      b.rod([x,h+1,0],[x,h+24,-5],.9,"ink");
+      b.oval(13,14,13,x,h+26,-4,"#bc3930");
+      b.box(105,2,18,-w*.19,132,-d*.5+9,"cherry",.7);
+      for(const s of sides)b.box(3,11,3,-w*.19+44*s,126,-d*.5+2,"steel");
+    }
     if(room==="trastero")b.box(w*.46,2,d*.4,-w*.18,h+1,1,"charcoal",.5);
   }
   function shelves(b,w,d,h,wood,storage=false,decor=true) {
@@ -465,7 +478,7 @@
     else if(label.includes("estanter")) shelves(b,w,d,room==="trastero"?211:199,room==="trastero"?"steel":"honey",room==="trastero");
     else if(room==="salon") lowBookcase(b,w,d,item.h||76);
     else if(room==="infantil" && label.includes("armario")) wardrobe(item.rotation===undefined?b.layer(0,0,0,Math.PI):b,w,d,"honey");
-    else if(room==="buhardilla") mediaShelves(b,w,d,161,"cherry");
+    else if(room==="buhardilla") mediaShelves(b,w,d,190,"cherry");
     else wardrobe(b,w,d,"honey");
   }
   function faucet(b,x,y,z,h=12,reach=10) {
@@ -483,7 +496,8 @@
     const h=82, width=w*.92, depth=d*.75, insideW=w*.35, insideD=d*.32;
     const frame=room==="aseo"?"cherry":"ivory";
     b.box(width-8,8,depth-8,0,4,-d*.10,frame,1.1);
-    b.box(width-2,h-15,depth-3,0,(h-15)/2+7,-d*.10,frame,2.4);
+    b.box(width-2,h-18,depth-3,0,(h-18)/2+7,-d*.10,frame,2.4);
+    for(const s of sides)b.box(3,9,depth-5,s*(width/2-3),75.5,-d*.10,frame,.5);
     for(let i=0;i<2;i++){
       const dw=width/2-2,x=(i-.5)*width/2;
       b.box(dw,h-22,2.1,x,h*.51,d*.28,frame,1.1);
@@ -496,7 +510,26 @@
       [insideW*.65,insideD*.63,-3,2,2], [3,3,-7,2,2], [.01,.01,-7,2,2]
     ],"enamel",0,h-2,0);
     b.cone(1.7,1.7,.3,0,h-8.8,2,"steel");faucet(b,0,h+2.7,-d*.37,10,9);
-    mirror(b,w*.93,81,0,141,-d/2+1.2);
+    const wall=-d/2+1.2;
+    if(room==="aseo"){
+      b.box(w*.87,65,1.4,0,132,wall,"mirror",.6);
+      b.oval(w*.87,37,1.4,0,164,wall,"mirror");
+      for(const s of sides){
+        const x=s*w*.25;
+        b.rod([x,186,wall],[x,192,wall+10],.85,"steel");
+        b.cone(3,5.5,5,x,190,wall+10,"steel");
+        b.oval(8,4,8,x,187,wall+10,"bulb");
+      }
+    }else{
+      mirror(b,w*.93,81,0,141,wall);
+      if(room==="bano-familiar"){
+        b.box(w,3,15,0,184,wall+6,"ivory",.6);
+        for(const k of [-3,-1,1,3]){
+          b.cone(3,3,1.5,k*w*.118,181.8,wall+9,"steel");
+          b.cone(2.5,2.5,.6,k*w*.118,180.8,wall+9,"bulb");
+        }
+      }
+    }
     if(w>75){
       b.cone(2.4,2.5,8,w*.37,h+6.6,-d*.25,"ivory");b.cone(1.3,1.3,1.3,w*.37,h+11.2,-d*.25,"steel");
     }
@@ -542,11 +575,13 @@
     b.rod([0,h+12,d*.478],[0,h+10,d*.398],1.25,"steel");
     {
       const x=w*.477,length=d*(family?.48:.40),z=d*.5-length/2-1,high=130;
-      b.box(1,high,length,x,h+high/2,z,"glass",.3);
+      b.box(1,high,length,x,h+high/2,z,family?"frost":"glass",.3);
       for(const end of sides)b.box(1.8,high,2,x,h+high/2,z+end*(length/2-.9),"steel",.6);
       b.box(2.1,2.3,length,x,h+high,z,"steel",.6);
       if(family){
         b.box(1.7,high,1.4,x,h+high/2,z,"steel",.55);
+        b.box(3,29,55,w*.49,h-12,-d*.24,"weave:#d78f78",1.45);
+        b.box(.6,1.8,53,w*.504,h-23,-d*.24,"weave:#edbfa4",.6);
       }else{
         const railX=-w*.465, width=38;
         b.rod([railX,h+72,-width/2],[railX,h+72,width/2],1.1,"steel");
@@ -560,12 +595,12 @@
   }
   function sofa(b,w,d,room) {
     const attic=room==="buhardilla",n=attic?2:3;
-    const cloth=attic?"weave:indigo":"weave:cream",edge=attic?"weave:cotton":"weave:ecru";
+    const cloth=attic?"weave:indigo":"weave:cream",edge=attic?"stripe":"weave:ecru";
     legs(b,w-20,d-17,9,6.4,"walnut");
     b.box(w-7,17,d-7,0,17,0,cloth,4);
     b.box(w-6,9,d-7,0,22.5,0,cloth,4);
     const arm=Math.max(9,w*.044), each=(w-2*arm-3)/n;
-    for(const s of sides)b.box(arm,47,d,s*(w/2-arm/2),31.5,0,attic?"weave:cotton":cloth,arm*.35);
+    for(const s of sides)b.box(arm,47,d,s*(w/2-arm/2),31.5,0,cloth,arm*.35);
     b.box(w-2*arm,49,d*.18,0,45,-d*.40,cloth,5);
     for(let i=0;i<n;i++){
       const x=each*(i-(n-1)/2);
@@ -576,20 +611,120 @@
     const xs=attic?[-.32,.32]:[-.34,-.20,.20,.34];
     xs.forEach((f,i)=>{
       const p=pillow(b,attic?29:38,attic?28:40,14,w*f,52,-d*.148,
-        attic?"weave:blue":i%3===0?"weave:ecru":"weave:olive");
+        attic?"stripe":i%3===0?"weave:ecru":"weave:olive");
       p.rotation.x=Math.PI/2-.24;p.rotation.z=f<0?.12:-.15;
     });
+  }
+  function shelvedRadiator(b,{w,d,h=190}){
+    radiator(b.layer(0,0,-d*.20),w-10,12);
+    for(const s of sides)b.box(3,h,d,s*(w/2-1.5),h/2,0,"cherry",.55);
+    for(const y of [83,118,153,h-2])b.box(w,3,d,0,y,0,"cherry",.6);
+    for(let i=0;i<3;i++){
+      const bw=3.5, start=-w/2+7+(i===1?w*.28:0);
+      for(let j=0;j<Math.floor(w*.13);j++){
+        const height=17+(j*7+i)%10;
+        b.box(bw,height,17,start+j*4.1,84.5+35*i+height/2,0,["walnut","paper","indigo","moss","wine"][(i+j)%5],.3);
+      }
+    }
   }
   function mediaShelves(b,w,d,h,wood) {
     const lw=w*.22,cw=w-lw*2-4;
     b.box(w-2,h-4,2.5,0,h/2,-d/2+1.5,wood);
-    for(const s of sides)shelves(b.layer(s*(w/2-lw/2),0,0),lw,d,h,wood);
+    shelvedRadiator(b.layer(-w/2+lw/2,0,0),{w:lw,d,h});
+    shelves(b.layer(w/2-lw/2,0,0),lw,d,h,wood);
     b.box(cw,56,d-2,0,28,0,wood,1.4);
     for(const s of sides)drawer(b,cw*.47,45,s*cw*.25,28,d/2-1.7,wood,true);
     b.box(cw,3,d,0,57,0,wood,.65);
-    b.box(cw*.66,38,5,0,79,0,"ink",2);
-    b.box(cw*.62,35,1,0,79,2.8,"screen",.44);
+    b.box(cw*.46,3,17,0,60,2,"ink",1);
+    b.box(12,6,4,0,63,0,"ink");
+    b.box(106,61,5,0,96,0,"ink",2);
+    b.box(102,57,1,0,96,2.8,"screen",.44);
+    for(let j=-1;j<=1;j++){
+      const x=j*36;
+      b.oval(21,21,21,x,h+10,0,"ivory");
+      b.oval(7,6,2,x,h+10,10,"ink");
+      b.oval(6,6,3,x+6,h+16,5,"ink");
+    }
     b.box(cw,3,d,0,h-2,0,wood,.65);
+    b.box(cw,3,d,0,136,0,wood,.65);
+    for(let i=0;i<12;i++){
+      const height=21+(i*5)%8;
+      b.box(4,height,17,cw*.43-i*4.4,137.5+height/2,1,["paper","walnut","indigo","wine"][i%4],.3);
+    }
+  }
+  // Visit 13:51:17–42. These pieces sit on the same footprints in plan and orbit.
+  function atticSeat(b,{w,d,kind}){
+    const open=kind==="reading-chair",cloth=open?"stripe":"weave:#3b4177";
+    if(open){
+      legs(b,w-9,d-10,57,4,"honey",2);
+      for(const s of sides)b.box(6,4,d-5,s*(w/2-4),58,0,"honey",1.8);
+    }else{
+      b.box(w-9,9,d-16,0,5,0,"ink",3);
+      b.box(w-3,33,d-6,0,23,1,cloth,7);
+      for(const s of sides)b.box(13,50,d-7,s*(w/2-6.5),35,1,cloth,6);
+    }
+    b.box(w-(open?12:25),12,d*.72,0,41,d*.12,cloth,5.9);
+    const back=b.box(w-12,open?40:60,open?8:16,0,open?63:69,-d*.33,cloth,open?4:7.8);
+    back.rotation.x=-.16;
+    if(!open)b.box(w-20,25,17,0,91,-d*.31,cloth,8);
+  }
+  function stereo(b,{w,d}){
+    b.box(w,47,d-4,0,24,-1,"cherry",1);
+    for(let j=0;j<5;j++)drawer(b,w/5-1.4,40,(j-2)*w/5,24,d/2-2.4,"cherry",true);
+    for(const s of sides){
+      const x=s*(w/2-19);
+      b.box(32,52,32,x,74,0,"ink",.6);
+      for(const [y,r] of [[65,11],[89,5]]){
+        b.rod([x,y,16],[x,y,17],r,"steel");
+        b.rod([x,y,17],[x,y,19],r*.88,"rubber",r*.61);
+        b.oval(r*.69,r*.69,2,x,y,19,"ink");
+      }
+    }
+    for(let i=0;i<3;i++){
+      const y=54+i*12;
+      b.box(46,11,32,0,y,0,"charcoal",.7);
+      b.box(27,5,1,-6,y,16,"screen");
+      b.rod([17,y,16],[17,y,18],3,"steel");
+    }
+  }
+  function pendant(b,{base,h}){
+    b.rod([0,base+10,0],[0,base+h,0],1,"ink");
+    b.cone(6,3,5,0,base+h-2,0,"ink");
+    for(let i=0;i<5;i++){
+      const arm=b.layer(0,base,0,tau*i/5);
+      arm.rod([0,31,0],[19,21,0],.75,"ink");
+      arm.rod([19,21,0],[25,14,0],.75,"ink");
+      arm.rod([0,10,0],[25,14,0],.75,"ink");
+      arm.cone(3,8,11,25,8,0,"#d88c2c");
+      arm.oval(10,5,10,25,2.6,0,"bulb");
+    }
+  }
+  function atticTable(b,{w,d,kind}){
+    const consoleTable=kind==="console",h=consoleTable?72:45;
+    legs(b,w-7,d-7,h-3,4.5,"cherry");
+    for(const s of sides){
+      b.box(w,6,4,0,h-3,s*(d/2-2),"cherry",.7);
+      b.box(4,6,d,s*(w/2-2),h-3,0,"cherry",.7);
+    }
+    b.box(w-7,1.3,d-7,0,h-1,0,"glass");
+    b.box(w-7,2.5,d-7,0,consoleTable?35:15,0,"cherry",.6);
+  }
+  function utilitySink(b,{w,d}){
+    // 13:04:11. Leave the kitchen end open below the slab and the bowl unobstructed.
+    const h=90;
+    for(const s of sides){
+      b.box(4,h-4,d-3,s*(w/2-2),43,0,"lacquer");
+      b.box(w/2-25,4,d,s*(w/4+12.5),88,0,"ceramic",.5);
+      b.box(50,4,(d-38)/2,0,88,s*(d+38)/4,"ceramic",.5);
+      b.box(36,80,3,w/4+s*18.5,43,d/2-2,"lacquer",.7);
+      const x=-w/4+s*16;
+      b.cone(14,14,46,x,24,0,"#b64c24");
+      b.cone(7,14,8,x,51,0,"#b64c24");
+      b.cone(5,5,8,x,59,0,"charcoal");
+    }
+    b.box(3,h-24,d-5,0,33,0,"lacquer");
+    sink(b,{w:54,d:42,base:h});
+    faucet(b,0,h,-24,22,20);
   }
   function lowBookcase(b,w,d,h) {
     b.box(w,h,2,0,h/2,-d/2+1,"oak");
@@ -929,7 +1064,7 @@
       b.add(g,"steel",x,base+1.86,z).rotation.x=Math.PI/2;
     }
   }
-  function fan(b,w,d,base=220) {
+  function fan(b,w,d,base=220,bladeFinish="maple") {
     const r=Math.min(w,d)/2;
     b.cone(6.6,4.8,4,0,base+22,0,"ivory");
     b.rod([0,base+10,0],[0,base+21,0],1.2,"steel");
@@ -937,7 +1072,7 @@
     b.oval(10,6,10,0,base+4.4,0,"milk");
     for(let i=0;i<3;i++){
       const blade=b.layer(0,base+8,0,i*tau/3);
-      blade.box(r*.84,1.7,Math.min(12,r*.25),r*.54,0,0,"maple",.8).rotation.x=.12;
+      blade.box(r*.84,1.7,Math.min(12,r*.25),r*.54,0,0,bladeFinish,.8).rotation.x=.12;
     }
   }
   function roller(b,item,room,state) {
@@ -968,12 +1103,12 @@
   function curtains(b,item) {
     const {w,d}=item,h=item.h||155,base=item.base||76;
     for(const side of sides){
-      const key=["drape",w,d,h,side].join("/");
+      const key=["drape",w,d,h,side,item.sheer].join("/");
       const g=acquire(resources(b.T).geometry,key,()=>{
         const columns=24,rows=12,p=[],uv=[],indices=[];
         for(let j=0;j<=rows;j++)for(let i=0;i<=columns;i++){
           const u=i/columns,v=j/rows,pleat=Math.sin(u*tau*4+.3*Math.sin(v*4));
-          const width=w*(.19+.055*v-.045*Math.sin(v*Math.PI));
+          const width=w*(item.sheer ? .49 : .19+.055*v-.045*Math.sin(v*Math.PI));
           const x=side*(w*.493-u*width);
           const z=d*(.02+.32*pleat);
           const y=h-.8-(h-1)*v+.6*v*Math.cos(u*17);
@@ -986,7 +1121,11 @@
         }
         return meshGeometry(b.T,p,uv,indices);
       });
-      b.add(g,"drape",0,base,0);
+      b.add(g,item.sheer?"sheer":"drape",0,base,0);
+    }
+    if(item.sheer){
+      b.box(w,4,5,0,base+h,0,"honey",1);
+      return;
     }
     const valanceH=15;
     b.box(w,valanceH,d*.49,0,base+h-valanceH/2,d*.17,"weave:wine",1.4);
@@ -1298,13 +1437,32 @@
     else {
       shelfOver(b,w,d);
       if(room==="invitados") mirror(b,Math.min(w-8,90),91,0,139,-d/2+2,"walnut");
+      // Four small red figures and framed miniatures on the radiator side (13:46:42).
+      if(room==="infantil"){
+        for(const x of [-36,-12,12,36]){
+          b.oval(10,1.6,8,x,89.6,0,"walnut");
+          b.cone(2.8,4.2,11,x,95,0,"#a63027");
+          b.oval(6,6,6,x,103,0,"ink");
+          b.rod([x-3,99,0],[x+4,98,3],.9,"gold");
+        }
+        for(const x of [-25,25]){
+          b.box(26,32,2,x,152,-d/2+1.3,"ink",.6);
+          b.box(22,28,.7,x,152,-d/2+2.6,"ivory");
+          b.box(16,20,.5,x,152,-d/2+3.1,x<0?"sage":"blue");
+        }
+      }
     }
   }
   const makers={
     bed:(b,i,r,s)=>bed(b,i.w,i.d,r,s),
     table:(b,i,r)=>i.label.startsWith("Mesilla")?nightstand(b,i.w,i.d,r,i):hallTable(b,i,r),
     "dining-table":(b,i,r,s)=>diningTable(b,i.w,i.d,r,i.layout||s?.layout),
-    "coffee-table":(b,i)=>coffeeTable(b,i.w,i.d),
+    "coffee-table":(b,i,r)=>r==="buhardilla"?atticTable(b,i):coffeeTable(b,i.w,i.d),
+    "low-storage":(b,{w,d})=>{
+      b.box(w,56,d-4,0,29,-2,"cherry",1);
+      for(let i=0;i<4;i++)drawer(b,w/4-1,49,(i-1.5)*w/4,29,d/2-2.6,"cherry",true);
+    },
+    console:atticTable,"shelved-radiator":shelvedRadiator,stereo,pendant,recliner:atticSeat,"reading-chair":atticSeat,"utility-sink":utilitySink,
     chair:(b,i,r,s)=>chair(b,i.w,i.d,r==="porche"?((i.layout||s?.layout)==="madera"?"arm":"patio"):r==="vestidor"?"wardrobe":["infantil","flexible","buhardilla"].includes(r)?"office":"dining"),
     armchair:(b,i)=>chair(b,i.w,i.d,"arm"), pouf:(b,i)=>pouf(b,i.w,i.d),
     cabinet, desk:(b,i,r)=>desk(b,i.w,i.d,r,i), shelf:(b,i,r)=>mountedStrip(b,i,r,"shelf"),
@@ -1319,7 +1477,7 @@
     hose:(b,i)=>hose(b,i.w,i.d),planter:(b,i)=>planter(b,i.w,i.d),
     hoop:(b,i)=>hoop(b,i.w,i.d),boxes:(b,i)=>boxes(b,i.w,i.d),
     mirror:(b,i)=>mirror(b,i.w,i.h||70,0,(i.base??105)+(i.h||70)/2,0,"honey"),
-    curtain:curtains,roller,art:(b,i)=>artwork(b,i.w,i.d,i),fan:(b,i)=>fan(b,i.w,i.d,i.base),
+    curtain:curtains,roller,art:(b,i)=>artwork(b,i.w,i.d,i),fan:(b,i,r)=>fan(b,i.w,i.d,i.base,["invitados","flexible"].includes(r)?"ivory":"maple"),
     rail:(b,i)=>rail(b,i.w,i.d,i.h),banister:(b,i)=>rail(b,i.w,i.d,i.h),
     counter,sink,hob,drainer:(b,i)=>{
       const h=i.base??91.5;

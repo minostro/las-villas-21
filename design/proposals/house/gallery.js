@@ -129,7 +129,7 @@ window.HouseGallery = (() => {
     // as room.planBox. Keep nearby dimensions around each camera in the crop.
     const firstStair = room.id === "escalera" && (guide.points?.[0] > 500);
     let box = firstStair ? [555,475,654,609] : room.planBox;
-    if (room.id === "terraza-entrada") box = [198,628,414,740];
+    if (room.id === "terraza-entrada") box = guide.patio ? [198,599,417,873] : [198,628,414,740];
     if (room.id === "porche") box = [199,96,417,207];
     const points = guide.points;
     const x = points?.[0], y = points?.[1], tx = points?.[2], ty = points?.[3];
@@ -142,7 +142,7 @@ window.HouseGallery = (() => {
     let extent = tight;
     if (full && box) {
       const col = box[0] > 850 ? [867,1179] : box[0] > 500 ? [495,837] : [153,498];
-      extent = [col[0],62,col[1],759];
+      extent = [col[0],62,col[1],guide.patio?901:759];
     }
     const w = extent[2] - extent[0], h = extent[3] - extent[1];
     const svg = svgNode("svg", {
@@ -151,6 +151,14 @@ window.HouseGallery = (() => {
       role: "img", "aria-label": "Plano acotado · " + room.name + ". " + guide.note
     });
     svg.append(svgNode("image", {href: sheet, x:0, y:0, width:1350, height:983}));
+    if (guide.patio) {
+      const outline=window.housePlanData[room.id].outline;
+      svg.append(svgNode("polygon", {points:outline.map(p=>p.join(",")).join(" "),fill:"#fcfaf6",
+        stroke:"#886744","stroke-width":1.5,"stroke-dasharray":"5 3"}));
+      for (const [a,b] of window.housePlanData[room.id].doors)
+        svg.append(svgNode("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"#644431","stroke-width":3}));
+      svg.append(svgNode("line",{x1:232,y1:873,x2:267,y2:873,stroke:"#644431","stroke-width":3}));
+    }
     if (box && !points && room.id !== "terraza-entrada") {
       svg.append(svgNode("rect", {x:box[0], y:box[1], width:box[2]-box[0], height:box[3]-box[1],
         fill:"#ae693415", stroke:"#9f5a37", "stroke-width":1.8}));
@@ -168,6 +176,7 @@ window.HouseGallery = (() => {
   }
   function planFigure(room, guide, title) {
     const text = room.id === "trastero" ? "La lámina acotada solo recoge las plantas sobre rasante." :
+      guide.patio ? "Patio estimado en línea discontinua. Posición y dirección aproximadas." :
       guide.outside ? "Sentido desde el jardín. La cámara queda fuera de la planta dibujada." :
       guide.facade ? "Sentido respecto a la fachada. El patio queda fuera del dibujo." :
       guide.points ? "Posición y dirección aproximadas." :
@@ -246,7 +255,7 @@ window.HouseGallery = (() => {
     pairs.push({view,masks,angle,guide,title,figure:f,surfaces});
     return f;
   }
-  function angleCard(room, angle) {
+  function angleCard(room, angle, showCamera) {
     const token = angle.image.split("/").pop();
     const guide = window.houseCameraGuide[room.id]?.[token] || {note:"Orientación pendiente de contraste con el plano."};
     const article = element("article","","gallery-angle");
@@ -254,12 +263,18 @@ window.HouseGallery = (() => {
     const name = room.name + " · " + angle.name;
     const header = element("div","","gallery-angle-title");
     header.append(element("h3",angle.name));
+    const camera = window.FloorSurvey?.rooms[room.id]?.cameras.findIndex(c=>c.image===angle.image);
+    if (showCamera && camera>=0 && guide.referenceOnly) {
+      header.append(button("Ver esta dirección en 3D",()=>showCamera(camera),"gallery-video"));
+    }
     if (angle.video) header.append(button("Ver vídeo · "+sourceLabel(angle),()=>showVideo(angle),"gallery-video"));
     article.append(header);
     const grid = element("div","","gallery-comparison");
     const source = angle.source || angle.image;
     const rotation = (angle.source ? 90 : guide.rotation ?? angle.rotation) || 0;
-    grid.append(figure(photo(root+source,name,rotation),"Original · "+name, "Original · "+sourceLabel(angle),
+    const thumbnail=photo(root+source,name,rotation);
+    if(angle.archiveImage)thumbnail.loading="lazy";
+    grid.append(figure(thumbnail,"Original · "+name, "Original · "+sourceLabel(angle),
       ()=>openAngle(angle,true)));
     const study = photoStudy(room,angle,guide,name);
     if (study) grid.append(study);
@@ -267,7 +282,7 @@ window.HouseGallery = (() => {
     grid.append(planFigure(room,guide,name));
     article.append(grid);
     const note = element("p",guide.note,"gallery-landmark");
-    if (!study) note.append(" En este encuadre no se ve una superficie de la estancia que se pueda pintar.");
+    if (!study && !guide.referenceOnly) note.append(" Esta toma se conserva como referencia sin edición.");
     article.append(note);
     if (guide.refs?.length || guide.plan || guide.study) {
       const references = archiveLinks(guide.refs || []);
@@ -365,7 +380,7 @@ window.HouseGallery = (() => {
       }
     }
   }
-  function show(room, settings, changePaint) {
+  function show(room, settings, changePaint, showCamera) {
     selectPaint=changePaint; roomPaint=settings.paint;
     const gallery = document.getElementById("room-gallery"), catalogRoom = rooms.get(room.id);
     if (!gallery) return Promise.resolve();
@@ -382,7 +397,8 @@ window.HouseGallery = (() => {
       heading.append(element("h2","Ángulos documentados"),element("span",catalogRoom.angles.length+" vistas"));
       gallery.append(heading);
       if (catalogRoom.note) gallery.append(element("p",catalogRoom.note,"gallery-room-note"));
-      for (const angle of catalogRoom.angles) gallery.append(angleCard(room,angle));
+      const angles=[...catalogRoom.angles].sort((a,b)=>Number(!!b.visitCover)-Number(!!a.visitCover));
+      for (const angle of angles) gallery.append(angleCard(room,angle,showCamera));
     }
     if (gallery.hidden) return Promise.resolve();
     const signature = JSON.stringify(settings);

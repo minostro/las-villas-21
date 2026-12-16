@@ -60,6 +60,7 @@ window.HousePlans = (() => {
           ctx.restore();
         }break;
       }
+      case "low-storage": case "shelved-radiator": case "rail": case "console": case "stereo": case "coffee-table":
       case "cabinet": case "desk": case "table":
         rect(ctx,l,t,w,d,kind==="cabinet"?"#c9b89d":wood,2);
         if(kind==="cabinet"){
@@ -67,8 +68,12 @@ window.HousePlans = (() => {
           for(let i=1;i<n;i++)line(ctx,w>d?[[l+i*w/n,t+2],[l+i*w/n,t+d-2]]:[[l+2,t+i*d/n],[l+w-2,t+i*d/n]],"#8b7763",1);
         }else if(kind==="desk")rect(ctx,l+w*.34,t+d*.28,w*.32,d*.42,"#e8e0cb",2,"#9f937a",1);
         break;
+      case "recliner": case "reading-chair":
+        rect(ctx,l,t,w,d,"#535779",9);rect(ctx,l+7,t+16,w-14,d-22,"#767da0",6);break;
+      case "utility-sink":
+        rect(ctx,l,t,w,d,"#dfded6",2);rect(ctx,-26,t+10,52,d-16,"#fcfaf5",6);break;
       case "sofa":
-        rect(ctx,l,t,w,d,"#ccc9bb",9);rect(ctx,l+7,t+11,w-14,d-22,"#e5e0d1",5);
+        rect(ctx,l,t,w,d,"#535779",9);rect(ctx,l+7,t+11,w-14,d-22,"#8588a8",5);
         line(ctx,[[0,t+13],[0,t+d-13]],"#998e7c",1.4);break;
       case "chair": rect(ctx,l,t,w,d,"#b99e81",4);rect(ctx,l,t,w,7,"#96795f",2);break;
       case "basin":

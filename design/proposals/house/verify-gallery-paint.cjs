@@ -57,7 +57,8 @@ const path = require("node:path");
     const unclassified=await page.evaluate(()=>window.houseRooms.flatMap(room=>{
       const angles=visitCatalog.rooms.find(r=>r.id===room.id).angles;
       return angles.filter(a=>!room.views.some(v=>v.image===a.image || v.visitFrame===a.image) &&
-        !Object.hasOwn(window.houseGalleryPaint[room.id]??{},a.image)).map(a=>room.id+" · "+a.image);
+        !Object.hasOwn(window.houseGalleryPaint[room.id]??{},a.image) &&
+        !window.houseCameraGuide[room.id]?.[a.image.split("/").pop()]?.referenceOnly).map(a=>room.id+" · "+a.image);
     }));
     assert.deepEqual(unclassified,[],"Classify each new photo against the visible room surfaces");
     assert.deepEqual(errors,[]);

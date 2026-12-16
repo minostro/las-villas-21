@@ -175,5 +175,93 @@ window.houseCameraGuide = (() => {
       "page-32-im37.jpg": sight(null,"El número 21 sitúa la plaza junto al acceso.")
     }
   };
+  // Rays inferred from the December visit. Each endpoint names a visible
+  // landmark, not a measured camera location. The patio extends past the sheet.
+  function visit(id,views){
+    for(const [time,points,note] of views){
+      const file="2026-12-10 13."+time+".webp";
+      gallery[id]??={};
+      gallery[id][file]={...sight(points,note),patio:id==="terraza-entrada",referenceOnly:true};
+    }
+  }
+  visit("salon",[
+    ["15.16",[340,349,220,275],"La chimenea queda a la izquierda del ventanal."],
+    ["15.14",[339,348,306,220],"Las butacas están junto a la salida al porche."],
+    ["15.12",[335,349,375,237],"La mesa queda a la derecha del sofá al mirar al porche."],
+    ["15.11",[322,344,405,314],"El cuadro queda por encima del comedor."],
+    ["14.56",[325,347,385,424],"El equipo de música está junto a la salida."],
+    ["14.54",[359,339,228,303],"La mesa de centro separa el sofá de la chimenea."],
+    ["14.52",[333,331,213,338],"La librería rodea la chimenea."],
+    ["14.49",[326,327,238,412],"Las butacas quedan junto a las puertas acristaladas."],
+    ["14.45",[309,321,314,429],"El espejo está sobre el aparador entre las dos puertas."],
+    ["27.04",null,"Lectura de 1,52 m. Los extremos de la medición requieren confirmación."],
+    ["25.52",null,"Lectura de 2,12 m. Los extremos de la medición requieren confirmación."]
+  ]);
+  visit("buhardilla",[
+    ["52.24",[940,414,1089,364],"La corredera queda a la izquierda del mueble del televisor."],
+    ["51.42",[984,445,1099,486],"Las dos butacas separan el televisor del equipo de música."],
+    ["51.40",[979,487,1078,402],"Desde la escalera se ve la consola detrás del sofá."],
+    ["51.17",[981,516,1086,444],"La pendiente termina sobre la zona de música."],
+    ["51.13",[976,551,976,668],"La mesa sigue el tabique a la izquierda de la escalera."],
+    ["51.12",[973,563,976,665],"El pilar junto a la barandilla marca el paso al escritorio."]
+  ]);
+  visit("invitados",[
+    ["50.35",[612,639,638,698],"El espejo queda a la izquierda de la ventana."],
+    ["50.33",[603,638,607,691],"Las dos camas comparten pared de cabecero."],
+    ["50.26",[636,690,583,632],"El armario queda junto al cabecero más cercano a la puerta."],
+    ["50.23",[633,634,606,678],"Las dos camas vistas desde el paso a sus pies."],
+    ["50.21",[635,607,621,686],"La hoja de la puerta enmarca la ventana."]
+  ]);
+  visit("infantil",[
+    ["46.45",[629,319,581,253],"Entre la cama y el escritorio queda la mesilla."],
+    ["46.42",[635,326,609,234],"La unidad de aire está encima de la repisa del radiador."],
+    ["46.37",[616,260,582,313],"El armario queda en el extremo opuesto a la ventana."],
+    ["46.31",[629,318,597,245],"El escritorio une las dos estanterías."],
+    ["46.28",[636,329,624,223],"La repisa recorre la pared a los pies de la cama."],
+    ["46.25",[636,372,634,263],"Desde el pasillo se ve la ventana al fondo."]
+  ]);
+  visit("flexible",[
+    ["44.37",[662,525,729,543],"El armario y el escritorio flanquean la cama."],
+    ["44.34",[680,533,748,553],"Una mesilla a cada lado del cabecero."],
+    ["44.30",[683,533,638,529],"La repisa acaba junto a la salida al rellano."],
+    ["44.29",[686,542,670,596],"El radiador está en el retorno del escritorio."],
+    ["44.25",[690,534,720,601],"La mesa de trabajo continúa bajo la ventana."],
+    ["44.20",[678,536,746,554],"El paisaje cuelga sobre el cabecero."],
+    ["44.19",[665,528,747,551],"La cama se ve desde la puerta junto al armario."]
+  ]);
+  visit("bano-familiar",[
+    ["49.36",[589,430,605,378],"La hoja queda junto al extremo libre de la bañera."],
+    ["49.34",[591,435,574,390],"La mampara se alinea con el lateral del lavabo."],
+    ["49.32",[612,407,570,407],"El espejo sobre el lavabo refleja la puerta."],
+    ["49.31",[604,400,570,443],"El inodoro queda junto al mueble del lavabo."],
+    ["49.30",[598,405,587,453],"Bidé e inodoro quedan enfrentados con el radiador al fondo."],
+    ["49.29",[611,401,591,450],"Desde la entrada se ve el extremo opuesto a la bañera."]
+  ]);
+  visit("aseo",[
+    ["13.51",[320,463,285,464],"Al salir al pasillo, el lavabo queda a la derecha."],
+    ["13.07",[299,461,335,456],"El radiador queda enfrente del inodoro."],
+    ["13.04",[298,466,328,449],"La luz del espejo queda sobre el lavabo."],
+    ["13.01",[295,470,316,444],"Lavabo e inodoro comparten pared."]
+  ]);
+  visit("vestibulo",[
+    ["05.41",[252,502,314,493],"La puerta de la cocina abre desde el pasillo junto al aseo."]
+  ]);
+  visit("terraza-entrada",[
+    ["04.23",[259,751,249,705],"Fijo enrejado a la derecha de la puerta principal."],
+    ["04.17",[298,756,409,714],"La jardinera recorre la medianera."],
+    ["04.15",[353,666,410,668],"El armario marca el extremo del fregadero junto a la jardinera."],
+    ["04.14",[329,689,398,631],"La ventana de cocina queda a la izquierda del fregadero."],
+    ["04.11",[328,666,405,639],"La encimera se apoya en el lateral del patio, perpendicular a la ventana."],
+    ["04.04",[273,811,302,697],"El frente de la cocina está retranqueado respecto al vestíbulo."],
+    ["04.03",[271,819,250,705],"La canasta está delante de la entrada."],
+    ["04.02",[289,807,228,711],"La medianera alta queda a la izquierda de la canasta."],
+    ["03.58",[289,797,210,864],"El armario de servicio está junto a la cancela."],
+    ["03.56",[287,798,250,873],"Dos escalones conducen a la cancela."],
+    ["03.55",[288,798,338,867],"Las luces cuelgan de la celosía que llega hasta la cancela."],
+    ["03.53",[286,799,407,855],"La jardinera gira en el encuentro de las dos medianeras."],
+    ["03.52",[286,798,413,763],"El desagüe queda delante de la jardinera lateral."],
+    ["03.51",[286,799,392,663],"La encimera exterior se ve al fondo, junto a la cocina."],
+    ["03.49",[286,800,256,703],"La puerta de entrada está debajo de la ventana de invitados."]
+  ]);
   return gallery;
 })();

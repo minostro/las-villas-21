@@ -16,7 +16,7 @@ const house = vm.createContext({window:{houseRooms:[]}});
 for (const camera of ["salon","jardin","planta"]) {
   vm.runInContext(read("design/proposals/garden-porch/mesa-lateral/bases/camara-"+camera+".js"),house);
 }
-for (const file of ["rooms/ground","rooms/bedrooms","rooms/upper","rooms/service","room-guide"]) {
+for (const file of ["rooms/ground","rooms/bedrooms","rooms/upper","rooms/service","room-guide","plans-data","floor-model/survey"]) {
   vm.runInContext(read(houseDir+file+".js"),house);
 }
 assert.equal(rooms.length,house.window.houseRooms.length+1);
@@ -41,13 +41,19 @@ for(const a of all){
   for(const item of [a.image,a.source,a.proposal,a.published].filter(Boolean)){
     const url=new URL(item,"https://villa.invalid/");
     assert.equal(url.host,"villa.invalid");
-    assert(fs.existsSync(path.join(root,url.pathname)),item);
+    assert(fs.existsSync(path.join(root,decodeURIComponent(url.pathname))),item);
     if(url.pathname.includes("garden-porch/mesa-lateral/index.html")&&url.hash){
       assert(read(url.pathname).includes('id="'+url.hash.slice(1)+'"'),item);
     }
     if(url.pathname.endsWith(houseDir+"index.html")){
       const room=house.window.houseRooms.find(r=>r.id===url.hash.slice(1));
-      assert(room?.views.some(v=>(v.id??path.parse(v.image).name)===url.searchParams.get("vista")),item);
+      const target=url.searchParams.get("vista");
+      if(target?.startsWith("visita-")){
+        const cameras=house.window.FloorSurvey.rooms[room.id]?.cameras;
+        assert(cameras?.some(c=>c.id===target && c.image===a.image),item);
+      } else {
+        assert(room?.views.some(v=>(v.id??path.parse(v.image).name)===target),item);
+      }
     }
   }
 }
