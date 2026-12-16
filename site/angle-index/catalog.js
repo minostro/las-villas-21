@@ -95,6 +95,96 @@ const visitCatalog = {
           "name": "Buzón, hoja y umbral exterior de la cancela",
           "image": "site/photos/building-survey/page-45-image208.jpg",
           "rotation": 90
+        },
+        {
+          "name": "Puerta de entrada y fijo enrejado desde el patio",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.04.23.webp",
+          "captureLabel": "Visita · 2026-12-10 13.04.23.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.04.23.jpg"
+        },
+        {
+          "name": "Patio hacia las celosías y las jardineras",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.04.17.webp",
+          "captureLabel": "Visita · 2026-12-10 13.04.17.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.04.17.jpg"
+        },
+        {
+          "name": "Fregadero exterior y jardinera lateral",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.04.15.webp",
+          "captureLabel": "Visita · 2026-12-10 13.04.15.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.04.15.jpg"
+        },
+        {
+          "name": "Fachada del patio con contraventanas y fregadero exterior",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.04.14.webp",
+          "captureLabel": "Visita · 2026-12-10 13.04.14.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.04.14.jpg"
+        },
+        {
+          "name": "Encimera exterior, armario y dos bombonas",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.04.11.webp",
+          "captureLabel": "Visita · 2026-12-10 13.04.11.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.04.11.jpg"
+        },
+        {
+          "name": "Fachada de la casa desde el patio",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.04.04.webp",
+          "captureLabel": "Visita · 2026-12-10 13.04.04.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.04.04.jpg"
+        },
+        {
+          "name": "Canasta portátil y puerta de entrada desde el patio",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.04.03.webp",
+          "captureLabel": "Visita · 2026-12-10 13.04.03.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.04.03.jpg"
+        },
+        {
+          "name": "Patio hacia la canasta y la fachada desde el lateral",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.04.02.webp",
+          "captureLabel": "Visita · 2026-12-10 13.04.02.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.04.02.jpg"
+        },
+        {
+          "name": "Esquina del patio con armario de servicio y salida de humos",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.03.58.webp",
+          "captureLabel": "Visita · 2026-12-10 13.03.58.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.03.58.jpg"
+        },
+        {
+          "name": "Cancela, escalones y armario de servicio desde el patio",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.03.56.webp",
+          "captureLabel": "Visita · 2026-12-10 13.03.56.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.03.56.jpg"
+        },
+        {
+          "name": "Celosía, grifo de jardín y cancela",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.03.55.webp",
+          "captureLabel": "Visita · 2026-12-10 13.03.55.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.03.55.jpg"
+        },
+        {
+          "name": "Jardinera, árbol en maceta y columna ventilada",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.03.53.webp",
+          "captureLabel": "Visita · 2026-12-10 13.03.53.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.03.53.jpg"
+        },
+        {
+          "name": "Vista general del patio con jardinera y desagüe",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.03.52.webp",
+          "captureLabel": "Visita · 2026-12-10 13.03.52.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.03.52.jpg"
+        },
+        {
+          "name": "Patio hacia la fachada, el fregadero exterior y el desagüe",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.03.51.webp",
+          "captureLabel": "Visita · 2026-12-10 13.03.51.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.03.51.jpg"
+        },
+        {
+          "name": "Patio hacia la puerta de entrada y la canasta",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.03.49.webp",
+          "captureLabel": "Visita · 2026-12-10 13.03.49.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.03.49.jpg"
         }
       ],
       "note": "El fotograma de la fachada se extrajo del vídeo IMG_2958 a 00:15. La pág. 24 del dossier reproduce ese encuadre. La pág. 13 de la inspección repite la vista lateral de la pág. 1. La imagen 197 de la pág. 43 es un detalle de la vista interior hacia la cancela."
@@ -148,6 +238,12 @@ const visitCatalog = {
           "image": "site/video-stills/index/IMG_2963-35s-armario.jpg",
           "video": 2963,
           "time": 35
+        },
+        {
+          "name": "Cocina vista desde el pasillo",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.05.41.webp",
+          "captureLabel": "Visita · 2026-12-10 13.05.41.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.05.41.jpg"
         }
       ]
     },
@@ -209,6 +305,96 @@ const visitCatalog = {
           "dossierImage": "design/dossier-images/current/page-03-01.jpg",
           "page": 3,
           "published": "design/proposals/kitchen/panorama/index.html#foto-frigorifico"
+        },
+        {
+          "name": "Cocina hacia el pasillo y el armario de lamas",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.10.37.webp",
+          "captureLabel": "Visita · 2026-12-10 13.10.37.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.10.37.jpg"
+        },
+        {
+          "name": "Puerta de la cocina, radiador y paso al pasillo",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.10.34.webp",
+          "captureLabel": "Visita · 2026-12-10 13.10.34.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.10.34.jpg"
+        },
+        {
+          "name": "Mesa saliente de granito y sillas de la cocina",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.10.32.webp",
+          "captureLabel": "Visita · 2026-12-10 13.10.32.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.10.32.jpg"
+        },
+        {
+          "name": "Mesa de la cocina con frigorífico y microondas al fondo",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.10.31.webp",
+          "captureLabel": "Visita · 2026-12-10 13.10.31.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.10.31.jpg"
+        },
+        {
+          "name": "Mesa de la cocina y puerta acristalada hacia el patio",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.10.28.webp",
+          "captureLabel": "Visita · 2026-12-10 13.10.28.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.10.28.jpg"
+        },
+        {
+          "name": "Cocina hacia la ventana, fregadero y lavavajillas",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.10.27.webp",
+          "captureLabel": "Visita · 2026-12-10 13.10.27.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.10.27.jpg"
+        },
+        {
+          "name": "Microondas y mueble junto a la mesa saliente",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.07.01.webp",
+          "captureLabel": "Visita · 2026-12-10 13.07.01.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.07.01.jpg"
+        },
+        {
+          "name": "Mesa y dos sillas mirando hacia la ventana",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.06.59.webp",
+          "captureLabel": "Visita · 2026-12-10 13.06.59.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.06.59.jpg"
+        },
+        {
+          "name": "Placa, horno y mesa saliente de la cocina",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.06.56.webp",
+          "captureLabel": "Visita · 2026-12-10 13.06.56.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.06.56.jpg"
+        },
+        {
+          "name": "Frigorífico junto al horno y los armarios de cocina",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.06.53.webp",
+          "captureLabel": "Visita · 2026-12-10 13.06.53.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.06.53.jpg"
+        },
+        {
+          "name": "Frigorífico y armario de lamas junto al acceso",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.06.51.webp",
+          "captureLabel": "Visita · 2026-12-10 13.06.51.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.06.51.jpg"
+        },
+        {
+          "name": "Radiador, toalleros, armario de lamas y frigorífico",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.06.50.webp",
+          "captureLabel": "Visita · 2026-12-10 13.06.50.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.06.50.jpg"
+        },
+        {
+          "name": "Acceso a la cocina junto al radiador y los toalleros",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.06.49.webp",
+          "captureLabel": "Visita · 2026-12-10 13.06.49.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.06.49.jpg"
+        },
+        {
+          "name": "Vista general de la cocina hacia la ventana y la mesa",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.06.15.webp",
+          "captureLabel": "Visita · 2026-12-10 13.06.15.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.06.15.jpg"
+        },
+        {
+          "name": "Cocina desde la entrada, con microondas y mesa saliente",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.06.11.webp",
+          "captureLabel": "Visita · 2026-12-10 13.06.11.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.06.11.jpg"
         }
       ]
     },
@@ -332,6 +518,72 @@ const visitCatalog = {
           "name": "Diagonal del salón desde el lado del comedor",
           "image": "site/angle-index/dossier/pag-14-diagonal-comedor.webp",
           "page": 14
+        },
+        {
+          "name": "Captura de medición sobre el sofá: lectura de 1,52 m",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.27.04.webp",
+          "captureLabel": "Visita · 2026-12-10 13.27.04.png",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.27.04.png"
+        },
+        {
+          "name": "Captura de medición sobre el sofá: lectura de 2,12 m",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.25.52.webp",
+          "captureLabel": "Visita · 2026-12-10 13.25.52.png",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.25.52.png"
+        },
+        {
+          "name": "Salón hacia la chimenea desde detrás del sofá",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.15.16.webp",
+          "captureLabel": "Visita · 2026-12-10 13.15.16.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.15.16.jpg"
+        },
+        {
+          "name": "Salón hacia el ventanal y las butacas",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.15.14.webp",
+          "captureLabel": "Visita · 2026-12-10 13.15.14.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.15.14.jpg"
+        },
+        {
+          "name": "Comedor junto al ventanal, con el sofá a la izquierda",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.15.12.webp",
+          "captureLabel": "Visita · 2026-12-10 13.15.12.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.15.12.jpg"
+        },
+        {
+          "name": "Mesa y sillas del comedor frente al cuadro",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.15.11.webp",
+          "captureLabel": "Visita · 2026-12-10 13.15.11.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.15.11.jpg"
+        },
+        {
+          "name": "Salida del salón hacia el pasillo y equipo de música",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.14.56.webp",
+          "captureLabel": "Visita · 2026-12-10 13.14.56.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.14.56.jpg"
+        },
+        {
+          "name": "Sofá, mesa de centro, chimenea y librería",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.14.54.webp",
+          "captureLabel": "Visita · 2026-12-10 13.14.54.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.14.54.jpg"
+        },
+        {
+          "name": "Chimenea y librería con las butacas a la izquierda",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.14.52.webp",
+          "captureLabel": "Visita · 2026-12-10 13.14.52.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.14.52.jpg"
+        },
+        {
+          "name": "Butacas, mesa auxiliar y puertas acristaladas",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.14.49.webp",
+          "captureLabel": "Visita · 2026-12-10 13.14.49.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.14.49.jpg"
+        },
+        {
+          "name": "Aparador con espejo y accesos al salón",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.14.45.webp",
+          "captureLabel": "Visita · 2026-12-10 13.14.45.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.14.45.jpg"
         }
       ],
       "note": "La pág. 16 identifica su vista inversa como una reconstrucción. Las fotos y los fotogramas de este índice permiten contrastarla con la casa."
@@ -481,6 +733,30 @@ const visitCatalog = {
           "image": "site/video-stills/index/IMG_2963-15s-radiador.jpg",
           "video": 2963,
           "time": 15
+        },
+        {
+          "name": "Lavabo del aseo y puerta de salida",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.13.51.webp",
+          "captureLabel": "Visita · 2026-12-10 13.13.51.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.13.51.jpg"
+        },
+        {
+          "name": "Aseo hacia el inodoro y la repisa de toallas",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.13.07.webp",
+          "captureLabel": "Visita · 2026-12-10 13.13.07.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.13.07.jpg"
+        },
+        {
+          "name": "Lavabo, espejo e inodoro del aseo",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.13.04.webp",
+          "captureLabel": "Visita · 2026-12-10 13.13.04.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.13.04.jpg"
+        },
+        {
+          "name": "Aseo de cortesía desde la puerta",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.13.01.webp",
+          "captureLabel": "Visita · 2026-12-10 13.13.01.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.13.01.jpg"
         }
       ]
     },
@@ -811,6 +1087,42 @@ const visitCatalog = {
           "image": "site/video-stills/landing/hacia-pasillo.jpg",
           "video": 2967,
           "time": 41.4
+        },
+        {
+          "name": "Cama y escritorio del dormitorio infantil",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.46.45.webp",
+          "captureLabel": "Visita · 2026-12-10 13.46.45.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.46.45.jpg"
+        },
+        {
+          "name": "Cama, ventana y aire acondicionado del dormitorio infantil",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.46.42.webp",
+          "captureLabel": "Visita · 2026-12-10 13.46.42.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.46.42.jpg"
+        },
+        {
+          "name": "Armario y cabecero del dormitorio infantil",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.46.37.webp",
+          "captureLabel": "Visita · 2026-12-10 13.46.37.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.46.37.jpg"
+        },
+        {
+          "name": "Cama y escritorio bajo la ventana",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.46.31.webp",
+          "captureLabel": "Visita · 2026-12-10 13.46.31.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.46.31.jpg"
+        },
+        {
+          "name": "Dormitorio infantil hacia la ventana y la repisa del radiador",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.46.28.webp",
+          "captureLabel": "Visita · 2026-12-10 13.46.28.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.46.28.jpg"
+        },
+        {
+          "name": "Dormitorio infantil visto desde el pasillo",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.46.25.webp",
+          "captureLabel": "Visita · 2026-12-10 13.46.25.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.46.25.jpg"
         }
       ]
     },
@@ -860,6 +1172,36 @@ const visitCatalog = {
           "image": "site/video-stills/index/IMG_2964-57s-hacia-armario.jpg",
           "video": 2964,
           "time": 57
+        },
+        {
+          "name": "Ventana, espejo y ventilador del dormitorio de invitados",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.50.35.webp",
+          "captureLabel": "Visita · 2026-12-10 13.50.35.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.50.35.jpg"
+        },
+        {
+          "name": "Las dos camas junto a la ventana y el radiador",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.50.33.webp",
+          "captureLabel": "Visita · 2026-12-10 13.50.33.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.50.33.jpg"
+        },
+        {
+          "name": "Cabeceros y armario del dormitorio de invitados",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.50.26.webp",
+          "captureLabel": "Visita · 2026-12-10 13.50.26.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.50.26.jpg"
+        },
+        {
+          "name": "Vista general de las dos camas y el ventilador",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.50.23.webp",
+          "captureLabel": "Visita · 2026-12-10 13.50.23.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.50.23.jpg"
+        },
+        {
+          "name": "Dormitorio de invitados desde la puerta",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.50.21.webp",
+          "captureLabel": "Visita · 2026-12-10 13.50.21.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.50.21.jpg"
         }
       ]
     },
@@ -913,6 +1255,48 @@ const visitCatalog = {
         {
           "name": "Cabecero, cuadro de paisaje y estantería",
           "image": "site/photos/building-survey/page-17-image86.jpg"
+        },
+        {
+          "name": "Vista general del cuarto flexible con cama, escritorio y ventilador",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.44.37.webp",
+          "captureLabel": "Visita · 2026-12-10 13.44.37.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.44.37.jpg"
+        },
+        {
+          "name": "Cama, armario y escritorio del cuarto flexible",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.44.34.webp",
+          "captureLabel": "Visita · 2026-12-10 13.44.34.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.44.34.jpg"
+        },
+        {
+          "name": "Cuarto flexible hacia la puerta y la escalera",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.44.30.webp",
+          "captureLabel": "Visita · 2026-12-10 13.44.30.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.44.30.jpg"
+        },
+        {
+          "name": "Escritorio, ventana y radiador del cuarto flexible",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.44.29.webp",
+          "captureLabel": "Visita · 2026-12-10 13.44.29.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.44.29.jpg"
+        },
+        {
+          "name": "Cama y escritorio bajo la ventana del cuarto flexible",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.44.25.webp",
+          "captureLabel": "Visita · 2026-12-10 13.44.25.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.44.25.jpg"
+        },
+        {
+          "name": "Cama y cabecero desde la zona del armario",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.44.20.webp",
+          "captureLabel": "Visita · 2026-12-10 13.44.20.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.44.20.jpg"
+        },
+        {
+          "name": "Cuarto flexible hacia el cabecero y el cuadro de paisaje",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.44.19.webp",
+          "captureLabel": "Visita · 2026-12-10 13.44.19.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.44.19.jpg"
         }
       ]
     },
@@ -948,6 +1332,42 @@ const visitCatalog = {
           "image": "site/video-stills/index/IMG_2968-245s-mampara.jpg",
           "video": 2968,
           "time": 245
+        },
+        {
+          "name": "Bañera, mampara y puerta del baño familiar",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.49.36.webp",
+          "captureLabel": "Visita · 2026-12-10 13.49.36.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.49.36.jpg"
+        },
+        {
+          "name": "Lavabo y bañera con mampara",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.49.34.webp",
+          "captureLabel": "Visita · 2026-12-10 13.49.34.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.49.34.jpg"
+        },
+        {
+          "name": "Lavabo, encimera, espejo e iluminación",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.49.32.webp",
+          "captureLabel": "Visita · 2026-12-10 13.49.32.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.49.32.jpg"
+        },
+        {
+          "name": "Inodoro y lavabo del baño familiar",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.49.31.webp",
+          "captureLabel": "Visita · 2026-12-10 13.49.31.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.49.31.jpg"
+        },
+        {
+          "name": "Bidé, radiador e inodoro",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.49.30.webp",
+          "captureLabel": "Visita · 2026-12-10 13.49.30.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.49.30.jpg"
+        },
+        {
+          "name": "Baño familiar desde la puerta hacia los sanitarios",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.49.29.webp",
+          "captureLabel": "Visita · 2026-12-10 13.49.29.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.49.29.jpg"
         }
       ]
     },
@@ -977,9 +1397,45 @@ const visitCatalog = {
           "image": "site/video-stills/attic/trabajo-origen.jpg",
           "proposal": "design/proposals/house/index.html?vista=trabajo-origen#buhardilla",
           "page": 63
+        },
+        {
+          "name": "Estar de la buhardilla hacia el ventanal y el mueble del televisor",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.52.24.webp",
+          "captureLabel": "Visita · 2026-12-10 13.52.24.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.52.24.jpg"
+        },
+        {
+          "name": "Estar hacia los sillones y el equipo de música bajo la pendiente",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.51.42.webp",
+          "captureLabel": "Visita · 2026-12-10 13.51.42.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.51.42.jpg"
+        },
+        {
+          "name": "Sofá, mesas y sillones frente al mueble del televisor",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.51.40.webp",
+          "captureLabel": "Visita · 2026-12-10 13.51.40.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.51.40.jpg"
+        },
+        {
+          "name": "Vista lateral del estar con butaca y equipo de música",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.51.17.webp",
+          "captureLabel": "Visita · 2026-12-10 13.51.17.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.51.17.jpg"
+        },
+        {
+          "name": "Escritorio de la buhardilla junto a la escalera",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.51.13.webp",
+          "captureLabel": "Visita · 2026-12-10 13.51.13.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.51.13.jpg"
+        },
+        {
+          "name": "Escritorio y barandilla bajo el techo inclinado",
+          "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.51.12.webp",
+          "captureLabel": "Visita · 2026-12-10 13.51.12.jpg",
+          "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.51.12.jpg"
         }
       ],
-      "note": "Las cámaras del estar y del escritorio se conservan como fotogramas de archivo y aparecen en las págs. 62 y 63. No se ha identificado una toma equivalente en los siete vídeos."
+      "note": "Las cámaras del estar y del escritorio se conservan como fotogramas de archivo y aparecen en las págs. 62 y 63. No se ha identificado una toma equivalente en los siete vídeos. La visita del 10 de diciembre de 2026 añade seis fotografías originales del estar y el escritorio."
     },
     {
       "id": "terraza-buhardilla",
