@@ -240,6 +240,11 @@
   window.housePlanItems = (model,state) => (model?.things ?? []).filter(item =>
     (!item.when || state.toggles?.[item.when]) &&
     (!item.layout || item.layout===state.layout) &&
-    (!item.layouts || item.layouts.includes(state.layout)));
+    (!item.layouts || item.layouts.includes(state.layout))).map(item=>{
+      if(item.kind!=="media-cabinet" || !state?.cinema)return item;
+      const {width:w,depth:d,height:h}=window.salonFireplace.cabinetSize(state.cinema);
+      // Keep the back against the same wall as the front moves.
+      return {...item,w,d,h,x:item.x+(d-item.d)*item.planUnitsPerCm/2};
+    });
 
 })();

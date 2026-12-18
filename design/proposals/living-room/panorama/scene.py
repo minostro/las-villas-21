@@ -86,6 +86,8 @@ parser.add_argument(
 )
 parser.add_argument("--output", type=Path)
 parser.add_argument("--cabinet-height", type=int, default=38)
+parser.add_argument("--editable-cabinet", action="store_true",
+                    help="Deja libre el hueco para el mueble paramétrico del visor.")
 parser.add_argument("--cpu", action="store_true")
 parser.add_argument(
     "--porch-layout",
@@ -116,7 +118,8 @@ if args.output is None:
         suffix = "-sin" if args.sin_pufs and args.view == "cine-sofa" else ""
         if args.neutral_light:
             suffix += "-neutra"
-        args.output = HERE / "cine" / f"{args.view}-{args.cabinet_height}{suffix}.jpg"
+        variant = "base" if args.editable_cabinet else str(args.cabinet_height)
+        args.output = HERE / "cine" / f"{args.view}-{variant}{suffix}.jpg"
     elif porch_study:
         suffix = "" if args.porch_layout == "lateral" else "-" + args.porch_layout
         args.output = (
@@ -1206,23 +1209,24 @@ def projection_cabinet():
             box("Listón", ((i-11.5)*w/72,-d+.011,(h+.058)/2),
                 (.017,.022,h-.132), oak["z"],.002)
 
-    if not cinema:
-        # Beside the porch arm of the sofa. Distance is to the front lens plane.
-        projector = study["projector"]
-        z = projector["bottom"]/100
-        with frame(-X + projector["distance"]/100, projector["centreY"]/100):
-            box("Soporte · pie", (.125,0,.018), (.35,.39,.03), black, .012)
-            rod("Soporte · columna", (.125,0,.024), (.125,0,z-.10), .027,.027, black)
-            box("Soporte · tablero", (.125,0,z-.096),
-                (projector["standDepth"]/100,projector["standWidth"]/100,.024), oak["y"], .006)
-            box("Proyector · cuerpo", (.125,0,z), (.2497,.2292,.1682), black, .024)
-            box("Proyector · tapa", (.125,0,z+.082), (.22,.203,.006), black, .003)
-            rod("Proyector · lente", (-.005,0,z), (.01,0,z), .039,.039, glass)
-            for i in range(19):
-                box("Proyector · rejilla", (.041+i*.009,-.115,z-.015),(.003,.002,.065),bark,.0006)
 
+if not args.editable_cabinet:
+    projection_cabinet()
+if not cinema:
+    # Beside the porch arm of the sofa. Distance is to the front lens plane.
+    projector = study["projector"]
+    z = projector["bottom"]/100
+    with frame(-X + projector["distance"]/100, projector["centreY"]/100):
+        box("Soporte · pie", (.125,0,.018), (.35,.39,.03), black, .012)
+        rod("Soporte · columna", (.125,0,.024), (.125,0,z-.10), .027,.027, black)
+        box("Soporte · tablero", (.125,0,z-.096),
+            (projector["standDepth"]/100,projector["standWidth"]/100,.024), oak["y"], .006)
+        box("Proyector · cuerpo", (.125,0,z), (.2497,.2292,.1682), black, .024)
+        box("Proyector · tapa", (.125,0,z+.082), (.22,.203,.006), black, .003)
+        rod("Proyector · lente", (-.005,0,z), (.01,0,z), .039,.039, glass)
+        for i in range(19):
+            box("Proyector · rejilla", (.041+i*.009,-.115,z-.015),(.003,.002,.065),bark,.0006)
 
-projection_cabinet()
 
 # Pufs pera, con seis paños, base achatada e inclinación posterior.
 def beanbag(x, y, turn, seed):

@@ -18,8 +18,8 @@ window.salonFireplace = {
       "interior": [0.04, 3.225, -178, 19, 0.397]
     },
     "cameras": {
-      "sofa": {"distance": 510, "centreY": 71, "eye": 112, "span": 580},
-      "detalle": {"distance": 280, "centreY": 155, "eye": 92, "span": 414}
+      "sofa": {"distance": 510, "centreY": 71, "eye": 112, "span": 644},
+      "detalle": {"distance": 280, "centreY": 165, "eye": 92, "span": 494}
     }
   }
 };
@@ -32,22 +32,35 @@ window.salonFireplace = {
   const {cabinet, projector} = model.cinema;
   model.centre = model.centreY + (model.mantel.width+width)/2;
   model.sizes = [75,80,85,90];
+  model.limits = {width:[80,width],depth:[20,65],height:[20,80]};
+  model.cabinetSize = choice => {
+    const dimensions={};
+    for (const [key,[min,max]] of Object.entries(model.limits)) {
+      const n=choice?.[key];
+      dimensions[key]=Number.isInteger(n) && n>=min && n<=max ? n :
+        key==="height" ? cabinet.heights[0] : cabinet[key];
+    }
+    return dimensions;
+  };
   // Only the bay dimensions are survey data. A missing sill height stays unknown.
   model.selection = (choice={}) => ({
     diagonal:model.sizes.includes(choice?.diagonal) ? choice.diagonal : projector.diagonal,
-    height:cabinet.heights.includes(choice?.height) ? choice.height : cabinet.heights[0],
+    ...model.cabinetSize(choice),
     bottom:Number.isInteger(choice?.bottom) && choice.bottom>=35 && choice.bottom<=115 ? choice.bottom : projector.bottom,
     base:Number.isFinite(choice?.base) && choice.base>=0 && choice.base<=115 ? choice.base : null,
     on:choice?.on!==false
   });
-  model.image = ({diagonal,bottom,height}) => {
+  model.image = ({diagonal,bottom,height,width=cabinet.width,depth=cabinet.depth}) => {
     const w=diagonal*2.54*16/Math.hypot(16,9), h=w*9/16;
     // A cabinet above the level bottom ray intercepts light at its front edge.
-    const shadow=Math.max(0,height-bottom)*projector.distance/(projector.distance-cabinet.depth-cabinet.setback);
-    return {w,h,top:bottom+h,shadow};
+    const scale=projector.distance/(projector.distance-depth-cabinet.setback);
+    const shadow=Math.max(0,height-bottom)*scale;
+    // A shorter cabinet may block only the middle of a wide picture.
+    const offset=(projector.centreY-model.centre)*(1-scale);
+    const left=Math.max(0,.5+(offset-width*scale/2)/w);
+    const right=Math.min(1,.5+(offset+width*scale/2)/w);
+    return {w,h,top:bottom+h,shadow,left,right};
   };
-  // Only the interactive 3D model and the study can change cabinet height.
-  model.renderedImage=choice=>model.image({...choice,height:cabinet.heights[0]});
   // A fixed test image, so that every comparison has exactly the same crop.
   function seascape() {
     const image=document.createElement("canvas");

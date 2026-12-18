@@ -177,7 +177,7 @@
       livingItem("fireplace",-2.8+hearth.depth/200,fireplace.centreY/100,mantel.width,hearth.depth,
         "Chimenea de piedra",{rotation:-90,mantel,hearth}),
       livingItem("media-cabinet",-2.8+(cabinet.setback+cabinet.depth/2)/100,axis,cabinet.width,cabinet.depth,
-        "Mueble bajo de roble",{rotation:-90,h:cabinet.heights[0]}),
+        "Mueble bajo de roble",{rotation:-90,h:cabinet.heights[0],planUnitsPerCm:.01/ground.mx}),
       livingItem("projection",-2.79,axis,fireplace.tvBay.width,1,
         "Proyección sobre la pared",{rotation:-90,elevation:true}),
       livingItem("projector",-2.8+(projector.distance+12.5)/100,projector.centreY/100,projector.standWidth,projector.standDepth,

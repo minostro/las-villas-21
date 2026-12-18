@@ -70,6 +70,13 @@ for(const height of [38,52]){
   assert(height===38 ? Math.abs(picture.min.y-50)<.05 : picture.min.y>height);
 }
 assert(boundsFor("projection",{on:false}).isEmpty());
+for(const [width,depth,height] of [[80,20,20],[123,56,61],[212,65,80]]){
+  const bounds=boundsFor("media-cabinet",{width,depth,height});
+  const size=bounds.getSize(new T.Vector3());
+  assert(Math.abs(size.x-width)<.05 && Math.abs(size.z-depth)<.05 && Math.abs(size.y-height)<.05);
+}
+assert(Math.abs(boundsFor("projection",{width:110,height:60}).min.y-50)<.05,
+  "a narrow tall cabinet leaves the sides of the image visible");
 const kitchen = context.window.FloorSurvey.rooms.cocina.model.things;
 const lower = kitchen.find(i => i.kind === "counter" && i.cutout);
 const vitrine = kitchen.find(i => i.kind === "vitrine");

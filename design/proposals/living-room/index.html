@@ -7,14 +7,16 @@
   <link rel="stylesheet" href="panorama/viewer.css"><link rel="stylesheet" href="estudio.css?v=c7292674c4"><link rel="stylesheet" href="../kitchen/selector/terra.css">
   <link rel="stylesheet" href="../kitchen/selector/paint.css?v=2fad432768"><script defer src="../kitchen/selector/paint.js?v=56fcd0050a"></script>
   <script defer src="../kitchen/selector/formas.js"></script><script defer src="../kitchen/selector/terra.js?v=6fd62a15f0"></script><script defer src="../house/render.js?v=b88f185429"></script>
-  <script defer src="../house/rooms/fireplace.js?v=3e6f6f819d"></script>
+  <link rel="stylesheet" href="mueble.css?v=16c1d7ce13"><script defer src="mueble.js?v=7ac6cfc0b9"></script>
+  <script defer src="roble.js?v=07c98fecfc"></script>
+  <script defer src="../house/rooms/fireplace.js?v=64359373a3"></script>
   <script defer src="../house/rooms/ground.js?v=5aa701836e"></script><script defer src="../../../site/angle-index/catalog.js?v=2aa6a23c76"></script>
   <script defer src="../../../site/room-tour/navigation.js?v=53d850c962"></script>
-  <script defer src="../house/rooms/gallery-paint-salon.js?v=f6a3e4a163"></script><script defer src="../kitchen/selector/gallery-photo.js?v=8ae5bf0322"></script><script defer src="estudios-foto.js?v=f2ce9be131"></script><script defer src="views.js?v=e3b4aafaf8"></script>
-  <script defer src="../house/surface-gl.js"></script><script defer src="acabados.js?v=390381368d"></script><script defer src="estudio.js?v=0dc80a98f1"></script>
+  <script defer src="../house/rooms/gallery-paint-salon.js?v=f6a3e4a163"></script><script defer src="../kitchen/selector/gallery-photo.js?v=8ae5bf0322"></script><script defer src="estudios-foto.js?v=813402bd63"></script><script defer src="views.js?v=48e58093fb"></script>
+  <script defer src="../house/surface-gl.js"></script><script defer src="acabados.js?v=bcfb49a14d"></script><script defer src="estudio.js?v=c05ac50ec5"></script>
   <script defer src="panorama/viewer.js?v=4b64a6ab84"></script>
-  <link rel="stylesheet" href="cine.css?v=68075d2df1">
-  <script defer src="cine.js?v=44390c60ad"></script>
+  <link rel="stylesheet" href="cine.css?v=2a921d5dfb">
+  <script defer src="cine.js?v=b4be21fd15"></script>
   <link rel="stylesheet" href="../../../site/room-tour/navigation.css?v=c1f39795b5">
 </head>
 <body data-page="salon">
@@ -48,6 +50,9 @@
       <section><h2 id="distribucion">Distribución</h2>
         <div class="modos"><a data-pufs="con" href="?pufs=con">Con los dos pufs</a><a data-pufs="sin" href="?pufs=sin">Sin pufs</a></div>
         <label class="cine-entry"><input id="cine-switch" type="checkbox" checked> Proyección encendida</label>
+        <details class="oak-quick"><summary>Medidas del mueble de roble</summary>
+          <div id="tour-cabinet"></div><p id="tour-gap" role="status"></p>
+        </details>
         <a class="cine-entry" href="#proyeccion">Ajustar proyección y mueble ↓</a>
         <a class="cine-entry" href="../house/index.html?vista=cine-sofa#salon">Ver desde el sofá en 3D ↗</a>
       </section>
@@ -86,13 +91,13 @@
           </div>
         </div>
         <form id="cine-controls" class="cine-controls">
+          <fieldset id="cine-dimensions"><legend>Mueble de roble</legend>
+            <div id="cine-cabinet"></div>
+            <div class="cine-sizes" id="cine-cabinets" role="group" aria-label="Alturas de referencia"></div>
+          </fieldset>
           <fieldset><legend>Imagen en la pared</legend>
             <div class="cine-sizes" id="cine-sizes"></div>
             <p id="cine-image"></p>
-          </fieldset>
-          <fieldset><legend>Mueble de roble</legend>
-            <div class="cine-sizes" id="cine-cabinets"></div>
-            <p id="cine-size"></p>
           </fieldset>
           <div>
             <label for="cine-bottom">Borde inferior de la imagen <output id="cine-height" for="cine-bottom"></output></label>

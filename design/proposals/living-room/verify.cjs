@@ -229,7 +229,7 @@ async function main() {
     assert.equal(await modal.locator("img").getAttribute("src"),await page.locator("#visita img").getAttribute("src"));
     await page.keyboard.press("Escape");
     await page.locator("#diagonal [data-modo=estudio]").click();
-    assert.match(await modal.locator("img").getAttribute("src"),/vistas\/diagonal-con\.jpg$/);
+    assert.match(await modal.locator("img").evaluate(img=>new URL(img.src).pathname),/vistas\/diagonal-con\.jpg$/);
     await page.keyboard.press("Escape");
     await page.locator("#porche [data-modo=plano]").click();
     assert.equal(await modal.locator(".camara-foto").getAttribute("transform"),"translate(426 191) rotate(180)");
@@ -287,7 +287,8 @@ async function main() {
       }
       return {floors:Object.entries(points).map(([id,xy]) => pixel(id,...xy)),
         wall:pixel("acceso",.23,.36), ceiling:pixel("acceso",.44,.16), door:pixel("acceso",.017,.719),
-        protected:[pixel("acceso",.30,.59),pixel("acceso",.49,.41),pixel("porche",.80,.86),pixel("distribuidor",.46,.61)]};
+        oak:pixel("acceso",.30,.59),
+        protected:[pixel("acceso",.14,.60),pixel("acceso",.49,.41),pixel("porche",.80,.86),pixel("distribuidor",.46,.61)]};
     }, points);
     const lightFloor = await galleryPixels();
     const projection = () => page.locator("#chimenea .estudio-capas canvas").evaluate(c=>
@@ -307,11 +308,12 @@ async function main() {
       return previous.every((v,i)=>v===rgb[i]);
     },projected);
     assert.ok(lightFloor.floors.every(rgba => rgba[3] === 255));
+    assert.equal(lightFloor.oak[3],255,"the oak cabinet has its own editable layer");
     assert.ok(lightFloor.protected.every(rgba => rgba[3] === 0), "Furniture, garden, porch and hall must stay original");
     await pickPaint(wallPaint,"Linen White"); await galleryReady();
     const linenWall = await galleryPixels();
     assert.notDeepEqual(linenWall.wall,lightFloor.wall);
-    for (const key of ["ceiling","floors","door","protected"]) assert.deepEqual(linenWall[key],lightFloor[key]);
+    for (const key of ["ceiling","floors","door","oak","protected"]) assert.deepEqual(linenWall[key],lightFloor[key]);
     await pickPaint(ceilingPaint,"Linen White"); await galleryReady();
     const linenCeiling = await galleryPixels();
     assert.notDeepEqual(linenCeiling.ceiling,linenWall.ceiling);

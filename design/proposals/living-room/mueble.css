@@ -1,0 +1,35 @@
+.oak-editor {
+  container-type: inline-size; min-width: 0; font-size: 14px;
+  --oak-accent: var(--clay, #88472e);
+}
+.oak-editor .oak-row {
+  display: grid; grid-template-columns: 3.35em minmax(0, 1fr) auto;
+  align-items: center; column-gap: 9px; min-height: 42px;
+}
+.oak-editor .oak-label { margin: 0; font-size: 14px; font-weight: 500; }
+.oak-editor .oak-range {
+  min-width: 0; width: 100%; margin: 0; height: 30px;
+  accent-color: var(--oak-accent); cursor: pointer;
+}
+.oak-exact { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; }
+.oak-editor .oak-number {
+  width: 58px; min-height: 33px; margin: 0; padding: 4px;
+  border: 1px solid var(--line); border-radius: 5px; background: white;
+  font: 500 15px/1.2 system-ui; color: var(--ink); font-variant-numeric: tabular-nums; text-align: center;
+}
+.oak-editor .oak-number:invalid { outline: 2px solid #b45b38; }
+.oak-editor .oak-space { font-size: 13px; margin: 4px 0 0; color: var(--muted); }
+#tour-gap { font-size: 13px; margin: 4px 0; }
+.oak-editor .oak-space.oak-tight, #tour-gap.oak-tight, #oak-fit.oak-tight { color: #893413; font-weight: 600; }
+.oak-editor .oak-reset {
+  font: inherit; font-size: 13px; color: var(--oak-accent); background: none;
+  padding: 3px 0; min-height: 26px; border: 0; text-decoration: underline; text-underline-offset: .2em;
+}
+@container (max-width: 224px) {
+  .oak-editor .oak-row { grid-template-columns: 1fr auto; column-gap: 2px; padding-top: 5px; }
+  .oak-editor .oak-label { font-size: 12px; }
+  .oak-editor .oak-number { width: 47px; font-size: 16px; }
+  .oak-exact { gap: 1px; }
+  .oak-range { grid-column: 1/-1; grid-row: 2; }
+}
+@media (max-width: 680px) { .oak-editor .oak-number { font-size:16px; } }

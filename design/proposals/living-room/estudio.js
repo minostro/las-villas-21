@@ -136,6 +136,7 @@
       state.cinema=selection;
       saveFloorModel();
       config.project?.();
+      planConfig.project?.();
       clearTimeout(updateGallery);
       updateGallery=setTimeout(references.updateStudies,140);
     }};

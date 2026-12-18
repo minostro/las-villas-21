@@ -287,6 +287,29 @@ test("the cabinet and projection face the projector beside the sofa in both layo
   }
 });
 
+test("the resized oak cabinet stays centred with a fixed back and leaves the source plan intact",()=>{
+  const model=survey.rooms.salon.model;
+  const shelf=cinema=>window.housePlanItems(model,{cinema,toggles:{pufs:false}}).find(i=>i.kind==="media-cabinet");
+  const base=shelf();
+  const x=p=>survey.position("salon",p)[0]*100;
+  for(const [width,depth,height] of [[80,20,20],[121,63,66],[212,65,80]]){
+    const item=shelf({width,depth,height});
+    assert.deepEqual([item.w,item.d,item.h],[width,depth,height]);
+    assert.equal(item.y,base.y);
+    assert.ok(Math.abs(x([item.x,item.y])-depth/2-x(model.outline[0])-3.2)<.01);
+  }
+  assert.deepEqual(shelf({width:213,depth:-1,height:null}),base);
+  assert.deepEqual([shelf().w,shelf().d,shelf().h],[180,36,38]);
+  assert.equal(shelf({height:52}).h,52);
+  const {cinema,centre,limits}=window.salonFireplace;
+  for(const cam of Object.values(cinema.cameras)){
+    const front=cam.distance-cinema.cabinet.setback-limits.depth[1];
+    const halfSpan=cam.span/2*front/cam.distance;
+    assert.ok(Math.abs(centre-cam.centreY)+limits.width[1]/2<halfSpan,"full width fits the frame");
+    assert.ok(cam.eye<halfSpan*9/16,"base stays in frame at maximum depth");
+  }
+});
+
 test("hiding living-room poufs leaves the table and four chairs in place",()=>{
   const model=survey.rooms.salon.model;
   const visible=pufs=>window.housePlanItems(model,{toggles:{pufs}});

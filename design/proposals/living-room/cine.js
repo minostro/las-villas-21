@@ -3,7 +3,7 @@
 (() => {
   const el = key => document.getElementById("cine-" + key);
   const wallModel=window.salonFireplace;
-  const {tvBay:bay, mantel, centreY, centre, cinema:{cabinet, sofa, cameras, projector}} = wallModel;
+  const {tvBay:bay, mantel, centreY, centre, cinema:{sofa, cameras, projector}} = wallModel;
   const {state, listen, showMedia} = window.salonCinema;
   const canvas = el("canvas"), ctx = canvas.getContext("2d");
   const W = canvas.width, H = canvas.height;
@@ -11,7 +11,14 @@
   const metres = n => (n/100).toFixed(2).replace(".", ",") + " m";
   // TK705i, 16:9, optical throw ratio 1.0–1.3. Level tabletop, no keystone.
   const lens = projector.distance, zoom = 1.3;
-  let view="sofa", {diagonal,height}=state.cinema;
+  let view="sofa", {diagonal}=state.cinema;
+  const cabinet={...wallModel.cinema.cabinet,...wallModel.cabinetSize(state.cinema)};
+  function resize(size) {
+    Object.assign(cabinet,size);
+    update();
+  }
+  const setCabinet=cabinetControls(el("cabinet"),resize);
+  const setTourCabinet=cabinetControls(document.getElementById("tour-cabinet"),resize);
   el("bottom").value=state.cinema.bottom;
   el("base").value=state.cinema.base ?? "";
   el("on").checked=state.cinema.on;
@@ -20,9 +27,8 @@
   function dimensions() {
     const bottom = el("bottom").valueAsNumber;
     const base = el("base").valueAsNumber;
-    const {w,h,top,shadow}=wallModel.image({bottom,diagonal,height});
-    const gap=bottom-height;
-    return {w,h,bottom,top,gap,shadow,base,above:(base || 0)+bay.height-top};
+    const frame=wallModel.image({...cabinet,bottom,diagonal});
+    return {...frame,bottom,gap:bottom-cabinet.height,base,above:(base || 0)+bay.height-frame.top};
   }
 
   function buttons(key, choices, unit, select) {
@@ -36,18 +42,20 @@
     }
   }
   buttons("sizes", wallModel.sizes, "″", n => diagonal=n);
-  buttons("cabinets", cabinet.heights, " cm", n => height=n);
+  buttons("cabinets", cabinet.heights, " cm de alto", n => cabinet.height=n);
   el("bay").textContent = bay.width+" × "+cm(bay.height);
 
   function describe({w,h,bottom,top,gap,base,above}) {
-    for (const [key,n] of [["sizes",diagonal],["cabinets",height]]) {
+    setCabinet(cabinet);
+    setTourCabinet(cabinet);
+    cabinetClearance(document.getElementById("tour-gap"),gap);
+    for (const [key,n] of [["sizes",diagonal],["cabinets",cabinet.height]]) {
       for (const btn of el(key).children) btn.setAttribute("aria-pressed", +btn.value === n);
     }
     document.querySelectorAll("[data-cine-view]").forEach(btn => {
       btn.setAttribute("aria-pressed", btn.dataset.cineView === view);
     });
     el("image").textContent = cm(w)+" × "+cm(h)+" · "+cm((bay.width-w)/2)+" a cada lado";
-    el("size").textContent = cabinet.width+" × "+cm(cabinet.depth)+" · ancho y fondo. El 360° y la galería muestran el mueble de 38 cm.";
     el("height").value = cm(bottom);
     el("gap").textContent = gap<0 ? "El mueble invade "+cm(-gap)+" de la imagen" :
       gap===0 ? "Sin margen sobre el mueble" : cm(gap)+" libres sobre el mueble";
@@ -75,8 +83,9 @@
       planta:"Planta orientativa · La pared de la chimenea queda arriba y el porche a la izquierda.",
       foto:"Foto de inspección · Estado original de la librería y el televisor. Los ajustes solo afectan a la propuesta."
     };
-    el("caption").textContent = captions[view];
-    canvas.setAttribute("aria-label",captions[view]+" "+el("gap").textContent+". "+el("limit").textContent);
+    const summary="Roble · "+[cabinet.width,cabinet.depth,cabinet.height].join(" × ")+" cm (ancho × fondo × alto)";
+    el("caption").textContent = photo ? captions[view] : summary+" · "+captions[view];
+    canvas.setAttribute("aria-label",el("caption").textContent+" "+el("gap").textContent+". "+el("limit").textContent);
   }
 
   function layer(w=W,h=H) {
@@ -153,15 +162,24 @@
     return {room:scene.canvas,wall:matte.canvas};
   }
 
-  function perspective({room,wall},cam,{w,h,top,shadow}) {
+  let drawCabinet;
+  function perspective({room,wall},cam,dims) {
     ctx.drawImage(room,0,0);
-    if (!el("on").checked) return;
+    if(el("on").checked) project(wall,cam,dims);
+    drawCabinet??=SalonOak.perspective(W,H);
+    ctx.drawImage(drawCabinet(cam,cabinet),0,0);
+  }
+  function project(wall,cam,{w,h,top,shadow,left:cutLeft,right:cutRight}) {
     const scale=W/cam.span;
     const left=W/2+(centre-cam.centreY-w/2)*scale, y=H/2+(cam.eye-top)*scale;
     projection.clearRect(0,0,W,H);
     projection.save();
     projection.beginPath();
     projection.rect(left,y,w*scale,(h-shadow)*scale);
+    if(shadow){
+      projection.rect(left,y+(h-shadow)*scale,w*cutLeft*scale,shadow*scale);
+      projection.rect(left+w*cutRight*scale,y+(h-shadow)*scale,w*(1-cutRight)*scale,shadow*scale);
+    }
     projection.clip();
     projection.drawImage(sample,left,y,w*scale,h*scale);
     projection.globalCompositeOperation="destination-in";
@@ -174,6 +192,7 @@
   }
 
   function elevation({w,h,bottom,top,gap,base}) {
+    const {height}=cabinet;
     const start=base || 0, known=Number.isFinite(base);
     const s=625/Math.max(start+bay.height,top), centreX=620, floor=761;
     const x=u=>centreX+u*s, y=z=>floor-z*s;
@@ -205,17 +224,20 @@
     ctx.fillStyle="#75472d"; ctx.fillRect(a+18,y(height),b-a-36,height*s);
     ctx.fillStyle="#cf955e"; ctx.fillRect(a,y(height),b-a,(height-6)*s);
     ctx.fillStyle="#935d36";
-    for(let i=0;i<24;i++) ctx.fillRect(x(cabinet.width*(i-12)/72),y(height)+6,4,(height-6)*s-12);
-    label(cm(cabinet.width),x(-cabinet.width/3),y(height/2)+2,26,"#382616");
+    const slats=Math.round(cabinet.width/7.5);
+    for(let i=0;i<slats;i++) ctx.fillRect(x(cabinet.width*((i+.5)/slats-.5)/3)-.85*s,y(height)+6,1.7*s,(height-6)*s-12);
     if(gap<0) {
-      ctx.fillStyle="#ac3728cf"; ctx.fillRect(x(-w/2),y(height),w*s,-gap*s);
+      const overlap=Math.min(w,cabinet.width);
+      ctx.fillStyle="#ac3728cf"; ctx.fillRect(x(-overlap/2),y(height),overlap*s,-gap*s);
     }
     ctx.setLineDash([10,8]);
     ctx.strokeRect(left,y(start+bay.height),bay.width*s,bay.height*s);
     ctx.setLineDash([]);
     dimension(left-30,floor,right+45,floor);
     dimension(right+30,floor,right+30,y(bottom));
-    label(known ? "Inicio del hueco a "+cm(base)+" del suelo" : "Inicio sin medir · Se ilustra desde el suelo",centreX,836,30,clay);
+    dimension(a,floor+24,b,floor+24);
+    label("Mueble de "+cm(cabinet.width)+" · "+cm((bay.width-cabinet.width)/2)+" a cada lado",centreX,824,27);
+    label(known ? "Inicio del hueco a "+cm(base)+" del suelo" : "Inicio sin medir · Se ilustra desde el suelo",centreX,868,27,clay);
     const col=1330;
     for(const [i,[key,value]] of [
       ["Borde superior",cm(top)], ["Borde inferior",cm(bottom)],
@@ -258,7 +280,6 @@
     block(x(centreY),y(mantel.depth/2),mantel.width*s,mantel.depth*s,"#d7cbb9",ink);
     block(x(centreY),y(12),123*s,24*s,"#847665");
     block(axis,y(cabinet.depth/2+cabinet.setback),cabinet.width*s,cabinet.depth*s,"#d19a63",clay);
-    text("Roble",axis,y(27),22,ink,true);
     block(x(sofa.centreY),y(sofa.centreFromWall),sofa.width*s,sofa.depth*s,"#d7ccbd","#9b9080",24);
     for (const seat of [-1,0,1]) {
       block(x(sofa.centreY+seat*92),y(498),90*s,65*s,"#f6f2ea","#b2a895",14);
@@ -281,6 +302,9 @@
       ctx.lineTo(axis+w*s/2,y(0)); ctx.fill();
       line(axis-w*s/2,y(0),axis+w*s/2,y(0),gap<=0?clay:gold,10);
     }
+    const front=cabinet.setback+cabinet.depth;
+    text("Roble",axis,y(cabinet.setback+cabinet.depth/2)+7,22,ink,true);
+    text(cabinet.width+" × "+cm(cabinet.depth),axis,y(front)+32,23,ink,true);
     block(device,y(lens+12.5),projector.standWidth*s,projector.standDepth*s,"#c1b099",ink,8);
     block(device,y(lens+12.5),23*s,25*s,ink,null,4);
     block(device,y(lens),18,9,gold,null,4);
@@ -307,7 +331,7 @@
   let currentKey, ready, revision=0;
   async function update() {
     const ticket=++revision, dims=dimensions();
-    const selection=wallModel.selection({diagonal,height,bottom:dims.bottom,base:dims.base,on:el("on").checked});
+    const selection=wallModel.selection({...cabinet,diagonal,bottom:dims.bottom,base:dims.base,on:el("on").checked});
     el("switch").checked=selection.on;
     if (JSON.stringify(state.cinema)!==JSON.stringify(selection)) window.salonCinema.select(selection);
     describe(dims);
@@ -319,7 +343,7 @@
     else if(view==="alzado") elevation(dims);
     else {
       const cam=cameras[view];
-      const stem="cine-"+view+"-"+height+(view==="sofa" && state.layout==="sin" ? "-sin" : "");
+      const stem="cine-"+view+"-base"+(view==="sofa" && state.layout==="sin" ? "-sin" : "");
       const key=JSON.stringify([stem,state.floor,state.paint,state.light]);
       if(key!==currentKey) {
         currentKey=key;
@@ -362,13 +386,13 @@
   };
   el("export").onclick=()=>{
     const a=document.createElement("a");
-    a.download="salon-"+view+"-"+(el("on").checked || view==="alzado" ? diagonal+"in" : "apagado")+"-"+height+"cm.jpg";
+    a.download="salon-"+view+"-"+(el("on").checked || view==="alzado" ? diagonal+"in" : "apagado")+"-"+cabinet.width+"x"+cabinet.depth+"x"+cabinet.height+"cm.jpg";
     a.href=canvas.toDataURL("image/jpeg",.97);
     a.click();
   };
   el("controls").onsubmit=evt=>evt.preventDefault();
   el("controls").onreset=()=>{
-    diagonal=projector.diagonal; height=cabinet.heights[0]; view="sofa"; el("on").checked=true;
+    diagonal=projector.diagonal; Object.assign(cabinet,wallModel.cabinetSize()); view="sofa"; el("on").checked=true;
     requestAnimationFrame(update);
   };
   el("switch").oninput=()=>{el("on").checked=el("switch").checked; update();};

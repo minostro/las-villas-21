@@ -178,7 +178,7 @@ function livingRoomReferences(state,selectPaint,saveFloorModel) {
     row.className = "vistas-comparadas";
     const modeled=window.salonFireplace.cinema.gallery[view.id];
     const study = modeled ? "Modelo 3D" : "Estudio de diseño";
-    const path = modeled ? "panorama/vistas/"+view.id+"-con.jpg" : "images/"+view.id+".webp";
+    const path = modeled ? SalonPhotoStudies.galleryAsset(view.id+"-con.jpg") : "images/"+view.id+".webp";
     const photo = studies.frame(view.id, image(path, view.name + " · " + study));
     row.append(
       photoFigure("Foto original", image(view.image, view.name + " · " + view.source[0]), view.name, "original",view.image.slice(root.length)),
@@ -201,7 +201,7 @@ function livingRoomReferences(state,selectPaint,saveFloorModel) {
       link.href = "#hueco-tv";
       link.textContent = "Medidas del hueco de TV · " + width + " × " + height + " cm";
       actions.append(link, action("Ver imagen 3D con luz cálida", () =>
-        showMedia("Chimenea · Propuesta con luz cálida", image("panorama/modelo-chimenea.jpg",
+        showMedia("Chimenea · Propuesta con luz cálida · Mueble inicial de 180 × 36 × 38 cm", image("panorama/modelo-chimenea.jpg",
           "Repisa despejada y mueble bajo de roble en el lado del porche"))));
     }
     if (view.dossier) {

@@ -357,8 +357,24 @@
   },RoomPaint.balusterTones);
   const tiledRiser=button("Revestimiento",()=>change(()=>{settings.riserPaint=null;}));
   $("riser-choices").querySelector(".paint-chips").append(tiledRiser);
+  let resizeTimer;
+  const writeCabinet=cabinetControls($("room-cabinet"),size=>{
+    const {cinema,toggles}=roomSettings("salon");
+    salonLayout={cinema:{...cinema,...size},toggles};
+    showSize(salonLayout.cinema);
+    remember();
+    // Keep the live controls in place while the room geometry rebuilds.
+    $("save-model").disabled=true;
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(refresh,90);
+  });
+  function showSize(cinema){
+    writeCabinet(cinema);
+    cabinetClearance($("oak-fit"),cinema.bottom-cinema.height);
+  }
   function renderTools(view) {
     const projectionRoom=room.id==="salon" && modelMode==="room" && !original;
+    $("oak-section").hidden=!projectionRoom;
     $("stair-finishes").hidden=!room.treadWoods;
     if(room.treadWoods){
       const finish=(key,label)=>button(label,()=>change(()=>{settings.stairWood=key;}),settings.stairWood===key);
@@ -437,10 +453,11 @@
     $("objects").replaceChildren();$("objects").hidden=!(room.toggles?.length);
     if(projectionRoom){
       const {cinema,toggles}=roomSettings("salon");
+      showSize(cinema);
       $("objects").hidden=false;
       $("objects").append(node("h2","Distribución"),
-        checkbox("Proyección encendida",cinema.on,on=>change(()=>{salonLayout={cinema:{...cinema,on},toggles};})),
-        checkbox("Dos pufs",toggles.pufs,pufs=>change(()=>{salonLayout={cinema,toggles:{pufs}};})),
+        checkbox("Proyección encendida",cinema.on,on=>change(()=>{salonLayout={cinema:{...roomSettings("salon").cinema,on},toggles};})),
+        checkbox("Dos pufs",toggles.pufs,pufs=>change(()=>{salonLayout={cinema:roomSettings("salon").cinema,toggles:{pufs}};})),
         node("p",cinema.diagonal+"″ · Mueble de roble de "+cinema.height+" cm de alto."));
     }else if(room.toggles?.length) {
       $("objects").append(node("h2","Elementos"));
@@ -508,6 +525,7 @@
   $("photo-size").onclick=()=>{expandVisit=!expandVisit;updateVisitSize();};
   window.addEventListener("resize",updateVisitSize);
   function refresh() {
+    clearTimeout(resizeTimer);
     const ticket=++version,view=currentView();
     const level=modelMode==="level", floor=survey(room.id)?.level;
     const title=level?FloorSurvey.levels[floor].name:room.name;
@@ -517,7 +535,7 @@
     $("title").textContent=title;
     $("brief").textContent=level?"Selecciona una estancia en la planta o en la lista para entrar. Los acabados, las fotos y las medidas corresponden a "+room.name+".":
       room.id==="salon" && modelMode==="room" && !original
-        ?"El BenQ TK705i está junto al brazo del sofá más cercano al porche. Gira la vista para ver el soporte o elige «Ajustar proyección» para cambiar el tamaño de la imagen y la altura del mueble."
+        ?"El BenQ TK705i está junto al brazo del sofá más cercano al porche. Cambia el ancho, el fondo y el alto en «Mueble de roble». Para probar otro tamaño de imagen, elige «Ajustar proyección»."
         :room.brief;
     VillaNav.update(room.id,level);
     const url=new URL(location.href);
@@ -645,7 +663,10 @@
     original=!original;
     refresh();
   };
-  $("reset").onclick=()=>change(()=>{settings=normalize(room);});
+  $("reset").onclick=()=>change(()=>{
+    settings=normalize(room);
+    if(room.id==="salon" && modelMode==="room")salonLayout={cinema:window.salonFireplace.selection(),toggles:{pufs:true}};
+  });
   for(const btn of document.querySelectorAll(".expand"))btn.onclick=()=>{
     zoomTarget=btn.dataset.target;const src=$(zoomTarget),dst=$("large");dst.width=src.width;dst.height=src.height;dst.getContext("2d").drawImage(src,0,0);
     if(zoomTarget==="current" && !modelMode && !sphere){

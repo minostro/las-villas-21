@@ -1,5 +1,9 @@
 .cine-entry { display: block; margin-top: 10px; font-weight: 600; color: var(--clay); }
 #cine-switch { accent-color: var(--clay); margin: 0; }
+.oak-quick { margin-top: 10px; font-size: 14px; }
+.oak-quick summary { cursor: pointer; font-weight: 600; }
+#cine-cabinets { margin-top: 6px; }
+.cine-preview { align-self: start; position: sticky; top: 8px; }
 #proyeccion { margin-block: 24px; padding-top: 24px; }
 .cine-head, .cine-bar, .cine-controls label {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -45,7 +49,12 @@
 #cine-plan { padding: 0; min-height: 0; border: none; text-decoration: underline; text-underline-offset: .24em; }
 @media (max-width: 890px) {
   .cine-body { grid-template-columns: 1fr; }
+  .cine-preview { background: var(--paper,#faf8f2); z-index: 1; top: 0; padding-block: 6px; }
+  #cine-dimensions { grid-row: span 3; }
   .cine-controls { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 16px 0 0; border: 0; border-top: 1px solid var(--line); }
+}
+@media (max-height: 650px), (min-width:621px) and (max-width:890px) {
+  .cine-preview { position: static; }
 }
 @media (max-width: 620px) {
   .cine-info, .cine-controls { grid-template-columns: 1fr; }

@@ -10,7 +10,7 @@ const SalonFinishes = (() => {
     return paint ? paints.get(paint).rgb.map((v, i) => v / original[i] - 1) : [0, 0, 0];
   }
   const {tileLight, sampler, tile, screenProgram} = RoomSurfaceGL;
-  const shader = tileLight + `
+  const shader = tileLight + SalonOak.shader + `
     uniform sampler2D surfaceMap, floorTile, paintMap;
     uniform vec3 wallGain, ceilingGain;
     uniform bool customPaint;
@@ -18,7 +18,7 @@ const SalonFinishes = (() => {
     uniform vec3 eye;
     uniform sampler2D projectionArt;
     uniform vec4 projectionRect;
-    uniform float projectionCut;
+    uniform vec3 projectionCut;
     uniform bool planView, customFloor;
     vec3 finishedSurface(vec2 uv, vec3 base) {
       if (customPaint) {
@@ -33,19 +33,19 @@ const SalonFinishes = (() => {
       if (!planView && projectionRect.z>0. && direction.x<-.001) {
         vec2 wall = eye.yz + direction.yz*((-2.8-eye.x)/direction.x);
         vec2 pixel = (wall-projectionRect.xy)/projectionRect.zw;
-        if (pixel.x>=0. && pixel.x<=1. && pixel.y>=projectionCut && pixel.y<=1.) {
+        bool blocked=pixel.x>=projectionCut.x && pixel.x<=projectionCut.y && pixel.y<projectionCut.z;
+        if (pixel.x>=0. && pixel.x<=1. && pixel.y>=0. && pixel.y<=1. && !blocked) {
           vec3 art=texture2D(projectionArt,vec2(pixel.x,1.-pixel.y)).rgb;
           base=mix(base,art,.87*texture2D(paintMap,uv).r);
         }
       }
-      if (!customFloor) return base;
       vec3 surface = texture2D(surfaceMap, uv).rgb;
       vec3 origin = eye;
       if (planView) {
         origin = vec3((uv.x - 0.5) * 7.65 / 1.16, 0.06 + (0.5 - uv.y) * 7.65, 8.0);
         direction = vec3(0., 0., -1.);
       }
-      if (surface.r > 0.01 && direction.z < -0.0001) {
+      if (customFloor && surface.r > 0.01 && direction.z < -0.0001) {
         vec2 point = origin.xy + direction.xy * ((0.0037 - origin.z) / direction.z);
         vec3 tile = texture2D(floorTile, point / floorRepeat).rgb;
         // The blue channel is the rendered brightness of the original TA018 in 2B.
@@ -53,11 +53,12 @@ const SalonFinishes = (() => {
         // The official 2B sample has a linear luminance of about 0.50.
         base = mix(base, litClay(tile, surface.b), surface.r);
       }
-      return base;
+      vec4 oak=oakLayer(origin,direction);
+      return oak.rgb+base*(1.-oak.a);
     }`;
   const offlineLoads = new Map(), directory = "panorama/estudio/";
   // Keep panoramas and their geometry masks on the same furniture revision.
-  const asset = name => directory + name + (location.protocol==="file:" ? "" : "?v=cine-sofa");
+  const asset = name => directory + name + (location.protocol==="file:" ? "" : "?v=roble");
   async function photo(stem, kind) {
     const geometry = kind === "paint" ? stem.replace(/-neutra$/, "") : stem;
     let source = asset(geometry + {image:".jpg", mask:".webp", paint:".paint.webp"}[kind]);
@@ -84,18 +85,18 @@ const SalonFinishes = (() => {
     const setFloor = sampler(gl, program, "floorTile", 2, true);
     const plan = Boolean(setPlanBase);
     const setPaint = !plan && sampler(gl, program, "paintMap", 3, false);
-    if (!plan) {
-      const model=window.salonFireplace;
-      sampler(gl,program,"projectionArt",4,false)(model.art());
-      config.project=()=>{
-        const choice=config.state.cinema;
-        const {w,h,shadow}=model.renderedImage(choice);
-        gl.uniform4f(uniform("projectionRect"),(model.centre-w/2)/100,choice.bottom/100,choice.on?w/100:0,h/100);
-        gl.uniform1f(uniform("projectionCut"),shadow/h);
-        redraw();
-      };
-      config.project();
-    }
+    const model=window.salonFireplace;
+    const setOak=SalonOak.bind(gl,program);
+    if (!plan) sampler(gl,program,"projectionArt",4,false)(model.art());
+    config.project=()=>{
+      const choice=config.state.cinema;
+      const {w,h,shadow,left,right}=model.image(choice);
+      setOak(choice,plan?1300:800);
+      gl.uniform4f(uniform("projectionRect"),(model.centre-w/2)/100,choice.bottom/100,choice.on?w/100:0,h/100);
+      gl.uniform3f(uniform("projectionCut"),left,right,shadow/h);
+      redraw();
+    };
+    config.project();
     const usePaint = uniform("customPaint"), wallGain = uniform("wallGain"), ceilingGain = uniform("ceilingGain");
     let paintMask, uploadedPaintMask;
     const eye = uniform("eye");

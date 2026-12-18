@@ -737,8 +737,8 @@
     sink(b,{w:54,d:42,base:h});
     faucet(b,0,h,-24,22,20);
   }
-  function mediaCabinet(b,{w,d},room,state) {
-    const h=window.salonFireplace.selection(state?.cinema).height;
+  function mediaCabinet(b,item,room,state) {
+    const {width:w,depth:d,height:h}=window.salonFireplace.cabinetSize(state?.cinema??{width:item.w,depth:item.d,height:item.h});
     b.box(w-19,6.6,d-12,0,3.3,0,"walnut",.4);
     b.box(w-1.8,h-6.8,d-2.5,0,(h+6.4)/2,-1.25,"ink",.3);
     for(const y of [7.6,h-1.2]) b.box(w,2.4,d,0,y,0,"oak",.5);
@@ -746,7 +746,8 @@
       b.box(2.3,h-11.2,d,(w/2-1.15)*side,(h+5.8)/2,0,"oak",.35);
       b.box(w/3-3.2,h-13.2,2.2,(w/3-1.1)*side,(h+5.8)/2,d/2-1.1,"oak",.25);
     }
-    for(let i=0;i<24;i++) b.box(1.7,h-13.2,2.2,(i-11.5)*w/72,(h+5.8)/2,d/2-1.1,"oak",.2);
+    const count=Math.round(w/7.5), pitch=w/(3*count);
+    for(let i=0;i<count;i++) b.box(1.7,h-13.2,2.2,(i+.5-count/2)*pitch,(h+5.8)/2,d/2-1.1,"oak",.2);
   }
   function projector(b,{w,d},room,state) {
     const {bottom:y,on}=window.salonFireplace.selection(state?.cinema);
@@ -761,13 +762,7 @@
   function projection(b,item,room,state) {
     const model=window.salonFireplace, choice=model.selection(state?.cinema);
     if(!choice.on)return;
-    const {w,h,shadow}=model.image(choice), T=b.T;
-    const surface=acquire(resources(T).geometry,"projection/"+[w,h,shadow],()=>{
-      const g=new T.PlaneGeometry(w,h-shadow);
-      const uv=g.attributes.uv;
-      for(let i=0;i<uv.count;i++) if(uv.getY(i)===0) uv.setY(i,shadow/h);
-      return g;
-    });
+    const {w,h,shadow,left,right}=model.image(choice), T=b.T;
     const art=acquire(resources(T).materials,"projection",()=>{
       const map=typeof document==="undefined"?null:acquire(resources(T).textures,"projection",()=>{
         const tex=new T.CanvasTexture(model.art());
@@ -776,9 +771,22 @@
       });
       return new T.MeshBasicMaterial({map,toneMapped:false,transparent:true,opacity:.87,depthWrite:false});
     });
-    const image=new T.Mesh(surface,art);
-    image.position.y=choice.bottom+(h+shadow)/2;
-    b.group.add(image);
+    function strip(start,end,cut) {
+      if(end<=start)return;
+      const surface=acquire(resources(T).geometry,"projection/"+[w,h,start,end,cut],()=>{
+        const g=new T.PlaneGeometry(w*(end-start),h-cut),uv=g.attributes.uv;
+        for(let i=0;i<uv.count;i++){
+          uv.setX(i,uv.getX(i)===0?start:end);
+          if(uv.getY(i)===0)uv.setY(i,cut/h);
+        }
+        return g;
+      });
+      const image=new T.Mesh(surface,art);
+      image.position.set(w*(start+end-1)/2,choice.bottom+(h+cut)/2,0);
+      b.group.add(image);
+    }
+    if(!shadow) strip(0,1,0);
+    else { strip(0,left,0);strip(left,right,shadow);strip(right,1,0); }
   }
   function fireplace(b,{d,mantel,hearth}) {
     const back=-d/2, opening=111;
