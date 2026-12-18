@@ -71,6 +71,8 @@ const base = process.argv[2] || pathToFileURL(__dirname + '/').href;
       assert.equal(await page.locator('dialog svg').count(),1);
       await click('#close');
       await click('#lang');
+      // The new document can have its URL before the deferred viewer has run.
+      await page.waitForLoadState('domcontentloaded');
       await checkPair('JL','whole');
       assert.notEqual(await page.locator('html').getAttribute('lang'),lang);
       await page.setViewportSize({width:320,height:710});
