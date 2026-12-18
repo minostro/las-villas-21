@@ -532,7 +532,23 @@ const visitCatalog = {
           "name": "Rincón del estar junto al ventanal",
           "image": "site/video-stills/index/IMG_2962-36s-rincon-ventanal.jpg",
           "video": 2962,
-          "time": 36
+          "time": 36,
+          "proposal": "design/proposals/living-room/rincon/index.html#FE/service",
+          "proposalLabel": "Librería D+ · vista aproximada"
+        },
+        {
+          "name": "Desde el salón hacia el equipo de música junto a la cocina",
+          "image": "site/video-stills/living-room/2962-003-equipo.jpg",
+          "video": 2962,
+          "time": 3,
+          "proposal": "design/proposals/living-room/rincon/index.html#JK/place",
+          "proposalLabel": "Posibles ubicaciones del radiador"
+        },
+        {
+          "name": "Detalle del radiador detrás del frente de madera junto al ventanal",
+          "image": "site/video-stills/living-room/2962-041-radiador.jpg",
+          "video": 2962,
+          "time": 41
         },
         {
           "name": "A lo largo de la mesa del comedor hacia el ventanal",

@@ -1,0 +1,37 @@
+{
+  "units": "cm",
+  "evidence": "IMG_2962.mp4 00:34\u201300:42. The white radiator is behind the wooden cover under the small painting. Design studies omit the box. Appliance dimensions and mounting offsets are estimated. The clear span beside the proposed sofa is 250.5 cm.",
+  "radiator": {
+    "fromCorner": 35,
+    "width": 100,
+    "height": 60,
+    "depth": 14
+  },
+  "sofaShift": {
+    "towardFireplace": 35,
+    "towardDining": 46
+  },
+  "lowUnit": {
+    "fromBackWall": 87,
+    "fromSideWall": 53.5,
+    "width": 96,
+    "depth": 50,
+    "height": 75,
+    "travel": 44
+  },
+  "shelves": {
+    "width": 149.5,
+    "returnLength": 84,
+    "depth": 24,
+    "bottom": 110,
+    "spacing": 35.5
+  },
+  "farRight": {
+    "fromDiningCorner": 25,
+    "fromBackWall": 14,
+    "fromSideWall": 7.5,
+    "shelfWidth": 103.5,
+    "bottom": 74.7,
+    "lensOffset": 20
+  }
+}

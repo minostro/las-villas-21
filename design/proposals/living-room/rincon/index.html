@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Villa 21 · Radiador y librería para el proyector</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="es.js"></script>
+<script defer src="viewer.js"></script>
+</head>
+<body>
+<main>
+<header><a href="../index.html#proyeccion"><b>← Villa 21</b></a><span>Salón &nbsp; / &nbsp; Jardín</span><a id="lang" lang="en" href="en.html">English</a></header>
+<div class="band">
+<h1 id="heading">Posición del radiador</h1>
+<div class="controls main" role="group" aria-label="Estudio de diseño">
+<button id="heat">Radiador</button><button id="oak">Librería D+</button><button id="archive" aria-expanded="false" aria-controls="earlier">Diseños previos</button>
+</div>
+</div>
+<div class="locations" id="positions">
+<div role="group" aria-label="Comparar posiciones"><small>Comparar posiciones</small><div class="controls"><button data-layout="JK">A la vista</button><button data-layout="LM">Frente de roble</button></div></div>
+<div role="group" aria-label="Comparar acabados"><small>Comparar acabados</small><div class="controls"><button data-layout="JL">Centrado</button><button data-layout="KM">A la derecha</button></div></div>
+</div>
+<div class="locations" id="bookcase" hidden>
+<div role="group" aria-label="Ubicación del radiador"><small>Rincón del sofá</small><div class="controls"><button data-layout="EG">Antes y después</button></div></div>
+<div role="group" aria-label="Bandeja del proyector"><small>Posición de la bandeja</small><div class="controls"><button data-layout="HG">Con traslado</button><button data-layout="FE">Sin traslado</button></div></div>
+</div>
+<section id="earlier" hidden>
+<div class="controls" role="group" aria-label="Diseños previos">
+<button data-layout="D">D · En L</button><button data-layout="C">C · Alta</button><button data-layout="B">B · Media</button><button data-layout="A">A · Baja</button><button data-layout="CD">C + D</button><button data-layout="AB">A + B</button><button data-layout="ABCD">Las cuatro</button><button data-layout="0">Soporte</button>
+</div>
+<p>Estos primeros diseños se hicieron antes de comprobar dónde estaba el radiador y omiten el cubrerradiador. La librería D+ incorpora una bandeja para el proyector.</p>
+</section>
+<nav aria-label="Vista">
+<button data-view="place" data-heat>Frontal</button><button data-view="angle" data-heat>Desde el sofá</button><button data-view="finish" data-heat>Detalle</button><button data-view="wall" data-heat>Salón</button>
+<button data-view="full" data-original>Rincón</button><button data-view="whole" data-new>Planta</button><button data-view="service" data-book>Radiador</button><button data-view="plan" data-original>Cotas</button><button data-view="room" data-original>Proyector</button><button data-view="open" data-original>Cajones</button><button data-view="wide" data-original>Sofá</button><button data-view="reverse" data-book>Desde la cortina</button>
+</nav>
+<div id="pair" aria-live="polite"></div>
+<section id="info">
+<div class="notes" id="radiatorNotes">
+<div><small>Posición preferida</small><p>En el modelo, centrar el radiador blanco en los 250,5 cm que quedan entre el brazo del sofá y la pared del lado de la cocina. Su eje quedaría a unos 125 cm de la esquina, sea cual sea el ancho del radiador.</p></div>
+<div><small>A la vista o con un frente</small><p>El radiador blanco se integra en la pared y deja la válvula accesible. El frente desmontable de roble repite el acabado de los cajones. Los laterales y las partes superior e inferior quedan abiertos. Conviene confirmar con el instalador la circulación del aire, la potencia y las fijaciones.</p></div>
+</div>
+<div class="notes" id="shelfNotes" hidden>
+<div><small>Espacio recuperado</small><p>Trasladar el radiador al comedor permite acercar la librería 73 cm a la pared. El sofá retrocede 35 cm y se acerca 46 cm a las cortinas. Las dos posiciones del comedor permiten esta distribución.</p></div>
+<div><small>Bandeja del proyector</small><p>El BenQ descansa sobre una bandeja extraíble de 44 cm de recorrido con pasacables. Guárdalo apagado. Para usarlo, saca la bandeja por completo y deja libres las rejillas. Consulta con el carpintero la carga de las guías, la estabilidad y la holgura del cable.</p></div>
+</div>
+<details id="check">
+<summary>Comprobar el espacio con las medidas de tu radiador</summary>
+<p>Mide el cuerpo del radiador sin el mueble y el fondo total desde la pared. Para la posición actual, mide desde la esquina de la cortina hasta el borde más cercano del radiador. Los cálculos se actualizan al introducir las medidas. Los dibujos conservan las estimaciones originales.</p>
+<form id="fit">
+<label>Ancho (cm)<input id="rw" type="number" min="1" max="663" step="any" required value="100"></label>
+<label>Fondo (cm)<input id="rd" type="number" min="1" max="560" step="any" required value="14"></label>
+<label>Alto (cm)<input id="rh" type="number" min="1" max="268" step="any" required value="60"></label>
+<label>Desde la esquina (cm)<input id="rc" type="number" min="0" max="663" step="any" required value="35"></label>
+<label>Del sofá a la pared (cm)<input id="span" type="number" min="1" max="663" step="any" required value="250.5"></label>
+<button type="reset">Restablecer</button>
+</form>
+<div id="results" aria-live="polite"></div>
+<p>Los huecos laterales excluyen las válvulas y las tuberías. El frente añade 5 cm a cada lado y unos 9 cm de fondo. Antes de decidir, comprueba dónde van las sillas, las conexiones de calefacción y el giro de la puerta de la cocina.</p>
+</details>
+</section>
+<details id="evidence">
+<summary>Comparar con el salón original</summary>
+<p>Recorrido IMG_2962. Las vistas son reconstrucciones con medidas estimadas. Pulsa sobre un fotograma para ampliarlo.</p>
+<div class="references">
+<figure><button class="photo"><img loading="lazy" src="../../../../site/video-stills/living-room/2962-003-equipo.jpg" alt="Equipo de música junto a la cocina"></button><figcaption>Equipo de música junto a la cocina<a href="../../../../site/walkthroughs/IMG_2962.mp4#t=3">IMG_2962 · 00:03</a></figcaption></figure>
+<figure><button class="photo"><img loading="lazy" src="../../../../site/video-stills/index/IMG_2962-36s-rincon-ventanal.jpg" alt="Posición actual junto a las cortinas"></button><figcaption>Posición actual junto a las cortinas<a href="../../../../site/walkthroughs/IMG_2962.mp4#t=36">IMG_2962 · 00:36</a></figcaption></figure>
+<figure><button class="photo"><img loading="lazy" src="../../../../site/video-stills/living-room/2962-041-radiador.jpg" alt="Radiador tras el frente de madera"></button><figcaption>Radiador tras el frente de madera<a href="../../../../site/walkthroughs/IMG_2962.mp4#t=41">IMG_2962 · 00:41</a></figcaption></figure>
+</div></details>
+<footer>
+<div><small>Referencias y estimaciones</small><p>En el minuto 00:41 de IMG_2962 se abre el frente de madera y se ven las aletas blancas. Se ha supuesto un radiador de 100 × 60 cm que sobresale 14 cm de la pared. Las tuberías son orientativas. En el segundo 00:03 se ve el equipo de música en el comedor. Las propuestas de traslado dejan esa zona libre.</p></div>
+<div id="optical"><small>BenQ TK705i</small><p>Para una imagen de 80″, BenQ indica entre 1,77 y 2,30 m de distancia a la pared. En ambas variantes de la librería, la lente queda más lejos. Prueba la reducción digital y la alineación en la pared de 2,12 m antes de encargar el mueble. <a href="https://esupportdownload.benq.com/esupport/PROJECTOR%20FOR%20CONSUMER/UserManual/TK705i/TK705i_UM_EN_260325140332.pdf#page=29" rel="noreferrer" target="_blank">Tabla de proyección</a> · <a href="https://esupportdownload.benq.com/esupport/PROJECTOR%20FOR%20CONSUMER/UserManual/TK705i/TK705i_UM_EN_260325140332.pdf#page=11" rel="noreferrer" target="_blank">Ventilación</a></p></div>
+<div id="heating"><small>Antes de mover el radiador</small><p>Ambas posiciones liberan el rincón de la cortina para la librería en L. Pide al instalador que confirme el recorrido de las tuberías y la potencia antes de decidir el traslado. Un frente puede reducir la emisión de calor. <a href="https://www.stelrad.com/news-events/blog/do-radiator-covers-block-heat/" target="_blank" rel="noreferrer">Guía de Stelrad sobre cubrerradiadores</a></p></div>
+</footer>
+</main>
+<dialog aria-labelledby="detail-title"><section><span id="detail-title"></span><button id="close">Cerrar ×</button></section><div></div></dialog>
+</body>
+</html>

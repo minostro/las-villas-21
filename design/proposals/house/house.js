@@ -426,6 +426,7 @@
       modes.push(button("Modelo 360°",()=>location.assign("../living-room/index.html")),
         button("Proyección en 3D",()=>setModel("room",record.cameras.findIndex(c=>c.id==="cine-sofa")),modelMode==="room"),
         button("Ajustar proyección",()=>location.assign("../living-room/index.html#proyeccion")),
+        button("Radiador y librería D+",()=>location.assign("../living-room/rincon/index.html")),
         button("Planta en 3D",()=>setRoom("vestibulo","level")),button("Fotografías",()=>setModel(""),!modelMode));
     }else if(record){
       if(room.id!=="porche")modes.push(button("Modelo 360°",()=>setModel("room"),modelMode==="room"));

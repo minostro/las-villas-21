@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Villa 21 · Radiator and projector bookcase</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="en.js"></script>
+<script defer src="viewer.js"></script>
+</head>
+<body>
+<main>
+<header><a href="../index.html#proyeccion"><b>← Villa 21</b></a><span>Salón &nbsp; / &nbsp; Garden</span><a id="lang" lang="es" href="index.html">Español</a></header>
+<div class="band">
+<h1 id="heading">Radiator placement</h1>
+<div class="controls main" role="group" aria-label="Design study">
+<button id="heat">Radiator</button><button id="oak">D+ bookcase</button><button id="archive" aria-expanded="false" aria-controls="earlier">Earlier designs</button>
+</div>
+</div>
+<div class="locations" id="positions">
+<div role="group" aria-label="Compare positions"><small>Compare positions</small><div class="controls"><button data-layout="JK">Exposed</button><button data-layout="LM">Oak screen</button></div></div>
+<div role="group" aria-label="Compare finishes"><small>Compare finishes</small><div class="controls"><button data-layout="JL">Centered</button><button data-layout="KM">Far right</button></div></div>
+</div>
+<div class="locations" id="bookcase" hidden>
+<div role="group" aria-label="Radiator location"><small>Compare corners</small><div class="controls"><button data-layout="EG">Before &amp; after move</button></div></div>
+<div role="group" aria-label="Projector tray"><small>Compare tray positions</small><div class="controls"><button data-layout="HG">Radiator moved</button><button data-layout="FE">Radiator kept</button></div></div>
+</div>
+<section id="earlier" hidden>
+<div class="controls" role="group" aria-label="Earlier studies">
+<button data-layout="D">D · L-shape</button><button data-layout="C">C · Tall</button><button data-layout="B">B · Mid</button><button data-layout="A">A · Low</button><button data-layout="CD">C + D</button><button data-layout="AB">A + B</button><button data-layout="ABCD">All four</button><button data-layout="0">Stand</button>
+</div>
+<p>These earlier studies predate the radiator check and omit the cover. Choose D+ bookcase for the integrated projector shelf.</p>
+</section>
+<nav aria-label="View">
+<button data-view="place" data-heat>Front</button><button data-view="angle" data-heat>From the sofa</button><button data-view="finish" data-heat>Detail</button><button data-view="wall" data-heat>Room</button>
+<button data-view="full" data-original>Corner</button><button data-view="whole" data-new>Floor plan</button><button data-view="service" data-book>Radiator</button><button data-view="plan" data-original>Dimensions</button><button data-view="room" data-original>Projector</button><button data-view="open" data-original>Drawers</button><button data-view="wide" data-original>Sofa</button><button data-view="reverse" data-book>From curtain</button>
+</nav>
+<div id="pair" aria-live="polite"></div>
+<section id="info">
+<div class="notes" id="radiatorNotes">
+<div><small>Preferred position</small><p>In the model, center the white radiator on the 250.5 cm stretch between the sofa arm and the kitchen end wall. Its centerline would sit about 125 cm from the corner, independent of the radiator width.</p></div>
+<div><small>Exposed or screened</small><p>The exposed radiator keeps the wall quiet and the valve accessible. The optional lift-off oak screen echoes the drawer fronts. Its sides, top and bottom stay open. Confirm airflow, heat output and fixings with the installer.</p></div>
+</div>
+<div class="notes" id="shelfNotes" hidden>
+<div><small>Space gained</small><p>Moving the radiator to the dining end brings the bookcase 73 cm closer to the back wall. The sofa moves 35 cm back and 46 cm toward the curtains. Both dining-end positions allow this arrangement.</p></div>
+<div><small>Projector shelf</small><p>The BenQ sits on a 44 cm pull-out shelf with a cable opening. Store it switched off. For use, fully extend the shelf and keep the vents clear. Confirm runner capacity, stability and cable travel with the joiner.</p></div>
+</div>
+<details id="check">
+<summary>Check the fit with your radiator measurements</summary>
+<p>Measure the bare radiator body and its full depth from the wall. Enter the distance from the curtain-side corner to the nearest edge for the existing position. These figures update the calculations below. The drawings keep their original estimates.</p>
+<form id="fit">
+<label>Width (cm)<input id="rw" type="number" min="1" max="663" step="any" required value="100"></label>
+<label>Depth (cm)<input id="rd" type="number" min="1" max="560" step="any" required value="14"></label>
+<label>Height (cm)<input id="rh" type="number" min="1" max="268" step="any" required value="60"></label>
+<label>Current offset (cm)<input id="rc" type="number" min="0" max="663" step="any" required value="35"></label>
+<label>Sofa to end wall (cm)<input id="span" type="number" min="1" max="663" step="any" required value="250.5"></label>
+<button type="reset">Reset</button>
+</form>
+<div id="results" aria-live="polite"></div>
+<p>Side gaps exclude valves and pipes. The screen adds 5 cm at each end and about 9 cm of depth. Check the real chair positions, heating connections and kitchen door swing before deciding.</p>
+</details>
+</section>
+<details id="evidence">
+<summary>Compare with the original room</summary>
+<p>Site walkthrough IMG_2962. The comparison uses reconstructed viewpoints and estimated dimensions. Select a frame to enlarge it.</p>
+<div class="references">
+<figure><button class="photo"><img loading="lazy" src="../../../../site/video-stills/living-room/2962-003-equipo.jpg" alt="Music cabinet at the kitchen end"></button><figcaption>Music cabinet at the kitchen end<a href="../../../../site/walkthroughs/IMG_2962.mp4#t=3">IMG_2962 · 00:03</a></figcaption></figure>
+<figure><button class="photo"><img loading="lazy" src="../../../../site/video-stills/index/IMG_2962-36s-rincon-ventanal.jpg" alt="Current position by the curtains"></button><figcaption>Current position by the curtains<a href="../../../../site/walkthroughs/IMG_2962.mp4#t=36">IMG_2962 · 00:36</a></figcaption></figure>
+<figure><button class="photo"><img loading="lazy" src="../../../../site/video-stills/living-room/2962-041-radiador.jpg" alt="Radiator behind the wooden cover"></button><figcaption>Radiator behind the wooden cover<a href="../../../../site/walkthroughs/IMG_2962.mp4#t=41">IMG_2962 · 00:41</a></figcaption></figure>
+</div></details>
+<footer>
+<div><small>Site evidence &amp; estimates</small><p>In IMG_2962 at 00:41 the wooden cover opens to reveal white fins. The model assumes a 100 × 60 cm radiator projecting 14 cm from the wall. Pipework is illustrative. The 00:03 view shows the music cabinet at the dining end. The relocation studies leave that area clear.</p></div>
+<div id="optical"><small>BenQ TK705i</small><p>For an 80″ image, BenQ lists 1.77–2.30 m from the wall. Both bookcase options place the lens farther away. Test digital reduction and alignment on the 2.12 m wall before ordering. <a href="https://esupportdownload.benq.com/esupport/PROJECTOR%20FOR%20CONSUMER/UserManual/TK705i/TK705i_UM_EN_260325140332.pdf#page=29" rel="noreferrer" target="_blank">Projection table</a> · <a href="https://esupportdownload.benq.com/esupport/PROJECTOR%20FOR%20CONSUMER/UserManual/TK705i/TK705i_UM_EN_260325140332.pdf#page=11" rel="noreferrer" target="_blank">Ventilation</a></p></div>
+<div id="heating"><small>Before moving the radiator</small><p>Both positions free the curtain corner for the L-shaped bookcase. Have a heating installer verify the pipe route and output before committing to the move. Any screen may affect the output. <a href="https://www.stelrad.com/news-events/blog/do-radiator-covers-block-heat/" target="_blank" rel="noreferrer">Stelrad’s guidance on covers</a></p></div>
+</footer>
+</main>
+<dialog aria-labelledby="detail-title"><section><span id="detail-title"></span><button id="close">Close ×</button></section><div></div></dialog>
+</body>
+</html>
