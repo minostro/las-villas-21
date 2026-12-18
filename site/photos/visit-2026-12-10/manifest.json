@@ -6,7 +6,7 @@
   "web_encoding": "WebP, native oriented pixel dimensions; JPEG sources quality 88; PNG sources lossless",
   "notes": [
     "Cuadro eléctrico: estancia y ubicación exacta pendientes de confirmar.",
-    "Las capturas de medición muestran lecturas de la aplicación; no establecen por sí solas qué extremos del sofá se midieron."
+    "El sofá aparece detrás de las lecturas de la aplicación. El 16 de diciembre de 2026 el propietario confirmó que las capturas 33 y 34 miden el hueco del televisor (1,52 m de alto y 2,12 m de ancho, respectivamente). Falta medir la distancia del suelo al borde inferior del hueco. Véase design/proposals/living-room/README.md."
   ],
   "images": [
     {
@@ -398,7 +398,7 @@
       "file": "2026-12-10 13.27.04.png",
       "room": "salon",
       "kind": "measurement-screenshot",
-      "caption": "Captura de medición sobre el sofá: lectura de 1,52 m",
+      "caption": "Captura 1 · Altura del hueco del televisor, 1,52 m",
       "width": 1170,
       "height": 2532,
       "bytes": 4946986,
@@ -410,7 +410,7 @@
       "file": "2026-12-10 13.25.52.png",
       "room": "salon",
       "kind": "measurement-screenshot",
-      "caption": "Captura de medición sobre el sofá: lectura de 2,12 m",
+      "caption": "Captura 2 · Ancho del hueco del televisor, 2,12 m",
       "width": 1170,
       "height": 2532,
       "bytes": 4919897,

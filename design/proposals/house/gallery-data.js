@@ -194,8 +194,8 @@ window.houseCameraGuide = (() => {
     ["14.52",[333,331,213,338],"La librería rodea la chimenea."],
     ["14.49",[326,327,238,412],"Las butacas quedan junto a las puertas acristaladas."],
     ["14.45",[309,321,314,429],"El espejo está sobre el aparador entre las dos puertas."],
-    ["27.04",null,"Lectura de 1,52 m. Los extremos de la medición requieren confirmación."],
-    ["25.52",null,"Lectura de 2,12 m. Los extremos de la medición requieren confirmación."]
+    ["27.04",null,"El 16/12/2026 el propietario confirmó que el hueco del televisor mide 1,52 m de alto. Falta medir la distancia del suelo al borde inferior."],
+    ["25.52",null,"El 16/12/2026 el propietario confirmó que el hueco del televisor mide 2,12 m de ancho. El sofá aparece de fondo en la captura."]
   ]);
   visit("buhardilla",[
     ["52.24",[940,414,1089,364],"La corredera queda a la izquierda del mueble del televisor."],

@@ -76,9 +76,9 @@
     photos = furnitureCatalog.photos;
   const room = (id) => rooms.find((x) => x.id === id),
     item = (id) => items.find((x) => x.id === id);
-  const terr = { PT: "KT02", GP: "KT02", BT: "KT02", RT: "AT05" };
+  const terr = furnitureCatalog.sharedItems;
   const entries = (id) => items.filter((x) => id === "all" || x.room === id);
-  const special = { DN: "salon", AW: "buhardilla" };
+  const special = furnitureCatalog.parentRooms;
   const route = (r) => (r.id === "LD" && location.hash === "#pasillo" ? "pasillo" : special[r.id] || r.slug);
   const picture = (x) => (x.id === "SL03" ? "dcorner" : x.id === "SL02" ? "dhearth" : "d" + room(x.room).design);
   const stageNames = [

@@ -1,12 +1,9 @@
 "use strict";
 
-function kitchenGallery(getSelection, select) {
-  const root = "../../../../";
-  const byId = id => document.getElementById(id);
-  const views = visitCatalog.rooms.find(room => room.id === "cocina").angles;
+function kitchenGalleryPositions() {
   // Positions in the coordinate system of the original dimensioned sheet.
   // The trace reverses model X and puts the terrace (+Y) at the bottom.
-  const positions = {
+  return {
     "page-38-image178": {id:"coccion",pin:[459,722,125],photo:"coccion"},
     "page-31-im35": {id:"entrada",pin:[498,656,169],photo:"entrada"},
     "page-38-image180": {id:"lavado",pin:[528,773,-82],photo:"frente-opuesto"},
@@ -17,6 +14,13 @@ function kitchenGallery(getSelection, select) {
     "page-18-image91": {id:"patio",pin:[510,863,0]},
     "pag-03-frigorifico-horno": {id:"frigorifico",pin:[455,711,111],pose:["central",-54,-10]}
   };
+}
+
+function kitchenGallery(getSelection, select) {
+  const root = "../../../../";
+  const byId = id => document.getElementById(id);
+  const views = visitCatalog.rooms.find(room => room.id === "cocina").angles;
+  const positions = kitchenGalleryPositions();
   const photos=[], projections=[];
   const dialog=byId("lamina"), content=byId("lamina-contenido");
   function image(src,alt) { const img=new Image(); img.alt=alt; img.src=src; return img; }

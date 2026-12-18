@@ -82,7 +82,6 @@ def build(output):
     if any(output.iterdir()):
         raise ValueError(f"Expected an empty output directory: {output}")
     files = public_files()
-    size = 0
     for file in sorted(files):
         relative = file.resolve().relative_to(ROOT)
         if not file.is_file():
@@ -94,7 +93,6 @@ def build(output):
         target = output / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(file, target)
-        size += target.stat().st_size
 
     # Static hosting has no directory listing for the angle index's no-JavaScript video link.
     walks = output / WALKS.relative_to(ROOT)
@@ -102,10 +100,13 @@ def build(output):
     listing = walks / "index.html"
     listing.write_text('<!doctype html><html lang="es"><meta charset="utf-8"><title>Vídeos de Villa 21</title>'
                        '<h1>Vídeos de Villa 21</h1><ul>\n' + "\n".join(links) + '\n</ul></html>\n', encoding="utf-8")
-    size += listing.stat().st_size
+    # Generate the static room directory against the finished package, without adding media.
+    subprocess.run(["node", ROOT / "scripts/build_resources.cjs", output], check=True)
+    packaged = [p for p in output.rglob("*") if p.is_file()]
+    size = sum(p.stat().st_size for p in packaged)
     if size > 1_000_000_000:
         raise ValueError(f"Site exceeds the GitHub Pages 1 GB limit: {size:,} bytes")
-    print(f"Packaged {len(files) + 1} files ({size:,} bytes)")
+    print(f"Packaged {len(packaged)} files ({size:,} bytes)")
 
 
 if __name__ == "__main__":

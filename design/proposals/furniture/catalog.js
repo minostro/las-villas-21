@@ -1,4 +1,6 @@
 const furnitureCatalog = {
+  "sharedItems": {"PT": "KT02", "GP": "KT02", "BT": "KT02", "RT": "AT05"},
+  "parentRooms": {"DN": "salon", "AW": "buhardilla"},
   "rooms": [
     {
       "id": "SL",

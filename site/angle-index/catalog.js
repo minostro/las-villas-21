@@ -561,13 +561,13 @@ const visitCatalog = {
           "page": 14
         },
         {
-          "name": "Captura de medición sobre el sofá: lectura de 1,52 m",
+          "name": "Captura 1 · Altura del hueco del televisor, 1,52 m",
           "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.27.04.webp",
           "captureLabel": "Visita · 2026-12-10 13.27.04.png",
           "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.27.04.png"
         },
         {
-          "name": "Captura de medición sobre el sofá: lectura de 2,12 m",
+          "name": "Captura 2 · Ancho del hueco del televisor, 2,12 m",
           "image": "site/photos/visit-2026-12-10/web/2026-12-10 13.25.52.webp",
           "captureLabel": "Visita · 2026-12-10 13.25.52.png",
           "archiveImage": "site/photos/visit-2026-12-10/2026-12-10 13.25.52.png"

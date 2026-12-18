@@ -4,7 +4,9 @@
 
 El [manifiesto](manifest.json) relaciona cada original con su estancia, descripción, dimensiones y copia WebP. Las copias de `web/` mantienen la resolución nativa con la orientación aplicada; las fotografías se codifican con calidad 88 y las capturas sin pérdida. El [índice visual por estancia](../../angle-index/index.html) usa estas copias para mantener el sitio dentro de su límite de tamaño. Los enlaces de esta tabla abren los originales de archivo.
 
-El cuadro eléctrico aún no tiene una estancia confirmada y queda fuera del índice por habitación. Las dos capturas muestran lecturas de 1,52 m y 2,12 m sobre el sofá: sus extremos y la dimensión exacta medida deben verificarse antes de usarlas para comprobar el encaje de muebles.
+El cuadro eléctrico aún no tiene una estancia confirmada y queda fuera del índice por habitación.
+
+En las capturas 33 y 34 se ve el sofá detrás de las lecturas de la aplicación. El 16 de diciembre de 2026 [el propietario confirmó](../../../design/proposals/living-room/README.md#medidas-junto-a-la-chimenea--16-de-diciembre-de-2026) que corresponden al hueco del televisor a la derecha de la chimenea. La captura 33 indica su altura (1,52 m) y la 34, su ancho (2,12 m). Falta medir la distancia del suelo al borde inferior del hueco.
 
 | Nº adjunto | Estancia | Original | Descripción | Resolución orientada |
 | --- | --- | --- | --- | --- |
@@ -40,8 +42,8 @@ El cuadro eléctrico aún no tiene una estancia confirmada y queda fuera del ín
 | 30 | Dormitorio 2 | [2026-12-10 13.44.25.jpg](2026-12-10%2013.44.25.jpg) | Cama y escritorio bajo la ventana del dormitorio 2 | 3024 × 4032 |
 | 31 | Dormitorio 2 | [2026-12-10 13.44.20.jpg](2026-12-10%2013.44.20.jpg) | Cama y cabecero desde la zona del armario | 3024 × 4032 |
 | 32 | Dormitorio 2 | [2026-12-10 13.44.19.jpg](2026-12-10%2013.44.19.jpg) | Dormitorio 2 hacia el cabecero y el cuadro de paisaje | 3024 × 4032 |
-| 33 | Salón y comedor | [2026-12-10 13.27.04.png](2026-12-10%2013.27.04.png) | Captura de medición sobre el sofá: lectura de 1,52 m | 1170 × 2532 |
-| 34 | Salón y comedor | [2026-12-10 13.25.52.png](2026-12-10%2013.25.52.png) | Captura de medición sobre el sofá: lectura de 2,12 m | 1170 × 2532 |
+| 33 | Salón y comedor | [2026-12-10 13.27.04.png](2026-12-10%2013.27.04.png) | Captura 1 · Altura del hueco del televisor, 1,52 m | 1170 × 2532 |
+| 34 | Salón y comedor | [2026-12-10 13.25.52.png](2026-12-10%2013.25.52.png) | Captura 2 · Ancho del hueco del televisor, 2,12 m | 1170 × 2532 |
 | 35 | Salón y comedor | [2026-12-10 13.15.16.jpg](2026-12-10%2013.15.16.jpg) | Salón hacia la chimenea desde detrás del sofá | 3024 × 4032 |
 | 36 | Salón y comedor | [2026-12-10 13.15.14.jpg](2026-12-10%2013.15.14.jpg) | Salón hacia el ventanal y las butacas | 3024 × 4032 |
 | 37 | Salón y comedor | [2026-12-10 13.15.12.jpg](2026-12-10%2013.15.12.jpg) | Comedor junto al ventanal, con el sofá a la izquierda | 3024 × 4032 |

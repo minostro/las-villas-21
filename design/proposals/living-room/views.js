@@ -1,11 +1,11 @@
 "use strict";
-function livingRoomReferences(state,selectPaint,saveFloorModel) {
-  const root = "../../../";
+
+function livingRoomViews(root) {
   const still = root + "site/video-stills/living-room/";
   const survey = root + "site/photos/building-survey/";
   const clip = (film, sec) => root + "site/walkthroughs/IMG_" + film + ".mp4#t=" + sec;
   const video = (film, time, sec) => ["Vídeo IMG_" + film + " · " + time, clip(film, sec)];
-  const views = [
+  return [
     {id:"acceso", name:"Desde el umbral hacia el jardín", point:[492,584,-19.4],
       image:still+"2962-001-umbral.jpg", source:video(2962,"0:01",1),
       note:"Desde la puerta se ve el comedor antes de llegar al estar. La mesa y las dos peras dejan el paso hacia la corredera a un lado."},
@@ -32,6 +32,11 @@ function livingRoomReferences(state,selectPaint,saveFloorModel) {
       image:still+"2963-000-distribuidor.jpg",source:video(2963,"0:00",0),
       note:"El segundo vídeo empieza dentro del salón. Esta vista muestra cómo se encuentran el panal propuesto, las puertas acristaladas en blanco cálido y el suelo que sigue por el distribuidor."}
   ];
+}
+
+function livingRoomReferences(state,selectPaint,saveFloorModel) {
+  const root = "../../../";
+  const views = livingRoomViews(root);
   const studies = SalonPhotoStudies.gallery(state);
   const byId = id => document.getElementById(id);
   const gallery = byId("vistas-dossier");
