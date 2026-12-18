@@ -14,6 +14,7 @@ const combined = "design/renders/living-room-and-kitchen";
 
 module.exports = {
   shared: {
+    assetSources: ["inventory.csv", "ASSET-SOURCES.md"],
     decisions: ["design/decisions.json", "design/proposals/interiors/guide.js"],
     cameraCatalog: ["site/angle-index/catalog.js", "site/photos/visit-2026-12-10/manifest.json"],
     dimensionedPlansAboveGround: ["plans/dimensioned-floor-plans.pdf", "plans/dimensioned-floor-plans.jpg"],
@@ -44,6 +45,7 @@ module.exports = {
     },
     vestibulo: {roomDefinition: ground},
     cocina: {
+      backsplashSamples: [kitchen + "/selector/muestras/w3s.webp", kitchen + "/selector/muestras/zellige-1122.webp"],
       gallery: [kitchen + "/panorama/gallery.js"],
       roomNotes: [kitchen + "/panorama/README.md", kitchen + "/selector/README.md"],
       selectedCabinetReference: [kitchen + "/cabinet-finishes/README.md", kitchen + "/window-treatments/estor-lino-crudo.png"],
@@ -54,6 +56,7 @@ module.exports = {
       renders: ["design/renders/kitchen", combined],
     },
     salon: {
+      poufRemoval: [living + "/images/prompts.json", living + "/images/sin-pufs", living + "/study_masks.py"],
       gallery: [living + "/views.js"],
       roomDefinition: ground,
       roomNotes: [living + "/README.md", living + "/rincon/source/README.md"],

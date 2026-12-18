@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = ROOT / "inventory.csv"
 HEADER = ["path", "bytes", "sha256", "source", "additional_sources"]
+UNRECORDED = "Repository asset, original source unrecorded"
 MEDIA = {".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif", ".svg", ".pdf", ".mp4", ".mov", ".webm"}
 
 
@@ -57,7 +58,7 @@ def main():
             stale.append(name)
             row[1:3] = current
     for name in missing:
-        rows[name] = [name, *fingerprint(name), "Repository asset, original source unrecorded", ""], "\n"
+        rows[name] = [name, *fingerprint(name), UNRECORDED, ""], "\n"
 
     if missing or stale:
         if not args.update:
@@ -71,6 +72,11 @@ def main():
             for row, ending in rows.values():
                 csv.writer(stream, lineterminator=ending).writerow(row)
         print(f"Added {len(missing)} records, refreshed {len(stale)}. Review source notes for new records.")
+    undocumented = [name for name, (row, _) in rows.items() if row[3].strip() in ("", UNRECORDED)]
+    if undocumented:
+        for name in undocumented:
+            print(f"Missing source: {name}")
+        raise SystemExit(f"Document the source of {len(undocumented)} file(s) in inventory.csv.")
     print(f"Checked {len(rows)} files.")
 
 

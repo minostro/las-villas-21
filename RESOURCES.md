@@ -50,7 +50,7 @@ For example, the porch view ending in `page-23-image115.jpg` links the [inspecti
 
 - Add new angles, chapters and exact proposal URLs to [the camera catalog](site/angle-index/catalog.js). Put directions in [the camera guide](design/proposals/house/gallery-data.js) or the dedicated room viewer. Keep unresolved locations out of room lists.
 - Add room-specific archive folders and source scripts to [the repository map](scripts/study_sources.cjs). Record owner decisions with a supporting page in [decisions.json](design/decisions.json). Follow [the house rules](AGENTS.md) when producing a new study.
-- Stage new media first. Run `python3 scripts/check_inventory.py` with Git LFS files present. Review each reported change before using `--update` to refresh sizes and checksums and add missing media. Fill in known provenance for new records. The command leaves the original assets untouched.
+- Stage new media first. Run `python3 scripts/check_inventory.py` with Git LFS files present. Review each reported change before using `--update` to refresh sizes and checksums and add missing media. The check flags blank sources and automatically added placeholders until you document the source and rerun it. Use an original path, a supplier URL or a description of the supplied material. Record transformations in `additional_sources`. See [the source notes](ASSET-SOURCES.md) for examples.
 - Run the checks below from a checkout with Node.js, Python 3 and the eight Git LFS videos. The site builder requires an empty output directory. Edit the source catalogs and rebuild to update the site.
 
 ```sh
