@@ -7,6 +7,7 @@ const vm = require("node:vm");
 const studies = require("./study_sources.cjs");
 const root = path.resolve(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root, file), "utf8");
+const decisions = JSON.parse(read("design/decisions.json"));
 const catalog = vm.runInNewContext(read("site/angle-index/catalog.js") + "\n;visitCatalog");
 const furniture = vm.runInNewContext(read("design/proposals/furniture/catalog.js") + "\n;furnitureCatalog");
 const context = vm.createContext({window: {}});
@@ -46,10 +47,9 @@ function resources(siteRoot) {
     return siteRoot ? "/" + encodeURI(file) + value.slice(raw.length) : decodeURI(value);
   }
 
-  const hasInteriors = fs.existsSync(path.join(siteRoot || root, "design/proposals/interiors/index.html"));
   const shared = {
-    interiors: hasInteriors ? link("design/proposals/interiors/index.html") : undefined,
-    interiorsPdf: hasInteriors ? link("design/proposals/interiors/villa-21-audit.pdf") : undefined,
+    interiors: link("design/proposals/interiors/index.html"),
+    interiorsPdf: link("design/proposals/interiors/villa-21-audit.pdf"),
     plan: link("plans/dimensioned-floor-plans.pdf"),
     planImage: link("plans/dimensioned-floor-plans.jpg"),
     dossier: link("design/dossiers/villa-21-current.pdf"),
@@ -126,7 +126,8 @@ function resources(siteRoot) {
       id, name, level,
       viewer: link(editor ? viewerPath(editor) : viewerPath("house") + "#" + id),
       floor: link(viewerPath("house") + "?modelo=planta#" + (editor ? "vestibulo" : id)),
-      interiors: hasInteriors ? link("design/proposals/interiors/index.html#" + id) : undefined,
+      interiors: shared.interiors + "#" + id,
+      decisions: (decisions[id] || []).map(({status, summary, source}) => ({status, summary, source:link(source)})),
       gallery: link("site/angle-index/index.html#" + id),
       plan: {
         drawing: survey.level === "cellar" ? null : shared.plan,
@@ -136,7 +137,7 @@ function resources(siteRoot) {
         modelSource: link("design/proposals/house/floor-model/survey.js"),
       },
       dossier: drawings, note: room.note,
-      studies: (additionalStudies[id] ?? studies.rooms[id]?.viewers ?? []).map(link),
+      studies: [...(additionalStudies[id] || []), ...(studies.rooms[id]?.viewers || [])].map(link),
       views: room.angles.map(angle => view(room, angle)),
       chapters: chapters.filter(chapter => chapter.room === id),
       modelCameras: survey.cameras.map(({name, image, source, eye, fov, pitch, note, reconstructed, at, to, positionRoom, level}) =>
@@ -146,13 +147,14 @@ function resources(siteRoot) {
     };
   });
   const index = {
-    project: "Villa 21", shared, formats,
+    project: "Villa 21", shared,
     rooms: rooms.map(({id, name, level, views, dossier, modelCameras, chapters}) => ({
       id, name, level, views:views.length, proposals:views.filter(view => view.proposal).length,
       dossierPages:dossier.map(ref => ref.page), modelCameras:modelCameras.length, chapters:chapters.length,
       ...(siteRoot ? {html:"/resources/" + id + ".html", json:"/resources/" + id + ".json"} : {}),
     })),
     videos: catalog.videos.map(({number, name, file, duration}) => ({number, name, file:link(file), duration})),
+    formats,
   };
   if (!siteRoot) {
     index.sources = studies.shared;
@@ -175,4 +177,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = {resources, catalog, visit, furniture, studies, FloorSurvey};
+module.exports = {resources, catalog, visit, furniture, studies, FloorSurvey, decisions};

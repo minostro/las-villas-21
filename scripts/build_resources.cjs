@@ -18,6 +18,7 @@ const kinds = {
   "video-frame":"Fotograma", "measurement-screenshot":"Medición", "site-photo":"Visita",
   inspection:"Inspección", appraisal:"Tasación", dossier:"Archivo del dossier",
 };
+const statusLabel = {selected:"Elección", confirmed:"Confirmado", proposal:"Propuesta", open:"Pendiente"};
 
 function write(id, title, data, content) {
   const json = id + ".json";
@@ -70,6 +71,8 @@ function details(room) {
   return `<p class="meta">${esc(room.level)} · ${room.views.length} vistas</p>
 ${links([link(room.viewer,"Ver estancia"), link(room.gallery,"Galería"), link(room.floor,"Planta en 3D"),
   link(room.interiors,"Interiorismo"), ...room.studies.map(file => link(file, studyName(file)))])}
+${room.decisions.length ? `<h2>Decisiones y cuestiones abiertas</h2><ul>${room.decisions.map(d =>
+  `<li>${link(d.source, statusLabel[d.status])} · ${esc(d.summary)}</li>`).join("")}</ul>` : ""}
 <h2>Plano y medidas</h2>
 ${para(room.plan.note)}${para(room.plan.survey)}
 ${links([link(room.plan.drawing, "Plano acotado"), ...room.dossier.map(ref => link(ref.file,"Dossier · pág. " + ref.page))])}

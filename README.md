@@ -1,6 +1,8 @@
 # Villa 21 · Rocafort
 
-This repository holds the site records, floor plans, finish samples and design studies for the house. The [asset inventory](inventory.csv) records the source, size and SHA-256 checksum of each asset.
+This repository holds the site records, floor plans, finish samples and design studies for the house. The [asset inventory](inventory.csv) records file sizes, SHA-256 checksums and known sources.
+
+**Find everything for one room** in the [room resource guide](RESOURCES.md). Run `node scripts/resources.cjs salon` for the living room or `node scripts/resources.cjs` to list the rooms. Start with the [owner decisions and open questions](design/decisions.json). The site build also creates a **Fichas por estancia** directory and `/resources/index.json` for access without JavaScript. See the [resource audit](site/room-tour/RESOURCE-AUDIT.md) for coverage and gaps.
 
 The [live Villa 21 site](https://villas-21.minostro.com/) updates after each push to `main`. The [publishing workflow](.github/workflows/pages.yml) packages the website and its linked media, then deploys it to GitHub Pages.
 
@@ -16,7 +18,7 @@ The [live Villa 21 site](https://villas-21.minostro.com/) updates after each pus
 | The latest 65-page design dossier | [Current dossier](design/dossiers/villa-21-current.pdf) |
 | The house as photographed | [Building survey](site/survey/building-survey.pdf) · [survey and appraisal photos](site/photos/) · [captioned appraisal and location sheets](site/appraisal/photo-and-location-annex.pdf) |
 | The 10 December 2026 visit | [78 original photos and measurement screenshots, by room](site/photos/visit-2026-12-10/README.md) · [File manifest](site/photos/visit-2026-12-10/manifest.json) |
-| What the camera shows in each room | [Visual index by room](site/angle-index/index.html) · [Named sections of all seven walkthroughs](site/angle-index/index.html#videos) · [Original MP4s](site/walkthroughs/) |
+| What the camera shows in each room | [Visual index by room](site/angle-index/index.html) · [Named sections of all eight walkthroughs](site/angle-index/index.html#videos) · [Original MP4s](site/walkthroughs/) |
 | The tile choices | [Finish boards](design/finish-boards/) · [TERRA samples and shapes](materials/terra/) · [TERRA shape and color selector](materials/terra/TA003-15x15-1A-configurator.png) · [supplier catalogues](materials/catalogues/) |
 | The selected kitchen cabinetry | [Base image](design/proposals/kitchen/window-treatments/estor-lino-crudo.png) · [Cabinet details and earlier proposals](design/proposals/kitchen/cabinet-finishes/README.md) |
 | Explore the rest of Villa 21 | [Room and terrace selector](design/proposals/house/index.html) · [Coverage, sources and scale](design/proposals/house/README.md) |
@@ -81,4 +83,4 @@ The floor models share a plan coordinate system within each storey. Select **Pla
 
 The plan sheet comes from appraisal PDF page 38. The photo and location annex comes from pages 24–37. The inventory records the appraisal's local source path. The full financial appraisal and purchase paperwork remain with the owner's originals. The plan sheet covers three above-ground levels. Site dimensions for fitted work still need a field check.
 
-The inventory keeps one entry per distinct file content and records alternate sources where available. Original house records are under `site/` and `plans/`. Renovation purchase references are under `references/`. The walkthrough MP4s use Git LFS. A fresh checkout needs Git LFS to retrieve the full videos.
+The inventory keeps one entry per recorded path. Some files share the same content and checksum. Original house records are under `site/` and `plans/`. Renovation purchase references are under `references/`. The walkthrough MP4s use Git LFS. A fresh checkout needs Git LFS to retrieve the full videos.

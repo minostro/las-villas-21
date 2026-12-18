@@ -5,7 +5,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const {resources, catalog, visit, studies, furniture, FloorSurvey} = require("./resources.cjs");
+const {resources, catalog, visit, studies, furniture, FloorSurvey, decisions} = require("./resources.cjs");
 const root = path.resolve(__dirname, "..");
 const {rooms, index} = resources();
 const byId = new Map(rooms.map(r => [r.id, r]));
@@ -15,6 +15,15 @@ const ids = entries => new Set(entries.map(entry => entry.id));
 assert.equal(byId.size, rooms.length);
 assert.deepEqual(ids(rooms), new Set(Object.keys(studies.rooms)));
 assert.deepEqual(ids(rooms), new Set(Object.keys(FloorSurvey.rooms)));
+for (const [id, entries] of Object.entries(decisions)) {
+  assert(byId.has(id), id);
+  for (const entry of entries) {
+    assert(["selected", "confirmed", "proposal", "open"].includes(entry.status) && entry.summary && entry.source, id);
+  }
+}
+assert(byId.get("salon").decisions.some(d => d.status === "selected" && /TA018.*2B/.test(d.summary)));
+assert(byId.get("vestibulo").decisions.some(d => d.status === "proposal" && d.summary.includes("TA018")));
+assert(index.formats.some(f => f.ref === "TA018" && f.colors.includes("2B")));
 for (const group of [studies.shared, ...Object.values(studies.rooms)]) {
   for (const file of Object.values(group).flat()) {
     assert(path.resolve(root,file).startsWith(root + path.sep) && fs.existsSync(path.join(root,file)),file);

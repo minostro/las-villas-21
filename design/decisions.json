@@ -1,0 +1,48 @@
+{
+  "salon": [
+    {
+      "status": "selected",
+      "summary": "Salón y comedor · TERRA TA018, 17 × 15 cm, 2B unicolor. Sustituye al TA019 de la página 55. Comprobar la muestra y la junta en casa.",
+      "source": "design/proposals/interiors/index.html#salon"
+    },
+    {
+      "status": "confirmed",
+      "summary": "El hueco del televisor a la derecha de la chimenea mide 212 cm de ancho y 152 cm de alto. Falta la altura del borde inferior sobre el suelo.",
+      "source": "design/proposals/living-room/index.html#proyeccion"
+    },
+    {
+      "status": "confirmed",
+      "summary": "Conservar entera la mesa familiar para el comedor. Los 178 × 85 cm son una referencia del modelo. Medir el tablero antes de cambiar los apoyos.",
+      "source": "design/proposals/furniture/index.html#comedor"
+    },
+    {
+      "status": "proposal",
+      "summary": "El radiador sigue junto a la cortina en la distribución de referencia. Los traslados al comedor son alternativas de estudio.",
+      "source": "design/proposals/living-room/rincon/index.html"
+    }
+  ],
+  "vestibulo": [
+    {
+      "status": "proposal",
+      "summary": "Prolongar el TA018 en 2B del salón hasta el vestíbulo está pendiente de aprobación.",
+      "source": "design/proposals/interiors/index.html#salon"
+    }
+  ],
+  "cocina": [
+    {
+      "status": "confirmed",
+      "summary": "El fregadero queda en la esquina. La cubeta está en el lado de la placa y el escurridor sigue la ventana hacia el lavavajillas.",
+      "source": "design/proposals/kitchen/panorama/index.html#foto-coccion"
+    },
+    {
+      "status": "selected",
+      "summary": "Conservar los módulos de cocina. Retirar el tablero saliente, los soportes y las dos sillas en la propuesta. Las fotos de la visita muestran el estado anterior.",
+      "source": "design/proposals/interiors/index.html#cocina"
+    },
+    {
+      "status": "open",
+      "summary": "El suelo y el salpicadero siguen pendientes de elección.",
+      "source": "design/proposals/interiors/index.html#cocina"
+    }
+  ]
+}

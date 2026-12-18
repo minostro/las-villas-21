@@ -1,5 +1,9 @@
 # Villa 21
 
+Start with [the room resource guide](RESOURCES.md). Run `node scripts/resources.cjs` for room IDs and shared resources, then `node scripts/resources.cjs porche` with the relevant ID. For web access, follow **Fichas por estancia** or read `/resources/index.json` on the built site. A room record connects the plan, photos, walkthrough timestamps, model cameras, furniture checks and design studies. The checkout adds original files and archive paths.
+
+Read [the decisions](design/decisions.json) and the room notes before interpreting an older dossier or model preset. Cite the actual photo, timestamp, plan span or owner record used. Preserve unknown measurements and distinguish a reconstructed view from its photographic reference. For a new source or decision, update the corresponding catalog and run [the resource checks](RESOURCES.md#maintain-the-index).
+
 Apply the [TERRA tile rule](README.md#terra-tile-rule) to every floor tile and ceramic wall tile proposed for this house, including renders and material schedules.
 
 Carry the kitchen’s full TERRA shape and color selectors into every room. Use the same catalog for floor and ceramic wall tile controls, allow independent selections, and offer every verified color for the chosen shape. Mount the shared [TERRA picker](design/proposals/kitchen/selector/terra.js) for each surface, with its illustrated shapes, color swatches, supported patterns and product links. Put layout and finish controls to the right of the main view so the owners can compare changes in place. Show the furnished plan and the dimensioned original together in one visible group when both are available.

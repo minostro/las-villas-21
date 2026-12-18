@@ -14,6 +14,8 @@ const combined = "design/renders/living-room-and-kitchen";
 
 module.exports = {
   shared: {
+    decisions: ["design/decisions.json", "design/proposals/interiors/guide.js"],
+    cameraCatalog: ["site/angle-index/catalog.js", "site/photos/visit-2026-12-10/manifest.json"],
     dimensionedPlansAboveGround: ["plans/dimensioned-floor-plans.pdf", "plans/dimensioned-floor-plans.jpg"],
     inspectionAndAppraisal: ["site/survey/building-survey.pdf", "site/appraisal/photo-and-location-annex.pdf"],
     photoArchives: ["site/photos/building-survey", "site/photos/appraisal"],
@@ -56,6 +58,7 @@ module.exports = {
       roomDefinition: ground,
       roomNotes: [living + "/README.md", living + "/rincon/source/README.md"],
       fireplaceAndMeasuredTvBay: [house + "/rooms/fireplace.js"],
+      proposedPlan: [living + "/panorama/salon-medidas.jpg"],
       viewers: [living + "/angulos.html", living + "/escala.html", living + "/rincon/index.html"],
       contactSheet: ["site/contact-sheets/Villa_21_fotos_originales_del_salon.jpg"],
       reconstruction: [living + "/panorama/scene.py", living + "/rincon/source/corner.py"],

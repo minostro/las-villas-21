@@ -23,6 +23,8 @@ jobs:
           persist-credentials: false
       - name: Build the static site
         run: python3 scripts/build_pages.py "$RUNNER_TEMP/villa-21"
+      - name: Check the room records and published links
+        run: node scripts/verify_resources.cjs "$RUNNER_TEMP/villa-21"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/villa-21
