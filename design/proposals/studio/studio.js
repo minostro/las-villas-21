@@ -4,6 +4,7 @@
   const $=id=>document.getElementById(id),all=s=>document.querySelectorAll(s);
   const params=new URLSearchParams(location.search),request=params.get("room");
   const roomId=Object.hasOwn(M.rooms,request)?request:"invitados";
+  $("furniture-inventory").hash=roomId;
   const config=M.rooms[roomId],record=FloorSurvey.rooms[roomId];
   const plan=$("plan"),canvas=$("scene"),editor=$("editor"),key="villa21.studio."+roomId+".v1";
   document.title="Diseño 3D · "+config.title+" · Villa 21";

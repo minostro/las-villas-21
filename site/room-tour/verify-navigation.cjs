@@ -38,7 +38,7 @@ async function verify(browser) {
   assert.equal(new URL(p.url()).hash,"#infantil");
   await p.goBack();await ready();
   assert.equal(await p.locator("h1").innerText(),"Primera planta");
-  await p.locator(".villa-sections a").click();await ready();
+  await p.locator(".villa-sections a",{hasText:"Ver estancia"}).click();await ready();
   assert.equal(new URL(p.url()).searchParams.get("modelo"),null);
   assert.equal(await p.locator("h1").innerText(),"Dormitorio de invitados");
   await p.reload();await ready();
@@ -49,6 +49,7 @@ async function verify(browser) {
     assert.deepEqual(await picker.locator("option").evaluateAll(list=>list.map(o=>o.value)),rooms);
     assert.equal(await picker.inputValue(),room);
     assert.equal(await p.locator("#angle-index").evaluate(a=>a.hash),"#"+room);
+    assert.equal(await p.locator(".room-furniture").evaluate(a=>a.href),url("design/proposals/furniture/index.html#"+room));
     for(const width of [320,390,1280]){
       await p.setViewportSize({width,height:820});
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),room+" overflow at "+width);
@@ -58,7 +59,7 @@ async function verify(browser) {
     assert(await p.locator("header details[open]").isVisible());
     await p.keyboard.press("Escape");
     assert.equal(await p.locator("header details[open]").count(),0);
-    for(const [i,target] of (room==="invitados"?["pictures","room-gallery","medidas"]:[room==="cocina"?"propuesta":"","referencias","planos"]).entries()){
+    for(const [i,target] of (room==="invitados"?["pictures","room-gallery","medidas"]:[room==="cocina"?"propuesta":"salon-360","referencias","planos"]).entries()){
       await p.locator(".villa-sections button").nth(i).click();
       assert.equal(await p.evaluate(()=>document.activeElement.id),target);
       assert(await p.evaluate(()=>document.activeElement.getBoundingClientRect().top<innerHeight));

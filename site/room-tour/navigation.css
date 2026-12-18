@@ -66,3 +66,10 @@ header.villa-header {
   .villa-header .villa-logo img{display:none}
   .villa-sections{font-size:12px}
 }
+
+/* Let the shared menu sit above room photographs and the inventory sidebar. */
+.villa-header details[open] > div {z-index:30}
+@media(min-width:851px) and (max-width:1030px) {
+  .villa-header nav,.villa-header details>div {gap:12px}
+  header.villa-header {padding-inline:18px;font-size:13px}
+}

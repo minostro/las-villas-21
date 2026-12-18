@@ -42,7 +42,13 @@ floors.hidden = false;
 // Load a visit photo only on request. Its full frame opens in the room viewer.
 for (const card of document.querySelectorAll(".room")) {
   const room = visitCatalog.rooms.find(r => r.id === card.dataset.room);
-  const photo = room?.angles.find(a => a.visitCover);
+  const inventory = document.createElement("a");
+  inventory.className = "inventory-link";
+  inventory.href = VillaNav.furnitureURL(room.id);
+  inventory.textContent = "Muebles";
+  inventory.setAttribute("aria-label","Muebles de " + room.name);
+  card.append(inventory);
+  const photo = room.angles.find(a => a.visitCover);
   if (!photo) continue;
   const link = card.querySelector(".room-link");
   const img = link.querySelector("img");

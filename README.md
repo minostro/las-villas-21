@@ -8,6 +8,7 @@ The [live Villa 21 site](https://villas-21.minostro.com/) updates after each pus
 
 | To see | Open |
 | --- | --- |
+| Browse the furniture inventory | [Muebles por estancia](design/proposals/furniture/index.html) · [English](design/proposals/furniture/index.html?lang=en) · [Workshop records and sources](design/proposals/furniture/README.md) |
 | Design a bedroom | [Guest bedroom](design/proposals/studio/index.html) · [Bedroom 2](design/proposals/studio/index.html?room=flexible) · [Controls, measurements and camera sources](design/proposals/studio/README.md) |
 | Open the connected 3D models | [Bedroom floor](design/proposals/house/index.html?modelo=planta#invitados) · [Ground floor](design/proposals/house/index.html?modelo=planta#vestibulo) · [Attic and roof terrace](design/proposals/house/index.html?modelo=planta#buhardilla) · [Basement storage room](design/proposals/house/index.html?modelo=planta#trastero) |
 | The dimensioned ground floor, bedroom floor and attic | [Floor plans](plans/dimensioned-floor-plans.pdf) · [image](plans/dimensioned-floor-plans.jpg) |

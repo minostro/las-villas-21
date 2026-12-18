@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f6f0" />
+    <title>Villa 21 · Inventario de muebles</title>
+    <link rel="icon" href="../../../site/room-tour/villa-21-avatar.jpg" />
+    <link rel="stylesheet" href="style.css?v=66585cf7a5" />
+    <link rel="stylesheet" href="../../../site/room-tour/navigation.css?v=7d80ab9f5d" />
+    <script defer src="../../../site/room-tour/navigation.js?v=24a233979a"></script>
+    <script defer src="catalog.js?v=813cac90ac"></script>
+    <script defer src="inventory.js?v=9295d77e51"></script>
+  </head>
+  <body data-page="furniture">
+    <header><a href="../../../index.html">Villa 21</a></header>
+    <aside>
+      <div class="brand">
+        <div class="label">Villa 21</div>
+        <div class="serif" data-en="Furniture inventory">Inventario de muebles</div>
+      </div>
+      <nav id="nav" aria-label="Estancias"></nav>
+      <footer>
+        <button class="row" data-act="guide" data-en="Inventory guide ↗">Guía del inventario ↗</button>
+      </footer>
+    </aside>
+    <main>
+      <div id="mobile" class="row spread">
+        <div class="serif" data-en="Furniture">Muebles</div>
+        <select id="rooms" aria-label="Estancia"></select>
+      </div>
+      <div class="top row spread">
+        <div class="title" data-en="Solid wood · Room inventory">Madera maciza · Por estancia</div>
+        <div class="row actions">
+          <label class="search"
+            ><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <circle cx="10" cy="10" r="7" />
+              <path d="M15 15L22 22" /></svg
+            ><input id="query" type="search" placeholder="Buscar"
+          /></label>
+          <a id="language" href="?lang=en" lang="en">English</a>
+          <button class="btn" data-act="guide" data-en="Guide">Guía</button>
+          <button class="btn primary" data-act="export" data-en="Export ↓">Exportar ↓</button>
+        </div>
+      </div>
+      <section id="intro" aria-live="polite"></section>
+      <div class="bar row spread">
+        <div class="row">
+          <select aria-label="Estado" id="status"></select
+          ><select aria-label="Imágenes" id="layer">
+            <option value="ref" data-en="References">Referencias</option>
+            <option value="wood" data-en="Source furniture">Muebles actuales</option>
+          </select>
+        </div>
+        <div class="switch">
+          <button data-mode="grid" aria-pressed="true" data-en="Gallery">Galería</button
+          ><button data-mode="list" aria-pressed="false" data-en="List">Lista</button>
+        </div>
+      </div>
+      <div id="cards"></div>
+      <div id="foot" class="fine"></div>
+      <noscript>Activa JavaScript para abrir el inventario.</noscript>
+    </main>
+    <dialog id="detail" aria-labelledby="project-title"></dialog>
+    <dialog id="panel" class="mini" aria-labelledby="tool-title"></dialog>
+    <dialog id="zoom" class="zoom" aria-label="Imagen"></dialog>
+    <input hidden type="file" id="import" accept="application/json,.json" />
+  </body>
+</html>

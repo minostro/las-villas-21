@@ -8,6 +8,12 @@ const read = file => fs.readFileSync(path.join(root, file), "utf8");
 const catalog = vm.runInNewContext(read("site/angle-index/catalog.js") + "\n;visitCatalog");
 const assets = new Set();
 
+// The furniture gallery uses small previews and opens the existing originals on request.
+const furniture = vm.runInNewContext(read("design/proposals/furniture/catalog.js") + "\n;furnitureCatalog");
+for (const image of Object.values(furniture.photos)) {
+  if (image.original) assets.add(image.original);
+}
+
 for (const video of catalog.videos) assets.add(video.file);
 for (const room of catalog.rooms) {
   for (const angle of room.angles) {

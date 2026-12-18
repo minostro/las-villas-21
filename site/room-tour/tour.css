@@ -185,3 +185,10 @@ footer p { color: var(--muted); font-size: .9rem; }
   .masthead { padding-inline: .75rem; gap: .4rem; flex-wrap: wrap; }
   .masthead nav { gap: .4rem; }
 }
+
+.tour-actions {display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:clamp(1.1rem,2vw,1.75rem)}
+.tour-actions .explore{margin-top:0}
+.inventory-link {font-size:.9rem;color:#71422e;text-decoration:underline;text-underline-offset:.2em;padding-block:.2rem}
+.inventory-link:hover {color:var(--ink)}
+.room .inventory-link{display:inline-block;margin-top:.68rem}
+.room a:not(.room-link) + .inventory-link{margin-left:1rem}

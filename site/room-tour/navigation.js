@@ -6,6 +6,10 @@ window.VillaNav = (() => {
   const page = document.body.dataset.page;
   const home = page==="home" ? "" : url("index.html");
   const index = url("site/angle-index/index.html");
+  function furnitureURL(id) {
+    const urlPath = url("design/proposals/furniture/index.html");
+    return id ? urlPath+"#"+id : urlPath;
+  }
   const editor = id => id==="cocina" ? "kitchen/panorama" : id==="salon" ? "living-room" : "house";
   function roomURL(id,photo) {
     const route = new URL(url("design/proposals/"+editor(id)+"/index.html"));
@@ -32,7 +36,12 @@ window.VillaNav = (() => {
   const more=document.createElement("details"),summary=document.createElement("summary");
   summary.textContent="Menú";more.append(summary);
   const extra=document.createElement("div");
-  extra.append(link("Plantas en 3D",home+"#plantas-3d"),
+  const furniture=link("Muebles",furnitureURL());
+  furniture.id="furniture-index";
+  if(page==="furniture") furniture.setAttribute("aria-current","page");
+  if(page==="selector") furniture.href=furnitureURL("cocina");
+  if(page==="porch") furniture.href=furnitureURL("porche");
+  extra.append(furniture,link("Plantas en 3D",home+"#plantas-3d"),
     link("Muestras TERRA",url("design/proposals/kitchen/selector/muestras/fisicas/index.html")),
     link("Planos",url("plans/dimensioned-floor-plans.pdf")),link("Dossier",url("design/dossiers/villa-21-current.pdf")));
   const narrow=matchMedia("(max-width: 850px)");
@@ -85,7 +94,9 @@ window.VillaNav = (() => {
       row.append(button);
     }
     const floor=link("Planta en 3D",roomURL("vestibulo"));
-    row.append(floor);
+    const inventory=link("Muebles",furnitureURL());
+    inventory.className="room-furniture";
+    row.append(inventory,floor);
     const end=document.createElement("nav");
     end.className="villa-end";end.setAttribute("aria-label","Recorrido por las estancias");
     document.querySelector("main").append(end);
@@ -96,6 +107,7 @@ window.VillaNav = (() => {
       const rooms=visitCatalog.rooms,i=rooms.findIndex(r=>r.id===id);
       const r=rooms[i];
       photos.href=index+"#"+id;
+      inventory.href=furniture.href=furnitureURL(id);
       row.children[1].textContent="Fotos · "+r.angles.length;
       row.children[2].hidden=id==="salon" && page==="house";
       const toFloor=new URL(roomURL(editor(id)==="house"?id:"vestibulo"));
@@ -129,5 +141,5 @@ window.VillaNav = (() => {
       update(page);
     }
   }
-  return {roomURL,picker,jump,update};
+  return {roomURL,furnitureURL,picker,jump,update};
 })();
