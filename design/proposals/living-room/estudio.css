@@ -70,6 +70,11 @@ figcaption { text-align: center; }
 }
 .visor { position: sticky; top: 8px; min-width: 0; }
 .ajustes { min-width: 0; max-height: 78svh; overflow-y: auto; scrollbar-gutter: stable; overscroll-behavior-y: contain; }
+.selected-floor { background: #f2ecdf; color: #3e4436; font-size: 13px; line-height: 1.4; padding: 10px 12px; }
+.selected-floor p { margin: 4px 0 0; }
+.selected-floor a { color: #783d2b; text-underline-offset: 3px; font-weight: 600; }
+.selected-floor button { font-size: inherit; padding: 6px; margin-top: 6px; white-space: normal; width: 100%; }
+@media(max-width:520px) { .selected-floor { padding: 7px; font-size: 12px; } }
 .ajustes h2 { margin: 0 0 8px; font: 500 24px/1.16 var(--serif); }
 .ajustes section { border-top: 1px solid var(--line); padding-block: 12px; margin-top: 10px; }
 .planos-comparados { border: 1px solid var(--line); border-radius: 6px; padding: clamp(8px,1.5vw,20px); }

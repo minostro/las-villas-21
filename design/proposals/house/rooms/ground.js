@@ -66,7 +66,7 @@
     modelKey: 'villa21.living-room.floor-model.v1',
     id: 'salon', name: 'Salón y comedor', level: 'Planta baja', pages: [65, 26, 55, 48],
     defaultShape: 'hexagono', defaultColor: '2B',
-    brief: 'Estudio de las fotos originales. El suelo y la pintura se comparten con la propuesta en 360°. La mesa de cristal y la carpintería cambian solo en estas fotos. En el modelo puedes comparar los pufs y consultar la planta amueblada.',
+    brief: 'El suelo elegido para el salón y el comedor es el hexágono TERRA TA018 de 17 × 15 cm en 2B unicolor, pendiente de comprobar la muestra física. El suelo y la pintura se comparten con la propuesta en 360°. La mesa de cristal y la carpintería cambian solo en estas fotos. En el modelo puedes comparar los pufs y consultar la planta amueblada.',
     scale: 'El hueco del televisor actual, a la derecha de la chimenea, mide ' + window.salonFireplace.bayText + '. El plano indica una crujía de 6,05 m y un fondo de 7,00 m. Medir el ancho interior y el hueco entre el sofá y el hogar antes de mover el mobiliario.',
     toggles: [{ id: 'mesa', name: 'Mesa de centro de cristal', default: true },
       { id: 'carpinteria', name: 'Carpintería en blanco cálido', default: false }],
@@ -366,7 +366,7 @@
     defaultShape: 'hexagono', defaultColor: '2B', defaultWallShape: 'ta006', defaultWallColor: 'T2',
     defaultPaint: { walls: 'linen-white', ceiling: 'neutral-white' },
     wallDefault: false, toggleWall: true, wallLabel: 'Zócalo del pasillo', wallToggleLabel: 'Mostrar el zócalo cerámico',
-    brief: 'Elige la pintura de las paredes y del techo junto a la escalera de madera. El suelo de panal rosado continúa hasta el salón.',
+    brief: 'Elige la pintura de las paredes y del techo junto a la escalera de madera. Aquí se propone prolongar el hexágono TA018 en 2B elegido para el salón y el comedor.',
     scale: 'El plano acota 3,10 m de vestíbulo y 5,30 m hasta el salón. Ancho de vestíbulo de 2,65 m en planta y paso de unos 1,35 m por proporción. Confirmar ancho libre, giro de las puertas y altura del zócalo de prueba, de 85 cm.',
     toggles: [{ id: 'rug', name: 'Alfombra de corredor · 70 × 180 cm', default: false }],
     views: [

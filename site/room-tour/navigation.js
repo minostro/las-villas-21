@@ -4,6 +4,8 @@ window.VillaNav = (() => {
   const root = new URL("../../",document.currentScript.src);
   const url = file => new URL(file,root).href;
   const page = document.body.dataset.page;
+  const english = (page==="interiors" || page==="furniture") && new URLSearchParams(location.search).get("lang")==="en";
+  const label = (es,en) => english ? en : es;
   const home = page==="home" ? "" : url("index.html");
   const index = url("site/angle-index/index.html");
   function furnitureURL(id) {
@@ -27,23 +29,27 @@ window.VillaNav = (() => {
   const avatar=new Image(36,36);avatar.src=url("site/room-tour/villa-21-avatar.jpg");avatar.alt="";
   brand.prepend(avatar);
   const nav=document.createElement("nav");
-  nav.setAttribute("aria-label","Navegación principal");
-  const photos=link("Índice de vistas",index);
+  nav.setAttribute("aria-label",label("Navegación principal","Main navigation"));
+  const photos=link(label("Índice de vistas","Photo index"),index);
   photos.id="angle-index";
   if(page==="selector")photos.href=index+"#cocina";
   if(page==="porch")photos.href=index+"#porche";
   if(page==="index")photos.setAttribute("aria-current","page");
   const more=document.createElement("details"),summary=document.createElement("summary");
-  summary.textContent="Menú";more.append(summary);
+  summary.textContent=label("Menú","Menu");more.append(summary);
   const extra=document.createElement("div");
-  const furniture=link("Muebles",furnitureURL());
+  const guide=link(label("Interiorismo","Interiors"),url("design/proposals/interiors/index.html")+(english?"?lang=en":""));
+  if(page==="interiors")guide.setAttribute("aria-current","page");
+  if(page==="selector")guide.hash="cocina";
+  if(page==="porch")guide.hash="porche";
+  const furniture=link(label("Muebles","Furniture"),furnitureURL()+(english?"?lang=en":""));
   furniture.id="furniture-index";
   if(page==="furniture") furniture.setAttribute("aria-current","page");
   if(page==="selector") furniture.href=furnitureURL("cocina");
   if(page==="porch") furniture.href=furnitureURL("porche");
-  extra.append(furniture,link("Plantas en 3D",home+"#plantas-3d"),
-    link("Muestras TERRA",url("design/proposals/kitchen/selector/muestras/fisicas/index.html")),
-    link("Planos",url("plans/dimensioned-floor-plans.pdf")),link("Dossier",url("design/dossiers/villa-21-current.pdf")));
+  extra.append(guide,furniture,link(label("Plantas en 3D","3D floors"),home+"#plantas-3d"),
+    link(label("Muestras TERRA","TERRA samples"),url("design/proposals/kitchen/selector/muestras/fisicas/index.html")),
+    link(label("Planos","Plans"),url("plans/dimensioned-floor-plans.pdf")),link("Dossier",url("design/dossiers/villa-21-current.pdf")));
   const narrow=matchMedia("(max-width: 850px)");
   function collapse() {
     more.open=!narrow.matches;
@@ -51,7 +57,7 @@ window.VillaNav = (() => {
   }
   collapse(); narrow.addEventListener("change",collapse);
   more.append(extra);
-  nav.append(link("Estancias",home+"#estancias"),photos,more);
+  nav.append(link(label("Estancias","Rooms"),home+"#estancias"),photos,more);
   header.className="villa-header";
   header.replaceChildren(brand,nav);
   document.addEventListener("click",e=>{
@@ -108,6 +114,7 @@ window.VillaNav = (() => {
       const r=rooms[i];
       photos.href=index+"#"+id;
       inventory.href=furniture.href=furnitureURL(id);
+      guide.hash=id;
       row.children[1].textContent="Fotos · "+r.angles.length;
       row.children[2].hidden=id==="salon" && page==="house";
       const toFloor=new URL(roomURL(editor(id)==="house"?id:"vestibulo"));

@@ -2,6 +2,10 @@
 
 [Comparar la propuesta en 360°](index.html) · [Recorrer las fotos de la visita](index.html#acceso) · [Comprobar la escala desde ambos extremos](index.html#medidas) · [Ver el estudio inicial desde el centro](panorama/index.html?acabado=foto)
 
+## Suelo elegido para el salón y el comedor
+
+Los propietarios han elegido **TERRA TA018, hexágono de 17 × 15 cm en 2B unicolor**. Sustituye al TA019 de la página 55 del dossier. Falta comprobar la muestra física con una prueba de junta en casa. La continuidad en el vestíbulo y los demás acabados de la [guía de interiorismo](../interiors/index.html#salon) son propuestas. El visor conserva los ensayos guardados y permite recuperar únicamente el suelo elegido.
+
 ## Qué se ve en la visita
 
 Se revisaron los siete vídeos del repositorio y las fotografías de inspección y tasación. La secuencia interior del salón y la salida al porche están en IMG_2962. El inicio de IMG_2963 aporta el contracampo hacia el distribuidor. Antes de las medidas y los planos, la galería muestra una fila por ángulo con la foto de la casa, el estudio de diseño y una flecha de orientación aproximada sobre el plano acotado. Se puede abrir cada imagen a su resolución original y saltar al momento del vídeo que la sitúa.

@@ -14,7 +14,8 @@
   const stem = () => sceneName(camera, layout, state.light);
   const eye = () => camera === "umbral" ? [1.66, -3.235, 1.56] : [.04, 3.225, 1.56];
   const initial = () => camera === "umbral" ? -19.4 : 180;
-  const defaultFloor = {shape:"hexagono", color:"2B", active:true};
+  const {defaultShape,defaultColor}=window.salonPhotoRoom;
+  const defaultFloor = {shape:defaultShape, color:defaultColor, active:true};
   const specifiedFloor = ["suelo","color-suelo","segundo-suelo","colocacion-suelo","activar-suelo"].some(key=>query.has(key));
   const floor = TerraPicker.normalize(specifiedFloor ? {
     shape:query.get("suelo"), color:query.get("color-suelo"), second:query.get("segundo-suelo"),
@@ -143,15 +144,26 @@
   const planConfig = {...config, get stem(){return "planta-"+layout;}};
   SalonFinishes.planView(byId("planta-acabada"), planConfig).catch(error => status(true,"error",error));
 
+  function changeFloor(next) {
+    state.floor = next;
+    renderFloor();
+    references.updateFloor();
+    apply();
+  }
+  const restoreFloor = byId("restore-floor");
+  restoreFloor.onclick=()=>{
+    changeFloor(TerraPicker.normalize(defaultFloor,defaultFloor));
+    document.querySelector(".selected-floor a").focus({preventScroll:true});
+  };
   function renderFloor() {
+    const current=state.floor;
+    restoreFloor.hidden=current.active && current.shape===defaultShape &&
+      current.color===defaultColor && !current.second;
     TerraPicker.render(byId("suelo"), state.floor, {
       label:"Suelo", toggle:"Probar suelo TERRA",
-      note:state.floor.active ? null : "Suelo de la propuesta · TA018 en 2B.",
+      note:state.floor.active ? null : "Suelo elegido · TA018 en 2B.",
       onChange(patch) {
-        state.floor = TerraPicker.change(state.floor, patch);
-        renderFloor();
-        references.updateFloor();
-        apply();
+        changeFloor(TerraPicker.change(state.floor, patch));
       }
     });
   }

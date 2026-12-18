@@ -387,7 +387,16 @@ async function main() {
     assert.deepEqual(await read(warmer,.45,.23),artBefore);
     await page.keyboard.press("Escape");
     assert.equal(await page.locator('#pintura [data-paint=walls] [data-tone=linen-white]').getAttribute("aria-pressed"),"true");
-    assert.equal(await page.locator('#fotos-inspeccion [data-foto-catalogo]').count(),22);
+    const expectedPhotos = await page.evaluate(() => {
+      const originals = new Set([...document.querySelectorAll("#vistas-dossier article")].map(row => {
+        const source = row.querySelector("[data-probar-pintura]")?.dataset.probarPintura;
+        return source ? new URL("../../../"+source,location.href).href : row.querySelector("[data-modo=original] img").src;
+      }));
+      return visitCatalog.rooms.find(room=>room.id==="salon").angles.map(a=>a.image)
+        .filter(src=>!originals.has(new URL("../../../"+src,location.href).href));
+    });
+    assert.deepEqual(await page.locator('#fotos-inspeccion [data-foto-catalogo]').evaluateAll(
+      nodes => nodes.map(node=>node.dataset.fotoCatalogo)),expectedPhotos);
     const bearings=page.locator("#fotos-inspeccion").getByText("Ver dirección en el plano",{exact:true});
     assert.equal(await bearings.count(),9);
     await bearings.first().click();

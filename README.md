@@ -8,6 +8,7 @@ The [live Villa 21 site](https://villas-21.minostro.com/) updates after each pus
 
 | To see | Open |
 | --- | --- |
+| Read the interior design audit | [Guía de interiorismo](design/proposals/interiors/index.html) · [English guide](design/proposals/interiors/index.html?lang=en) · [Illustrated audit, 20 pages](design/proposals/interiors/villa-21-audit.pdf) |
 | Browse the furniture inventory | [Muebles por estancia](design/proposals/furniture/index.html) · [English](design/proposals/furniture/index.html?lang=en) · [Workshop records and sources](design/proposals/furniture/README.md) |
 | Design a bedroom | [Guest bedroom](design/proposals/studio/index.html) · [Bedroom 2](design/proposals/studio/index.html?room=flexible) · [Controls, measurements and camera sources](design/proposals/studio/README.md) |
 | Open the connected 3D models | [Bedroom floor](design/proposals/house/index.html?modelo=planta#invitados) · [Ground floor](design/proposals/house/index.html?modelo=planta#vestibulo) · [Attic and roof terrace](design/proposals/house/index.html?modelo=planta#buhardilla) · [Basement storage room](design/proposals/house/index.html?modelo=planta#trastero) |
@@ -51,7 +52,7 @@ Every proposed floor tile or ceramic wall tile throughout Villa 21 must use a TE
 
 Every room’s interactive design must include the same full TERRA shape and color selectors as the kitchen. The floor has its own controls, and ceramic wall tiles have separate controls wherever they are proposed. Use the [shared format and color list](design/proposals/kitchen/selector/formas.js) for every room. It currently covers 25 shapes and 18 colors across the range (11 solid and 7 Flow). For each shape, show every color TERRA offers in that format. A design proposal can open with suggested finishes, and the owners can change them in any view.
 
-The owner's [color palette](materials/terra/paleta-colores.png) and [shape selector](materials/terra/TA003-15x15-1A-configurator.png) are the project references. The highlighted 1A swatch and 15 × 15 cm square are examples. The owners' selection remains open.
+The owner's [color palette](materials/terra/paleta-colores.png) and [shape selector](materials/terra/TA003-15x15-1A-configurator.png) are the project references. The highlighted 1A swatch and 15 × 15 cm square are examples. The owners chose **TA018, 17 × 15 cm, single-colour 2B** for the salón and dining room, subject to checking a physical sample in the room. This replaces the TA019 reference on dossier page 55. Continuing the same floor into the entrance hall remains a proposal. See the [selection and comparisons](design/proposals/interiors/index.html#salon).
 
 The [physical sample comparison](design/proposals/kitchen/selector/muestras/fisicas/index.html) pairs the order swatches with the owners’ photographed tiles. Below the brochure, the first two rows are the 10B and 2B pairs. The middle row has T2 on the left and 9A on the right, followed by the T3 and 7A pairs. The editable layouts use the color and grain of these tile faces, including both pieces of each pair. The photograph records the lighting at the time it was taken.
 
